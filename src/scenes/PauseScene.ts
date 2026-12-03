@@ -5,6 +5,7 @@
 import Phaser from 'phaser';
 import { GAME_W, GAME_H, setupCamera } from '../config/display';
 import { addText, panel, textButton } from '../ui/widgets';
+import type { LevelScene } from './LevelScene';
 
 export class PauseScene extends Phaser.Scene {
   constructor() {
@@ -15,6 +16,7 @@ export class PauseScene extends Phaser.Scene {
     setupCamera(this);
     const cx = GAME_W / 2;
     const cy = GAME_H / 2;
+    const level = this.scene.get('Level') as LevelScene;
 
     // Dim the game behind, and swallow taps so they don't reach the level
     this.add.rectangle(cx, cy, GAME_W, GAME_H, 0x000000, 0.55).setInteractive();
@@ -23,8 +25,9 @@ export class PauseScene extends Phaser.Scene {
     addText(this, cx, cy - 140, 'Catching our breath. Good idea!', 26, '#E8DCCB');
 
     textButton(this, cx, cy - 30, 'Resume', () => this.resumeLevel());
-    textButton(this, cx, cy + 90, 'Restart', () => this.scene.start('Level'));
+    textButton(this, cx, cy + 90, 'Start over', () => this.scene.start('Level', { levelId: level.levelId }));
     textButton(this, cx, cy + 210, 'Title screen', () => {
+      level.bankAndQuit(); // keep the scrap you've collected
       this.scene.stop('Level');
       this.scene.start('Title');
     });

@@ -12,8 +12,8 @@ export const HULLS: Hull[] = [
     armor: 10,
     speed: 900,
     hitRadius: 14,
-    sprite: 'hull-scrapper-1',
+    sprites: ['hull-scrapper-1', 'hull-scrapper-2', 'hull-scrapper-3'],
     muzzle: { x: 0, y: -38 },
-    thruster: { x: 29, y: 30 }, // under the canister on the right side
+    thruster: { x: 29, y: 30 }, // under the canister on the right side (moves when the new ship art lands)
   },
 ];

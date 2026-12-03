@@ -277,7 +277,8 @@ interface Level {
   music: string;
   lengthSecs: number;                       // 180–300
   checkpoints: number[];                    // timeline seconds
-  waves: Wave[];                            // the timeline
+  waves: Wave[];                            // the timeline (mostly symmetric formations)
+  flyers: Flyers;                           // random stragglers between waves
   triggers: SecretTrigger[];
   boss?: string;
   rules?: { scrapRush?: boolean; timeLimit?: number };  // secret levels break the rules
@@ -286,11 +287,19 @@ interface Level {
 interface Wave {
   at: number;                    // seconds into the level
   enemy: string;  count: number;
-  formation: 'line' | 'v' | 'column' | 'circle' | 'random';
+  formation: 'line' | 'v' | 'arc' | 'column' | 'box' | 'pincer' | 'circle';
   path: string;                  // a named movement path in game/patterns.ts
   x: number;  spacing?: number;
+  mirror?: boolean;              // also spawn a copy flipped left↔right (symmetric waves)
   supernovaOnly?: boolean;       // extra waves
   tag?: string;                  // e.g. 'odd-robot' for secret triggers
+}
+
+// Between the planned waves, a few loose "flyers" cross the screen on their own.
+interface Flyers {
+  enemies: string[];             // which robots may appear as flyers
+  every: [number, number];       // seconds between flyers (random in range)
+  quietNear: number;             // no flyers this many seconds before/after a big wave
 }
 
 interface SecretTrigger {
@@ -312,6 +321,7 @@ interface Enemy {
 interface Boss {
   id: string;  name: string;  sprite: string;
   phases: BossPhase[];            // each: armor, attacks, movement, a droid line
+                                  // the boss health bar shows one segment per phase
   supernovaPhase: BossPhase;      // the extra phase in Supernova
   needsSparkBurst?: boolean;      // Static Prime's final shield
 }
@@ -343,10 +353,10 @@ At load time, any file that's missing is drawn as its placeholder shape under th
 | # | Contents | Changes from the bible |
 |---|---|---|
 | **M0 ✅** | Approve this plan → write **ASSETS.md v1** right away (priority set: starter hull, Wingbot, 5 Rustfall robots, Scrapjaw, Rustfall backgrounds, bullets, pickups, HUD, title/buttons, droid portrait) | **New.** You're running the designer in parallel, so they get a real file list before any code exists. |
-| **M1 🔧** *(built Dec 2; waiting for the iPad test + Pages setup)* | Scaffold, PWA, touch movement (relative drag), auto-fire, 1 enemy type, placeholder art, pause on background, tap-to-unlock audio with synth bleeps, **deployed to GitHub Pages** | **Deploy moved up from "later".** iPad Safari won't register a service worker over plain `http://` LAN, so install/offline can only be tested on HTTPS. LAN (`vite --host`) is still used for quick tests. |
-| **M2** | Level timeline, 5 enemy types, pickups, scrap drops, HUD (armor/shield/energy/scrap), results screen, **checkpoints + retry**, **save manager v1 + tests** | Saving and checkpoints moved earlier, so scrap from the results screen actually persists. |
+| **M1 ✅** *(live on GitHub Pages Dec 2)* | Scaffold, PWA, touch movement (relative drag), auto-fire, 1 enemy type, placeholder art, pause on background, tap-to-unlock audio with synth bleeps, **deployed to GitHub Pages** | **Deploy moved up from "later".** iPad Safari won't register a service worker over plain `http://` LAN, so install/offline can only be tested on HTTPS. LAN (`vite --host`) is still used for quick tests. |
+| **M2 ✅** *(built Dec 3)* | Level timeline with **symmetric formation waves + random flyers**, 5 enemy types, pickups, scrap drops, **full HUD** (armor/shield/energy/scrap bars + weapon panel: Nose Cannon name and power pips, Tail Gun mode, Wingbots), level progress bar, results screen, **checkpoints + retry**, **save manager v1 + tests** | Saving and checkpoints moved earlier, so scrap from the results screen actually persists. Formations, flyers and the weapon panel added after the M1 playtest. **Also pulled forward:** the Power Core energy pool and Shield Core recharge (from M3, because the HUD shows them) and a basic Spark meter + Spark Burst (from M4). **Power-up pickups** raise the Nose Cannon one level for the rest of the level only; bought power levels arrive with the Hangar in M3. Wiping out a whole formation drops a bonus (every 5th one is a power-up). |
 | **M3** | Hangar with all 7 slots + preview, Power Core energy system, power levels, buy/sell, 2 profiles (name + avatar), Cadet/Ace, **droid first-time tutorials**, **Parent area (3-second press)**, **save-code export/import**, energy + economy tests | Parent area, tutorials and save export weren't in any milestone; they land here, where progress first becomes worth protecting. |
-| **M4** | Rustfall complete (3–4 levels + Scrapjaw), balanced starter shop, first secret level + data-driven trigger system, **Spark meter + Spark Burst**, unlock tests | **Spark Burst moved up from M5.** It's the younger player's safety valve, and the first boss is where they'll need it. |
+| **M4** | Rustfall complete (3–4 levels + Scrapjaw with a **segmented boss health bar**), balanced starter shop, first secret level + data-driven trigger system, **Spark meter + Spark Burst**, unlock tests | **Spark Burst moved up from M5.** It's the younger player's safety valve, and the first boss is where they'll need it. |
 | **M5** | Galaxy map (with "???" nodes and secrets-left counts), story cutscenes (portrait + ≤ 12-word lines), cosmetics (paint + decals), Settings | — |
 | **M6a** | Frostline + Verdance, their shops and secrets, real audio pipeline | **M6 split in three.** It's 5 worlds plus systems, too big to test as one drop. |
 | **M6b** | Coral Deep + Neon Bazaar, their shops and secrets | |

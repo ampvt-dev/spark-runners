@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="546" viewBox="0 0 680 546" role="img">
+<title>Spark Runners HUD layout</title>
+<desc>iPad portrait game screen with numbered HUD elements, a symmetric enemy wave, a random flyer and the boss health bar.</desc>
+<style>.t{font:14px sans-serif;fill:#2c2c2a}.ts{font:12px sans-serif;fill:#5f5e5a}.th{font:500 14px sans-serif;fill:#2c2c2a}</style>
+<rect width="680" height="546" fill="#ffffff"/>
+<rect x="40" y="20" width="340" height="453" rx="12" fill="#5a3a33"/>
+<rect x="110" y="20" width="200" height="453" fill="#794638"/>
+<rect x="46" y="180" width="40" height="30" rx="6" fill="#4a2f2a"/>
+<rect x="48" y="300" width="34" height="40" rx="6" fill="#4a2f2a"/>
+<rect x="335" y="280" width="38" height="34" rx="6" fill="#4a2f2a"/>
+<rect x="72" y="30" width="96" height="7" rx="3" fill="#211A2B"/><rect x="72" y="30" width="72" height="7" rx="3" fill="#E46A53"/>
+<rect x="72" y="40" width="96" height="7" rx="3" fill="#211A2B"/><rect x="72" y="40" width="52" height="7" rx="3" fill="#43EDFF"/>
+<rect x="72" y="50" width="96" height="7" rx="3" fill="#211A2B"/><rect x="72" y="50" width="80" height="7" rx="3" fill="#FFD277"/>
+<rect x="186" y="35" width="76" height="6" rx="3" fill="#211A2B"/><rect x="186" y="35" width="30" height="6" rx="3" fill="#FFD277"/>
+<rect x="209" y="33" width="2" height="10" fill="#ffffff"/><rect x="236" y="33" width="2" height="10" fill="#ffffff"/>
+<polygon points="266,32 270,38 266,44 262,38" fill="#FF428D" stroke="#211A2B"/>
+<circle cx="300" cy="38" r="6" fill="#FFD277" stroke="#211A2B"/>
+<text class="ts" x="310" y="38" dominant-baseline="central" style="fill:#ffffff">1,240</text>
+<circle cx="362" cy="38" r="11" fill="#211A2B" stroke="#ffffff" stroke-width="1.5"/>
+<rect x="357" y="32" width="3" height="12" fill="#ffffff"/><rect x="364" y="32" width="3" height="12" fill="#ffffff"/>
+<g fill="#B3A3D3" stroke="#211A2B" stroke-width="1.5">
+<circle cx="210" cy="112" r="9"/><circle cx="188" cy="127" r="9"/><circle cx="232" cy="127" r="9"/><circle cx="166" cy="142" r="9"/><circle cx="254" cy="142" r="9"/><circle cx="330" cy="210" r="9"/>
+</g>
+<g fill="#C59BF0"><circle cx="210" cy="114" r="3"/><circle cx="188" cy="129" r="3"/><circle cx="232" cy="129" r="3"/><circle cx="166" cy="144" r="3"/><circle cx="254" cy="144" r="3"/><circle cx="330" cy="212" r="3"/></g>
+<path d="M372 172 Q340 200 296 266" fill="none" stroke="#C59BF0" stroke-width="1.5" stroke-dasharray="4 4"/>
+<g fill="#FF9FBD" stroke="#FF428D" stroke-width="1.5"><circle cx="188" cy="162" r="3"/><circle cx="232" cy="162" r="3"/></g>
+<g fill="#43EDFF"><rect x="205" y="326" width="3" height="12" rx="1"/><rect x="213" y="326" width="3" height="12" rx="1"/><rect x="205" y="298" width="3" height="12" rx="1"/><rect x="213" y="298" width="3" height="12" rx="1"/></g>
+<polygon points="210,356 218,376 236,388 218,391 214,398 206,398 202,391 184,388 202,376" fill="#F6A436" stroke="#211A2B" stroke-width="1.5"/>
+<ellipse cx="210" cy="376" rx="4" ry="6" fill="#2C8C89"/>
+<circle cx="176" cy="386" r="5" fill="#F6A436" stroke="#211A2B"/><circle cx="244" cy="386" r="5" fill="#F6A436" stroke="#211A2B"/>
+<rect x="50" y="412" width="172" height="52" rx="8" fill="#211A2B" stroke="#F6A436"/>
+<rect x="58" y="420" width="20" height="20" rx="4" fill="#F6A436"/>
+<text class="ts" x="86" y="428" dominant-baseline="central" style="fill:#ffffff">Rivet blaster</text>
+<circle cx="196" cy="428" r="5" fill="#F6A436" stroke="#ffffff"/><circle cx="210" cy="428" r="5" fill="#F6A436" stroke="#ffffff"/>
+<g fill="#43EDFF"><rect x="86" y="437" width="7" height="6" rx="1"/><rect x="95" y="437" width="7" height="6" rx="1"/><rect x="104" y="437" width="7" height="6" rx="1"/></g>
+<g fill="#4a3d5c"><rect x="113" y="437" width="7" height="6" rx="1"/><rect x="122" y="437" width="7" height="6" rx="1"/><rect x="131" y="437" width="7" height="6" rx="1"/><rect x="140" y="437" width="7" height="6" rx="1"/><rect x="149" y="437" width="7" height="6" rx="1"/><rect x="158" y="437" width="7" height="6" rx="1"/><rect x="167" y="437" width="7" height="6" rx="1"/><rect x="176" y="437" width="7" height="6" rx="1"/></g>
+<rect x="86" y="447" width="82" height="13" rx="6" fill="#2C8C89"/>
+<text class="ts" x="127" y="453.5" text-anchor="middle" dominant-baseline="central" style="fill:#ffffff">Tail: spread</text>
+<circle cx="352" cy="438" r="22" fill="#211A2B"/>
+<circle cx="352" cy="438" r="20" fill="none" stroke="#4a3d5c" stroke-width="4"/>
+<circle cx="352" cy="438" r="20" fill="none" stroke="#FFD277" stroke-width="4" stroke-dasharray="82 200" transform="rotate(-90 352 438)"/>
+<polygon points="352,426 356,434 364,438 356,442 352,450 348,442 340,438 348,434" fill="#FFD277"/>
+<rect x="40" y="490" width="340" height="36" rx="8" fill="#211A2B"/>
+<text class="th" x="52" y="508" dominant-baseline="central" style="fill:#ffffff">Scrapjaw</text>
+<rect x="124" y="502" width="78" height="12" rx="3" fill="#4a3d5c"/>
+<rect x="208" y="502" width="78" height="12" rx="3" fill="#4a3d5c"/><rect x="208" y="502" width="46" height="12" rx="3" fill="#FF428D"/>
+<rect x="292" y="502" width="78" height="12" rx="3" fill="#FF428D"/>
+<g fill="#ffffff" stroke="#211A2B" stroke-width="1.5">
+<circle cx="58" cy="44" r="8"/><circle cx="224" cy="56" r="8"/><circle cx="326" cy="60" r="8"/><circle cx="210" cy="88" r="8"/><circle cx="350" cy="186" r="8"/><circle cx="260" cy="370" r="8"/><circle cx="50" cy="412" r="8"/><circle cx="352" cy="404" r="8"/><circle cx="40" cy="490" r="8"/>
+</g>
+<g style="fill:#211A2B" text-anchor="middle" dominant-baseline="central">
+<text class="ts" x="58" y="44" style="fill:#211A2B">1</text><text class="ts" x="224" y="56" style="fill:#211A2B">2</text><text class="ts" x="326" y="60" style="fill:#211A2B">3</text><text class="ts" x="210" y="88" style="fill:#211A2B">4</text><text class="ts" x="350" y="186" style="fill:#211A2B">5</text><text class="ts" x="260" y="370" style="fill:#211A2B">6</text><text class="ts" x="50" y="412" style="fill:#211A2B">7</text><text class="ts" x="352" y="404" style="fill:#211A2B">8</text><text class="ts" x="40" y="490" style="fill:#211A2B">9</text>
+</g>
+<g fill="#F6A436"><circle cx="418" cy="44" r="9"/><circle cx="418" cy="90" r="9"/><circle cx="418" cy="136" r="9"/><circle cx="418" cy="182" r="9"/><circle cx="418" cy="228" r="9"/><circle cx="418" cy="274" r="9"/><circle cx="418" cy="320" r="9"/><circle cx="418" cy="366" r="9"/><circle cx="418" cy="412" r="9"/></g>
+<g text-anchor="middle" dominant-baseline="central">
+<text class="ts" x="418" y="44" style="fill:#211A2B">1</text><text class="ts" x="418" y="90" style="fill:#211A2B">2</text><text class="ts" x="418" y="136" style="fill:#211A2B">3</text><text class="ts" x="418" y="182" style="fill:#211A2B">4</text><text class="ts" x="418" y="228" style="fill:#211A2B">5</text><text class="ts" x="418" y="274" style="fill:#211A2B">6</text><text class="ts" x="418" y="320" style="fill:#211A2B">7</text><text class="ts" x="418" y="366" style="fill:#211A2B">8</text><text class="ts" x="418" y="412" style="fill:#211A2B">9</text>
+</g>
+<text class="th" x="436" y="38">Ship status</text><text class="ts" x="436" y="55">Armor, shield, energy</text>
+<text class="th" x="436" y="84">Level progress</text><text class="ts" x="436" y="101">Checkpoints, boss at the end</text>
+<text class="th" x="436" y="130">Scrap and pause</text><text class="ts" x="436" y="147">Scrap counts up live</text>
+<text class="th" x="436" y="176">Formation wave</text><text class="ts" x="436" y="193">Mirrored left and right</text>
+<text class="th" x="436" y="222">Random flyer</text><text class="ts" x="436" y="239">Loose robots between waves</text>
+<text class="th" x="436" y="268">Wingbots</text><text class="ts" x="436" y="285">Left and right helpers</text>
+<text class="th" x="436" y="314">Weapon panel</text><text class="ts" x="436" y="331">Cannon, power pips, tail mode</text>
+<text class="th" x="436" y="360">Spark Burst</text><text class="ts" x="436" y="377">Fills as you scrap robots</text>
+<text class="th" x="436" y="406">Boss bar</text><text class="ts" x="436" y="423">Replaces 2; one segment per phase</text>
+</svg>

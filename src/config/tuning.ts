@@ -23,8 +23,36 @@ export const PROP_SCROLL_SPEED = 110;
 /** Seconds between new props on EACH edge (random between these two). */
 export const PROP_EVERY: [number, number] = [2.0, 2.8];
 
-// --- M1 test spawner (replaced by the level timeline in M2) ------------------
-/** Seconds between drone waves at the start. */
-export const SPAWN_EVERY = 1.6;
-/** Chance that a wave is a line of 3 instead of 1 drone. */
-export const SPAWN_LINE_CHANCE = 0.3;
+// --- Robots and waves --------------------------------------------------------
+/** Gap between robots in a formation, when the level doesn't say. */
+export const WAVE_SPACING = 90;
+/** Where waves start: just above the top of the screen. */
+export const WAVE_START_Y = -70;
+/** Every Nth formation you wipe out completely drops a power-up (the others drop a scrap crate). */
+export const POWER_EVERY_FORMATIONS = 5;
+/** Formations smaller than this don't drop a bonus. */
+export const BONUS_MIN_GROUP = 3;
+
+// --- Damage ---------------------------------------------------------------------
+/** A robot bullet hitting the ship. */
+export const BULLET_DAMAGE = 1;
+/** Crashing into a robot: damage to the ship, and to the robot. */
+export const CRASH_DAMAGE = 2;
+export const CRASH_HURTS_ROBOT = 6;
+
+// --- Pickups --------------------------------------------------------------------
+/** How close a pickup has to get to be collected. */
+export const COLLECT_RADIUS = 44;
+/** Armor a repair pickup gives back. */
+export const REPAIR_POINTS = 3;
+
+// --- Spark meter ------------------------------------------------------------------
+/** How much each scrapped robot and each Spark shard fills the meter (1 = full). */
+export const SPARK_PER_ROBOT = 0.03;
+export const SPARK_PER_SHARD = 0.25;
+/** Damage a Spark Burst does to every robot on screen. */
+export const SPARK_BURST_DAMAGE = 12;
+
+// --- End of level -------------------------------------------------------------------
+/** Seconds between the last robot leaving and the results screen. */
+export const LEVEL_END_DELAY = 2;

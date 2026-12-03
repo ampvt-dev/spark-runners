@@ -17,7 +17,10 @@ Open http://localhost:5173 on this computer.
 
 **Controls:**
 - Drag anywhere to fly. Firing is automatic.
-- On a computer you can also use the arrow keys or WASD, and P to pause.
+- When the ring around the bottom-right button is full, tap it for a **Spark Burst**.
+- On a computer you can also use the arrow keys or WASD, B for Spark Burst, and P to pause.
+
+**What's in it so far (M2):** one full level, *Junk Run* (about 3 minutes), with formation waves, random flyers, 5 robot types, scrap and power-up pickups, armor/shield/energy, two checkpoints, a results screen, and saving. The Hangar shop comes in M3.
 
 ## Test on the iPad (same Wi-Fi)
 
@@ -66,9 +69,9 @@ Files already at the right size can go straight into `public/assets/` instead. A
 
 | Folder | What's in it |
 |---|---|
-| `src/data/` | All game content: hulls, weapons, robots, the asset list. Safe to edit! |
+| `src/data/` | All game content: hulls, weapons, cores, robots, levels, difficulty, the asset list. Safe to edit! |
 | `src/config/` | Tuning numbers (speeds, spawn rates) and screen settings |
-| `src/systems/` | Pure game math with no Phaser, covered by the tests |
+| `src/systems/` | Pure game rules with no Phaser, covered by the tests: saving, energy, scrap, formations, paths, the level timeline |
 | `src/game/` | Things that live in the game world: the ship, robots, bullets, effects |
 | `src/scenes/` | One file per screen: title, level, pause... |
 | `src/ui/` | Buttons and text |

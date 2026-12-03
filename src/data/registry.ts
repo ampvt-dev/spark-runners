@@ -4,7 +4,9 @@
  */
 import { HULLS } from './hulls';
 import { NOSE_CANNONS } from './noseCannons';
+import { POWER_CORES, SHIELD_CORES } from './cores';
 import { ENEMIES } from './enemies';
+import { LEVELS } from './levels';
 
 function finder<T extends { id: string }>(list: T[], what: string) {
   return (id: string): T => {
@@ -16,4 +18,7 @@ function finder<T extends { id: string }>(list: T[], what: string) {
 
 export const getHull = finder(HULLS, 'hull');
 export const getNoseCannon = finder(NOSE_CANNONS, 'nose cannon');
+export const getShieldCore = finder(SHIELD_CORES, 'shield core');
+export const getPowerCore = finder(POWER_CORES, 'power core');
 export const getEnemy = finder(ENEMIES, 'enemy');
+export const getLevel = finder(LEVELS, 'level');

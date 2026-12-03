@@ -3,6 +3,7 @@ import { ASSETS, getAsset } from '../src/data/assets';
 import { HULLS } from '../src/data/hulls';
 import { ENEMIES } from '../src/data/enemies';
 import { NOSE_CANNONS } from '../src/data/noseCannons';
+import { POWER_CORES, SHIELD_CORES } from '../src/data/cores';
 
 describe('asset manifest', () => {
   it('has no duplicate keys', () => {
@@ -24,9 +25,12 @@ describe('asset manifest', () => {
     }
   });
 
-  it('has art for every hull, robot and cannon the game uses', () => {
-    for (const hull of HULLS) expect(getAsset(hull.sprite).kind).toBe('image');
-    for (const enemy of ENEMIES) expect(getAsset(enemy.sprite).kind).toBe('image');
-    for (const cannon of NOSE_CANNONS) expect(getAsset(cannon.icon).kind).toBe('image');
+  it('has art for every hull, robot, cannon and core the game uses', () => {
+    for (const hull of HULLS) for (const sprite of hull.sprites) expect(getAsset(sprite).kind).toBe('image');
+    for (const enemy of ENEMIES) {
+      expect(getAsset(enemy.sprite).kind).toBe('image');
+      if (enemy.turret) expect(getAsset(enemy.turret).kind).toBe('image');
+    }
+    for (const item of [...NOSE_CANNONS, ...SHIELD_CORES, ...POWER_CORES]) expect(getAsset(item.icon).kind).toBe('image');
   });
 });

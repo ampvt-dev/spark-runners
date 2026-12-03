@@ -11,7 +11,13 @@ import { PreloadScene } from './scenes/PreloadScene';
 import { TitleScene } from './scenes/TitleScene';
 import { LevelScene } from './scenes/LevelScene';
 import { PauseScene } from './scenes/PauseScene';
+import { DownedScene } from './scenes/DownedScene';
+import { ResultsScene } from './scenes/ResultsScene';
+import { initSession } from './game/session';
 import { initPwa } from './pwa';
+
+// Load the save before anything else, so every screen can use it.
+initSession();
 
 const game = new Phaser.Game({
   type: Phaser.AUTO,
@@ -24,7 +30,7 @@ const game = new Phaser.Game({
   render: { antialias: true, powerPreference: 'high-performance' },
   input: { activePointers: 3 }, // drag with one finger while tapping buttons with another
   banner: false,
-  scene: [BootScene, PreloadScene, TitleScene, LevelScene, PauseScene],
+  scene: [BootScene, PreloadScene, TitleScene, LevelScene, PauseScene, DownedScene, ResultsScene],
 });
 
 initPwa();

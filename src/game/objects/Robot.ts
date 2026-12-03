@@ -1,65 +1,165 @@
 /**
  * A ROBOT ENEMY
  *
- * Flies down the screen (with a little sway), shoots at the player now and
+ * Follows its path (src/systems/paths.ts), shoots at the player now and
  * then, and bursts into scrap when its armor runs out.
  */
 import Phaser from 'phaser';
-import type { Enemy } from '../../data/types';
-import { GAME_H } from '../../config/display';
+import type { Enemy, PathName } from '../../data/types';
+import { GAME_W, GAME_H } from '../../config/display';
 import { artScale, tex } from '../art';
 import { aimAt, type Point } from '../../systems/motion';
+import { pathOffset } from '../../systems/paths';
 import type { BulletPool } from './Bullet';
+
+/** Keeps score of one formation, so wiping out the whole group can earn a bonus. */
+export class WaveGroup {
+  destroyed = 0;
+  escaped = 0;
+  constructor(readonly size: number) {}
+
+  /** True the moment every robot in the group has been scrapped by you. */
+  get wipedOut(): boolean {
+    return this.destroyed === this.size && this.escaped === 0;
+  }
+}
+
+export interface RobotSpawn {
+  kind: Enemy;
+  x: number;
+  y: number;
+  path: PathName;
+  side: 1 | -1; // -1 for the mirrored copy of a wave
+  armorMult: number; // from difficulty
+  group: WaveGroup | null;
+}
+
+const FACES_MOTION: PathName[] = ['swoop', 'cross'];
 
 export class Robot extends Phaser.GameObjects.Image {
   kind!: Enemy;
   armor = 0;
-  private startX = 0;
-  private age = 0;
+  group: WaveGroup | null = null;
+  shadow?: Phaser.GameObjects.Image;
+  turret?: Phaser.GameObjects.Image;
+  private path: PathName = 'straight';
+  private side: 1 | -1 = 1;
+  private origin: Point = { x: 0, y: 0 };
+  private t = 0;
+  private entered = false;
   private fireIn = 0;
   private flash = 0;
-  shadow!: Phaser.GameObjects.Image;
 
-  /** Sets up a pooled robot as a fresh `kind` at (x, y). */
-  spawn(kind: Enemy, x: number, y: number): this {
+  /** Sets up a pooled robot as a fresh one. */
+  spawn(s: RobotSpawn): this {
+    const { kind } = s;
     this.kind = kind;
-    this.armor = kind.armor;
-    this.startX = x;
-    this.age = Math.random() * 10; // so a line of robots doesn't sway in perfect sync
-    this.fireIn = Phaser.Math.FloatBetween(...kind.attack.every) * 0.6;
+    this.armor = Math.max(1, Math.round(kind.armor * s.armorMult));
+    this.group = s.group;
+    this.path = s.path;
+    this.side = s.side;
+    this.origin = { x: s.x, y: s.y };
+    this.t = 0;
+    this.entered = false;
     this.flash = 0;
-    this.setTexture(tex(this.scene, kind.sprite)).setScale(artScale(this.scene, kind.sprite));
-    this.setPosition(x, y).setActive(true).setVisible(true).clearTint();
-    if (!this.shadow) {
-      this.shadow = this.scene.add.image(x, y, this.texture.key).setTintFill(0x000000).setAlpha(0.22).setDepth(9);
+    this.fireIn = kind.attack.kind === 'none' ? Infinity : Phaser.Math.FloatBetween(...kind.attack.every) * 0.6;
+
+    const scene = this.scene;
+    this.setTexture(tex(scene, kind.sprite)).setScale(artScale(scene, kind.sprite));
+    this.setPosition(s.x, s.y).setRotation(0).setActive(true).setVisible(true).clearTint();
+    this.setDepth(kind.ground ? 4 : 10);
+
+    // Flyers cast a shadow on the ground; ground robots sit on it
+    if (!this.shadow) this.shadow = scene.add.image(0, 0, this.texture.key).setTintFill(0x000000).setAlpha(0.22).setDepth(9);
+    this.shadow.setTexture(this.texture.key).setScale(this.scaleX * 0.9).setVisible(!kind.ground);
+
+    if (kind.turret) {
+      if (!this.turret) this.turret = scene.add.image(0, 0, tex(scene, kind.turret));
+      this.turret.setTexture(tex(scene, kind.turret)).setScale(artScale(scene, kind.turret)).setDepth(5).setVisible(true).clearTint();
+    } else {
+      this.turret?.setVisible(false);
     }
-    this.shadow.setTexture(this.texture.key).setScale(this.scaleX * 0.9).setVisible(true);
     return this;
   }
 
-  /** Moves the robot and maybe fires. Returns false once it has left the screen. */
-  step(dt: number, player: Point, enemyBullets: BulletPool, bulletSpeedScale = 1): boolean {
-    this.age += dt;
-    this.y += this.kind.speed * dt;
-    this.x = this.startX + Math.sin(this.age * 2) * this.kind.wobble;
-    this.shadow.setPosition(this.x + 18, this.y + 24);
+  /** Moves the robot and maybe fires. Returns false once it has left the screen for good. */
+  step(dt: number, player: Point, bullets: BulletPool, bulletSpeedScale: number): boolean {
+    this.t += dt;
+    const before = { x: this.x, y: this.y };
+    const off = pathOffset(this.path, this.t, { speed: this.kind.speed, wobble: this.kind.wobble, side: this.side });
+    this.setPosition(this.origin.x + off.x, this.origin.y + off.y);
+
+    if (this.kind.spin) this.angle += this.kind.spin * dt;
+    else if (FACES_MOTION.includes(this.path)) {
+      // Point the nose (which faces down in the art) the way it's flying
+      const vx = this.x - before.x;
+      const vy = this.y - before.y;
+      if (vx * vx + vy * vy > 0.01) this.setRotation(Math.atan2(vy, vx) - Math.PI / 2);
+    }
+
+    this.shadow?.setPosition(this.x + 18, this.y + 24).setRotation(this.rotation);
+    if (this.turret?.visible) {
+      this.turret.setPosition(this.x, this.y);
+      this.turret.setRotation(Math.atan2(player.y - this.y, player.x - this.x) - Math.PI / 2);
+    }
 
     if (this.flash > 0) {
       this.flash -= dt;
-      if (this.flash <= 0) this.clearTint();
+      if (this.flash <= 0) this.clearFlash();
     }
 
-    // Shoot only while well on screen and above the player
-    const { attack } = this.kind;
     this.fireIn -= dt;
-    if (attack.kind === 'aimed' && this.fireIn <= 0) {
-      this.fireIn = Phaser.Math.FloatBetween(...attack.every);
-      if (this.y > 40 && this.y < player.y - 160) {
-        const v = aimAt(this, player, attack.bulletSpeed * bulletSpeedScale);
-        enemyBullets.fire(this.x, this.y + 24, v.x, v.y);
-      }
+    if (this.fireIn <= 0 && this.kind.attack.kind !== 'none') {
+      this.fireIn = Phaser.Math.FloatBetween(...this.kind.attack.every);
+      this.shoot(player, bullets, bulletSpeedScale);
     }
-    return this.y < GAME_H + 80;
+
+    const onScreen = this.x > 0 && this.x < GAME_W && this.y > 0 && this.y < GAME_H;
+    if (onScreen) this.entered = true;
+    const m = 140;
+    const gone = this.x < -m || this.x > GAME_W + m || this.y < -m - 60 || this.y > GAME_H + m;
+    return !(this.entered && gone) && this.t < 40;
+  }
+
+  private shoot(player: Point, bullets: BulletPool, speedScale: number): void {
+    const attack = this.kind.attack;
+    if (attack.kind === 'none') return;
+    const speed = attack.bulletSpeed * speedScale;
+
+    if (attack.kind === 'ring') {
+      if (this.y < 60 || this.y > GAME_H * 0.65) return;
+      const turn = Math.random() * Math.PI; // so rings don't always line up the same way
+      for (let i = 0; i < attack.count; i++) {
+        const a = turn + (i / attack.count) * Math.PI * 2;
+        bullets.fire(this.x, this.y, Math.cos(a) * speed, Math.sin(a) * speed);
+      }
+      return;
+    }
+
+    // Aimed shots: only while well on screen and above the player, so it's fair
+    if (this.y < 40 || this.y > player.y - 160) return;
+    const from = this.muzzle();
+    const aim = aimAt(from, player, speed);
+    if (attack.kind === 'aimed') {
+      bullets.fire(from.x, from.y, aim.x, aim.y);
+      return;
+    }
+    const center = Math.atan2(aim.y, aim.x);
+    const step = Phaser.Math.DegToRad(attack.angle);
+    for (let i = 0; i < attack.count; i++) {
+      const a = center + (i - (attack.count - 1) / 2) * step;
+      bullets.fire(from.x, from.y, Math.cos(a) * speed, Math.sin(a) * speed);
+    }
+  }
+
+  /** Where shots come out: the turret's barrel tip, or the front of the robot. */
+  private muzzle(): Point {
+    if (this.turret?.visible) {
+      const r = this.turret.rotation + Math.PI / 2;
+      const len = this.turret.displayWidth * 0.45;
+      return { x: this.x + Math.cos(r) * len, y: this.y + Math.sin(r) * len };
+    }
+    return { x: this.x, y: this.y + this.kind.hitRadius * 0.6 };
   }
 
   /** Takes damage. Returns true if this hit destroyed it. */
@@ -67,11 +167,18 @@ export class Robot extends Phaser.GameObjects.Image {
     this.armor -= damage;
     this.flash = 0.06;
     this.setTintFill(0xffffff);
+    this.turret?.setTintFill(0xffffff);
     return this.armor <= 0;
+  }
+
+  private clearFlash(): void {
+    this.clearTint();
+    this.turret?.clearTint();
   }
 
   remove(): void {
     this.setActive(false).setVisible(false);
     this.shadow?.setVisible(false);
+    this.turret?.setVisible(false);
   }
 }

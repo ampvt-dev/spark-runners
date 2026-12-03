@@ -10,6 +10,7 @@ import { addArt, displaySize, hasRealArt, tex } from '../game/art';
 import { playSound } from '../game/audio';
 import { addText, textButton } from '../ui/widgets';
 import { applyUpdate, isInstalled, updateReady } from '../pwa';
+import { getSave } from '../game/session';
 
 export class TitleScene extends Phaser.Scene {
   private ground?: Phaser.GameObjects.TileSprite;
@@ -46,7 +47,11 @@ export class TitleScene extends Phaser.Scene {
     const tap = addText(this, GAME_W / 2, 790, 'Tap to start!', 48);
     this.tweens.add({ targets: tap, alpha: 0.35, duration: 700, yoyo: true, repeat: -1 });
 
-    addText(this, GAME_W / 2, GAME_H - 40, `M1 test build · v${__APP_VERSION__}${isInstalled() ? ' · installed' : ''}`, 20, '#E8DCCB');
+    // Scrap saved so far (the Hangar to spend it in arrives in M3)
+    const pilot = getSave().profiles[0];
+    if (pilot && pilot.scrap > 0) addText(this, GAME_W / 2, 700, `Scrap saved: ${pilot.scrap.toLocaleString('en-US')}`, 30, '#FFD277');
+
+    addText(this, GAME_W / 2, GAME_H - 40, `M2 test build · v${__APP_VERSION__}${isInstalled() ? ' · installed' : ''}`, 20, '#E8DCCB');
 
     // A newer version is waiting: offer it here, never mid-game
     if (updateReady()) {

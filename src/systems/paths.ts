@@ -1,0 +1,60 @@
+/**
+ * PATHS: how robots move. Each path says where a robot is `t` seconds after
+ * it starts, measured from where it started.
+ *
+ * `side` is +1 or -1. A mirrored copy of a wave uses side -1, which flips
+ * every sideways movement, so the two groups move like reflections.
+ */
+import type { PathName } from '../data/types';
+import type { Point } from './motion';
+
+export interface PathParams {
+  speed: number; // units per second
+  wobble: number; // sideways size of sways and zig-zags
+  side: 1 | -1;
+}
+
+/** Ground robots move with the ground, which scrolls at this speed. */
+export const GROUND_SPEED = 70;
+
+const SWOOP_DEPTH = 640; // how far down a swooper comes before turning back up
+const HOVER_STOP = 300; // how far down a hovering robot comes before slowing to a crawl
+
+export function pathOffset(path: PathName, t: number, p: PathParams): Point {
+  switch (path) {
+    case 'straight':
+      return { x: 0, y: p.speed * t };
+
+    case 'sway': // down, swaying gently side to side
+      return { x: Math.sin(t * 2) * p.wobble * p.side, y: p.speed * t };
+
+    case 'swoop': {
+      // Dives in fast, slows down, then curves away sideways and back up off the screen.
+      const k = (p.speed * p.speed) / (4 * SWOOP_DEPTH);
+      return { x: 26 * t * t * p.side, y: p.speed * t - k * t * t };
+    }
+
+    case 'hover': {
+      // Comes down, nearly stops, and drifts slowly while it shoots.
+      const travel = p.speed * t;
+      const y = travel < HOVER_STOP ? travel : HOVER_STOP + (travel - HOVER_STOP) * 0.15;
+      return { x: Math.sin(t * 0.8) * p.wobble * p.side, y };
+    }
+
+    case 'zigzag': {
+      // Sharp side-to-side zig-zags while moving down.
+      const period = 2.4;
+      const phase = (t / period) % 1;
+      const tri = phase < 0.5 ? phase * 4 - 1 : 3 - phase * 4; // -1 … 1 … -1
+      return { x: tri * p.wobble * p.side, y: p.speed * t * 0.6 };
+    }
+
+    case 'cross':
+      // Flies in from the side and crosses the screen at a slant.
+      return { x: p.speed * t * p.side, y: p.speed * t * 0.35 };
+
+    case 'ground':
+      // Drives along with the ground.
+      return { x: 0, y: (GROUND_SPEED + p.speed) * t };
+  }
+}

@@ -31,6 +31,11 @@ const SYNTHS: Record<string, Synth> = {
   'sfx-shield-hit': { wave: 'sine', from: 700, to: 250, secs: 0.18, vol: 0.18 },
   'sfx-armor-hit': { wave: 'sawtooth', from: 180, to: 60, secs: 0.22, vol: 0.16 },
   'sfx-ui-tap': { wave: 'sine', from: 660, to: 990, secs: 0.06, vol: 0.15 },
+  'sfx-ui-buy': { wave: 'square', from: 900, to: 1500, secs: 0.12, vol: 0.06, minGap: 0.05 },
+  'sfx-ui-error': { wave: 'square', from: 220, to: 160, secs: 0.2, vol: 0.08 },
+  'sfx-spark-burst': { wave: 'noise', from: 300, to: 6000, secs: 0.8, vol: 0.4 },
+  'sfx-level-clear': { wave: 'triangle', from: 520, to: 1560, secs: 0.9, vol: 0.18 },
+  'sfx-warp-detected': { wave: 'square', from: 600, to: 1200, secs: 0.5, vol: 0.08 },
 };
 
 const lastPlayed = new Map<string, number>();

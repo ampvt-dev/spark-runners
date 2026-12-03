@@ -1,0 +1,33 @@
+/**
+ * SPARK RUNNERS: where the game starts.
+ *
+ * This sets up Phaser (the game engine) and lists every scene.
+ * A scene is one screen of the game: the title, a level, the pause menu...
+ */
+import Phaser from 'phaser';
+import { GAME_W, GAME_H, RENDER_SCALE } from './config/display';
+import { BootScene } from './scenes/BootScene';
+import { PreloadScene } from './scenes/PreloadScene';
+import { TitleScene } from './scenes/TitleScene';
+import { LevelScene } from './scenes/LevelScene';
+import { PauseScene } from './scenes/PauseScene';
+import { initPwa } from './pwa';
+
+const game = new Phaser.Game({
+  type: Phaser.AUTO,
+  parent: 'game',
+  backgroundColor: '#211A2B',
+  // Drawn at 2× for sharp Retina art; every scene's camera zooms to 768 × 1024.
+  width: GAME_W * RENDER_SCALE,
+  height: GAME_H * RENDER_SCALE,
+  scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
+  render: { antialias: true, powerPreference: 'high-performance' },
+  input: { activePointers: 3 }, // drag with one finger while tapping buttons with another
+  banner: false,
+  scene: [BootScene, PreloadScene, TitleScene, LevelScene, PauseScene],
+});
+
+initPwa();
+
+// Handy for poking at the game from the browser console while developing.
+if (import.meta.env.DEV) (window as unknown as { game: Phaser.Game }).game = game;

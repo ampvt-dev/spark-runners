@@ -1,0 +1,93 @@
+/**
+ * AUDIO
+ *
+ * Call `playSound(scene, 'sfx-shot')` from anywhere.
+ *  - If the real sound file is in public/assets/audio, it plays that.
+ *  - Otherwise it makes a little synth "bleep" so the game is never silent.
+ *
+ * iPad rule: browsers only allow sound after the first tap. Phaser handles
+ * that unlock for us; until then, sounds are silently skipped.
+ */
+import Phaser from 'phaser';
+
+type Wave = OscillatorType | 'noise';
+
+interface Synth {
+  wave: Wave;
+  from: number; // starting pitch (Hz), or filter cutoff for noise
+  to: number; // ending pitch
+  secs: number; // length
+  vol: number; // loudness, 0–1
+  minGap?: number; // seconds before the same sound can play again
+}
+
+/** Placeholder bleeps, one per sound key. Tweak these freely! */
+const SYNTHS: Record<string, Synth> = {
+  'sfx-shot': { wave: 'square', from: 900, to: 500, secs: 0.05, vol: 0.025, minGap: 0.07 },
+  'sfx-hit': { wave: 'triangle', from: 320, to: 180, secs: 0.05, vol: 0.08, minGap: 0.03 },
+  'sfx-explode': { wave: 'noise', from: 2400, to: 120, secs: 0.35, vol: 0.35 },
+  'sfx-pickup-scrap': { wave: 'square', from: 1200, to: 1900, secs: 0.08, vol: 0.05, minGap: 0.04 },
+  'sfx-pickup-power': { wave: 'triangle', from: 400, to: 1400, secs: 0.3, vol: 0.12 },
+  'sfx-shield-hit': { wave: 'sine', from: 700, to: 250, secs: 0.18, vol: 0.18 },
+  'sfx-armor-hit': { wave: 'sawtooth', from: 180, to: 60, secs: 0.22, vol: 0.16 },
+  'sfx-ui-tap': { wave: 'sine', from: 660, to: 990, secs: 0.06, vol: 0.15 },
+};
+
+const lastPlayed = new Map<string, number>();
+let noiseBuffer: AudioBuffer | null = null;
+
+function webAudio(scene: Phaser.Scene): Phaser.Sound.WebAudioSoundManager | null {
+  const manager = scene.sound;
+  return manager instanceof Phaser.Sound.WebAudioSoundManager ? manager : null;
+}
+
+export function playSound(scene: Phaser.Scene, key: string): void {
+  if (scene.sound.locked) return; // no first tap yet
+  if (scene.cache.audio.exists(key)) {
+    scene.sound.play(key);
+    return;
+  }
+  const synth = SYNTHS[key];
+  const manager = webAudio(scene);
+  if (!synth || !manager) return;
+
+  const ctx = manager.context;
+  const now = ctx.currentTime;
+  if (synth.minGap && now - (lastPlayed.get(key) ?? -1) < synth.minGap) return;
+  lastPlayed.set(key, now);
+
+  const gain = ctx.createGain();
+  gain.gain.setValueAtTime(synth.vol, now);
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + synth.secs);
+  gain.connect(manager.destination);
+
+  if (synth.wave === 'noise') {
+    const source = ctx.createBufferSource();
+    source.buffer = getNoise(ctx);
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(synth.from, now);
+    filter.frequency.exponentialRampToValueAtTime(synth.to, now + synth.secs);
+    source.connect(filter).connect(gain);
+    source.start(now);
+    source.stop(now + synth.secs);
+  } else {
+    const osc = ctx.createOscillator();
+    osc.type = synth.wave;
+    osc.frequency.setValueAtTime(synth.from, now);
+    osc.frequency.exponentialRampToValueAtTime(synth.to, now + synth.secs);
+    osc.connect(gain);
+    osc.start(now);
+    osc.stop(now + synth.secs);
+  }
+}
+
+/** One second of random static, made once and reused for explosions. */
+function getNoise(ctx: BaseAudioContext): AudioBuffer {
+  if (!noiseBuffer) {
+    noiseBuffer = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+    const data = noiseBuffer.getChannelData(0);
+    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+  }
+  return noiseBuffer;
+}

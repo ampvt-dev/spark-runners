@@ -1,0 +1,388 @@
+# Spark Runners — Build Plan
+
+Status: **approved Dec 2, 2026.** My recommended defaults stand for D1–D5 (section 5) until you say otherwise. M0 is done; M1 is next.
+
+---
+
+## 1. Tech stack (as specified, with versions)
+
+| Piece | Choice | Why |
+|---|---|---|
+| Engine | Phaser **3.90** | The final 3.x release. Stable, and the most tutorials for a kid to learn from. (Phaser 4 exists; not worth switching for this.) |
+| Language / build | TypeScript + Vite 8 | Fast reload. Types catch typos in the data files. |
+| PWA | `vite-plugin-pwa` (manifest + Workbox service worker) | Home-screen install, full-screen, offline. |
+| Tests | Vitest | Same config as Vite. |
+| Save | `localStorage`, versioned, with migrations + export/import save code | No backend. |
+| Hosting | GitHub Pages via a GitHub Action (see decision D1) | Free HTTPS, needed for install/offline. |
+
+Your machine already has Node 20.20, npm 10.8, git and `gh`. `gh` is logged in as `ampvt-dev`, but that login has expired. You'll need to log in again before we deploy (end of M1).
+
+### Screen and rendering
+- **Logical size 768×1024** (portrait, 3:4). All game code uses these units.
+- **Rendered at 2× (1536×2048)** with the camera zoomed, so the 512 px art stays sharp on Retina iPads. Logic doesn't change.
+- `Scale.FIT` + centered. Extra space on non-3:4 iPads (e.g. iPad Pro 11") gets a themed border, not stretched gameplay.
+- Safe-area insets are respected for the on-screen buttons.
+
+### iOS rules baked in from M1
+- Audio unlocks on the first tap (title screen says "Tap to start").
+- `visibilitychange` / `pagehide` → pause the game and save.
+- No double-tap zoom, no rubber-band scroll, no text selection (CSS + meta tags).
+
+---
+
+## 2. Folder structure
+
+```
+Tyrian-Adjacent/
+├─ index.html
+├─ package.json  vite.config.ts  tsconfig.json
+├─ PLAN.md  README.md  ASSETS.md (generated)
+├─ design/                 ← design reviews and feedback for the designer
+├─ public/
+│  ├─ assets/              ← the designer's PNGs and sounds go here, named as ASSETS.md says
+│  │  ├─ ships/ enemies/ bosses/ bullets/ fx/ pickups/
+│  │  ├─ backgrounds/ portraits/ icons/ ui/ audio/
+│  └─ pwa/                 ← home-screen icons, splash
+├─ src/
+│  ├─ main.ts              ← Phaser game config, scene list
+│  ├─ config/              ← ONE place for every tuning number
+│  │  ├─ tuning.ts         ← sell-back %, power-level cost curve, no-damage bonus...
+│  │  └─ difficulty.ts     ← Cadet / Ace / Supernova multipliers, carry-over switch
+│  ├─ data/                ← all game content. The kids can edit these safely.
+│  │  ├─ types.ts          ← the schemas below
+│  │  ├─ hulls.ts  noseCannons.ts  tailGuns.ts  shieldCores.ts
+│  │  ├─ powerCores.ts  wingbots.ts  cosmetics.ts
+│  │  ├─ enemies.ts  bosses.ts  worlds.ts  memoryChips.ts
+│  │  ├─ names.ts          ← droid + mentor names (rename in one line)
+│  │  ├─ dialogue/         ← cutscenes, tutorials, hints, quips
+│  │  ├─ levels/           ← one file per level: rustfall-1.ts, rustfall-secret-1.ts...
+│  │  └─ assets.ts         ← THE asset manifest (key → file, size, placeholder)
+│  ├─ systems/             ← pure logic, NO Phaser imports → unit-testable
+│  │  ├─ energy.ts  economy.ts  save.ts  unlocks.ts  secrets.ts
+│  │  ├─ registry.ts       ← looks up items/enemies/levels by id, validates data at boot
+│  │  └─ difficulty.ts     ← combines Cadet/Ace × Supernova into final numbers
+│  ├─ game/                ← things that live in Phaser
+│  │  ├─ input.ts  bulletPool.ts  patterns.ts  collisions.ts  pickups.ts  audio.ts
+│  │  └─ objects/          ← Player, Enemy, Boss, Wingbot, Bullet
+│  ├─ scenes/              ← Boot, Preload, Title, ProfileSelect, GalaxyMap, Hangar,
+│  │                         Briefing, Level, Results, Settings, Parent
+│  └─ ui/                  ← Button, Bar, ItemCard, EnergyMeter, DialogueBox, Toast
+├─ scripts/
+│  └─ gen-assets-md.ts     ← writes ASSETS.md from data/assets.ts, so they never disagree
+└─ tests/                  ← save, energy, economy, unlocks, secrets
+```
+
+The key rule is that **`systems/` never imports Phaser.** Energy math, prices, saving and unlocks are plain TypeScript functions. That makes them easy to test, and easy for an 11-year-old to read without learning Phaser first.
+
+---
+
+## 3. Data schemas
+
+These go in `src/data/types.ts`. All numbers are *base* values. Difficulty multipliers are applied on top by `systems/difficulty.ts`, never written into the item data.
+
+### 3.1 Shared item fields
+
+```ts
+type SlotKind = 'hull' | 'nose' | 'tail' | 'shield' | 'power' | 'wing';
+type Tier = 'normal' | 'supernova';
+
+interface BaseItem {
+  id: string;            // 'nose.rivet-blaster'
+  slot: SlotKind;
+  name: string;          // "Rivet Blaster"
+  blurb: string;         // one line, ≤ 12 words, shown on the item card
+  icon: string;          // asset key for the 256×256 shop icon
+  price: number;         // scrap
+  tier: Tier;
+  unlock: UnlockRule;    // when it shows up in the shop
+}
+
+type UnlockRule =
+  | { kind: 'start' }
+  | { kind: 'world'; world: WorldId }          // shop stock grows as worlds unlock
+  | { kind: 'secret'; secret: SecretId }       // rare gear, secret levels only
+  | { kind: 'supernova' }                      // Supernova Hangar tier
+  | { kind: 'trueEnding' };                    // legendary hull
+```
+
+### 3.2 The 7 slots
+
+```ts
+// 1. Hull: armor, speed, look
+interface Hull extends BaseItem {
+  slot: 'hull';
+  armor: number;          // max armor; does NOT regenerate during a level
+  speed: number;          // max ship speed, px/sec
+  hitRadius: number;      // forgiving hitbox (smaller than the sprite)
+  sprite: string;         // asset key; stages 1–3 for visual upgrades
+}
+
+// One weapon power level. Nose Cannons and Tail Gun modes have 11 of these.
+interface WeaponStats {
+  fireRate: number;       // volleys per second (if energy allows)
+  energyPerShot: number;  // drawn from the shared Power Core pool
+  damage: number;         // per projectile
+  shots: Shot[];          // the projectiles in one volley
+}
+interface Shot {
+  angle: number;          // degrees, 0 = straight ahead
+  speed: number;
+  offsetX: number;        // spawn offset from the ship's nose
+  kind: 'bolt' | 'laser' | 'homing' | 'wave' | 'spread' | 'pierce';
+}
+
+// 2. Nose Cannon: power levels 1–11
+interface NoseCannon extends BaseItem {
+  slot: 'nose';
+  levels: WeaponStats[];  // exactly 11
+}
+
+// 3. Tail Gun: one power level, two fire modes toggled in flight
+interface TailGun extends BaseItem {
+  slot: 'tail';
+  modes: [TailMode, TailMode];
+}
+interface TailMode {
+  label: string;          // "Back" / "Sides"
+  levels: WeaponStats[];  // exactly 11
+}
+
+// 4. Shield Core
+interface ShieldCore extends BaseItem {
+  slot: 'shield';
+  capacity: number;        // shield points, absorbed before armor
+  rechargePerSec: number;  // points/sec when energy is available
+  energyPerPoint: number;  // Power Core energy per shield point recharged
+  rechargeDelay: number;   // seconds after a hit before recharge starts
+}
+
+// 5. Power Core
+interface PowerCore extends BaseItem {
+  slot: 'power';
+  outputPerSec: number;    // energy added to the pool each second
+  capacity: number;        // max stored energy (the HUD energy bar)
+}
+
+// 6 + 7. Wingbots (left and right are separate slots)
+interface Wingbot extends BaseItem {
+  slot: 'wing';
+  fits: 'left' | 'right' | 'either';
+  mirrorOf?: string;       // id of its mirrored partner, for paired sets
+  sprite: string;
+  behavior:
+    | { kind: 'drone';    weapon: WeaponStats }                    // always firing
+    | { kind: 'charge';   chargeSecs: number; weapon: WeaponStats } // builds up, big shot
+    | { kind: 'launcher'; ammo: number; weapon: WeaponStats }       // refills each level
+    | { kind: 'orbiter';  radius: number; blocksPerSec: number };   // eats enemy bullets
+}
+```
+
+Wingbots use their own small battery, not the shared pool. That keeps the energy meter about the three things a kid can reason about: guns and shield. *(Tunable: one flag in `tuning.ts` makes them draw from the pool.)*
+
+### 3.3 Player save data
+
+```ts
+interface Loadout {
+  hull: string;  nose: string;  noseLevel: number;          // 1–11
+  tail: string | null;  tailLevel: number;
+  shield: string;  power: string;
+  wingL: string | null;  wingR: string | null;
+  paint: string;  decal: string | null;
+}
+
+interface Profile {
+  slot: 1 | 2;                       // one per kid
+  name: string;  avatar: string;
+  difficulty: 'cadet' | 'ace';
+  scrap: number;
+  loadout: Loadout;
+  paid: Record<string, number>;      // scrap actually paid per equipped item, power levels included
+                                     //   → refund = floor(paid × SELL_BACK_RATE)
+  cosmeticsOwned: string[];
+  campaign: Progress;
+  supernova: Progress & { unlocked: boolean; farRiftUnlocked: boolean; trueEnding: boolean };
+  campaignBeaten: boolean;
+  tutorialsSeen: string[];           // droid explains each system once
+  stats: { playSecs: number; robotsScrapped: number };
+}
+
+interface Progress {
+  levelsDone: string[];
+  levelsOpen: string[];              // includes "???" secret nodes once found
+  secretsFound: string[];
+  memoryChips: string[];
+  checkpoint?: { level: string; time: number; armor: number };
+}
+
+interface SaveFile {
+  version: number;                   // bump + add a migration whenever the shape changes
+  profiles: [Profile | null, Profile | null];
+  settings: { music: number; sfx: number };
+}
+```
+
+Refunds are based on what you *actually paid*. So a Cadet who bought at Cadet prices gets 75% of Cadet prices back, and nobody can buy cheap and sell dear.
+
+### 3.4 Economy and energy rules (the tested core)
+
+**Energy, every frame**
+1. `pool += powerCore.outputPerSec × dt`, capped at `capacity`.
+2. Nose Cannon fires if its cooldown is ready **and** `pool ≥ energyPerShot`. Otherwise it waits, so a weak core slows the guns down.
+3. Tail Gun, the same way.
+4. Shield recharges with whatever energy is left.
+
+**Hangar meter**
+- `load = (nose drain + tail drain + shield drain) ÷ core output`, where a gun's drain is fire rate × energy per shot.
+- Green under 80%, yellow from 80 to 100%, red over 100%.
+- When load goes red, the droid says "That cannon needs a bigger Power Core!"
+
+**Prices**
+- `price = item.price × difficulty.priceMult`
+- `powerLevelCost(n) = item.price × POWER_CURVE[n] × priceMult`. The curve lives in `tuning.ts` and rises steeply near level 11.
+
+**Selling**
+- `refund = floor(paid × SELL_BACK_RATE)`, starting at 0.75.
+- Buying into an occupied slot auto-sells the old item: Tyrian-style trade-in, shown on the card as "Trade-in +120". See decision D5.
+
+**Scrap earned**
+- Robots: `enemy.scrap × scrapMult`. Bigger robots drop more.
+- Level-complete bonus, no-damage bonus, and hidden caches.
+
+**Failing a level**
+- You keep `scrapEarnedThisRun × keepOnFail`: Cadet 1.0, Ace 0.5.
+- You retry from the last checkpoint. There is no game over.
+
+### 3.5 Difficulty config (one file)
+
+```ts
+const DIFFICULTY = {
+  cadet: { enemyArmor: 0.8, bulletSpeed: 0.7, waveDensity: 0.85, priceMult: 0.75,
+           scrapMult: 1.0, keepOnFail: 1.0, magnet: true,
+           startPowerCore: 'power.dynamo', bonusShield: 1.5 },   // Ace has to buy the Dynamo
+  ace:   { enemyArmor: 1.0, bulletSpeed: 1.0, waveDensity: 1.0, priceMult: 1.0,
+           scrapMult: 1.0, keepOnFail: 0.5, magnet: false },
+};
+// Supernova stacks ON TOP of Cadet/Ace, so the 8-year-old can play Supernova too.
+const SUPERNOVA = { enemyArmor: 1.6, bulletSpeed: 1.25, waveDensity: 1.4,
+                    scrapMult: 2.5, extraWaves: true, eliteVariants: true };
+const SUPERNOVA_CARRY_OVER = true;   // keep gear + scrap (decision D4)
+```
+
+### 3.6 Levels, enemies, secrets
+
+```ts
+interface Level {
+  id: string;  world: WorldId;  name: string;
+  background: { far: string; mid: string; scroll: number; reverse?: boolean };
+  music: string;
+  lengthSecs: number;                       // 180–300
+  checkpoints: number[];                    // timeline seconds
+  waves: Wave[];                            // the timeline
+  triggers: SecretTrigger[];
+  boss?: string;
+  rules?: { scrapRush?: boolean; timeLimit?: number };  // secret levels break the rules
+}
+
+interface Wave {
+  at: number;                    // seconds into the level
+  enemy: string;  count: number;
+  formation: 'line' | 'v' | 'column' | 'circle' | 'random';
+  path: string;                  // a named movement path in game/patterns.ts
+  x: number;  spacing?: number;
+  supernovaOnly?: boolean;       // extra waves
+  tag?: string;                  // e.g. 'odd-robot' for secret triggers
+}
+
+interface SecretTrigger {
+  id: string;
+  kind: 'destroyTagged' | 'flyThrough' | 'sparkKeys' | 'bossTimer' | 'fork';
+  params: Record<string, number | string>;  // area box, tag, key positions, seconds...
+  destination: string;           // secret level id (it becomes a "???" node)
+  hint: { cadet: string; ace: string };     // clear hint vs. riddle
+}
+
+interface Enemy {
+  id: string;  name: string;  sprite: string;
+  armor: number;  scrap: number;  speed: number;  hitRadius: number;
+  attack: AttackPattern;          // aimed, spread, ring, laser, none...
+  drops?: { kind: PickupKind; chance: number }[];
+  elite?: { sprite: string; armor: number; attack: AttackPattern };  // Supernova variant
+}
+
+interface Boss {
+  id: string;  name: string;  sprite: string;
+  phases: BossPhase[];            // each: armor, attacks, movement, a droid line
+  supernovaPhase: BossPhase;      // the extra phase in Supernova
+  needsSparkBurst?: boolean;      // Static Prime's final shield
+}
+```
+
+### 3.7 Asset manifest (the bridge to the designer)
+
+```ts
+interface AssetEntry {
+  key: string;                    // 'hull.scrapper'
+  file: string;                   // 'assets/ships/hull-scrapper.png'
+  size: [number, number];         // pixels the designer delivers, e.g. [512, 512]
+  display: [number, number];      // size on screen in game units, e.g. [96, 96]
+  view: 'top-down' | 'three-quarter' | 'flat-ui' | 'background';
+  transparent: boolean;
+  desc: string;                   // one line for ASSETS.md
+  placeholder: { shape: 'ship' | 'robot' | 'circle' | 'rect' | 'diamond'; color: number };
+}
+```
+
+**Changed in Design Review 01:** backgrounds are now a 1024×1536 far layer that tiles vertically, plus transparent edge **props** (512×512) that the game scatters along the edges. This replaces the two 1024×2048 layers. Explosions are now debris pieces animated by code, instead of animation frames.
+
+At load time, any file that's missing is drawn as its placeholder shape under the same key. Art can arrive one file at a time, and every new PNG shows up on the next reload with no code change. A build step lists which files actually exist, so missing ones don't cause 404s. `npm run assets` regenerates ASSETS.md from this manifest.
+
+---
+
+## 4. Milestones (with suggested changes)
+
+| # | Contents | Changes from the bible |
+|---|---|---|
+| **M0 ✅** | Approve this plan → write **ASSETS.md v1** right away (priority set: starter hull, Wingbot, 5 Rustfall robots, Scrapjaw, Rustfall backgrounds, bullets, pickups, HUD, title/buttons, droid portrait) | **New.** You're running the designer in parallel, so they get a real file list before any code exists. |
+| **M1 🔧** *(built Dec 2; waiting for the iPad test + Pages setup)* | Scaffold, PWA, touch movement (relative drag), auto-fire, 1 enemy type, placeholder art, pause on background, tap-to-unlock audio with synth bleeps, **deployed to GitHub Pages** | **Deploy moved up from "later".** iPad Safari won't register a service worker over plain `http://` LAN, so install/offline can only be tested on HTTPS. LAN (`vite --host`) is still used for quick tests. |
+| **M2** | Level timeline, 5 enemy types, pickups, scrap drops, HUD (armor/shield/energy/scrap), results screen, **checkpoints + retry**, **save manager v1 + tests** | Saving and checkpoints moved earlier, so scrap from the results screen actually persists. |
+| **M3** | Hangar with all 7 slots + preview, Power Core energy system, power levels, buy/sell, 2 profiles (name + avatar), Cadet/Ace, **droid first-time tutorials**, **Parent area (3-second press)**, **save-code export/import**, energy + economy tests | Parent area, tutorials and save export weren't in any milestone; they land here, where progress first becomes worth protecting. |
+| **M4** | Rustfall complete (3–4 levels + Scrapjaw), balanced starter shop, first secret level + data-driven trigger system, **Spark meter + Spark Burst**, unlock tests | **Spark Burst moved up from M5.** It's the younger player's safety valve, and the first boss is where they'll need it. |
+| **M5** | Galaxy map (with "???" nodes and secrets-left counts), story cutscenes (portrait + ≤ 12-word lines), cosmetics (paint + decals), Settings | — |
+| **M6a** | Frostline + Verdance, their shops and secrets, real audio pipeline | **M6 split in three.** It's 5 worlds plus systems, too big to test as one drop. |
+| **M6b** | Coral Deep + Neon Bazaar, their shops and secrets | |
+| **M6c** | Null Citadel + multiphase Emperor Null, reboot ending, Junk Dimension, all Memory Chips, polish pass | |
+| **M7a** | Supernova unlock cutscene, star-gold theme, multipliers, elite enemies, extra boss phases, Supernova Hangar tier | **M7 split in two**, same reason. |
+| **M7b** | The Far Rift (4 levels), Static Prime (Spark Burst final phase), true ending, legendary hull + gold paint | |
+| *(opt.)* | Two-player co-op on one iPad | Only if you choose it (D2). The architecture is ready for it from M1. |
+
+**After every milestone I'll give you:**
+- The exact iPad test steps: LAN URL + QR code, and the Pages URL.
+- What changed, and what's next.
+- An updated README and ASSETS.md.
+
+**Unit tests** (bible item 5) cover:
+- Save: round-trip, version migration, corrupt-data recovery, export/import code.
+- Energy: supply vs. demand, throttling, the meter thresholds.
+- Economy: prices × difficulty, power-level costs, refunds of what was paid, trade-in, scrap rewards, keep-on-fail.
+- Unlocks: secret levels → "???" nodes, the Junk Dimension threshold, Supernova after Null, World 7 after Supernova Null, carry-over switch.
+
+**Code style for a young reader**
+- Short files.
+- A plain-English comment at the top of every file ("This file decides how much a cannon costs").
+- No clever one-liners.
+- Data files commented so the kids can invent their own weapons.
+
+**Git**
+- I'll `git init` at the start of M1 and commit at the end of each milestone, once you've played it. Pages deploys from GitHub, so this is required for D1.
+
+---
+
+## 5. Decisions for you (my recommendation first)
+
+- **D1 — Hosting:** **GitHub Pages** (deploys automatically from the repo on every push). Netlify works too. Either way it's needed at the end of M1. For Pages, run `gh auth login` again; the current login has expired.
+- **D2 — Co-op:** **Make it co-op-*ready* from the start, build it after M6.** Input, player, HUD and Wingbot code take a player index, so adding Player 2 later is a feature, not a rewrite. It costs almost nothing now.
+- **D3 — Droid and mentor names:** These are placeholders in `data/names.ts`, so the kids can decide any time.
+  - Droid ideas to vote on: *Sprocket, Fizzle, Widget, Nibs.*
+  - Mentor ideas: keep *Old Kestrel*, or *Granny Rivet, Captain Mags.*
+- **D4 — Supernova carry-over:** **Keep gear + scrap**, as the bible says. It's one switch, so you can flip it after playtesting.
+- **D5 — Shop model:** **Tyrian-style:** one item per slot, and buying a replacement trades in the old one at 75%. The alternative is a "garage" that keeps everything you've bought, so you can swap freely. That's friendlier for experimenting, but it weakens the scrap economy.

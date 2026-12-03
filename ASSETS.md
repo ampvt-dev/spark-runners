@@ -1,0 +1,418 @@
+# Spark Runners: Asset List
+
+> **Generated file.** Don't edit by hand. It is made from `src/data/assets.ts` by `npm run assets`.
+> ✅ means the file is already in `public/assets/`.
+
+This is the handoff between the programmer (Claude Code) and the designer (ChatGPT).
+Every picture the game needs is listed here with its exact filename and size.
+
+## Progress
+
+| Priority | Designer files | Delivered |
+|---|---|---|
+| 1 | 40 | 40 |
+| 2 | 49 | 0 |
+| 3 | 29 | 0 |
+| 4–5 | planned (see the end) | — |
+
+## Rules for every picture
+
+**Style.** "Junkyard Comic", as approved in Design Review 01. Read `design/feedback-01.md` for the changes.
+
+**Format.**
+- PNG, sRGB.
+- Real transparency wherever the Alpha column says yes: no checkerboard drawn in, no white fringe, no background.
+
+**Canvas.**
+- Sprites sit on a square canvas, centered, with about 10% empty padding on every side.
+- The object should reach the padding on its longest side.
+- For the hero ship, the **pod** is at the exact center, because that is where the hitbox goes.
+
+**Size.**
+- Deliver the size listed.
+- Close is OK, and so is 1024×1024 for anything square. A prep script trims, pads and resizes.
+- Draw details to suit the **On screen** size: a 64-unit robot is tiny, so a bold silhouette matters more than rivets.
+
+**Facing.**
+- The player ship and Wingbots face **up** the screen.
+- Null's robots and bosses face **down**, toward the player.
+- "Any angle" means the code spins it, so make it round and evenly lit.
+- The code never flips or rotates the other sprites.
+
+**Light and shadow.**
+- Light always comes from the **top-left**.
+- No cast shadows on sprites (the code adds drop shadows).
+- Keep glows tight.
+
+**Ink.**
+- The outline is 2 px *on screen*, or 3 px for bosses and mini-bosses.
+- The **Ink** column gives that width in pixels on the delivered picture.
+- If you work at 1024 px instead, multiply by 1024 ÷ the delivered width.
+
+**Sets that must line up.** These must share the same canvas, center and footprint:
+- Hull stages 1–3.
+- Boss poses (base / attack / damaged).
+
+Make the later images as edits of the first one.
+
+**Hull paint.**
+- Main panels use enamel #F6A436 plus one flat shadow tone only.
+- The code recolors that hue for paint jobs.
+- Patches use other colors.
+
+**Robots.**
+- Gunmetal #66557F with a light top plane #B3A3D3 on the upper-left faces, so they show up on dark lanes.
+- One ring eye, #C59BF0.
+
+**Shots.**
+- Player shots: white core, cyan #43EDFF.
+- Enemy shots: white-hot center, pink #FF9FBD fill, #FF428D rim.
+- Both get a thin dark #211A2B outer ring.
+
+**Backgrounds.**
+- The far layer is 1024×1536 and **must tile top-to-bottom**.
+- Keep the center lane dark and low-detail; bright color only near the edges.
+- The mid layer is separate transparent **props** that the game scatters along the edges.
+
+**Animation.** None needed. The code does bobbing, tilting, flashing, flame flicker and explosions (from the debris pieces).
+
+**Filenames.** Use them exactly as listed, all lowercase. Paths below are inside `public/assets/` (the app icon goes in `public/pwa/`).
+
+**Palette.**
+
+| Name | Hex |
+|---|---|
+| outline | #211A2B |
+| heroEnamel | #F6A436 |
+| heroPatch | #E46A53 |
+| canopy | #2C8C89 |
+| nullGunmetal | #66557F |
+| nullGunmetalLight | #B3A3D3 |
+| nullRingEye | #C59BF0 |
+| playerShot | #43EDFF |
+| enemyShotFill | #FF9FBD |
+| enemyShotRim | #FF428D |
+| rustfallLane | #794638 |
+| supernovaGold | #FFD277 |
+| accent: rustfall | #C78458 |
+| accent: frostline | #A1C7EF |
+| accent: verdance | #85BE6A |
+| accent: coral-deep | #49B4A7 |
+| accent: neon-bazaar | #EAB368 |
+| accent: null-citadel | #AF92EC |
+| accent: junk-dimension | #B1A565 |
+| accent: far-rift | #8897FF |
+
+## Priority 1: first playable (M1–M2). Make these first, top to bottom.
+
+### Player ship
+
+| Done | File | Size | On screen | Ink | View | Alpha | Description |
+|---|---|---|---|---|---|---|---|
+| ✅ | `ships/hull-scrapper-1.png` | 512×512 | 96×96 | 11 px | top-down, faces UP | yes | Starter hull, stage 1. Rounded amber pod of mismatched scrap, teal canopy, short tapered nose at top center, off-center salvage claw, one stubby thruster nozzle (no flame). |
+| ✅ | `fx/fx-thruster.png` | 256×256 | 40×40 | 13 px | top-down, faces UP | yes | Thruster flame pointing DOWN: white-cyan core, amber edge. The game flickers and stretches it behind every ship. |
+
+### Rustfall robots
+
+| Done | File | Size | On screen | Ink | View | Alpha | Description |
+|---|---|---|---|---|---|---|---|
+| ✅ | `enemies/enemy-rustfall-drone.png` | 256×256 | 64×64 | 8 px | top-down, faces DOWN | yes | Null Drone (from your concept). The basic robot: flies down, fires single pink discs. Symmetric, angular, one ring eye. |
+| ✅ | `enemies/enemy-rustfall-swooper.png` | 256×256 | 64×64 | 8 px | top-down, faces DOWN | yes | Swooper. Flies in V formations and swoops in curves. Arrowhead body, point facing down. |
+| ✅ | `enemies/enemy-rustfall-crawler.png` | 512×512 | 96×96 | 11 px | top-down, faces DOWN | yes | Crawler. Tank-tread ground robot riding the dunes. Body only: its gun is the separate turret below. |
+| ✅ | `enemies/enemy-rustfall-crawler-turret.png` | 256×256 | 64×64 | 8 px | top-down, any angle | yes | Crawler turret: round dome with one short barrel pointing DOWN. The game rotates it to aim at the player. |
+| ✅ | `enemies/enemy-rustfall-sawbot.png` | 512×512 | 96×96 | 11 px | top-down, any angle | yes | Sawbot. Spinning buzz-saw robot that zig-zags and fires rings of discs. Must look right at any angle. |
+| ✅ | `enemies/enemy-rustfall-hauler.png` | 512×512 | 128×128 | 8 px | top-down, faces DOWN | yes | Hauler. Big, slow, armored cargo robot. Fires 3-shot spreads and drops lots of scrap. |
+
+### Rustfall background
+
+| Done | File | Size | On screen | Ink | View | Alpha | Description |
+|---|---|---|---|---|---|---|---|
+| ✅ | `backgrounds/bg-rustfall-far.png` | 1024×1536 | 768×1152 | — | top-down | **solid** | Rustfall ground (far layer). Dark clay #794638 center lane with low detail; lighter dunes #C78458 toward the edges. Must tile top-to-bottom. |
+| ✅ | `props/prop-rustfall-tires.png` | 512×512 | 192×192 | 5 px | top-down | yes | Stack of 3–4 old tires. |
+| ✅ | `props/prop-rustfall-gear.png` | 512×512 | 192×192 | 5 px | top-down | yes | Giant gear half-buried in sand. |
+| ✅ | `props/prop-rustfall-wreck.png` | 512×512 | 192×192 | 5 px | top-down | yes | Wrecked hover-truck seen from above. |
+| ✅ | `props/prop-rustfall-tower.png` | 512×512 | 192×192 | 5 px | top-down | yes | Scrap tower: piled panels and pipes. |
+| ✅ | `props/prop-rustfall-pipes.png` | 512×512 | 192×192 | 5 px | top-down | yes | Tangle of rusty pipes. |
+| ✅ | `props/prop-rustfall-rock.png` | 512×512 | 192×192 | 5 px | top-down | yes | Sandstone rock with rust streaks. |
+
+### Pickups
+
+| Done | File | Size | On screen | Ink | View | Alpha | Description |
+|---|---|---|---|---|---|---|---|
+| ✅ | `pickups/pickup-scrap.png` | 128×128 | 36×36 | 7 px | top-down | yes | Scrap: a bolt and a nut. The most common drop. |
+| ✅ | `pickups/pickup-scrap-big.png` | 128×128 | 52×52 | 5 px | top-down | yes | Big scrap cache: a little crate bursting with parts. |
+| ✅ | `pickups/pickup-power.png` | 128×128 | 44×44 | 6 px | top-down | yes | Weapon power-up: a glowing cyan chip with an up arrow. |
+| ✅ | `pickups/pickup-shield.png` | 128×128 | 44×44 | 6 px | top-down | yes | Shield refill: a small blue dome. |
+| ✅ | `pickups/pickup-repair.png` | 128×128 | 44×44 | 6 px | top-down | yes | Armor repair: a wrench crossed over a patch plate. |
+| ✅ | `pickups/pickup-spark-shard.png` | 128×128 | 44×44 | 6 px | top-down | yes | Spark shard: warm gold-white crystal with a soft glow. Fills the Spark meter. |
+
+### Effects
+
+| Done | File | Size | On screen | Ink | View | Alpha | Description |
+|---|---|---|---|---|---|---|---|
+| ✅ | `fx/fx-debris-bolt.png` | 128×128 | 24×24 | 11 px | top-down, any angle | yes | Debris: a bolt. Robots burst into these. |
+| ✅ | `fx/fx-debris-nut.png` | 128×128 | 24×24 | 11 px | top-down, any angle | yes | Debris: a hex nut. Robots burst into these. |
+| ✅ | `fx/fx-debris-gear.png` | 128×128 | 24×24 | 11 px | top-down, any angle | yes | Debris: a small gear. Robots burst into these. |
+| ✅ | `fx/fx-debris-plate.png` | 128×128 | 24×24 | 11 px | top-down, any angle | yes | Debris: a bent gunmetal plate. Robots burst into these. |
+| ✅ | `fx/fx-debris-spring.png` | 128×128 | 24×24 | 11 px | top-down, any angle | yes | Debris: a coiled spring. Robots burst into these. |
+| ✅ | `fx/fx-pop.png` | 256×256 | 96×96 | 5 px | top-down | yes | Explosion pop: chunky comic star-burst flash with a white-yellow center. No fire or smoke. |
+| ✅ | `fx/fx-spark.png` | 128×128 | 16×16 | 16 px | top-down | yes | Tiny bright spark glint, used for hits and sparks. |
+
+### HUD icons
+
+| Done | File | Size | On screen | Ink | View | Alpha | Description |
+|---|---|---|---|---|---|---|---|
+| ✅ | `ui/hud-armor.png` | 128×128 | 36×36 | 7 px | flat | yes | Armor: a riveted hull plate. |
+| ✅ | `ui/hud-shield.png` | 128×128 | 36×36 | 7 px | flat | yes | Shield: a blue dome. |
+| ✅ | `ui/hud-energy.png` | 128×128 | 36×36 | 7 px | flat | yes | Energy: a lightning bolt. |
+| ✅ | `ui/hud-scrap.png` | 128×128 | 36×36 | 7 px | flat | yes | Scrap: a bolt and a nut. |
+| ✅ | `ui/hud-spark.png` | 128×128 | 36×36 | 7 px | flat | yes | Spark meter: a gold spark. |
+
+### Touch buttons
+
+| Done | File | Size | On screen | Ink | View | Alpha | Description |
+|---|---|---|---|---|---|---|---|
+| ✅ | `ui/ui-round-button.png` | 256×256 | 96×96 | 5 px | flat | yes | Round touch button base with a chunky rim. Symbols sit on top. |
+| ✅ | `ui/ui-round-button-pressed.png` | 256×256 | 96×96 | 5 px | flat | yes | The same button, pressed in (darker, rim lower). |
+| ✅ | `ui/icon-btn-pause.png` | 128×128 | 48×48 | 5 px | flat | yes | Pause symbol. White symbol with a dark outline; sits on a round button. |
+| ✅ | `ui/icon-btn-spark.png` | 128×128 | 48×48 | 5 px | flat | yes | Spark Burst symbol: a big spark. White symbol with a dark outline; sits on a round button. |
+| ✅ | `ui/icon-tailmode-back.png` | 128×128 | 48×48 | 5 px | flat | yes | Tail Gun "shoot back" mode: an arrow pointing down. White symbol with a dark outline; sits on a round button. |
+| ✅ | `ui/icon-tailmode-sides.png` | 128×128 | 48×48 | 5 px | flat | yes | Tail Gun "shoot sides" mode: arrows pointing left and right. White symbol with a dark outline; sits on a round button. |
+
+### Shots (code draws these; art optional)
+
+| Done | File | Size | On screen | Ink | View | Alpha | Description |
+|---|---|---|---|---|---|---|---|
+| ⬜ | `bullets/shot-player-dash.png` | 128×128 | 8×28 | — | top-down, any angle | yes | *Code draws it; art optional:* Player shot: white core, cyan #43EDFF dash, thin dark edge. |
+| ⬜ | `bullets/shot-enemy-disc.png` | 128×128 | 18×18 | — | top-down, any angle | yes | *Code draws it; art optional:* Enemy shot: white-hot center, pink #FF9FBD disc, hot-pink #FF428D rim, thin dark outer ring. |
+
+### App icon
+
+| Done | File | Size | On screen | Ink | View | Alpha | Description |
+|---|---|---|---|---|---|---|---|
+| ✅ | `pwa/pwa-icon.png` | 1024×1024 | full screen | — | flat | **solid** | Home-screen app icon: the hero ship on Rustfall clay. NOT transparent: iOS needs a solid square. Keep it simple and bold. |
+
+## Priority 2: Hangar + Rustfall complete (M3–M4)
+
+### Player hulls
+
+| Done | File | Size | On screen | Ink | View | Alpha | Description |
+|---|---|---|---|---|---|---|---|
+| ⬜ | `ships/hull-scrapper-2.png` | 512×512 | 96×96 | 11 px | top-down, faces UP | yes | Starter hull, stage 2 (Nose Cannon power 5+): extra armor plates, a second small nozzle. Same canvas and center as stage 1. |
+| ⬜ | `ships/hull-scrapper-3.png` | 512×512 | 96×96 | 11 px | top-down, faces UP | yes | Starter hull, stage 3 (power 9+): fully kitted, fins and bolted-on extras. Same canvas and center. |
+| ⬜ | `ships/hull-dune-hopper-1.png` | 512×512 | 96×96 | 11 px | top-down, faces UP | yes | Dune Hopper (Rustfall shop): light and fast, thin armor. Slim sand-skimmer with stubby fins. |
+| ⬜ | `ships/hull-dune-hopper-2.png` | 512×512 | 96×96 | 11 px | top-down, faces UP | yes | Dune Hopper, stage 2. Same canvas and center as stage 1. |
+| ⬜ | `ships/hull-dune-hopper-3.png` | 512×512 | 96×96 | 11 px | top-down, faces UP | yes | Dune Hopper, stage 3. Same canvas and center as stage 1. |
+
+### Wingbots
+
+| Done | File | Size | On screen | Ink | View | Alpha | Description |
+|---|---|---|---|---|---|---|---|
+| ⬜ | `ships/wing-buzz-drone.png` | 256×256 | 48×48 | 11 px | top-down, faces UP | yes | Buzz Drone: little round helper bot that always fires. Fits either side. |
+| ⬜ | `ships/wing-rocket-pod.png` | 256×256 | 48×48 | 11 px | top-down, faces UP | yes | Rocket Pod: stubby launcher holding 6 rockets per level. Fits either side. |
+| ⬜ | `bullets/shot-rocket.png` | 128×128 | 14×32 | 18 px | top-down, faces UP | yes | Rocket from the Rocket Pod, nose up (the game rotates it as it homes). |
+
+### Shop icons: Rustfall items
+
+| Done | File | Size | On screen | Ink | View | Alpha | Description |
+|---|---|---|---|---|---|---|---|
+| ⬜ | `icons/icon-nose-rivet-blaster.png` | 256×256 | 96×96 | 5 px | 3/4 view | yes | Nose Cannon "Rivet Blaster": starter cannon that fires straight rivets. |
+| ⬜ | `icons/icon-nose-scatter-pipe.png` | 256×256 | 96×96 | 5 px | 3/4 view | yes | Nose Cannon "Scatter Pipe": fans shots out in a spread. |
+| ⬜ | `icons/icon-tail-back-blaster.png` | 256×256 | 96×96 | 5 px | 3/4 view | yes | Tail Gun "Back Blaster": shoots behind you, or out to the sides. |
+| ⬜ | `icons/icon-shield-tin-dome.png` | 256×256 | 96×96 | 5 px | 3/4 view | yes | Shield Core "Tin Dome": starter shield, small and slow to recharge. |
+| ⬜ | `icons/icon-shield-hubcap.png` | 256×256 | 96×96 | 5 px | 3/4 view | yes | Shield Core "Hubcap": holds more and recharges faster. |
+| ⬜ | `icons/icon-power-battery-can.png` | 256×256 | 96×96 | 5 px | 3/4 view | yes | Power Core "Battery Can": starter core, barely enough energy. |
+| ⬜ | `icons/icon-power-dynamo.png` | 256×256 | 96×96 | 5 px | 3/4 view | yes | Power Core "Dynamo": more energy for bigger guns. Cadet pilots start with it. |
+| ⬜ | `icons/icon-hull-scrapper.png` | 256×256 | 96×96 | — | 3/4 view | yes | *Auto, skip:* Made from the hull sprite automatically. |
+| ⬜ | `icons/icon-hull-dune-hopper.png` | 256×256 | 96×96 | — | 3/4 view | yes | *Auto, skip:* Made from the hull sprite automatically. |
+| ⬜ | `icons/icon-wing-buzz-drone.png` | 256×256 | 96×96 | — | 3/4 view | yes | *Auto, skip:* Made from the Wingbot sprite automatically. |
+| ⬜ | `icons/icon-wing-rocket-pod.png` | 256×256 | 96×96 | — | 3/4 view | yes | *Auto, skip:* Made from the Wingbot sprite automatically. |
+
+### Hangar slot icons (each sets the shape family for its category)
+
+| Done | File | Size | On screen | Ink | View | Alpha | Description |
+|---|---|---|---|---|---|---|---|
+| ⬜ | `ui/slot-hull.png` | 256×256 | 72×72 | 7 px | 3/4 view | yes | Hull slot: a simple ship silhouette. |
+| ⬜ | `ui/slot-nose.png` | 256×256 | 72×72 | 7 px | 3/4 view | yes | Nose Cannon slot: a stubby cannon barrel pointing up. |
+| ⬜ | `ui/slot-tail.png` | 256×256 | 72×72 | 7 px | 3/4 view | yes | Tail Gun slot: a small turret with a backward arrow. |
+| ⬜ | `ui/slot-shield.png` | 256×256 | 72×72 | 7 px | 3/4 view | yes | Shield Core slot: a domed emitter. |
+| ⬜ | `ui/slot-power.png` | 256×256 | 72×72 | 7 px | 3/4 view | yes | Power Core slot: a glowing reactor cylinder. |
+| ⬜ | `ui/slot-wing-left.png` | 256×256 | 72×72 | 7 px | 3/4 view | yes | Left Wingbot slot: a little drone with a left arrow. |
+| ⬜ | `ui/slot-wing-right.png` | 256×256 | 72×72 | 7 px | 3/4 view | yes | Right Wingbot slot: a little drone with a right arrow. |
+
+### Screens and UI
+
+| Done | File | Size | On screen | Ink | View | Alpha | Description |
+|---|---|---|---|---|---|---|---|
+| ⬜ | `backgrounds/bg-hangar.png` | 1024×1536 | full screen | — | illustration | **solid** | The Hangar: a cozy junkyard workbench full of parts (borrowing Tin Toy Turbo's idea). Keep the middle calm; UI sits on top. |
+| ⬜ | `backgrounds/bg-title.png` | 1024×1536 | full screen | — | illustration | **solid** | Title screen: the scrap ship launching from the Rustfall junkyard at dusk, Null drones on the horizon. Leave the top third clear for the logo. |
+| ⬜ | `ui/ui-logo.png` | 1024×512 | 560×280 | 4 px | flat | yes | SPARK RUNNERS title logo. Chunky, scrappy, junkyard-comic lettering with a spark. |
+| ⬜ | `ui/ui-panel.png` | 256×256 | stretches (keep 48 px border) | — | flat | yes | Stretchable panel (9-slice) for windows and the results screen. Plain middle. |
+| ⬜ | `ui/ui-card.png` | 256×256 | stretches (keep 40 px border) | — | flat | yes | Stretchable shop item card (9-slice). Plain middle. |
+| ⬜ | `ui/ui-button.png` | 256×128 | stretches (keep 40 px border) | — | flat | yes | Stretchable text button (9-slice). |
+| ⬜ | `ui/ui-button-pressed.png` | 256×128 | stretches (keep 40 px border) | — | flat | yes | The same text button, pressed in. |
+
+### Rustfall bosses
+
+| Done | File | Size | On screen | Ink | View | Alpha | Description |
+|---|---|---|---|---|---|---|---|
+| ⬜ | `bosses/miniboss-rustfall-magnet-crane.png` | 512×512 | 224×224 | 7 px | top-down, faces DOWN | yes | Magnet Crane mini-boss: robot crane with a big electromagnet that pulls scrap (and you) toward it. |
+| ⬜ | `bosses/boss-rustfall-scrapjaw.png` | 1024×1024 | 448×448 | 7 px | top-down, faces DOWN | yes | Scrapjaw: giant salvage crawler with huge scoop jaws. Base pose, jaws closed. |
+| ⬜ | `bosses/boss-rustfall-scrapjaw-attack.png` | 1024×1024 | 448×448 | 7 px | top-down, faces DOWN | yes | Scrapjaw, jaws wide open. Make it as an edit of the base pose so it lines up exactly. |
+| ⬜ | `bosses/boss-rustfall-scrapjaw-damaged.png` | 1024×1024 | 448×448 | 7 px | top-down, faces DOWN | yes | Scrapjaw, battered: dents, loose panels, sparks. Same pose and canvas as the base. |
+
+### Rustfall secrets (clues should be noticeable, not obvious)
+
+| Done | File | Size | On screen | Ink | View | Alpha | Description |
+|---|---|---|---|---|---|---|---|
+| ⬜ | `enemies/enemy-rustfall-drone-odd.png` | 256×256 | 64×64 | 8 px | top-down, faces DOWN | yes | Odd Drone: the normal drone in unusual teal and gold. Shoot it before it escapes to open a warp. |
+| ⬜ | `props/prop-rustfall-cracked-wall.png` | 512×512 | 192×192 | 5 px | top-down | yes | Cracked scrap wall with a dark gap you could just fly through. |
+| ⬜ | `fx/fx-spark-glow.png` | 256×256 | 96×96 | 5 px | top-down | yes | Faint Spark glow hinting at a secret: a very soft gold shimmer. |
+| ⬜ | `pickups/pickup-spark-key.png` | 128×128 | 44×44 | 6 px | top-down | yes | Spark Key: one of 3 hidden keys. A gold key with a spark in its handle. |
+| ⬜ | `enemies/enemy-secret-vacuum.png` | 256×256 | 64×64 | 8 px | top-down, any angle | yes | Robo-Vac: a round robot vacuum cleaner. They come in a silly swarm in a secret level. |
+| ⬜ | `backgrounds/bg-rustfall-night-far.png` | 1024×1536 | 768×1152 | — | top-down | **solid** | Rustfall at night for the secret level (your Desert Signal look): indigo dunes, dark calm lane. Same tiling rules. |
+
+### Droid sidekick (name to be decided)
+
+| Done | File | Size | On screen | Ink | View | Alpha | Description |
+|---|---|---|---|---|---|---|---|
+| ⬜ | `portraits/portrait-droid-neutral.png` | 1024×1024 | 320×320 | 6 px | 3/4 view | yes | Droid sidekick, neutral. Nervous-but-brave co-pilot. Must not look like any famous movie droid. |
+| ⬜ | `portraits/portrait-droid-happy.png` | 1024×1024 | 320×320 | 6 px | 3/4 view | yes | Droid, happy. |
+| ⬜ | `portraits/portrait-droid-worried.png` | 1024×1024 | 320×320 | 6 px | 3/4 view | yes | Droid, worried. |
+| ⬜ | `portraits/portrait-droid-panic.png` | 1024×1024 | 320×320 | 6 px | 3/4 view | yes | Droid, full panic (for "WARP DETECTED!"). |
+
+### Hero avatars (6 choices; range of skin tones, hair, gender-neutral flight suits)
+
+| Done | File | Size | On screen | Ink | View | Alpha | Description |
+|---|---|---|---|---|---|---|---|
+| ⬜ | `portraits/portrait-hero-1-neutral.png` | 1024×1024 | 320×320 | 6 px | 3/4 view | yes | Hero avatar 1 of 6: junkyard kid in a patched flight suit, neutral face. |
+| ⬜ | `portraits/portrait-hero-2-neutral.png` | 1024×1024 | 320×320 | 6 px | 3/4 view | yes | Hero avatar 2 of 6: junkyard kid in a patched flight suit, neutral face. |
+| ⬜ | `portraits/portrait-hero-3-neutral.png` | 1024×1024 | 320×320 | 6 px | 3/4 view | yes | Hero avatar 3 of 6: junkyard kid in a patched flight suit, neutral face. |
+| ⬜ | `portraits/portrait-hero-4-neutral.png` | 1024×1024 | 320×320 | 6 px | 3/4 view | yes | Hero avatar 4 of 6: junkyard kid in a patched flight suit, neutral face. |
+| ⬜ | `portraits/portrait-hero-5-neutral.png` | 1024×1024 | 320×320 | 6 px | 3/4 view | yes | Hero avatar 5 of 6: junkyard kid in a patched flight suit, neutral face. |
+| ⬜ | `portraits/portrait-hero-6-neutral.png` | 1024×1024 | 320×320 | 6 px | 3/4 view | yes | Hero avatar 6 of 6: junkyard kid in a patched flight suit, neutral face. |
+
+## Priority 3: story + galaxy map (M5)
+
+### Characters
+
+| Done | File | Size | On screen | Ink | View | Alpha | Description |
+|---|---|---|---|---|---|---|---|
+| ⬜ | `portraits/portrait-kestrel-neutral.png` | 1024×1024 | 320×320 | 6 px | 3/4 view | yes | Old Kestrel (name may change): gruff junkyard owner and retired rebel ace. |
+| ⬜ | `portraits/portrait-kestrel-happy.png` | 1024×1024 | 320×320 | 6 px | 3/4 view | yes | Kestrel, secretly proud. |
+| ⬜ | `portraits/portrait-kestrel-worried.png` | 1024×1024 | 320×320 | 6 px | 3/4 view | yes | Kestrel, worried. |
+| ⬜ | `portraits/portrait-null-neutral.png` | 1024×1024 | 320×320 | 6 px | 3/4 view | yes | Emperor Null, neutral: cold, sleek AI with a huge ring eye. Dramatic, not scary. |
+| ⬜ | `portraits/portrait-null-happy.png` | 1024×1024 | 320×320 | 6 px | 3/4 view | yes | Emperor Null, smug. |
+| ⬜ | `portraits/portrait-null-worried.png` | 1024×1024 | 320×320 | 6 px | 3/4 view | yes | Emperor Null, glitching and annoyed. |
+
+### Galaxy map
+
+| Done | File | Size | On screen | Ink | View | Alpha | Description |
+|---|---|---|---|---|---|---|---|
+| ⬜ | `backgrounds/bg-galaxy-map.png` | 1024×1536 | full screen | — | illustration | **solid** | Galaxy map backdrop: deep space with soft nebulas. The game places planets and routes on top. |
+| ⬜ | `map/planet-rustfall.png` | 512×512 | 140×140 | 7 px | 3/4 view | yes | Rustfall: orange desert planet with scrap-heap rings. |
+| ⬜ | `map/planet-frostline.png` | 512×512 | 140×140 | 7 px | 3/4 view | yes | Frostline: icy blue moon with canyon cracks. |
+| ⬜ | `map/planet-verdance.png` | 512×512 | 140×140 | 7 px | 3/4 view | yes | Verdance: green jungle planet with giant trees. |
+| ⬜ | `map/planet-coral-deep.png` | 512×512 | 140×140 | 7 px | 3/4 view | yes | Coral Deep: ocean planet with coral reef islands. |
+| ⬜ | `map/planet-neon-bazaar.png` | 512×512 | 140×140 | 7 px | 3/4 view | yes | Neon Bazaar: asteroid market city covered in signs. |
+| ⬜ | `map/planet-null-citadel.png` | 512×512 | 140×140 | 7 px | 3/4 view | yes | Null Citadel: Emperor Null's clockwork space station. |
+| ⬜ | `map/planet-junk-dimension.png` | 512×512 | 140×140 | 7 px | 3/4 view | yes | Junk Dimension: a swirling pile of "deleted" things (hidden world). |
+| ⬜ | `map/planet-far-rift.png` | 512×512 | 140×140 | 7 px | 3/4 view | yes | The Far Rift: a crackling tear in space (Supernova only). |
+| ⬜ | `map/map-node-level.png` | 128×128 | 40×40 | 6 px | flat | yes | Level stop on a route. |
+| ⬜ | `map/map-node-secret.png` | 128×128 | 40×40 | 6 px | flat | yes | Secret level stop: shows "???" until found. |
+| ⬜ | `map/map-node-boss.png` | 128×128 | 48×48 | 5 px | flat | yes | Boss stop: a ring-eye badge. |
+
+### Story pictures
+
+| Done | File | Size | On screen | Ink | View | Alpha | Description |
+|---|---|---|---|---|---|---|---|
+| ⬜ | `backgrounds/scene-intro-1.png` | 1024×1536 | full screen | — | illustration | **solid** | Intro 1: Null's drones swoop over the Rustfall junkyard at sunset. |
+| ⬜ | `backgrounds/scene-intro-2.png` | 1024×1536 | full screen | — | illustration | **solid** | Intro 2: the hero and the droid bolt the last panel onto the scrap ship. |
+| ⬜ | `backgrounds/scene-intro-3.png` | 1024×1536 | full screen | — | illustration | **solid** | Intro 3: the scrap ship blasts off through falling junk. |
+
+### Cosmetics (paint colors are made by code, no art needed)
+
+| Done | File | Size | On screen | Ink | View | Alpha | Description |
+|---|---|---|---|---|---|---|---|
+| ⬜ | `decals/decal-star.png` | 128×128 | 24×24 | 11 px | top-down | yes | Decal sticker: a star. Placed on the hull. |
+| ⬜ | `decals/decal-lightning.png` | 128×128 | 24×24 | 11 px | top-down | yes | Decal sticker: a lightning bolt. Placed on the hull. |
+| ⬜ | `decals/decal-flames.png` | 128×128 | 24×24 | 11 px | top-down | yes | Decal sticker: racing flames. Placed on the hull. |
+| ⬜ | `decals/decal-smile.png` | 128×128 | 24×24 | 11 px | top-down | yes | Decal sticker: a smiley face. Placed on the hull. |
+| ⬜ | `decals/decal-checker.png` | 128×128 | 24×24 | 11 px | top-down | yes | Decal sticker: a checkered stripe. Placed on the hull. |
+| ⬜ | `decals/decal-heart.png` | 128×128 | 24×24 | 11 px | top-down | yes | Decal sticker: a heart. Placed on the hull. |
+
+### Memory Chips
+
+| Done | File | Size | On screen | Ink | View | Alpha | Description |
+|---|---|---|---|---|---|---|---|
+| ⬜ | `icons/icon-memory-chip.png` | 256×256 | 96×96 | 5 px | 3/4 view | yes | Memory Chip: a little data chip with a glowing label. Shown in the Secrets log. |
+| ⬜ | `pickups/pickup-memory-chip.png` | 128×128 | 44×44 | 6 px | top-down | yes | Memory Chip pickup, as it floats in a level. |
+
+## Priorities 4–5: planned
+
+Exact filenames get added here when we reach these milestones. The patterns show the naming.
+
+### Priority 4: worlds 2–6 (M6)
+
+| Group | Filename pattern | How many | Size | Notes |
+|---|---|---|---|---|
+| Worlds 2–6: robots | `enemy-{world}-{role}.png` | 5 per world × 5 worlds | 256–512, as Rustfall | You name them and give each a one-line gimmick (your deliverable 4). Cover the same roles as Rustfall: swarmer, swooper, ground turret, spinner, heavy. One new trick per world. |
+| Worlds 2–6: mini-bosses and bosses | `miniboss-{world}-{name}.png, boss-{world}-{name}[-attack|-damaged].png` | 1 mini-boss + 3 boss poses per world | 512 / 1024 | Bosses: Cryo Sentinel (Frostline), Logger Walker (Verdance), Tide Dredger (Coral Deep), Ad-Bot Blimp (Neon Bazaar). Emperor Null gets one sprite per phase instead of poses. |
+| Worlds 2–6: backgrounds and props | `bg-{world}-far.png, prop-{world}-{name}.png, bg-{world}-secret-far.png` | 1 far + 6 props + 1–2 secret backgrounds per world | 1024×1536 / 512 | Dark, calm center lane in every world; bright color at the edges. Include one secret clue prop per world. |
+| Worlds 2–6: hulls and shop icons | `hull-{name}-{1|2|3}.png, icon-{slot}-{name}.png, wing-{name}.png` | 4 hulls × 3 stages, ~15 item icons, ~4 Wingbots | 512 / 256 | One new hull each for Frostline, Verdance, Coral Deep and Neon Bazaar. Names come from your deliverable 8. |
+| Junk Dimension and endings | `bg-junk-dimension-far.png, prop-junk-dimension-{name}.png, enemy-junk-dimension-{role}.png, scene-ending-{1-3}.png` | 1 far + 6 props + 3 robots + 3 story pictures | as above | Where Null dumps "deleted" things. Ending: the hero reboots Null; every robot wakes up free. |
+| Hero avatar expressions | `portrait-hero-{1-6}-{happy|worried}.png` | 12 | 1024 | Nice to have. Edits of each neutral avatar. |
+
+### Priority 5: Supernova Mode (M7)
+
+| Group | Filename pattern | How many | Size | Notes |
+|---|---|---|---|---|
+| Supernova: elite robots | `{enemy key}-elite.png` | one per robot (~35) | same as the original | Same silhouette, star-gold-and-violet scheme, extra armor pieces. |
+| Supernova: gear and UI | `hull-nova-{name}-{1|2|3}.png, icon-{slot}-nova-{name}.png, ui-*-gold.png` | 3 hulls × 3 stages, ~12 icons, gold UI set | 512 / 256 / as UI | Clearly more powerful than normal gear. |
+| World 7: The Far Rift | `bg-far-rift-far.png, prop-far-rift-{name}.png, enemy-far-rift-{role}.png, boss-far-rift-static-prime-{1-4}.png` | 1 far + 6 props + 5 robots + 4 boss phases | as above | Static Prime: the most imposing design in the game, still not scary for a 7-year-old. One form per phase. |
+| True ending | `hull-legend-{1|2|3}.png, scene-true-ending-{1-3}.png` | 3 + 3 | 512 / 1024×1536 | The one-of-a-kind legendary hull (with gold paint) and the true-ending pictures. |
+
+## Sounds (not for the ChatGPT designer)
+
+- Format: MP3, 44.1 kHz.
+- The game makes simple synth placeholders for all of these, so nothing is blocked.
+- Real sounds can come from anywhere later, as long as the filenames match.
+
+### Sounds: first playable
+
+| Done | File | Seconds | Loops | Description |
+|---|---|---|---|---|
+| ⬜ | `audio/sfx-shot.mp3` | 0.1 | no | Player cannon shot (soft, plays very often). |
+| ⬜ | `audio/sfx-hit.mp3` | 0.1 | no | Bullet hits a robot. |
+| ⬜ | `audio/sfx-explode.mp3` | 0.4 | no | Robot bursts into scrap: clanky pop, not scary. |
+| ⬜ | `audio/sfx-pickup-scrap.mp3` | 0.2 | no | Scrap collected: a bright clink. |
+| ⬜ | `audio/sfx-pickup-power.mp3` | 0.4 | no | Power-up collected. |
+| ⬜ | `audio/sfx-shield-hit.mp3` | 0.2 | no | Shield takes a hit. |
+| ⬜ | `audio/sfx-armor-hit.mp3` | 0.3 | no | Armor takes a hit (clunk). |
+| ⬜ | `audio/sfx-ui-tap.mp3` | 0.1 | no | Button tap. |
+
+### Sounds: Hangar + Rustfall
+
+| Done | File | Seconds | Loops | Description |
+|---|---|---|---|---|
+| ⬜ | `audio/sfx-ui-buy.mp3` | 0.4 | no | Bought an item: ka-ching with clanks. |
+| ⬜ | `audio/sfx-ui-sell.mp3` | 0.3 | no | Sold an item. |
+| ⬜ | `audio/sfx-ui-error.mp3` | 0.3 | no | Not enough scrap / can't do that. |
+| ⬜ | `audio/sfx-droid-blip-1.mp3` | 0.3 | no | Droid "voice" blip, used on every dialogue line (variation 1). |
+| ⬜ | `audio/sfx-droid-blip-2.mp3` | 0.3 | no | Droid voice blip (variation 2). |
+| ⬜ | `audio/sfx-droid-blip-3.mp3` | 0.3 | no | Droid voice blip, panicky (variation 3). |
+| ⬜ | `audio/sfx-warp-detected.mp3` | 1.0 | no | WARP DETECTED! alarm, exciting not scary. |
+| ⬜ | `audio/sfx-spark-burst.mp3` | 1.0 | no | Spark Burst whoosh that clears the screen. |
+| ⬜ | `audio/sfx-boss-warning.mp3` | 2.0 | no | Boss incoming siren. |
+| ⬜ | `audio/sfx-level-clear.mp3` | 2.0 | no | Level complete fanfare. |
+| ⬜ | `audio/music-hangar.mp3` | 60–120, loops | yes | Hangar: chill junkyard workshop groove. |
+| ⬜ | `audio/music-rustfall.mp3` | 60–120, loops | yes | Rustfall levels: upbeat desert adventure. |
+| ⬜ | `audio/music-boss.mp3` | 60–120, loops | yes | Boss fight: big and heroic. |
+
+### Sounds: story + map
+
+| Done | File | Seconds | Loops | Description |
+|---|---|---|---|---|
+| ⬜ | `audio/music-title.mp3` | 60–120, loops | yes | Title theme: epic and fun. |
+| ⬜ | `audio/music-map.mp3` | 60–120, loops | yes | Galaxy map: wonder and adventure. |
+| ⬜ | `audio/music-story.mp3` | 60–120, loops | yes | Cutscenes: light, comic. |

@@ -198,6 +198,7 @@ export interface Wave {
   y?: number; // where it starts (default: just above the screen)
   spacing?: number; // gap between robots (default 90)
   mirror?: boolean; // also send a copy flipped left↔right
+  tag?: string; // a name for these robots, so a secret can watch for them (see SecretTrigger)
 }
 
 /** Loose robots that cross the screen on their own between waves. */
@@ -223,6 +224,29 @@ export interface Level {
   clearLine: string; // what the droid says on the results screen (12 words or fewer)
   /** Story scenes (ids from src/data/story.ts), each shown the first time only. */
   story?: { before?: string; after?: string };
+  /** Hidden ways into secret levels. */
+  secrets?: SecretTrigger[];
+  /** Scrap from robots is multiplied by this until the level is cleared once (secret treasure levels). */
+  scrapBonus?: number;
+  /** What the droid says the first time a robot with this tag shows up (Cadet only: Aces get no help). */
+  tagHints?: Record<string, string>;
+}
+
+/**
+ * A SECRET: do something special in a level, and a secret level opens on the map.
+ *
+ *   destroyTagged: scrap every robot carrying one of these tags (from waves with `tag`)
+ *                  during one go at the level. Checkpoint retries keep what you got.
+ *
+ * More kinds can be added later (fly through a spot, beat the boss fast...).
+ */
+export interface SecretTrigger {
+  id: string;
+  kind: 'destroyTagged';
+  tags: string[];
+  destination: string; // the secret level it opens
+  /** Shown on the Missions map: a clear hint for Cadets, a riddle for Aces. */
+  hint: { cadet: string; ace: string };
 }
 
 // --- The story -------------------------------------------------------------------------
@@ -273,4 +297,6 @@ export interface World {
   name: string;
   blurb: string;
   levels: string[];
+  /** Secret levels: not on the trail. They open when you find their secret (see SecretTrigger). */
+  secretLevels?: string[];
 }

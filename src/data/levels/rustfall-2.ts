@@ -1,6 +1,9 @@
 /**
  * RUSTFALL 2: Crawler Canyon. Bunkers dug into the ground, and Zappers
  * that dive in, stop, zap, and dive away.
+ *
+ * SECRET: three shiny Glint Drones zig-zag through (tags glint-1/2/3).
+ * Scrap all three in one go and the Junk Vault opens on the map.
  */
 import type { Level } from '../types';
 import { MID, w } from './helpers';
@@ -16,6 +19,23 @@ export const RUSTFALL_2: Level = {
   intro: 'Crawler Canyon. Watch the ground! And the sky. And everything.',
   clearLine: 'Canyon cleared! My bolts are still rattling.',
   story: { before: 'rustfall-2-before', after: 'rustfall-2-after' },
+  secrets: [
+    {
+      id: 'rustfall-2-glints',
+      kind: 'destroyTagged',
+      tags: ['glint-1', 'glint-2', 'glint-3'],
+      destination: 'rustfall-vault',
+      hint: {
+        cadet: 'Scrap all 3 shiny gold drones in Crawler Canyon.',
+        ace: 'Three glints hide in the canyon. Leave none shining.',
+      },
+    },
+  ],
+  tagHints: {
+    'glint-1': 'Ooh, a shiny gold drone! Scrap it!',
+    'glint-2': "Another gold drone! Don't let it get away!",
+    'glint-3': 'The last gold drone! Get it!',
+  },
   flyers: { enemies: ['rustfall-swooper', 'rustfall-zapper', 'rustfall-drone'], every: [3, 5], quietNear: 2 },
   waves: [
     // --- Into the canyon ---
@@ -25,6 +45,7 @@ export const RUSTFALL_2: Level = {
     w(15, 'zapper', 3, 'line', 'dive', MID, { spacing: 140 }),
     w(20, 'crawler', 2, 'column', 'ground', 120, { mirror: true, spacing: 200 }),
     w(24, 'drone', 6, 'arc', 'sway', MID, { spacing: 85 }),
+    w(27, 'glint', 1, 'single', 'zigzag', 230, { tag: 'glint-1' }),
     w(29, 'zapper', 2, 'line', 'dive', 200, { mirror: true, spacing: 120 }),
     w(33, 'sawbot', 1, 'single', 'zigzag', 230, { mirror: true }),
     w(38, 'bunker', 1, 'single', 'ground', MID),
@@ -41,6 +62,7 @@ export const RUSTFALL_2: Level = {
     w(75, 'zapper', 3, 'line', 'dive', 190, { mirror: true, spacing: 110 }),
     w(80, 'sawbot', 2, 'line', 'zigzag', MID, { spacing: 260 }),
     w(86, 'swooper', 7, 'v', 'swoop', 210, { mirror: true, spacing: 80 }),
+    w(89, 'glint', 1, 'single', 'zigzag', 540, { tag: 'glint-2' }),
     w(92, 'hauler', 1, 'single', 'hover', 220, { mirror: true }),
     w(93, 'zapper', 2, 'line', 'dive', MID, { spacing: 200 }),
     w(100, 'crawler', 2, 'column', 'ground', 115, { mirror: true, spacing: 200 }),
@@ -58,6 +80,7 @@ export const RUSTFALL_2: Level = {
     w(139, 'swooper', 4, 'column', 'swoop', 90, { mirror: true, spacing: 80 }),
     w(146, 'crawler', 3, 'column', 'ground', 115, { mirror: true, spacing: 180 }),
     w(148, 'zapper', 3, 'line', 'dive', 200, { mirror: true, spacing: 110 }),
+    w(151, 'glint', 1, 'single', 'zigzag', MID, { tag: 'glint-3' }),
     w(154, 'sawbot', 1, 'single', 'zigzag', 200, { mirror: true }),
     w(158, 'swooper', 8, 'circle', 'straight', MID, { spacing: 75 }),
     w(163, 'drone', 6, 'pincer', 'sway', MID),

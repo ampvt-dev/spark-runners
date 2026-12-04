@@ -145,4 +145,27 @@ export const STORY: StoryScene[] = [
     ],
     ending: 'End of Chapter 1\nMore planets coming soon!',
   },
+  {
+    id: 'rustfall-vault-before',
+    chapter: CH1,
+    title: 'Secret: The Junk Vault',
+    place: 'rustfall',
+    lines: [
+      { who: 'droid', mood: 'happy', text: 'All three gold drones! A secret door just opened!' },
+      { who: 'mentor', text: 'The Junk Vault. I hid my best scrap in there.' },
+      { who: 'mentor', mood: 'happy', text: 'Grab all you can carry. Then grab some more.' },
+      { who: 'droid', text: "I'll keep it secret. My lips are sealed. I don't have lips." },
+    ],
+  },
+  {
+    id: 'rustfall-vault-after',
+    chapter: CH1,
+    title: 'Treasure!',
+    place: 'hangar',
+    lines: [
+      { who: 'droid', mood: 'happy', text: 'So much scrap! Can I roll around in it?' },
+      { who: 'mentor', text: "Spend it well, {pilot}. Null won't wait forever." },
+      { who: 'pilot', text: 'First stop: the Hangar!' },
+    ],
+  },
 ];

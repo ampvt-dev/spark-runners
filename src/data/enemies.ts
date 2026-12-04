@@ -98,4 +98,18 @@ export const ENEMIES: Enemy[] = [
     ground: true,
     turret: 'enemy-rustfall-crawler-turret', // same gun as the Crawler
   },
+  {
+    // Shiny and shy: it never shoots, it just zig-zags away. Scrap all three
+    // in Crawler Canyon to open a secret level (see secrets in rustfall-2.ts).
+    id: 'rustfall-glint',
+    name: 'Glint Drone',
+    sprite: 'enemy-rustfall-glint',
+    armor: 4,
+    scrap: 30,
+    speed: 220,
+    hitRadius: 28,
+    wobble: 90,
+    attack: { kind: 'none' },
+    drops: [{ kind: 'spark-shard', chance: 1 }],
+  },
 ];

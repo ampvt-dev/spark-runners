@@ -8,5 +8,7 @@ import { RUSTFALL_1 } from './rustfall-1';
 import { RUSTFALL_2 } from './rustfall-2';
 import { RUSTFALL_3 } from './rustfall-3';
 import { RUSTFALL_4 } from './rustfall-4';
+import { RUSTFALL_VAULT } from './rustfall-vault';
 
-export const LEVELS: Level[] = [RUSTFALL_1, RUSTFALL_2, RUSTFALL_3, RUSTFALL_4];
+// Only ever add to the END of this list: save codes number levels by their place in it.
+export const LEVELS: Level[] = [RUSTFALL_1, RUSTFALL_2, RUSTFALL_3, RUSTFALL_4, RUSTFALL_VAULT];

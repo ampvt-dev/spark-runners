@@ -19,6 +19,8 @@ import { HangarScene } from './scenes/HangarScene';
 import { MissionsScene } from './scenes/MissionsScene';
 import { StoryScene } from './scenes/StoryScene';
 import { SettingsScene } from './scenes/SettingsScene';
+import { ParentsScene } from './scenes/ParentsScene';
+import { SaveCodeScene } from './scenes/SaveCodeScene';
 import { getSave, initSession } from './game/session';
 import { music } from './game/music';
 import { initPwa } from './pwa';
@@ -50,6 +52,8 @@ const game = new Phaser.Game({
     MissionsScene,
     StoryScene,
     SettingsScene,
+    ParentsScene,
+    SaveCodeScene,
     LevelScene,
     PauseScene,
     DownedScene,

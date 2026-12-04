@@ -1,0 +1,127 @@
+/**
+ * PARENT AREA: for grown-ups. Open it by holding the logo on the title
+ * screen for 3 seconds (little fingers rarely hold that long).
+ *
+ * For each pilot:
+ *  - their SAVE CODE, to write down or copy (see src/systems/saveCode.ts),
+ *  - Restore: bring a pilot back from a code (on this iPad or a new one),
+ *  - switch between Cadet and Ace,
+ *  - delete the pilot (tap twice, to be sure).
+ */
+import Phaser from 'phaser';
+import { GAME_W, GAME_H, setupCamera } from '../config/display';
+import { LEVELS } from '../data/levels';
+import { WORLDS } from '../data/worlds';
+import { commit, getSave } from '../game/session';
+import type { Profile } from '../systems/save';
+import { makeSaveCode } from '../systems/saveCode';
+import { addText, box, Button } from '../ui/widgets';
+import { drawMenuBackground } from './menuBackground';
+
+export interface ParentsData {
+  message?: string; // a line to show at the top, e.g. "Bolt is back!"
+}
+
+export class ParentsScene extends Phaser.Scene {
+  private message = '';
+  private confirmDelete: 0 | 1 | null = null; // the pilot whose Delete was tapped once
+  private copied: 0 | 1 | null = null;
+
+  constructor() {
+    super('Parents');
+  }
+
+  create(data: ParentsData = {}): void {
+    setupCamera(this);
+    this.message = data.message ?? '';
+    this.confirmDelete = null;
+    this.copied = null;
+    this.draw();
+  }
+
+  private draw(): void {
+    this.children.removeAll(true);
+    const cx = GAME_W / 2;
+    drawMenuBackground(this, false);
+    this.add.rectangle(cx, GAME_H / 2, GAME_W, GAME_H, 0x0c0912, 0.55);
+    addText(this, cx, 70, 'Grown-ups', 52, '#FFD277');
+    addText(this, cx, 120, this.message || 'Write down each save code, in case this iPad loses the game.', 22, this.message ? '#9BE27A' : '#B9AECB')
+      .setWordWrapWidth(680);
+
+    const save = getSave();
+    ([0, 1] as const).forEach((slot) => this.pilotCard(slot, save.profiles[slot], 300 + slot * 300));
+
+    new Button(this, cx - 160, 940, 'Graphics', () => this.scene.start('Settings'), { width: 260, height: 76, size: 26, style: 'quiet' });
+    new Button(this, cx + 160, 940, 'Done', () => this.scene.start('Title'), { width: 260, height: 76, size: 30 });
+  }
+
+  private pilotCard(slot: 0 | 1, p: Profile | null, y: number): void {
+    const cx = GAME_W / 2;
+    box(this, cx, y, 700, 270);
+    const restore = () => this.scene.start('SaveCode', { slot });
+
+    if (!p) {
+      addText(this, cx, y - 80, `Pilot ${slot + 1}: empty`, 30, '#7D7290');
+      addText(this, cx, y - 25, 'Bring a pilot back from a save code:', 22, '#E8DCCB');
+      new Button(this, cx, y + 55, 'Restore from code', restore, { width: 340, height: 72, size: 26, style: 'go' });
+      return;
+    }
+
+    const trail = WORLDS.flatMap((w) => w.levels);
+    const cleared = p.campaign.levelsDone.filter((id) => trail.includes(id)).length;
+    const secrets = LEVELS.flatMap((l) => l.secrets ?? []).length;
+    addText(this, cx, y - 100, `Pilot ${slot + 1}: ${p.name} (${p.difficulty === 'ace' ? 'Ace' : 'Cadet'})`, 30, '#FFD277');
+    addText(this, cx, y - 62, `${p.scrap.toLocaleString('en-US')} scrap · ${cleared} of ${trail.length} levels · ${p.campaign.secretsFound.length} of ${secrets} secrets`, 20, '#B9AECB');
+    addText(this, cx, y - 22, 'Save code', 18, '#7D7290');
+    const code = makeSaveCode(p);
+    addText(this, cx, y + 16, code, 34, '#FFFFFF');
+
+    const by = y + 85;
+    new Button(this, cx - 255, by, this.copied === slot ? 'Copied!' : 'Copy code', () => this.copy(slot, code), { width: 160, height: 64, size: 20 });
+    new Button(this, cx - 85, by, 'Restore', restore, { width: 160, height: 64, size: 20 });
+    new Button(this, cx + 85, by, p.difficulty === 'ace' ? 'Make Cadet' : 'Make Ace', () => this.switchDifficulty(p), {
+      width: 160,
+      height: 64,
+      size: 20,
+    });
+    const sure = this.confirmDelete === slot;
+    new Button(this, cx + 255, by, sure ? 'Sure? Tap!' : 'Delete', () => this.delete(slot), { width: 160, height: 64, size: 20, style: 'danger' });
+  }
+
+  private copy(slot: 0 | 1, code: string): void {
+    navigator.clipboard
+      ?.writeText(code)
+      .then(() => {
+        this.copied = slot;
+        this.draw();
+      })
+      .catch(() => {
+        this.message = "Couldn't copy here. Please write the code down.";
+        this.draw();
+      });
+  }
+
+  /** Cadet is gentler (cheaper parts, keep all scrap when downed). Prices change from now on. */
+  private switchDifficulty(p: Profile): void {
+    p.difficulty = p.difficulty === 'ace' ? 'cadet' : 'ace';
+    commit();
+    this.message = `${p.name} is now ${p.difficulty === 'ace' ? 'an Ace' : 'a Cadet'}.`;
+    this.draw();
+  }
+
+  /** First tap asks "Sure?", the second deletes. */
+  private delete(slot: 0 | 1): void {
+    if (this.confirmDelete !== slot) {
+      this.confirmDelete = slot;
+      this.draw();
+      return;
+    }
+    const save = getSave();
+    const name = save.profiles[slot]?.name ?? 'The pilot';
+    save.profiles[slot] = null;
+    commit();
+    this.confirmDelete = null;
+    this.message = `${name} was deleted.`;
+    this.draw();
+  }
+}

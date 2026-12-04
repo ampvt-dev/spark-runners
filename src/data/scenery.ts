@@ -47,6 +47,14 @@ export const SCENERY: Record<string, Scenery> = {
     shade: { color: 0x1a2438, alpha: 0.22 },
     light: 'lightning',
   },
+  /** Secret level, the Junk Vault: Kestrel's stash, a golden vault floor in warm light. */
+  'rustfall-vault': {
+    ground: 'bg-foundry-far',
+    tint: 0xffd88a,
+    props: props('foundry', ['barrels', 'conveyor', 'crane']).concat(props('rustfall', ['gear', 'tires'])),
+    clouds: 0,
+    light: 'sunbeams',
+  },
   /** Level 4, Scrapjaw's Den: a dark foundry of steel plates and glowing molten metal. */
   'rustfall-foundry': {
     ground: 'bg-foundry-far',

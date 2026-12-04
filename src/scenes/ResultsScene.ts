@@ -13,6 +13,7 @@ import { addArt, hasRealArt } from '../game/art';
 import { playSound } from '../game/audio';
 import { activeProfile, commit } from '../game/session';
 import { payout } from '../systems/economy';
+import { isSecretLevel } from '../systems/secrets';
 import { nextLevel, unlockedBy } from '../systems/unlocks';
 import { addText, Button, fitImage, panel } from '../ui/widgets';
 import type { RunReport } from './LevelScene';
@@ -50,7 +51,13 @@ export class ResultsScene extends Phaser.Scene {
       const face = addArt(this, cx - 230, 268, 'portrait-droid-happy');
       face.setScale(face.scale * 0.4);
     }
-    addText(this, cx, 268, `"${level.clearLine}"`, 26).setWordWrapWidth(520);
+    // Found a secret on this go? That beats the droid's usual line.
+    if (report.found.length > 0) {
+      const secret = addText(this, cx, 268, `Secret found!\n${report.found.join(', ')} is open on the map!`, 28, '#FFD277');
+      this.tweens.add({ targets: secret, scale: 1.08, duration: 500, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    } else {
+      addText(this, cx, 268, `"${level.clearLine}"`, 26).setWordWrapWidth(520);
+    }
 
     const rows: [string, string, boolean][] = [
       ['Robots scrapped', `${report.scrapped} / ${report.seen}`, true],
@@ -102,7 +109,8 @@ export class ResultsScene extends Phaser.Scene {
       new Button(this, cx - 150, y, 'Hangar', toHangar, { width: 270, height: 88, size: 32, style: newParts.length ? 'go' : 'normal' });
       new Button(this, cx + 150, y, 'Next level', () => toLevel(next), { width: 270, height: 88, size: 32, style: newParts.length ? 'normal' : 'go' });
     } else {
-      addText(this, cx, newParts.length ? 806 : 700, `You cleared all of ${WORLDS[0].name}!`, 26, '#FFD277');
+      // The end of the world's trail (secret levels aren't on the trail, so they don't count)
+      if (!isSecretLevel(level.id, WORLDS)) addText(this, cx, newParts.length ? 806 : 700, `You cleared all of ${WORLDS[0].name}!`, 26, '#FFD277');
       new Button(this, cx - 150, y, 'Play again', () => toLevel(level.id), { width: 270, height: 88, size: 30 });
       new Button(this, cx + 150, y, 'Hangar', toHangar, { width: 270, height: 88, size: 32, style: 'go' });
     }

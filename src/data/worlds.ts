@@ -10,5 +10,6 @@ export const WORLDS: World[] = [
     name: 'Rustfall',
     blurb: 'A desert planet made of junk. Home sweet home!',
     levels: ['rustfall-1', 'rustfall-2', 'rustfall-3', 'rustfall-4'],
+    secretLevels: ['rustfall-vault'],
   },
 ];

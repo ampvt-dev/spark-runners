@@ -33,6 +33,7 @@ export interface RobotSpawn {
   side: 1 | -1; // -1 for the mirrored copy of a wave
   armorMult: number; // from difficulty
   group: WaveGroup | null;
+  tag: string | null; // from the wave, for secrets
 }
 
 const FACES_MOTION: PathName[] = ['swoop', 'cross'];
@@ -47,6 +48,7 @@ export class Robot extends Phaser.GameObjects.Image {
   kind!: Enemy;
   armor = 0;
   group: WaveGroup | null = null;
+  tag: string | null = null; // secrets watch for robots with special tags
   shadow?: Phaser.GameObjects.Image;
   turret?: Phaser.GameObjects.Image;
   private path: PathName = 'straight';
@@ -63,6 +65,7 @@ export class Robot extends Phaser.GameObjects.Image {
     this.kind = kind;
     this.armor = Math.max(1, Math.round(kind.armor * s.armorMult));
     this.group = s.group;
+    this.tag = s.tag;
     this.path = s.path;
     this.side = s.side;
     this.origin = { x: s.x, y: s.y };

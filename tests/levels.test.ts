@@ -154,8 +154,9 @@ describe('game data', () => {
   it.each(LEVELS.map((l) => [l.id, l] as const))('level %s has its waves and checkpoints inside its length', (_id, level) => {
     for (const w of level.waves) expect(w.at).toBeLessThan(level.lengthSecs);
     for (const cp of level.checkpoints) expect(cp).toBeLessThan(level.lengthSecs);
-    // Boss levels are shorter, because the boss fight comes after the waves
-    expect(level.lengthSecs).toBeGreaterThanOrEqual(level.boss ? 60 : 150);
+    // Boss levels are shorter, because the boss fight comes after the waves. Secret levels break the rules.
+    const secret = WORLDS.some((w) => w.secretLevels?.includes(level.id));
+    expect(level.lengthSecs).toBeGreaterThanOrEqual(level.boss || secret ? 60 : 150);
     expect(level.lengthSecs).toBeLessThanOrEqual(300);
   });
 
@@ -166,8 +167,8 @@ describe('game data', () => {
     for (const line of [level.intro, level.clearLine]) expect(line.split(/\s+/).length, line).toBeLessThanOrEqual(12);
   });
 
-  it('every level is in a world, exactly once', () => {
-    const inWorlds = WORLDS.flatMap((w) => w.levels);
+  it('every level is in a world, exactly once (on the trail or as a secret)', () => {
+    const inWorlds = WORLDS.flatMap((w) => [...w.levels, ...(w.secretLevels ?? [])]);
     expect([...inWorlds].sort()).toEqual(LEVELS.map((l) => l.id).sort());
   });
 

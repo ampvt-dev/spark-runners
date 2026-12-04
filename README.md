@@ -21,7 +21,7 @@ Open http://localhost:5173 on this computer.
 - Once you own a Tail Gun, tap its button in the cockpit to switch between shooting backwards and sideways.
 - On a computer you can also use the arrow keys or WASD, B for Spark Burst, T to switch the Tail Gun, and P to pause.
 
-**What's in it so far (M3):**
+**What's in it so far (M4):**
 - **Story, Chapter 1: Rustfall.** A prologue, a short talking scene before each level, and scenes after each clear, ending with "End of Chapter 1". Each scene plays once; the Missions screen has a **Story** button to watch it again.
 - **Two pilots** (one per kid), each with a name, a picture and Cadet or Ace difficulty.
 - **The Hangar:** all 7 slots, buy/sell with a 75% trade-in, power levels for the Nose Cannon and Tail Gun, and an energy meter (green, yellow, red).
@@ -31,6 +31,17 @@ Open http://localhost:5173 on this computer.
 - **Chiptune music** for every screen and level, made in code. There's a music on/off button on the title and pause screens.
 - **A different place for every level:** sunny dunes, a red mining canyon with sunbeams, grey storm flats with lightning, and Scrapjaw's foundry with glowing molten metal. Each has its own ground, props and weather, in scrolling layers.
 - **Settings** (title screen): **Fast** graphics and a **Steady** 30 frames a second, for older iPads.
+- **A secret level:** something shiny hides in *Crawler Canyon*. Find it and a hidden level opens on the Missions map. The map shows a "???" after you clear the level it hides in, and the droid gives Cadets a hint.
+- **Save codes and a grown-ups area** (see below).
+
+## For grown-ups: save codes
+
+Hold the **Spark Runners logo** on the title screen for 3 seconds to open the **Grown-ups** area. For each pilot it shows:
+
+- a **save code** like `4EWJ-0Q5S-G000-0000-0010-02G0-G`. Write it down (or tap **Copy code**). If Safari clears the game, or you get a new iPad, tap **Restore** and type it in to get the pilot back with their scrap, ship parts, cleared levels and secrets. A typo is caught, so a wrong code never loads the wrong pilot.
+- **Make Ace / Make Cadet** to change difficulty, and **Delete** (tap twice).
+
+The code changes as the pilot plays, so copy a fresh one now and then.
 
 ## Test on the iPad (same Wi-Fi)
 
@@ -88,9 +99,9 @@ Files already at the right size can go straight into `public/assets/` instead. A
 |---|---|
 | `src/data/` | All game content: hulls, weapons, cores, robots, bosses, levels, songs, scenery, **the story** (`story.ts`), the droid and mentor names (`names.ts`), the asset list. Safe to edit! |
 | `src/config/` | Tuning numbers (speeds, spawn rates) and screen settings |
-| `src/systems/` | Pure game rules with no Phaser, covered by the tests: saving, energy, scrap, the shop, unlocks, ship looks, graphics settings, story rules, music notes, formations, paths, the level timeline |
+| `src/systems/` | Pure game rules with no Phaser, covered by the tests: saving, **save codes** (`saveCode.ts`), **secrets** (`secrets.ts`), energy, scrap, the shop, unlocks, ship looks, graphics settings, story rules, music notes, formations, paths, the level timeline |
 | `src/game/` | Things that live in the game world: the ship (`ShipModel.ts`), robots, bosses, bullets, effects, scenery layers and lights, the music player, and the code-drawn placeholder art |
-| `src/scenes/` | One file per screen: title, pilots, hangar, missions, story, level, pause... |
+| `src/scenes/` | One file per screen: title, pilots, hangar, missions, story, level, pause, settings, the grown-ups area (`ParentsScene.ts`) and its code keyboard (`SaveCodeScene.ts`)... |
 | `src/ui/` | The cockpit dashboard, droid tips, buttons and text |
 | `public/assets/` | The designer's art and sounds |
 | `design/` | Design reviews and feedback for the designer |

@@ -38,6 +38,7 @@ import { Robot, WaveGroup, setGroundTint } from '../game/objects/Robot';
 import { SCRAP_BIG, SCRAP_SMALL, scrapAfterFail, scrapPickups } from '../systems/economy';
 import { formationSlots, mirrorX } from '../systems/formations';
 import { LagMeter, isLightest } from '../systems/graphics';
+import { newlyFoundSecrets } from '../systems/secrets';
 import { circlesOverlap, dragTarget, type Bounds, type Point } from '../systems/motion';
 import { FIRST_LEVEL, type Profile } from '../systems/save';
 import { LevelTimeline } from '../systems/timeline';
@@ -51,6 +52,8 @@ export interface RunCarry {
   seen: number; // robots that showed up
   armorLost: boolean;
   wiped: number; // formations wiped out
+  tagged: string[]; // tags of special robots scrapped (for secrets); checkpoint retries keep them
+  found: string[]; // names of secret levels found on this go
 }
 
 /** How to start a level: from the beginning, or from a checkpoint. */
@@ -66,7 +69,7 @@ export interface RunReport extends RunCarry {
   secs: number;
 }
 
-const freshRun = (): RunCarry => ({ collected: 0, scrapped: 0, seen: 0, armorLost: false, wiped: 0 });
+const freshRun = (): RunCarry => ({ collected: 0, scrapped: 0, seen: 0, armorLost: false, wiped: 0, tagged: [], found: [] });
 
 /** The lag tip is only shown once each time the game is opened. */
 let lagTipShown = false;
@@ -114,7 +117,8 @@ export class LevelScene extends Phaser.Scene {
     this.level = getLevel(this.levelId);
     this.profile = activeProfile();
     this.diff = DIFFICULTY[this.profile.difficulty];
-    this.run = { ...(data.carry ?? freshRun()) };
+    const carry = data.carry ?? freshRun();
+    this.run = { ...carry, tagged: [...carry.tagged], found: [...carry.found] };
     const startAt = data.startAt ?? 0;
     this.startedAt = startAt;
     this.timeline = new LevelTimeline(this.level, startAt, this.diff.waveDensity);
@@ -354,7 +358,7 @@ export class LevelScene extends Phaser.Scene {
     for (const copy of copies) {
       const group = new WaveGroup(slots.length);
       for (const slot of slots) {
-        this.spawnRobot(kind.id, copy.x + slot.x * copy.side, (wave.y ?? T.WAVE_START_Y) + slot.y, wave.path, copy.side, group);
+        this.spawnRobot(kind.id, copy.x + slot.x * copy.side, (wave.y ?? T.WAVE_START_Y) + slot.y, wave.path, copy.side, group, wave.tag);
       }
     }
   }
@@ -367,15 +371,18 @@ export class LevelScene extends Phaser.Scene {
     this.spawnRobot(Phaser.Utils.Array.GetRandom(enemies), x, Phaser.Math.Between(80, 360), 'cross', side, null);
   }
 
-  private spawnRobot(enemyId: string, x: number, y: number, path: Wave['path'], side: 1 | -1, group: WaveGroup | null): void {
+  private spawnRobot(enemyId: string, x: number, y: number, path: Wave['path'], side: 1 | -1, group: WaveGroup | null, tag?: string): void {
     const kind = getEnemy(enemyId);
     const robot = this.robots.get(x, y, tex(this, kind.sprite)) as Robot | null;
     if (!robot) {
       if (group) group.escaped++; // the pool was full: this one never came
       return;
     }
-    robot.spawn({ kind, x, y, path, side, armorMult: this.diff.enemyArmor, group });
+    robot.spawn({ kind, x, y, path, side, armorMult: this.diff.enemyArmor, group, tag: tag ?? null });
     this.run.seen++;
+    // A special robot: Cadets get a hint from the droid (Aces have to notice on their own)
+    const hint = tag && this.level.tagHints?.[tag];
+    if (hint && this.profile.difficulty === 'cadet' && !this.run.tagged.includes(tag)) this.tips.say(hint);
   }
 
   private liveRobots(): Robot[] {
@@ -504,13 +511,19 @@ export class LevelScene extends Phaser.Scene {
     this.fx.burst(r.x, r.y, displaySize(kind.sprite)[0]);
     playSound(this, 'sfx-explode');
 
-    const { big, small } = scrapPickups(kind.scrap * this.diff.scrapMult);
+    // Treasure levels pay extra scrap, until you've cleared them once
+    const bonus = this.profile.campaign.levelsDone.includes(this.levelId) ? 1 : (this.level.scrapBonus ?? 1);
+    const { big, small } = scrapPickups(kind.scrap * this.diff.scrapMult * bonus);
     for (let i = 0; i < big; i++) this.pickups.spawn('scrap-big', r.x, r.y, SCRAP_BIG);
     for (let i = 0; i < small; i++) this.pickups.spawn('scrap', r.x, r.y, SCRAP_SMALL);
     for (const drop of kind.drops ?? []) if (Math.random() < drop.chance) this.pickups.spawn(drop.kind, r.x, r.y);
 
     this.run.scrapped++;
     this.addSpark(T.SPARK_PER_ROBOT);
+    if (r.tag && !this.run.tagged.includes(r.tag)) {
+      this.run.tagged.push(r.tag);
+      this.checkSecrets();
+    }
 
     // Wiped out a whole formation? Bonus!
     const group = r.group;
@@ -527,6 +540,20 @@ export class LevelScene extends Phaser.Scene {
       }
     }
     r.remove();
+  }
+
+  /** Did that complete a secret? Then its secret level opens on the map, saved straight away. */
+  private checkSecrets(): void {
+    const campaign = this.profile.campaign;
+    for (const secret of newlyFoundSecrets(this.level.secrets, this.run.tagged, campaign.secretsFound)) {
+      campaign.secretsFound.push(secret.id);
+      if (!campaign.levelsOpen.includes(secret.destination)) campaign.levelsOpen.push(secret.destination);
+      this.run.found.push(getLevel(secret.destination).name);
+      commit();
+      this.hud.banner('Secret found!', '#FFD277');
+      playSound(this, 'sfx-level-clear');
+      this.tips.say('Secret found! A hidden level opened on the map!');
+    }
   }
 
   // --- Pickups ----------------------------------------------------------------------

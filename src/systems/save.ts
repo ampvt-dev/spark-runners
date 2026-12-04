@@ -31,6 +31,7 @@ export interface Loadout {
   noseLevel: number; // 1–11
   tail: string | null;
   tailLevel: number;
+  tailMode: number; // 0 or 1: which of the Tail Gun's two modes
   shield: string;
   power: string;
   wingL: string | null;
@@ -66,6 +67,8 @@ export interface Profile {
   supernova: Progress & { unlocked: boolean; farRiftUnlocked: boolean; trueEnding: boolean };
   campaignBeaten: boolean;
   tutorialsSeen: string[];
+  shopSeen: string[]; // parts this pilot has already seen in the shop (the rest get a NEW badge)
+  storySeen: string[]; // story scenes this pilot has watched (each plays once; Missions can replay them)
   stats: { playSecs: number; robotsScrapped: number };
 }
 
@@ -99,6 +102,7 @@ export function newProfile(slot: 1 | 2, name: string, avatar: string, difficulty
       noseLevel: 1,
       tail: null,
       tailLevel: 1,
+      tailMode: 0,
       shield: 'shield.tin-dome',
       power: DIFFICULTY[difficulty].startPowerCore,
       wingL: null,
@@ -112,6 +116,8 @@ export function newProfile(slot: 1 | 2, name: string, avatar: string, difficulty
     supernova: { ...newProgress(), levelsOpen: [], unlocked: false, farRiftUnlocked: false, trueEnding: false },
     campaignBeaten: false,
     tutorialsSeen: [],
+    shopSeen: [],
+    storySeen: [],
     stats: { playSecs: 0, robotsScrapped: 0 },
   };
 }
@@ -173,6 +179,8 @@ function repairProfile(raw: unknown, slot: 1 | 2): Profile | null {
   profile.slot = slot;
   profile.scrap = Math.max(0, Math.floor(profile.scrap));
   profile.loadout.noseLevel = Math.min(11, Math.max(1, Math.floor(profile.loadout.noseLevel)));
+  profile.loadout.tailLevel = Math.min(11, Math.max(1, Math.floor(profile.loadout.tailLevel)));
+  profile.loadout.tailMode = profile.loadout.tailMode === 1 ? 1 : 0;
   return profile;
 }
 

@@ -6,13 +6,17 @@
  */
 import Phaser from 'phaser';
 import { GAME_W, GAME_H, setupCamera } from '../config/display';
+import { ITEMS } from '../data/items';
 import { getLevel } from '../data/registry';
+import { WORLDS } from '../data/worlds';
 import { addArt, hasRealArt } from '../game/art';
 import { playSound } from '../game/audio';
 import { activeProfile, commit } from '../game/session';
 import { payout } from '../systems/economy';
-import { addText, panel, textButton } from '../ui/widgets';
+import { nextLevel, unlockedBy } from '../systems/unlocks';
+import { addText, Button, fitImage, panel } from '../ui/widgets';
 import type { RunReport } from './LevelScene';
+import { playStories } from './StoryScene';
 
 export class ResultsScene extends Phaser.Scene {
   constructor() {
@@ -30,7 +34,8 @@ export class ResultsScene extends Phaser.Scene {
     profile.scrap += pay.total;
     profile.stats.robotsScrapped += report.scrapped;
     profile.stats.playSecs += Math.round(report.secs);
-    if (!profile.campaign.levelsDone.includes(level.id)) profile.campaign.levelsDone.push(level.id);
+    const firstClear = !profile.campaign.levelsDone.includes(level.id);
+    if (firstClear) profile.campaign.levelsDone.push(level.id);
     delete profile.campaign.checkpoint;
     commit();
 
@@ -75,7 +80,31 @@ export class ResultsScene extends Phaser.Scene {
       },
     });
 
-    textButton(this, cx, 724, 'Play again', () => this.scene.start('Level', { levelId: level.id }));
-    textButton(this, cx, 846, 'Title screen', () => this.scene.start('Title'));
+    // Clearing a level for the first time adds parts to the shop
+    const newParts = firstClear ? unlockedBy(level.id, ITEMS) : [];
+    if (newParts.length > 0) {
+      addText(this, cx, 664, 'New in the shop!', 28, '#9BE27A');
+      newParts.forEach((item, i) => {
+        const x = cx + (i - (newParts.length - 1) / 2) * 150;
+        fitImage(addArt(this, x, 726, item.icon), 64);
+        addText(this, x, 772, item.name, 18, '#E8DCCB');
+      });
+    }
+
+    // Where next? (Shopping first, if there's something new to buy.)
+    // The level's "after" story plays first, the first time only.
+    const after = level.story?.after;
+    const toHangar = () => playStories(this, [after], 'Hangar');
+    const toLevel = (id: string) => playStories(this, [after, getLevel(id).story?.before], 'Level', { levelId: id });
+    const next = nextLevel(level.id, WORLDS);
+    const y = 868;
+    if (next) {
+      new Button(this, cx - 150, y, 'Hangar', toHangar, { width: 270, height: 88, size: 32, style: newParts.length ? 'go' : 'normal' });
+      new Button(this, cx + 150, y, 'Next level', () => toLevel(next), { width: 270, height: 88, size: 32, style: newParts.length ? 'normal' : 'go' });
+    } else {
+      addText(this, cx, newParts.length ? 806 : 700, `You cleared all of ${WORLDS[0].name}!`, 26, '#FFD277');
+      new Button(this, cx - 150, y, 'Play again', () => toLevel(level.id), { width: 270, height: 88, size: 30 });
+      new Button(this, cx + 150, y, 'Hangar', toHangar, { width: 270, height: 88, size: 32, style: 'go' });
+    }
   }
 }

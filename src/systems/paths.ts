@@ -19,6 +19,8 @@ export const GROUND_SPEED = 70;
 
 const SWOOP_DEPTH = 640; // how far down a swooper comes before turning back up
 const HOVER_STOP = 300; // how far down a hovering robot comes before slowing to a crawl
+const DIVE_STOP = 260; // how far down a diver comes before it stops to shoot
+const DIVE_PAUSE = 0.9; // seconds it waits there
 
 export function pathOffset(path: PathName, t: number, p: PathParams): Point {
   switch (path) {
@@ -52,6 +54,14 @@ export function pathOffset(path: PathName, t: number, p: PathParams): Point {
     case 'cross':
       // Flies in from the side and crosses the screen at a slant.
       return { x: p.speed * t * p.side, y: p.speed * t * 0.35 };
+
+    case 'dive': {
+      // Rushes in, stops dead to shoot, then rushes on down even faster.
+      const tStop = DIVE_STOP / p.speed;
+      if (t < tStop) return { x: 0, y: p.speed * t };
+      if (t < tStop + DIVE_PAUSE) return { x: 0, y: DIVE_STOP };
+      return { x: 0, y: DIVE_STOP + p.speed * 1.3 * (t - tStop - DIVE_PAUSE) };
+    }
 
     case 'ground':
       // Drives along with the ground.

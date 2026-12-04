@@ -72,4 +72,30 @@ export const ENEMIES: Enemy[] = [
       { kind: 'spark-shard', chance: 0.3 },
     ],
   },
+  {
+    id: 'rustfall-zapper',
+    name: 'Zapper',
+    sprite: 'enemy-rustfall-zapper',
+    armor: 3,
+    scrap: 10,
+    speed: 360,
+    hitRadius: 24,
+    wobble: 0,
+    attack: { kind: 'spread', every: [0.9, 1.4], bulletSpeed: 340, count: 2, angle: 6 }, // a quick double zap
+    drops: [{ kind: 'spark-shard', chance: 0.06 }],
+  },
+  {
+    id: 'rustfall-bunker',
+    name: 'Bunker',
+    sprite: 'enemy-rustfall-bunker',
+    armor: 14,
+    scrap: 25,
+    speed: 0, // bolted to the ground: it scrolls past with the dunes
+    hitRadius: 44,
+    wobble: 0,
+    attack: { kind: 'spread', every: [2.2, 3.0], bulletSpeed: 260, count: 3, angle: 14 },
+    drops: [{ kind: 'repair', chance: 0.2 }],
+    ground: true,
+    turret: 'enemy-rustfall-crawler-turret', // same gun as the Crawler
+  },
 ];

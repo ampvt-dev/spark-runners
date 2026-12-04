@@ -2,25 +2,40 @@
  * THE PLAYER'S SHIP
  *
  * Flies toward a target point (set by your finger) and fires automatically.
- * Guns and shield run on the Power Core's energy (src/systems/energy.ts).
+ * Guns and shield run on the Power Core's energy (src/systems/energy.ts):
+ * the Nose Cannon gets first go, then the Tail Gun, then the shield.
+ * Wingbots fly alongside on their own batteries.
  * Hits come off the shield first, then the armor.
  */
 import Phaser from 'phaser';
-import type { Hull, NoseCannon, PowerCore, ShieldCore, WeaponStats } from '../../data/types';
+import type { Hull, NoseCannon, PowerCore, ShieldCore, TailGun, WeaponStats, Wingbot } from '../../data/types';
 import { addArt, artScale, hasRealArt, tex } from '../art';
 import { stepToward, shotVelocity, type Point } from '../../systems/motion';
 import { absorbHit, chargePool, newEnergyState, rechargeShield, trySpend, type EnergyState } from '../../systems/energy';
 import type { BulletPool } from './Bullet';
 import { playSound } from '../audio';
+import { WingbotHelper } from './WingbotHelper';
 
 export interface ShipParts {
   hull: Hull;
   nose: NoseCannon;
   noseLevel: number; // 1–11
+  tail: TailGun | null;
+  tailLevel: number;
+  tailMode: number; // 0 or 1
+  wings: [Wingbot | null, Wingbot | null]; // left, right
   shield: ShieldCore;
   power: PowerCore;
   shieldBonus: number; // Cadets get a bigger shield
 }
+
+/** The bullet pools the ship's guns fire into. */
+export interface ShipGuns {
+  shots: BulletPool; // cannons and drones
+  rockets: BulletPool; // homing rockets
+}
+
+const TAIL_MUZZLE_Y = 26; // the Tail Gun sits near the back of the ship
 
 const SAFE_AFTER_HIT = 0.8; // seconds of safety after each hit
 
@@ -30,7 +45,10 @@ export class Player {
   private flame: Phaser.GameObjects.Image;
   private bubble: Phaser.GameObjects.Arc;
   private fireCooldown = 0;
+  private tailCooldown = 0.2;
   private hurtTimer = 0;
+  readonly wings: WingbotHelper[] = [];
+  tailMode: number;
   readonly hull: Hull;
   readonly energy: EnergyState;
   readonly shieldCapacity: number;
@@ -44,11 +62,12 @@ export class Player {
     x: number,
     y: number,
     readonly parts: ShipParts,
-    private bullets: BulletPool,
+    private guns: ShipGuns,
   ) {
     this.hull = parts.hull;
     this.armor = parts.hull.armor;
     this.noseLevel = parts.noseLevel;
+    this.tailMode = parts.tailMode;
     this.shieldCapacity = Math.round(parts.shield.capacity * parts.shieldBonus);
     this.energy = newEnergyState(parts.power, this.shieldCapacity);
 
@@ -59,6 +78,9 @@ export class Player {
     this.sprite = addArt(scene, x, y, sprite).setDepth(30);
     this.bubble = scene.add.circle(x, y, 54).setStrokeStyle(4, 0x8fd8ff, 1).setDepth(31).setAlpha(0);
     this.target = { x, y };
+    parts.wings.forEach((wing, i) => {
+      if (wing) this.wings.push(new WingbotHelper(scene, wing, i === 0 ? -1 : 1, { x, y }));
+    });
   }
 
   get x(): number {
@@ -74,8 +96,24 @@ export class Player {
   get weapon(): WeaponStats {
     return this.parts.nose.levels[this.noseLevel - 1];
   }
+  /** The Tail Gun at its power level, in the mode it's in now (null if there isn't one). */
+  get tailWeapon(): WeaponStats | null {
+    const tail = this.parts.tail;
+    return tail ? tail.modes[this.tailMode].levels[this.parts.tailLevel - 1] : null;
+  }
+  /** Energy the guns need for their next shots. The shield leaves this much alone. */
+  get gunReserve(): number {
+    return this.weapon.energyPerShot + (this.tailWeapon?.energyPerShot ?? 0);
+  }
 
-  update(dt: number): void {
+  /** Flips the Tail Gun between its two modes. */
+  switchTailMode(): void {
+    if (!this.parts.tail) return;
+    this.tailMode = this.tailMode === 0 ? 1 : 0;
+  }
+
+  /** `targets` are robots on screen, for the Wingbots' rockets. */
+  update(dt: number, targets: Point[] = []): void {
     if (this.destroyed) return;
 
     // Fly toward the target, no faster than the hull's top speed
@@ -104,21 +142,42 @@ export class Player {
     if (this.fireCooldown <= 0) {
       if (trySpend(this.energy, this.weapon.energyPerShot)) {
         this.fireCooldown += 1 / this.weapon.fireRate;
-        this.fire();
+        this.fire(this.weapon, this.parts.nose.shotSprite, this.hull.muzzle.y, this.hull.muzzle.x);
+        playSound(this.scene, 'sfx-shot');
       } else {
         this.fireCooldown = 0; // try again next frame, as soon as there's energy
       }
     }
-    rechargeShield(this.energy, shield, this.shieldCapacity, this.weapon.energyPerShot, dt);
+
+    // The Tail Gun goes second
+    const tail = this.tailWeapon;
+    if (tail && this.parts.tail) {
+      this.tailCooldown -= dt;
+      if (this.tailCooldown <= 0) {
+        if (trySpend(this.energy, tail.energyPerShot)) {
+          this.tailCooldown += 1 / tail.fireRate;
+          this.fire(tail, this.parts.tail.shotSprite, TAIL_MUZZLE_Y, 0);
+        } else {
+          this.tailCooldown = 0;
+        }
+      }
+    }
+
+    rechargeShield(this.energy, shield, this.shieldCapacity, this.gunReserve, dt);
+
+    for (const wing of this.wings) wing.update(dt, this, this.guns.shots, this.guns.rockets, targets);
   }
 
-  private fire(): void {
-    const m = this.hull.muzzle;
-    for (const shot of this.weapon.shots) {
+  /** Fires one volley of `weapon` from (muzzleX, muzzleY) relative to the ship. */
+  private fire(weapon: WeaponStats, texture: string, muzzleY: number, muzzleX: number): void {
+    for (const shot of weapon.shots) {
       const v = shotVelocity(shot.angle, shot.speed);
-      this.bullets.fire(this.x + m.x + shot.offsetX, this.y + m.y, v.x, v.y, this.weapon.damage);
+      this.guns.shots.fire(this.x + muzzleX + shot.offsetX, this.y + muzzleY, v.x, v.y, {
+        damage: weapon.damage,
+        texture,
+        pierce: weapon.pierce,
+      });
     }
-    playSound(this.scene, 'sfx-shot');
   }
 
   /**
@@ -162,6 +221,7 @@ export class Player {
   /** Hides the ship (it's just burst into scrap). */
   hide(): void {
     for (const part of [this.sprite, this.shadow, this.flame, this.bubble]) part.setVisible(false);
+    for (const wing of this.wings) wing.hide();
   }
 
   /** Stage 2 at power 5+, stage 3 at power 9+, once the designer's art exists. */

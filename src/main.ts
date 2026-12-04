@@ -13,11 +13,18 @@ import { LevelScene } from './scenes/LevelScene';
 import { PauseScene } from './scenes/PauseScene';
 import { DownedScene } from './scenes/DownedScene';
 import { ResultsScene } from './scenes/ResultsScene';
-import { initSession } from './game/session';
+import { PilotsScene } from './scenes/PilotsScene';
+import { PilotEditScene } from './scenes/PilotEditScene';
+import { HangarScene } from './scenes/HangarScene';
+import { MissionsScene } from './scenes/MissionsScene';
+import { StoryScene } from './scenes/StoryScene';
+import { getSave, initSession } from './game/session';
+import { music } from './game/music';
 import { initPwa } from './pwa';
 
 // Load the save before anything else, so every screen can use it.
 initSession();
+music.setVolume(getSave().settings.music);
 
 const game = new Phaser.Game({
   type: Phaser.AUTO,
@@ -30,7 +37,20 @@ const game = new Phaser.Game({
   render: { antialias: true, powerPreference: 'high-performance' },
   input: { activePointers: 3 }, // drag with one finger while tapping buttons with another
   banner: false,
-  scene: [BootScene, PreloadScene, TitleScene, LevelScene, PauseScene, DownedScene, ResultsScene],
+  scene: [
+    BootScene,
+    PreloadScene,
+    TitleScene,
+    PilotsScene,
+    PilotEditScene,
+    HangarScene,
+    MissionsScene,
+    StoryScene,
+    LevelScene,
+    PauseScene,
+    DownedScene,
+    ResultsScene,
+  ],
 });
 
 initPwa();

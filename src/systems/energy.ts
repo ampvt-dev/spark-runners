@@ -7,7 +7,7 @@
  *   3. The shield recharges with what's left, but never takes the energy
  *      the guns need for their next shot. So guns always come first.
  */
-import type { PowerCore, ShieldCore } from '../data/types';
+import type { PowerCore, ShieldCore, WeaponStats } from '../data/types';
 
 export interface EnergyState {
   pool: number; // energy stored right now
@@ -65,5 +65,39 @@ export function absorbHit(state: EnergyState, shield: ShieldCore, damage: number
   return damage - soaked;
 }
 
-/** Energy per second a gun needs to fire nonstop. Used by the Hangar meter in M3. */
+/** Energy per second a gun needs to fire nonstop. */
 export const gunDrain = (fireRate: number, energyPerShot: number) => fireRate * energyPerShot;
+
+// --- The Hangar's energy meter ------------------------------------------------------
+
+/** Below this the meter is green; up to RED it's yellow; above RED the guns will slow down. */
+export const METER_YELLOW = 0.8;
+export const METER_RED = 1.0;
+
+export interface MeterParts {
+  nose: WeaponStats; // at its power level
+  tail: WeaponStats | null; // the hungrier of its two modes
+  shield: ShieldCore;
+  power: PowerCore;
+}
+
+/** Energy per second the guns and shield want, all firing and recharging at once. */
+export function energyDemand(parts: MeterParts): number {
+  const nose = gunDrain(parts.nose.fireRate, parts.nose.energyPerShot);
+  const tail = parts.tail ? gunDrain(parts.tail.fireRate, parts.tail.energyPerShot) : 0;
+  const shield = parts.shield.rechargePerSec * parts.shield.energyPerPoint;
+  return nose + tail + shield;
+}
+
+/** Demand ÷ supply. 1 means the Power Core only just keeps up. */
+export function energyLoad(parts: MeterParts): number {
+  return energyDemand(parts) / parts.power.outputPerSec;
+}
+
+export type MeterColor = 'green' | 'yellow' | 'red';
+
+export function meterColor(load: number): MeterColor {
+  if (load > METER_RED) return 'red';
+  if (load >= METER_YELLOW) return 'yellow';
+  return 'green';
+}

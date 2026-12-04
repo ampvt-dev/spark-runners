@@ -1,0 +1,447 @@
+/**
+ * THE HANGAR: your ship on the workbench, its seven slots, and the shop.
+ *
+ *  - Tap a slot to open its shop: buy parts, sell parts, buy power levels.
+ *  - The energy meter shows if your Power Core can keep up with your guns
+ *    and shield (green = plenty, yellow = just enough, red = guns slow down).
+ *  - "Fly!" goes to the mission list.
+ *
+ * The shop rules (prices, trade-ins, refunds) live in src/systems/hangar.ts.
+ */
+import Phaser from 'phaser';
+import { GAME_W, GAME_H, setupCamera } from '../config/display';
+import { DIFFICULTY } from '../data/difficulty';
+import { itemsFor } from '../data/items';
+import { avatarPortrait } from '../data/names';
+import { PALETTE } from '../data/palette';
+import { getHull, getItem, getLevel, getNoseCannon, getPowerCore, getShieldCore, getTailGun, getWingbot } from '../data/registry';
+import type { Item, PoweredWeapon, WeaponStats } from '../data/types';
+import { addArt, hasRealArt } from '../game/art';
+import { playSound } from '../game/audio';
+import { music } from '../game/music';
+import { activeProfile, commit } from '../game/session';
+import { shopPrice } from '../systems/economy';
+import { energyLoad, meterColor, type MeterColor } from '../systems/energy';
+import {
+  buyItem,
+  buyPowerLevel,
+  itemSlotFor,
+  MAX_POWER,
+  nextPowerCost,
+  powerSellValue,
+  sellItem,
+  sellPowerLevel,
+  tradeInValue,
+  REQUIRED,
+  SLOTS,
+  type HangarSlot,
+  type ShopResult,
+  type WeaponSlot,
+} from '../systems/hangar';
+import { isUnlocked } from '../systems/unlocks';
+import type { Profile } from '../systems/save';
+import { DroidTips } from '../ui/DroidTips';
+import { addText, box, Button, fitImage } from '../ui/widgets';
+import { drawMenuBackground } from './menuBackground';
+
+const SLOT_NAMES: Record<HangarSlot, string> = {
+  hull: 'Hull',
+  nose: 'Nose Cannon',
+  tail: 'Tail Gun',
+  shield: 'Shield Core',
+  power: 'Power Core',
+  wingL: 'Left Wingbot',
+  wingR: 'Right Wingbot',
+};
+const SLOT_ICONS: Record<HangarSlot, string> = {
+  hull: 'slot-hull',
+  nose: 'slot-nose',
+  tail: 'slot-tail',
+  shield: 'slot-shield',
+  power: 'slot-power',
+  wingL: 'slot-wing-left',
+  wingR: 'slot-wing-right',
+};
+const METER_COLORS: Record<MeterColor, number> = { green: 0x6fd36a, yellow: PALETTE.supernovaGold, red: PALETTE.heroPatch };
+const METER_WORDS: Record<MeterColor, string> = { green: 'Plenty of energy', yellow: 'Just enough', red: 'Too much! Guns slow down' };
+const QUIPS = [
+  'Shiny! Well... rusty-shiny.',
+  'Ooh, that one smells like new bolts.',
+  'Great pick! I would have picked it too.',
+  'Bolted on tight. Probably.',
+  'Our ship looks tougher already!',
+];
+
+export class HangarScene extends Phaser.Scene {
+  private profile!: Profile;
+  private priceMult = 1;
+  private main: Phaser.GameObjects.GameObject[] = []; // everything redrawn after a purchase
+  private shop: Phaser.GameObjects.GameObject[] = []; // the shop panel, when it's open
+  private shopSlot: HangarSlot | null = null;
+  private tips!: DroidTips;
+  private scrapText!: Phaser.GameObjects.Text;
+  private lastMeter: MeterColor = 'green';
+  private confirm: { button: Button; label: string; timer?: Phaser.Time.TimerEvent } | null = null;
+
+  constructor() {
+    super('Hangar');
+  }
+
+  create(): void {
+    setupCamera(this);
+    this.profile = activeProfile();
+    this.priceMult = DIFFICULTY[this.profile.difficulty].priceMult;
+    this.main = [];
+    this.shop = [];
+    this.shopSlot = null;
+    this.confirm = null;
+    drawMenuBackground(this, true);
+    music.duck(false);
+    music.play(this, 'hangar');
+
+    // --- Top bar: back, pilot, scrap
+    new Button(this, 90, 52, '< Pilots', () => this.scene.start('Pilots'), { width: 150, height: 60, size: 22, style: 'quiet' });
+    fitImage(addArt(this, 210, 52, avatarPortrait(this.profile.avatar)), 64);
+    addText(this, 252, 52, this.profile.name, 30).setOrigin(0, 0.5);
+    addArt(this, GAME_W - 210, 52, 'hud-scrap');
+    this.scrapText = addText(this, GAME_W - 30, 52, '', 34, '#FFD277').setOrigin(1, 0.5);
+
+    new Button(this, GAME_W / 2, 952, 'Fly!', () => this.scene.start('Missions'), { width: 420, height: 100, size: 46, style: 'go' });
+
+    this.tips = new DroidTips(this, 150); // over the top of the workbench, clear of the slots
+    this.lastMeter = meterColor(this.energyUse());
+    this.drawMain();
+    this.tips.once(this.profile, 'hangar');
+  }
+
+  // --- The main view ----------------------------------------------------------------
+
+  private drawMain(): void {
+    for (const obj of this.main) obj.destroy();
+    this.main = [];
+    const keep = <T extends Phaser.GameObjects.GameObject>(obj: T): T => {
+      this.main.push(obj);
+      return obj;
+    };
+    const p = this.profile;
+    this.scrapText.setText(p.scrap.toLocaleString('en-US'));
+
+    // The ship on its workbench, with its Wingbots
+    const cx = GAME_W / 2;
+    keep(this.add.ellipse(cx, 345, 330, 70, 0x000000, 0.3));
+    const hull = getHull(p.loadout.hull);
+    const stage = p.loadout.noseLevel >= 9 ? 2 : p.loadout.noseLevel >= 5 ? 1 : 0;
+    const sprite = hasRealArt(hull.sprites[stage]) ? hull.sprites[stage] : hull.sprites[0];
+    const ship = keep(fitImage(addArt(this, cx, 240, sprite), 200));
+    this.tweens.add({ targets: ship, y: 228, duration: 1400, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    (['wingL', 'wingR'] as const).forEach((slot, i) => {
+      const id = p.loadout[slot];
+      if (!id) return;
+      const bot = keep(fitImage(addArt(this, cx + (i === 0 ? -150 : 150), 270, getWingbot(id).sprite), 90));
+      this.tweens.add({ targets: bot, y: 256, duration: 1100 + i * 200, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    });
+
+    // Energy meter
+    const load = this.energyUse();
+    const color = meterColor(load);
+    const meterW = 420;
+    keep(addText(this, cx, 395, 'Energy use', 22, '#E8DCCB'));
+    const g = keep(this.add.graphics());
+    g.fillStyle(PALETTE.outline, 1).fillRoundedRect(cx - meterW / 2 - 4, 414, meterW + 8, 30, 12);
+    g.fillStyle(0x3a2f4a, 1).fillRoundedRect(cx - meterW / 2, 418, meterW, 22, 9);
+    const fill = Math.min(1, load / 1.5); // the bar's right end is 150%
+    g.fillStyle(METER_COLORS[color], 1).fillRoundedRect(cx - meterW / 2, 418, Math.max(16, meterW * fill), 22, 9);
+    // A tick where 100% is
+    g.fillStyle(0xffffff, 1).fillRect(cx - meterW / 2 + meterW / 1.5 - 1, 410, 3, 38);
+    keep(addText(this, cx, 466, `${Math.round(load * 100)}%  ${METER_WORDS[color]}`, 22, color === 'red' ? '#FF9F8F' : '#E8DCCB'));
+
+    // The seven slots, in two columns
+    SLOTS.forEach((slot, i) => {
+      const col = i % 2;
+      const row = Math.floor(i / 2);
+      const x = slot === 'hull' ? cx : cx + (col === 0 ? -178 : 178);
+      const y = 540 + row * 96;
+      this.slotTile(slot, x, y, keep);
+    });
+  }
+
+  private slotTile(slot: HangarSlot, x: number, y: number, keep: <T extends Phaser.GameObjects.GameObject>(o: T) => T): void {
+    const p = this.profile;
+    const w = 344;
+    const h = 86;
+    const id = p.loadout[slot];
+    const tile = keep(this.add.container(x, y, [box(this, 0, 0, w, h, id ? PALETTE.heroEnamel : 0x5a4e72)]));
+    tile.add(fitImage(addArt(this, -w / 2 + 44, 0, SLOT_ICONS[slot]), 58));
+    tile.add(addText(this, -w / 2 + 84, -20, SLOT_NAMES[slot], 18, '#B9AECB').setOrigin(0, 0.5));
+    tile.add(addText(this, -w / 2 + 84, 12, id ? getItem(id).name : 'Empty', 26, id ? '#FFFFFF' : '#7D7290').setOrigin(0, 0.5));
+    if (slot === 'nose' || slot === 'tail') {
+      if (id) tile.add(addText(this, w / 2 - 18, -20, `Power ${p.loadout[slot === 'nose' ? 'noseLevel' : 'tailLevel']}`, 18, '#8FF3FF').setOrigin(1, 0.5));
+    }
+    if (this.hasNew(slot)) {
+      const badgeBg = this.add.graphics().fillStyle(PALETTE.outline, 1).fillRoundedRect(-33, -15, 66, 30, 10);
+      badgeBg.fillStyle(PALETTE.supernovaGold, 1).fillRoundedRect(-30, -12, 60, 24, 8);
+      const badge = this.add.container(w / 2 - 44, 20, [badgeBg, addText(this, 0, 0, 'NEW', 18)]);
+      tile.add(badge);
+      this.tweens.add({ targets: badge, scale: 1.15, duration: 500, yoyo: true, repeat: -1 });
+    }
+    tile.setSize(w, h).setInteractive(new Phaser.Geom.Rectangle(0, 0, w, h), Phaser.Geom.Rectangle.Contains);
+    tile.on('pointerdown', () => tile.setScale(0.96));
+    tile.on('pointerout', () => tile.setScale(1));
+    tile.on('pointerup', () => {
+      tile.setScale(1);
+      playSound(this, 'sfx-ui-tap');
+      this.openShop(slot);
+    });
+  }
+
+  /** True if this slot's shop has a part the pilot hasn't looked at yet. */
+  private hasNew(slot: HangarSlot): boolean {
+    return itemsFor(itemSlotFor(slot)).some(
+      (item) => item.price > 0 && isUnlocked(item.unlock, this.profile.campaign) && !this.profile.shopSeen.includes(item.id),
+    );
+  }
+
+  /** How hard the guns and shield work the Power Core (1 = 100%). */
+  private energyUse(): number {
+    const l = this.profile.loadout;
+    const tail = l.tail ? getTailGun(l.tail) : null;
+    const tailStats = tail
+      ? [tail.modes[0], tail.modes[1]]
+          .map((m) => m.levels[l.tailLevel - 1])
+          .reduce((a, b) => (a.fireRate * a.energyPerShot >= b.fireRate * b.energyPerShot ? a : b))
+      : null;
+    return energyLoad({
+      nose: getNoseCannon(l.nose).levels[l.noseLevel - 1],
+      tail: tailStats,
+      shield: getShieldCore(l.shield),
+      power: getPowerCore(l.power),
+    });
+  }
+
+  // --- The shop panel -------------------------------------------------------------------
+
+  private openShop(slot: HangarSlot): void {
+    this.shopSlot = slot;
+    // Everything unlocked in this slot has now been seen: no more NEW badge
+    for (const item of itemsFor(itemSlotFor(slot))) {
+      if (isUnlocked(item.unlock, this.profile.campaign) && !this.profile.shopSeen.includes(item.id)) this.profile.shopSeen.push(item.id);
+    }
+    commit();
+    this.drawShop();
+  }
+
+  private closeShop(): void {
+    for (const obj of this.shop) obj.destroy();
+    this.shop = [];
+    this.shopSlot = null;
+    this.confirm = null;
+    this.drawMain();
+  }
+
+  private drawShop(): void {
+    for (const obj of this.shop) obj.destroy();
+    this.shop = [];
+    this.confirm = null;
+    const slot = this.shopSlot!;
+    const keep = <T extends Phaser.GameObjects.GameObject>(obj: T): T => {
+      this.shop.push(obj);
+      return obj;
+    };
+    const p = this.profile;
+    const cx = GAME_W / 2;
+
+    // Cover the Hangar behind, and swallow taps
+    keep(this.add.rectangle(cx, GAME_H / 2, GAME_W, GAME_H, 0x1a1424, 1).setInteractive().setDepth(300));
+    const depth = 301;
+    keep(fitImage(addArt(this, 60, 60, SLOT_ICONS[slot]), 64).setDepth(depth));
+    keep(addText(this, 104, 60, SLOT_NAMES[slot], 42, '#FFD277').setOrigin(0, 0.5).setDepth(depth));
+    keep(addArt(this, GAME_W - 210, 60, 'hud-scrap').setDepth(depth));
+    keep(addText(this, GAME_W - 30, 60, p.scrap.toLocaleString('en-US'), 32, '#FFD277').setOrigin(1, 0.5).setDepth(depth));
+
+    let y = 130;
+
+    // Power levels, for the Nose Cannon and Tail Gun
+    if ((slot === 'nose' || slot === 'tail') && p.loadout[slot]) {
+      const weapon = slot === 'nose' ? getNoseCannon(p.loadout.nose) : getTailGun(p.loadout.tail!);
+      y = this.powerSection(slot, weapon, y + 75, depth, keep) + 90;
+    } else {
+      y += 85;
+    }
+
+    // One card per part
+    for (const item of itemsFor(itemSlotFor(slot))) {
+      this.itemCard(slot, item, y, depth, keep);
+      y += 168;
+    }
+
+    keep(new Button(this, cx, 960, 'Done', () => this.closeShop(), { width: 300, height: 84, size: 34, depth }).container);
+  }
+
+  private powerSection(
+    slot: WeaponSlot,
+    weapon: PoweredWeapon,
+    y: number,
+    depth: number,
+    keep: <T extends Phaser.GameObjects.GameObject>(o: T) => T,
+  ): number {
+    const p = this.profile;
+    const cx = GAME_W / 2;
+    const level = p.loadout[slot === 'nose' ? 'noseLevel' : 'tailLevel'];
+    keep(box(this, cx, y, 700, 140, PALETTE.canopy, 0x10302f).setDepth(depth));
+    keep(addText(this, cx, y - 46, `${weapon.name}: power ${level} / ${MAX_POWER}`, 26, '#8FF3FF').setDepth(depth));
+    const g = keep(this.add.graphics().setDepth(depth));
+    for (let i = 0; i < MAX_POWER; i++) {
+      g.fillStyle(i < level ? PALETTE.playerShot : 0x24484c, 1).fillRoundedRect(cx - 11 * 15 + i * 30, y - 22, 24, 20, 4);
+    }
+    const sell = powerSellValue(p, slot);
+    const cost = nextPowerCost(p, slot, weapon, this.priceMult);
+    const sellBtn = new Button(this, cx - 170, y + 36, sell === null ? 'Power down' : `Power down +${sell}`, () => this.confirmThen(sellBtn, () => sellPowerLevel(p, slot), 'sell'), {
+      width: 320,
+      height: 58,
+      size: 22,
+      style: 'danger',
+      depth,
+    });
+    sellBtn.setEnabled(sell !== null);
+    keep(sellBtn.container);
+    const buyBtn = new Button(this, cx + 170, y + 36, cost === null ? 'Max power!' : `Power up ${cost}`, () => this.act(buyPowerLevel(p, slot, weapon, this.priceMult)), {
+      width: 320,
+      height: 58,
+      size: 22,
+      style: 'go',
+      depth,
+    });
+    buyBtn.setEnabled(cost !== null && p.scrap >= cost);
+    keep(buyBtn.container);
+    return y + 70;
+  }
+
+  private itemCard(slot: HangarSlot, item: Item, y: number, depth: number, keep: <T extends Phaser.GameObjects.GameObject>(o: T) => T): void {
+    const p = this.profile;
+    const cx = GAME_W / 2;
+    const w = 700;
+    const h = 152;
+    const owned = p.loadout[slot] === item.id;
+    const unlocked = isUnlocked(item.unlock, p.campaign);
+
+    keep(box(this, cx, y, w, h, owned ? PALETTE.supernovaGold : unlocked ? PALETTE.heroEnamel : 0x4a4058).setDepth(depth));
+    const icon = keep(fitImage(addArt(this, cx - w / 2 + 70, y, item.icon), 104).setDepth(depth));
+    if (!unlocked) icon.setTint(0x333333);
+    keep(addText(this, cx - w / 2 + 136, y - 46, item.name, 28, unlocked ? '#FFFFFF' : '#7D7290').setOrigin(0, 0.5).setDepth(depth));
+
+    if (!unlocked) {
+      const level = item.unlock.kind === 'level' ? getLevel(item.unlock.level).name : '';
+      keep(addText(this, cx - w / 2 + 136, y + 4, `Locked. Clear ${level} to unlock!`, 20, '#B9AECB').setOrigin(0, 0.5).setDepth(depth));
+    } else {
+      keep(addText(this, cx - w / 2 + 136, y - 8, item.blurb, 19, '#E8DCCB').setOrigin(0, 0.5).setAlign('left').setWordWrapWidth(330).setDepth(depth));
+      this.statPips(item, cx - w / 2 + 136, y + 40, depth, keep);
+    }
+
+    // The button on the right
+    const bx = cx + w / 2 - 105;
+    const opts = { width: 190, height: 64, size: 22, depth };
+    if (!unlocked) {
+      keep(new Button(this, bx, y, 'Locked', () => {}, { ...opts, style: 'locked' }).setEnabled(false).container);
+      return;
+    }
+    if (owned) {
+      if (REQUIRED.includes(slot)) {
+        keep(new Button(this, bx, y, 'Equipped', () => {}, { ...opts, style: 'quiet' }).container);
+      } else {
+        const back = tradeInValue(p, slot);
+        const sell: Button = new Button(this, bx, y, `Sell +${back}`, () => this.confirmThen(sell, () => sellItem(p, slot), 'sell'), { ...opts, style: 'danger' });
+        keep(sell.container);
+        keep(addText(this, bx, y - 50, 'Equipped', 18, '#FFD277').setDepth(depth));
+      }
+      return;
+    }
+    const cost = shopPrice(item.price, this.priceMult);
+    const tradeIn = p.loadout[slot] ? tradeInValue(p, slot) : 0;
+    const canAfford = p.scrap + tradeIn >= cost;
+    const buy: Button = new Button(this, bx, y, cost === 0 ? 'Swap (free)' : `Buy ${cost}`, () => this.confirmThen(buy, () => buyItem(p, slot, item, this.priceMult), 'buy'), {
+      ...opts,
+      style: 'go',
+    });
+    buy.setEnabled(canAfford);
+    keep(buy.container);
+    if (tradeIn > 0) keep(addText(this, bx, y + 50, `Trade-in +${tradeIn}`, 18, '#9BE27A').setDepth(depth));
+    else if (!canAfford) keep(addText(this, bx, y + 50, `Need ${cost - p.scrap} more`, 18, '#FF9F8F').setDepth(depth));
+  }
+
+  /** Two or three little stat bars, so kids can compare parts at a glance. */
+  private statPips(item: Item, x: number, y: number, depth: number, keep: <T extends Phaser.GameObjects.GameObject>(o: T) => T): void {
+    const stats = statsFor(item);
+    const g = keep(this.add.graphics().setDepth(depth));
+    stats.forEach(([label, value, max], i) => {
+      const sx = x + i * 180;
+      keep(addText(this, sx, y, label, 16, '#B9AECB').setOrigin(0, 0.5).setDepth(depth));
+      const pips = Math.max(1, Math.round((value / max) * 5));
+      for (let k = 0; k < 5; k++) g.fillStyle(k < pips ? PALETTE.heroEnamel : 0x3a2f4a, 1).fillRoundedRect(sx + 72 + k * 18, y - 7, 14, 14, 3);
+    });
+  }
+
+  // --- Buying and selling ---------------------------------------------------------------
+
+  /** Buying and selling take two taps, so a slip of the finger can't spend scrap. */
+  private confirmThen(button: Button, action: () => ShopResult, kind: 'buy' | 'sell'): void {
+    if (this.confirm?.button === button) {
+      this.confirm.timer?.remove();
+      this.confirm = null;
+      this.act(action(), kind);
+      return;
+    }
+    if (this.confirm) this.resetConfirm();
+    const label = (button.container.list[1] as Phaser.GameObjects.Text).text;
+    button.setLabel('Sure? Tap!');
+    this.confirm = { button, label, timer: this.time.delayedCall(2500, () => this.resetConfirm()) };
+  }
+
+  private resetConfirm(): void {
+    if (!this.confirm) return;
+    this.confirm.button.setLabel(this.confirm.label);
+    this.confirm.timer?.remove();
+    this.confirm = null;
+  }
+
+  private act(result: ShopResult, kind: 'buy' | 'sell' = 'buy'): void {
+    if (!result.ok) {
+      playSound(this, 'sfx-ui-error');
+      if (result.reason === 'scrap') this.tips.say('Not enough scrap yet. Time to fly!', { mood: 'worried' });
+      return;
+    }
+    playSound(this, kind === 'buy' ? 'sfx-ui-buy' : 'sfx-ui-sell');
+    commit();
+    if (kind === 'buy' && Math.random() < 0.5) this.tips.say(Phaser.Utils.Array.GetRandom(QUIPS));
+
+    // Warn when the Power Core can't keep up any more
+    const now = meterColor(this.energyUse());
+    if (now === 'red' && this.lastMeter !== 'red') this.tips.say("Uh oh. That needs a bigger Power Core, or guns slow down.", { mood: 'worried' });
+    this.lastMeter = now;
+
+    this.scrapText.setText(this.profile.scrap.toLocaleString('en-US'));
+    this.drawShop();
+  }
+}
+
+/** [label, value, biggest value in the shop] for each stat shown on a card. */
+function statsFor(item: Item): [string, number, number][] {
+  const dps = (w: WeaponStats) => w.fireRate * w.shots.length * w.damage * (w.pierce ?? 1) ** 0.5;
+  const drain = (w: WeaponStats) => w.fireRate * w.energyPerShot;
+  switch (item.slot) {
+    case 'hull':
+      return [['Armor', item.armor, 16], ['Speed', item.speed, 1150]];
+    case 'nose':
+      return [['Power', dps(item.levels[0]), 22], ['Energy', drain(item.levels[0]), 20]];
+    case 'tail':
+      return [['Power', dps(item.modes[0].levels[0]), 10], ['Energy', drain(item.modes[0].levels[0]), 10]];
+    case 'shield':
+      return [['Size', item.capacity, 12], ['Recharge', item.rechargePerSec, 2]];
+    case 'power':
+      return [['Energy', item.outputPerSec, 40], ['Battery', item.capacity, 80]];
+    case 'wing': {
+      const b = item.behavior;
+      const power = b.kind === 'drone' ? b.fireRate * b.damage : b.damage / b.fireEvery;
+      return [['Power', power, 5]];
+    }
+  }
+}

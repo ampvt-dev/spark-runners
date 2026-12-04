@@ -1,9 +1,11 @@
 /**
  * SHIP DOWN: shown over the level when your armor runs out.
- * There's no game over: you try again from the last checkpoint.
+ * There's no game over: you try again from the last checkpoint,
+ * or go back to the Hangar to fix up your ship.
  */
 import Phaser from 'phaser';
 import { GAME_W, GAME_H, setupCamera } from '../config/display';
+import { music } from '../game/music';
 import { activeProfile, commit } from '../game/session';
 import { addText, panel, textButton } from '../ui/widgets';
 import type { RunCarry } from './LevelScene';
@@ -38,16 +40,19 @@ export class DownedScene extends Phaser.Scene {
 
     const where = data.checkpoint > 0 ? 'Back to checkpoint' : 'Try again';
     textButton(this, cx, cy + 30, where, () => {
+      music.duck(false);
       this.scene.stop();
       this.scene.start('Level', { levelId: data.levelId, startAt: data.checkpoint, carry: data.carry });
     }, 480);
-    textButton(this, cx, cy + 160, 'Title screen', () => {
+    textButton(this, cx, cy + 160, 'Hangar', () => {
+      // Bank what you kept, so you can spend it on a tougher ship.
+      // The checkpoint stays saved: Missions offers "Continue!" from it.
       const profile = activeProfile();
       profile.scrap += data.carry.collected;
       profile.stats.robotsScrapped += data.carry.scrapped;
       commit();
       this.scene.stop('Level');
-      this.scene.start('Title');
+      this.scene.start('Hangar');
     }, 480);
   }
 }

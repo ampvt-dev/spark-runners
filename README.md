@@ -17,10 +17,18 @@ Open http://localhost:5173 on this computer.
 
 **Controls:**
 - Drag anywhere to fly. Firing is automatic.
-- When the ring around the bottom-right button is full, tap it for a **Spark Burst**.
-- On a computer you can also use the arrow keys or WASD, B for Spark Burst, and P to pause.
+- When the ring around the **Spark** button (bottom right of the cockpit) is full, tap it for a **Spark Burst**.
+- Once you own a Tail Gun, tap its button in the cockpit to switch between shooting backwards and sideways.
+- On a computer you can also use the arrow keys or WASD, B for Spark Burst, T to switch the Tail Gun, and P to pause.
 
-**What's in it so far (M2):** one full level, *Junk Run* (about 3 minutes), with formation waves, random flyers, 5 robot types, scrap and power-up pickups, armor/shield/energy, two checkpoints, a results screen, and saving. The Hangar shop comes in M3.
+**What's in it so far (M3):**
+- **Story, Chapter 1: Rustfall.** A prologue, a short talking scene before each level, and scenes after each clear, ending with "End of Chapter 1". Each scene plays once; the Missions screen has a **Story** button to watch it again.
+- **Two pilots** (one per kid), each with a name, a picture and Cadet or Ace difficulty.
+- **The Hangar:** all 7 slots, buy/sell with a 75% trade-in, power levels for the Nose Cannon and Tail Gun, and an energy meter (green, yellow, red).
+- **Four Rustfall levels:** *Junk Run*, *Crawler Canyon*, *Scrap Storm* (the Magnet Crane mini-boss) and *Scrapjaw's Den* (the boss), picked on the Missions map.
+- **A cockpit dashboard** along the bottom of the screen, plus droid tips the first time you meet each thing.
+- **Chiptune music** for every screen and level, made in code. There's a music on/off button on the title and pause screens.
+- **Layered, scrolling backgrounds** (ground, ridges or canyon walls, cloud shadows, dust and storms).
 
 ## Test on the iPad (same Wi-Fi)
 
@@ -69,11 +77,11 @@ Files already at the right size can go straight into `public/assets/` instead. A
 
 | Folder | What's in it |
 |---|---|
-| `src/data/` | All game content: hulls, weapons, cores, robots, levels, difficulty, the asset list. Safe to edit! |
+| `src/data/` | All game content: hulls, weapons, cores, robots, bosses, levels, songs, scenery, **the story** (`story.ts`), the droid and mentor names (`names.ts`), the asset list. Safe to edit! |
 | `src/config/` | Tuning numbers (speeds, spawn rates) and screen settings |
-| `src/systems/` | Pure game rules with no Phaser, covered by the tests: saving, energy, scrap, formations, paths, the level timeline |
-| `src/game/` | Things that live in the game world: the ship, robots, bullets, effects |
-| `src/scenes/` | One file per screen: title, level, pause... |
-| `src/ui/` | Buttons and text |
+| `src/systems/` | Pure game rules with no Phaser, covered by the tests: saving, energy, scrap, the shop, unlocks, story rules, music notes, formations, paths, the level timeline |
+| `src/game/` | Things that live in the game world: the ship, robots, bosses, bullets, effects, scenery layers, the music player |
+| `src/scenes/` | One file per screen: title, pilots, hangar, missions, story, level, pause... |
+| `src/ui/` | The cockpit dashboard, droid tips, buttons and text |
 | `public/assets/` | The designer's art and sounds |
 | `design/` | Design reviews and feedback for the designer |

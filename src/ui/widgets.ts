@@ -103,3 +103,123 @@ export function panel(scene: Phaser.Scene, x: number, y: number, width: number, 
     .nineslice(x, y, tex(scene, 'ui-panel'), undefined, width * 2, height * 2, inset, inset, inset, inset)
     .setScale(0.5);
 }
+
+// --- Code-drawn buttons with colors and an on/off state --------------------------------
+
+export type ButtonStyle = 'normal' | 'go' | 'quiet' | 'danger' | 'locked';
+
+const BUTTON_COLORS: Record<ButtonStyle, { fill: number; edge: number; text: string }> = {
+  normal: { fill: 0x3a2f52, edge: PALETTE.heroEnamel, text: '#FFFFFF' },
+  go: { fill: 0x2f8a4e, edge: 0x9be27a, text: '#FFFFFF' },
+  quiet: { fill: 0x2a2238, edge: 0x5a4e72, text: '#B9AECB' },
+  danger: { fill: 0x8a3340, edge: PALETTE.heroPatch, text: '#FFFFFF' },
+  locked: { fill: 0x2a2238, edge: 0x4a4058, text: '#7D7290' },
+};
+
+export interface ButtonOptions {
+  width?: number;
+  height?: number;
+  size?: number; // text size
+  style?: ButtonStyle;
+  depth?: number;
+}
+
+/**
+ * A rounded button drawn by code, so it can change color: green for "go",
+ * red for selling, grey when you can't tap it yet.
+ */
+export class Button {
+  readonly container: Phaser.GameObjects.Container;
+  private bg: Phaser.GameObjects.Graphics;
+  private text: Phaser.GameObjects.Text;
+  private style: ButtonStyle;
+  private readonly w: number;
+  private readonly h: number;
+  enabled = true;
+
+  constructor(
+    scene: Phaser.Scene,
+    x: number,
+    y: number,
+    label: string,
+    private onPress: () => void,
+    opts: ButtonOptions = {},
+  ) {
+    this.w = opts.width ?? 300;
+    this.h = opts.height ?? 80;
+    this.style = opts.style ?? 'normal';
+    this.bg = scene.add.graphics();
+    this.text = addText(scene, 0, -1, label, opts.size ?? 30);
+    this.container = scene.add.container(x, y, [this.bg, this.text]).setSize(this.w, this.h).setDepth(opts.depth ?? 200);
+    this.container.setInteractive(new Phaser.Geom.Rectangle(0, 0, this.w, this.h), Phaser.Geom.Rectangle.Contains);
+    this.container.on('pointerdown', () => {
+      if (!this.enabled) {
+        playSound(scene, 'sfx-ui-error');
+        return;
+      }
+      this.container.setScale(0.95);
+      playSound(scene, 'sfx-ui-tap');
+    });
+    this.container.on('pointerout', () => this.container.setScale(1));
+    this.container.on('pointerup', () => {
+      this.container.setScale(1);
+      if (this.enabled) this.onPress();
+    });
+    this.draw();
+  }
+
+  private draw(): void {
+    const c = BUTTON_COLORS[this.enabled ? this.style : 'locked'];
+    const { w, h } = this;
+    const r = Math.min(22, h / 2.4);
+    this.bg.clear();
+    this.bg.fillStyle(PALETTE.outline, 1).fillRoundedRect(-w / 2 - 3, -h / 2 - 3, w + 6, h + 6, r + 3);
+    this.bg.fillStyle(c.edge, 1).fillRoundedRect(-w / 2, -h / 2, w, h, r);
+    this.bg.fillStyle(c.fill, 1).fillRoundedRect(-w / 2 + 4, -h / 2 + 4, w - 8, h - 8, r - 3);
+    this.bg.fillStyle(0xffffff, 0.08).fillRoundedRect(-w / 2 + 8, -h / 2 + 6, w - 16, h * 0.35, r - 6);
+    this.text.setColor(c.text);
+  }
+
+  setLabel(label: string): this {
+    this.text.setText(label);
+    return this;
+  }
+
+  setStyle(style: ButtonStyle): this {
+    this.style = style;
+    this.draw();
+    return this;
+  }
+
+  setEnabled(on: boolean): this {
+    this.enabled = on;
+    this.draw();
+    return this;
+  }
+
+  destroy(): void {
+    this.container.destroy();
+  }
+}
+
+/** A dark rounded box, centered on (x, y). Handy for cards and panels drawn by code. */
+export function box(
+  scene: Phaser.Scene,
+  x: number,
+  y: number,
+  width: number,
+  height: number,
+  edge: number = PALETTE.heroEnamel,
+  fill = 0x2a2238,
+): Phaser.GameObjects.Graphics {
+  const g = scene.add.graphics({ x, y });
+  g.fillStyle(PALETTE.outline, 1).fillRoundedRect(-width / 2 - 3, -height / 2 - 3, width + 6, height + 6, 20);
+  g.fillStyle(edge, 1).fillRoundedRect(-width / 2, -height / 2, width, height, 18);
+  g.fillStyle(fill, 1).fillRoundedRect(-width / 2 + 4, -height / 2 + 4, width - 8, height - 8, 15);
+  return g;
+}
+
+/** Scales an image so its longest side is `size` game units. */
+export function fitImage(image: Phaser.GameObjects.Image, size: number): Phaser.GameObjects.Image {
+  return image.setScale(size / Math.max(image.width, image.height));
+}

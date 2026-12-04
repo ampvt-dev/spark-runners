@@ -3,6 +3,7 @@
  *
  * The level scene calls `update(dt)` every frame and spawns whatever comes back.
  * Starting from a checkpoint just skips the waves that already happened.
+ * In a boss level, the boss arrives at the level's lengthSecs.
  */
 import type { Level, Wave } from '../data/types';
 
@@ -13,11 +14,13 @@ export interface TimelineEvents {
   waves: Wave[];
   flyer: boolean; // true when a random flyer should appear now
   checkpoint: number | null; // the checkpoint just passed, if any
+  boss: boolean; // true once, when the level's boss should arrive
 }
 
 export class LevelTimeline {
   time: number;
   private nextWave = 0;
+  private bossSent = false;
   private flyerIn: number;
   private readonly waves: Wave[];
 
@@ -36,7 +39,7 @@ export class LevelTimeline {
   update(dt: number): TimelineEvents {
     const before = this.time;
     this.time += dt;
-    const events: TimelineEvents = { waves: [], flyer: false, checkpoint: null };
+    const events: TimelineEvents = { waves: [], flyer: false, checkpoint: null, boss: false };
 
     while (this.nextWave < this.waves.length && this.waves[this.nextWave].at <= this.time) {
       events.waves.push(this.waves[this.nextWave++]);
@@ -44,6 +47,11 @@ export class LevelTimeline {
 
     for (const cp of this.level.checkpoints) {
       if (cp > before && cp <= this.time) events.checkpoint = cp;
+    }
+
+    if (this.level.boss && !this.bossSent && this.time >= this.level.lengthSecs) {
+      this.bossSent = true;
+      events.boss = true;
     }
 
     if (this.time < this.lastWaveAt) {

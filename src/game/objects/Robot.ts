@@ -8,7 +8,8 @@ import Phaser from 'phaser';
 import type { Enemy, PathName } from '../../data/types';
 import { GAME_W, GAME_H } from '../../config/display';
 import { artScale, tex } from '../art';
-import { aimAt, type Point } from '../../systems/motion';
+import type { Point } from '../../systems/motion';
+import { fireAimed, fireFan, fireRing } from '../attacks';
 import { pathOffset } from '../../systems/paths';
 import type { BulletPool } from './Bullet';
 
@@ -35,6 +36,12 @@ export interface RobotSpawn {
 }
 
 const FACES_MOTION: PathName[] = ['swoop', 'cross'];
+
+/** Ground robots get a little darker in tinted scenery, like the ground they sit on. */
+let groundTint = 0xffffff;
+export function setGroundTint(tint: number): void {
+  groundTint = tint;
+}
 
 export class Robot extends Phaser.GameObjects.Image {
   kind!: Enemy;
@@ -66,7 +73,8 @@ export class Robot extends Phaser.GameObjects.Image {
 
     const scene = this.scene;
     this.setTexture(tex(scene, kind.sprite)).setScale(artScale(scene, kind.sprite));
-    this.setPosition(s.x, s.y).setRotation(0).setActive(true).setVisible(true).clearTint();
+    this.setPosition(s.x, s.y).setRotation(0).setActive(true).setVisible(true);
+    this.restoreTint();
     this.setDepth(kind.ground ? 4 : 10);
 
     // Flyers cast a shadow on the ground; ground robots sit on it
@@ -128,28 +136,15 @@ export class Robot extends Phaser.GameObjects.Image {
 
     if (attack.kind === 'ring') {
       if (this.y < 60 || this.y > GAME_H * 0.65) return;
-      const turn = Math.random() * Math.PI; // so rings don't always line up the same way
-      for (let i = 0; i < attack.count; i++) {
-        const a = turn + (i / attack.count) * Math.PI * 2;
-        bullets.fire(this.x, this.y, Math.cos(a) * speed, Math.sin(a) * speed);
-      }
+      fireRing(bullets, this, speed, attack.count);
       return;
     }
 
     // Aimed shots: only while well on screen and above the player, so it's fair
     if (this.y < 40 || this.y > player.y - 160) return;
     const from = this.muzzle();
-    const aim = aimAt(from, player, speed);
-    if (attack.kind === 'aimed') {
-      bullets.fire(from.x, from.y, aim.x, aim.y);
-      return;
-    }
-    const center = Math.atan2(aim.y, aim.x);
-    const step = Phaser.Math.DegToRad(attack.angle);
-    for (let i = 0; i < attack.count; i++) {
-      const a = center + (i - (attack.count - 1) / 2) * step;
-      bullets.fire(from.x, from.y, Math.cos(a) * speed, Math.sin(a) * speed);
-    }
+    if (attack.kind === 'aimed') fireAimed(bullets, from, player, speed);
+    else fireFan(bullets, from, player, speed, attack.count, attack.angle);
   }
 
   /** Where shots come out: the turret's barrel tip, or the front of the robot. */
@@ -172,8 +167,13 @@ export class Robot extends Phaser.GameObjects.Image {
   }
 
   private clearFlash(): void {
-    this.clearTint();
+    this.restoreTint();
     this.turret?.clearTint();
+  }
+
+  private restoreTint(): void {
+    if (this.kind.ground && groundTint !== 0xffffff) this.setTint(groundTint);
+    else this.clearTint();
   }
 
   remove(): void {

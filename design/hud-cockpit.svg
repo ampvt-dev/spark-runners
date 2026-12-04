@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 1024" width="1240" height="1024" font-family="Arial, Helvetica, sans-serif">
+  <!-- Spark Runners: cockpit HUD layout (M3). Game units: the screen is 768 x 1024.
+       The dashboard is the bottom 160 units (y 864 to 1024). ui-cockpit.png is drawn at 1536 x 320 (2x).
+       Everything inside the recesses is drawn by the game on top of the art. Notes on the right. -->
+  <rect x="0" y="0" width="768" height="1024" fill="#7a4a34"/>
+  <!-- play area hint -->
+  <rect x="0" y="0" width="768" height="864" fill="#8c5a3e"/>
+  <text x="384" y="470" font-size="22" fill="#e8dccb" text-anchor="middle" opacity="0.7">Play area (the ship can't fly below y = 816)</text>
+  <polygon points="384,760 360,808 408,808" fill="#f6a436" stroke="#211a2b" stroke-width="3"/>
+
+  <!-- Top strip: level progress, level name, scrap, pause -->
+  <rect x="200" y="20" width="368" height="18" rx="9" fill="#211a2b"/>
+  <rect x="204" y="24" width="140" height="10" rx="5" fill="#ffd277"/>
+  <line x1="300" y1="18" x2="300" y2="40" stroke="#ffffff" stroke-width="3"/>
+  <line x1="460" y1="18" x2="460" y2="40" stroke="#ffffff" stroke-width="3"/>
+  <text x="384" y="66" font-size="20" fill="#ffffff" text-anchor="middle" font-weight="bold">Level name</text>
+  <text x="620" y="40" font-size="26" fill="#ffd277" font-weight="bold">1,250</text>
+  <circle cx="714" cy="30" r="26" fill="#3a2f52" stroke="#f6a436" stroke-width="4"/>
+  <rect x="704" y="18" width="7" height="24" fill="#fff"/><rect x="717" y="18" width="7" height="24" fill="#fff"/>
+  <text x="384" y="104" font-size="16" fill="#ffb3c8" text-anchor="middle">(boss fights: the progress bar becomes a segmented boss bar, one segment per phase)</text>
+
+  <!-- The console -->
+  <polygon points="0,882 244,882 266,858 502,858 524,882 768,882 768,1024 0,1024" fill="#2e2640"/>
+  <polyline points="0,882 244,882 266,858 502,858 524,882 768,882" fill="none" stroke="#4a3f63" stroke-width="6"/>
+  <polyline points="0,882 244,882 266,858 502,858 524,882 768,882" fill="none" stroke="#f6a436" stroke-width="3"/>
+  <g fill="#4a3f63">
+    <circle cx="18" cy="892" r="3.5"/><circle cx="56" cy="892" r="3.5"/><circle cx="94" cy="892" r="3.5"/><circle cx="132" cy="892" r="3.5"/><circle cx="170" cy="892" r="3.5"/><circle cx="208" cy="892" r="3.5"/>
+    <circle cx="550" cy="892" r="3.5"/><circle cx="588" cy="892" r="3.5"/><circle cx="626" cy="892" r="3.5"/><circle cx="664" cy="892" r="3.5"/><circle cx="702" cy="892" r="3.5"/><circle cx="740" cy="892" r="3.5"/>
+  </g>
+
+  <!-- Left recess: the three gauges -->
+  <rect x="14" y="898" width="228" height="112" rx="12" fill="#1b1527" stroke="#4a3f63" stroke-width="2"/>
+  <g font-size="14" fill="#e8dccb" font-weight="bold">
+    <circle cx="34" cy="918" r="8" fill="#e46a53"/><rect x="52" y="911" width="168" height="14" rx="7" fill="#3a2f4a"/><rect x="52" y="911" width="120" height="14" rx="7" fill="#e46a53"/>
+    <circle cx="34" cy="952" r="8" fill="#8fd8ff"/><rect x="52" y="945" width="168" height="14" rx="7" fill="#3a2f4a"/><rect x="52" y="945" width="90" height="14" rx="7" fill="#8fd8ff"/>
+    <circle cx="34" cy="986" r="8" fill="#ffd277"/><rect x="52" y="979" width="168" height="14" rx="7" fill="#3a2f4a"/><rect x="52" y="979" width="150" height="14" rx="7" fill="#ffd277"/>
+  </g>
+
+  <!-- Middle: the weapon screen -->
+  <rect x="272" y="870" width="224" height="146" rx="14" fill="#10302f" stroke="#2c8c89" stroke-width="3"/>
+  <text x="384" y="898" font-size="18" fill="#8ff3ff" text-anchor="middle" font-weight="bold">Rivet Blaster</text>
+  <g fill="#8ff3ff">
+    <rect x="287" y="910" width="14" height="14" rx="3"/><rect x="305" y="910" width="14" height="14" rx="3"/><rect x="323" y="910" width="14" height="14" rx="3"/>
+  </g>
+  <g fill="#24484c">
+    <rect x="341" y="910" width="14" height="14" rx="3"/><rect x="359" y="910" width="14" height="14" rx="3"/><rect x="377" y="910" width="14" height="14" rx="3"/><rect x="395" y="910" width="14" height="14" rx="3"/><rect x="413" y="910" width="14" height="14" rx="3"/><rect x="431" y="910" width="14" height="14" rx="3"/><rect x="449" y="910" width="14" height="14" rx="3"/><rect x="467" y="910" width="14" height="14" rx="3"/>
+  </g>
+  <line x1="284" y1="934" x2="484" y2="934" stroke="#2c8c89" stroke-width="1" opacity="0.5"/>
+  <text x="384" y="962" font-size="16" fill="#e8dccb" text-anchor="middle">Back Blaster: Back</text>
+  <circle cx="322" cy="986" r="11" fill="none" stroke="#f6a436" stroke-width="3"/><circle cx="322" cy="986" r="7" fill="#f6a436"/>
+  <circle cx="446" cy="986" r="11" fill="none" stroke="#f6a436" stroke-width="3"/>
+
+  <!-- Right: Tail Gun button and Spark Burst button -->
+  <circle cx="576" cy="946" r="42" fill="#1b1527" stroke="#4a3f63" stroke-width="2"/>
+  <circle cx="576" cy="946" r="32" fill="#3a2f52" stroke="#f6a436" stroke-width="4"/>
+  <text x="576" y="1010" font-size="14" fill="#e8dccb" text-anchor="middle" font-weight="bold">TAIL</text>
+  <circle cx="692" cy="946" r="62" fill="#1b1527" stroke="#4a3f63" stroke-width="2"/>
+  <circle cx="692" cy="946" r="54" fill="none" stroke="#ffd277" stroke-width="7" stroke-dasharray="250 400" transform="rotate(-90 692 946)"/>
+  <circle cx="692" cy="946" r="44" fill="#3a2f52" stroke="#f6a436" stroke-width="4"/>
+  <text x="692" y="1012" font-size="14" fill="#e8dccb" text-anchor="middle" font-weight="bold">SPARK</text>
+
+  <!-- Notes -->
+  <g font-size="17" fill="#211a2b">
+    <text x="790" y="40" font-size="22" font-weight="bold">Cockpit HUD (M3)</text>
+    <text x="790" y="72">Screen: 768 × 1024 game units.</text>
+    <text x="790" y="96">Dashboard: the bottom 160 units.</text>
+    <text x="790" y="120">ui-cockpit.png: 1536 × 320 (2×), opaque.</text>
+
+    <text x="790" y="170" font-weight="bold">Paint in the art</text>
+    <text x="790" y="194">• The console body, trim, rivets.</text>
+    <text x="790" y="218">• The raised screen housing (x 266–502).</text>
+    <text x="790" y="242">• Plain, dark recesses where shown.</text>
+
+    <text x="790" y="292" font-weight="bold">The game draws on top</text>
+    <text x="790" y="316">• The bars, pips and words.</text>
+    <text x="790" y="340">• The Tail and Spark buttons.</text>
+    <text x="790" y="364">• The Spark ring as it fills.</text>
+    <text x="790" y="388">• Wingbot lights on the screen.</text>
+
+    <text x="790" y="438" font-weight="bold">Keep these spots clear</text>
+    <text x="790" y="462">• Gauges: x 14–242, y 898–1010.</text>
+    <text x="790" y="486">• Screen glass: x 272–496, y 870–1016.</text>
+    <text x="790" y="510">• Tail button: center (576, 946), r 42.</text>
+    <text x="790" y="534">• Spark button: center (692, 946), r 62.</text>
+
+    <text x="790" y="584" font-weight="bold">Mood</text>
+    <text x="790" y="608">Riveted junkyard console, dark plum metal,</text>
+    <text x="790" y="632">amber trim, a teal glass screen.</text>
+    <text x="790" y="656">Chunky and friendly, not sci-fi sleek.</text>
+
+    <text x="790" y="706" font-weight="bold">Without the tail gun</text>
+    <text x="790" y="730">The Tail spot shows a little air vent</text>
+    <text x="790" y="754">(the game draws it), so leave it plain.</text>
+  </g>
+</svg>

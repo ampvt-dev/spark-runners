@@ -122,11 +122,8 @@ function img(
   };
 }
 
-const hull = (id: string, stage: 1 | 2 | 3, desc: string) =>
-  img(`hull-${id}-${stage}`, 'ships', 512, [96, 96], 'top-down-up', desc, {
-    shape: 'ship',
-    color: PALETTE.heroEnamel,
-  });
+const hull = (id: string, stage: 1 | 2 | 3, desc: string, color: number = PALETTE.heroEnamel) =>
+  img(`hull-${id}-${stage}`, 'ships', 512, [96, 96], 'top-down-up', desc, { shape: 'ship', color });
 
 const wingbot = (id: string, desc: string) =>
   img(`wing-${id}`, 'ships', 256, [48, 48], 'top-down-up', desc, {
@@ -318,9 +315,12 @@ const priority2 = [
   ...section(2, 'Player hulls', [
     hull('scrapper', 2, 'Starter hull, stage 2 (Nose Cannon power 5+): extra armor plates, a second small nozzle. Same canvas and center as stage 1.'),
     hull('scrapper', 3, 'Starter hull, stage 3 (power 9+): fully kitted, fins and bolted-on extras. Same canvas and center.'),
-    hull('dune-hopper', 1, 'Dune Hopper (Rustfall shop): light and fast, thin armor. Slim sand-skimmer with stubby fins.'),
-    hull('dune-hopper', 2, 'Dune Hopper, stage 2. Same canvas and center as stage 1.'),
-    hull('dune-hopper', 3, 'Dune Hopper, stage 3. Same canvas and center as stage 1.'),
+    hull('dune-hopper', 1, 'Dune Hopper (Rustfall shop): light and fast, thin armor. Slim sand-skimmer with stubby fins.', 0xf2d36b),
+    hull('dune-hopper', 2, 'Dune Hopper, stage 2. Same canvas and center as stage 1.', 0xf2d36b),
+    hull('dune-hopper', 3, 'Dune Hopper, stage 3. Same canvas and center as stage 1.', 0xf2d36b),
+    hull('tin-turtle', 1, 'Tin Turtle (Rustfall shop): slow and very tough. Wide, rounded shell-like armor dome, stubby nose, two engines.', 0x5fb08a),
+    hull('tin-turtle', 2, 'Tin Turtle, stage 2. Same canvas and center as stage 1.', 0x5fb08a),
+    hull('tin-turtle', 3, 'Tin Turtle, stage 3. Same canvas and center as stage 1.', 0x5fb08a),
   ]),
   ...section(2, 'Wingbots', [
     wingbot('buzz-drone', 'Buzz Drone: little round helper bot that always fires. Fits either side.'),
@@ -335,10 +335,38 @@ const priority2 = [
     icon('icon-shield-hubcap', 'Shield Core "Hubcap": holds more and recharges faster.'),
     icon('icon-power-battery-can', 'Power Core "Battery Can": starter core, barely enough energy.'),
     icon('icon-power-dynamo', 'Power Core "Dynamo": more energy for bigger guns. Cadet pilots start with it.'),
-    icon('icon-hull-scrapper', 'Made from the hull sprite automatically.', 'auto'),
-    icon('icon-hull-dune-hopper', 'Made from the hull sprite automatically.', 'auto'),
-    icon('icon-wing-buzz-drone', 'Made from the Wingbot sprite automatically.', 'auto'),
-    icon('icon-wing-rocket-pod', 'Made from the Wingbot sprite automatically.', 'auto'),
+    icon('icon-nose-bolt-driver', 'Nose Cannon "Bolt Driver": a chunky rivet gun that fires big bolts that punch through robots.'),
+    icon('icon-power-turbo-kettle', 'Power Core "Turbo Kettle": a souped-up kettle-shaped reactor with a whistle. Lots of energy.'),
+  ]),
+  ...section(2, 'Rustfall robots: new for M3', [
+    robot('enemy-rustfall-zapper', 'small',
+      'Zapper. Fast, narrow dive robot: rushes down, stops, fires a quick double zap, rushes off. Twin prongs at the front.'),
+    robot('enemy-rustfall-bunker', 'medium',
+      'Bunker. A squat armored pillbox dug into the sand (ground robot). Body only: it uses the Crawler turret as its gun.'),
+    shot('player-pellet', [14, 14], 'Scatter Pipe pellet: small round cyan pellet with a white center.', PALETTE.playerShot),
+    shot('player-bolt', [12, 40], 'Bolt Driver bolt: long, thick cyan bolt with a white core.', PALETTE.playerShot),
+  ]),
+  ...section(2, 'Background layers (parallax: far layers scroll slowly, near ones fast)', [
+    img('bg-rustfall-mid', 'backgrounds', [1024, 1536], [768, 1152], 'top-down',
+      'Rustfall MIDDLE layer, transparent: dune ridges and half-buried scrap hugging both edges (outer 20% each side), the middle fully see-through. Must tile top-to-bottom. Scrolls faster than the ground.',
+      { shape: 'rect', color: RF }),
+    img('bg-rustfall-canyon', 'backgrounds', [1024, 1536], [768, 1152], 'top-down',
+      'Rustfall CANYON layer, transparent: tall layered rock walls seen from above along both edges (outer 22% each side), with scrap stuck in them. Middle fully see-through. Tiles top-to-bottom.',
+      { shape: 'rect', color: 0x8a4a3a }),
+    fx('cloud', 512, 420, 'Soft cloud SHADOW seen from above: a fuzzy dark blob. The game makes it see-through and drifts it over the level.'),
+  ]),
+  ...section(2, 'Cockpit dashboard', [
+    ui('ui-cockpit', [1536, 320], [768, 160],
+      'The cockpit dashboard along the bottom of the screen (see design/hud-cockpit.svg). Riveted dark console, amber trim, a raised screen housing in the middle. Leave the recessed panels plain: the game draws the bars, buttons and text on top.'),
+  ]),
+  ...section(2, 'Story characters (the story scenes start in M3)', [
+    portrait('kestrel', 'neutral', 'Old Kestrel (name may change): gruff old junkyard owner and retired ace pilot. Goggles on the forehead, big gloves.'),
+    portrait('kestrel', 'happy', 'Kestrel, secretly proud (trying not to smile).'),
+    portrait('kestrel', 'worried', 'Kestrel, worried.'),
+    portrait('null', 'neutral', 'Emperor Null, neutral: cold, sleek robot brain with a huge ring eye. Dramatic, not scary.'),
+    portrait('null', 'happy', 'Emperor Null, smug.'),
+    portrait('null', 'worried', 'Emperor Null, glitching and annoyed.'),
+    portrait('scrapjaw', 'neutral', "Scrapjaw, Null's boss on Rustfall: a huge junk robot that is mostly jaw. Silly-menacing, matches the boss sprite."),
   ]),
   ...section(2, 'Hangar slot icons (each sets the shape family for its category)', [
     slotIcon('hull', 'Hull slot: a simple ship silhouette.'),
@@ -401,14 +429,6 @@ const PLANETS: [string, string][] = [
 ];
 
 const priority3 = [
-  ...section(3, 'Characters', [
-    portrait('kestrel', 'neutral', 'Old Kestrel (name may change): gruff junkyard owner and retired rebel ace.'),
-    portrait('kestrel', 'happy', 'Kestrel, secretly proud.'),
-    portrait('kestrel', 'worried', 'Kestrel, worried.'),
-    portrait('null', 'neutral', 'Emperor Null, neutral: cold, sleek AI with a huge ring eye. Dramatic, not scary.'),
-    portrait('null', 'happy', 'Emperor Null, smug.'),
-    portrait('null', 'worried', 'Emperor Null, glitching and annoyed.'),
-  ]),
   ...section(3, 'Galaxy map', [
     illustration('bg-galaxy-map', 'Galaxy map backdrop: deep space with soft nebulas. The game places planets and routes on top.', 0x1a1530),
     ...PLANETS.map(([id, desc]) =>
@@ -466,6 +486,10 @@ const sounds = [
     music('hangar', 'Hangar: chill junkyard workshop groove.'),
     music('rustfall', 'Rustfall levels: upbeat desert adventure.'),
     music('boss', 'Boss fight: big and heroic.'),
+    music('canyon', 'Crawler Canyon: echoing, galloping desert chase.'),
+    music('storm', 'Scrap Storm: fast and windy.'),
+    music('den', "Scrapjaw's Den: tense, sneaking up on the boss."),
+    { ...music('victory', 'Level clear jingle (about 6 seconds, does not loop).'), seconds: '6', loop: false },
   ]),
   ...section(3, 'Sounds: story + map', [
     music('title', 'Title theme: epic and fun.'),

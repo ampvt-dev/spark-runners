@@ -36,6 +36,9 @@ const SYNTHS: Record<string, Synth> = {
   'sfx-spark-burst': { wave: 'noise', from: 300, to: 6000, secs: 0.8, vol: 0.4 },
   'sfx-level-clear': { wave: 'triangle', from: 520, to: 1560, secs: 0.9, vol: 0.18 },
   'sfx-warp-detected': { wave: 'square', from: 600, to: 1200, secs: 0.5, vol: 0.08 },
+  'sfx-ui-sell': { wave: 'square', from: 1300, to: 700, secs: 0.12, vol: 0.06 },
+  'sfx-droid-blip-1': { wave: 'square', from: 880, to: 1320, secs: 0.09, vol: 0.05 },
+  'sfx-boss-warning': { wave: 'sawtooth', from: 330, to: 660, secs: 0.7, vol: 0.09 },
 };
 
 const lastPlayed = new Map<string, number>();
@@ -88,7 +91,7 @@ export function playSound(scene: Phaser.Scene, key: string): void {
 }
 
 /** One second of random static, made once and reused for explosions. */
-function getNoise(ctx: BaseAudioContext): AudioBuffer {
+export function getNoise(ctx: BaseAudioContext): AudioBuffer {
   if (!noiseBuffer) {
     noiseBuffer = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
     const data = noiseBuffer.getChannelData(0);

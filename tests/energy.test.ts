@@ -1,10 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { absorbHit, chargePool, newEnergyState, rechargeShield, trySpend } from '../src/systems/energy';
+import { absorbHit, chargePool, energyDemand, energyLoad, meterColor, newEnergyState, rechargeShield, trySpend } from '../src/systems/energy';
 import type { PowerCore, ShieldCore } from '../src/data/types';
 
-const core: PowerCore = { id: 'c', name: 'C', blurb: '', icon: '', price: 0, outputPerSec: 20, capacity: 40 };
+const core: PowerCore = {
+  id: 'c', slot: 'power', name: 'C', blurb: '', icon: '', price: 0, unlock: { kind: 'start' },
+  outputPerSec: 20, capacity: 40,
+};
 const shield: ShieldCore = {
-  id: 's', name: 'S', blurb: '', icon: '', price: 0,
+  id: 's', slot: 'shield', name: 'S', blurb: '', icon: '', price: 0, unlock: { kind: 'start' },
   capacity: 6, rechargePerSec: 1, energyPerPoint: 3, rechargeDelay: 2,
 };
 
@@ -89,5 +92,28 @@ describe('shield', () => {
     }
     expect(shots).toBe(70);
     expect(e.shield).toBeGreaterThan(1.5);
+  });
+});
+
+describe('Hangar energy meter', () => {
+  const gun = { fireRate: 7, energyPerShot: 2, damage: 1, shots: [] };
+
+  it('adds up what the guns and shield want each second', () => {
+    // nose 7 × 2 = 14, shield 1 × 3 = 3
+    expect(energyDemand({ nose: gun, tail: null, shield, power: core })).toBe(17);
+    // plus a tail gun: 2 × 1 = 2
+    expect(energyDemand({ nose: gun, tail: { ...gun, fireRate: 2, energyPerShot: 1 }, shield, power: core })).toBe(19);
+  });
+
+  it('compares demand with what the Power Core makes', () => {
+    expect(energyLoad({ nose: gun, tail: null, shield, power: core })).toBeCloseTo(17 / 20);
+  });
+
+  it('is green under 80%, yellow up to 100%, red above', () => {
+    expect(meterColor(0.5)).toBe('green');
+    expect(meterColor(0.79)).toBe('green');
+    expect(meterColor(0.8)).toBe('yellow');
+    expect(meterColor(1)).toBe('yellow');
+    expect(meterColor(1.01)).toBe('red');
   });
 });

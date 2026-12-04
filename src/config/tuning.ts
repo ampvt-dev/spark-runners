@@ -11,15 +11,21 @@ export const DRAG_SENSITIVITY = 1.25;
 export const KEYBOARD_SPEED = 520;
 
 // --- Play area --------------------------------------------------------------
-/** Where the ship is allowed to fly (game units). */
-export const SHIP_BOUNDS = { minX: 44, maxX: 724, minY: 120, maxY: 970 };
-/** Where the ship starts each level. */
-export const SHIP_START = { x: 384, y: 860 };
+/** Where the ship is allowed to fly (game units). The bottom edge stops above the cockpit dashboard. */
+export const SHIP_BOUNDS = { minX: 44, maxX: 724, minY: 110 };
+/** How far above the dashboard the ship can fly, and where it starts. */
+export const SHIP_ABOVE_DASH = 48;
+export const SHIP_START_ABOVE_DASH = 130;
 
-// --- Scrolling --------------------------------------------------------------
-/** Ground scroll speed, units per second. Props scroll a bit faster (parallax). */
+// --- Scrolling (parallax: nearer layers move faster) -------------------------
+/** Ground scroll speed, units per second. */
 export const SCROLL_SPEED = 70;
+/** The see-through middle layer (ridges, canyon walls). */
+export const MID_SCROLL_SPEED = 95;
+/** Props along the edges. */
 export const PROP_SCROLL_SPEED = 110;
+/** Cloud shadows drift over everything, a bit faster still. */
+export const CLOUD_SCROLL_SPEED = 150;
 /** Seconds between new props on EACH edge (random between these two). */
 export const PROP_EVERY: [number, number] = [2.0, 2.8];
 
@@ -50,9 +56,28 @@ export const REPAIR_POINTS = 3;
 /** How much each scrapped robot and each Spark shard fills the meter (1 = full). */
 export const SPARK_PER_ROBOT = 0.03;
 export const SPARK_PER_SHARD = 0.25;
-/** Damage a Spark Burst does to every robot on screen. */
+/** Damage a Spark Burst does to every robot on screen, and to a boss. */
 export const SPARK_BURST_DAMAGE = 12;
+export const SPARK_BURST_BOSS_DAMAGE = 30;
 
 // --- End of level -------------------------------------------------------------------
 /** Seconds between the last robot leaving and the results screen. */
 export const LEVEL_END_DELAY = 2;
+
+// --- Bosses ---------------------------------------------------------------------------
+/** Seconds a boss takes to slide in, and to change phases (it can't be hurt meanwhile). */
+export const BOSS_ENTER_SECS = 3;
+export const BOSS_PHASE_SECS = 1.4;
+
+// --- Hangar shop ------------------------------------------------------------------------
+/** Selling gives back this share of what you actually paid. */
+export const SELL_BACK_RATE = 0.75;
+/**
+ * Power level prices: a weapon's powerPrice × this number.
+ * POWER_CURVE[5] is the price of going from level 4 to level 5. It gets steep near 11!
+ */
+export const POWER_CURVE = [0, 0, 1, 1.5, 2, 3, 4, 5.5, 7, 9, 12, 15];
+
+// --- Music --------------------------------------------------------------------------------
+/** How loud the music is, 0–1, compared with the sound effects. */
+export const MUSIC_VOLUME = 0.55;

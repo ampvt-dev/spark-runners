@@ -1,15 +1,34 @@
 /**
- * DATA SHAPES: what a hull, a weapon, a robot or a level is made of.
+ * DATA SHAPES: what a hull, a weapon, a robot, a boss or a level is made of.
  *
  * These grow every milestone. The full list is in PLAN.md section 3.
  */
 
+// --- Shop items -----------------------------------------------------------------
+
+/** The kinds of parts. Wingbots fit the left or right wing slot. */
+export type ItemSlot = 'hull' | 'nose' | 'tail' | 'shield' | 'power' | 'wing';
+
+/** When an item shows up in the Hangar shop. */
+export type UnlockRule =
+  | { kind: 'start' } // from the very beginning
+  | { kind: 'level'; level: string }; // after you clear this level
+
+/** Every shop item has these. */
+export interface BaseItem {
+  id: string; // 'nose.rivet-blaster'
+  slot: ItemSlot;
+  name: string; // "Rivet Blaster"
+  blurb: string; // one line for the shop card, 12 words or fewer
+  icon: string; // picture for the shop card
+  price: number; // scrap, before the difficulty discount
+  unlock: UnlockRule;
+}
+
 // --- Hulls (Tyrian's "ship") -----------------------------------------------
 
-export interface Hull {
-  id: string; // 'hull.scrapper'
-  name: string; // "Scrapper"
-  blurb: string; // one line for the shop card
+export interface Hull extends BaseItem {
+  slot: 'hull';
   armor: number; // max armor; does NOT regenerate during a level
   speed: number; // top speed, units per second
   hitRadius: number; // the real hitbox: much smaller than the picture, to be fair
@@ -22,9 +41,9 @@ export interface Hull {
 
 /** One projectile in a volley. */
 export interface Shot {
-  angle: number; // degrees; 0 = straight ahead, negative = left, positive = right
+  angle: number; // degrees; 0 = straight ahead, 180 = straight back, 90 = right
   speed: number; // units per second
-  offsetX: number; // where it starts, sideways from the ship's nose
+  offsetX: number; // where it starts, sideways from the gun
 }
 
 /** A weapon at one power level. */
@@ -33,25 +52,39 @@ export interface WeaponStats {
   energyPerShot: number; // energy one volley takes from the Power Core
   damage: number; // per projectile
   shots: Shot[];
+  pierce?: number; // how many robots one shot can go through (1 if not set)
+}
+
+/** Weapons you can power up in the Hangar, from level 1 to 11. */
+export interface PoweredWeapon extends BaseItem {
+  powerPrice: number; // power level costs = powerPrice × the curve in src/config/tuning.ts
+  shotSprite: string; // what its shots look like
 }
 
 /** Tyrian's "front gun". */
-export interface NoseCannon {
-  id: string;
-  name: string;
-  blurb: string;
-  icon: string;
-  price: number;
+export interface NoseCannon extends PoweredWeapon {
+  slot: 'nose';
   levels: WeaponStats[]; // power levels 1–11: exactly 11
 }
 
+/** One of a Tail Gun's two ways of shooting. */
+export interface TailMode {
+  label: string; // "Back" or "Sides"
+  icon: string; // the symbol on the switch button
+  levels: WeaponStats[]; // exactly 11
+}
+
+/** Tyrian's "rear gun": two modes you switch between while flying. */
+export interface TailGun extends PoweredWeapon {
+  slot: 'tail';
+  modes: [TailMode, TailMode];
+}
+
+// --- Cores ---------------------------------------------------------------------
+
 /** Soaks up hits before your armor does, and recharges from the Power Core. */
-export interface ShieldCore {
-  id: string;
-  name: string;
-  blurb: string;
-  icon: string;
-  price: number;
+export interface ShieldCore extends BaseItem {
+  slot: 'shield';
   capacity: number; // shield points
   rechargePerSec: number; // points per second, while energy allows
   energyPerPoint: number; // Power Core energy per shield point
@@ -59,24 +92,41 @@ export interface ShieldCore {
 }
 
 /** Makes the energy that guns and shield run on. */
-export interface PowerCore {
-  id: string;
-  name: string;
-  blurb: string;
-  icon: string;
-  price: number;
+export interface PowerCore extends BaseItem {
+  slot: 'power';
   outputPerSec: number; // energy added each second
   capacity: number; // most energy it can store (the HUD energy bar)
 }
 
+// --- Wingbots ------------------------------------------------------------------
+
+/** What a Wingbot does. Wingbots have their own little battery: they never use the Power Core. */
+export type WingBehavior =
+  /** Always shooting straight ahead. */
+  | { kind: 'drone'; fireRate: number; damage: number; shotSpeed: number }
+  /** Launches homing rockets at robots, until it runs out for this level. */
+  | { kind: 'launcher'; ammo: number; fireEvery: number; damage: number; shotSpeed: number; turn: number };
+
+export interface Wingbot extends BaseItem {
+  slot: 'wing';
+  sprite: string;
+  behavior: WingBehavior;
+}
+
+/** Anything the Hangar sells. */
+export type Item = Hull | NoseCannon | TailGun | ShieldCore | PowerCore | Wingbot;
+
 // --- Robots -------------------------------------------------------------------
+
+/** Where a boss's shots come from, measured from its center. */
+export type GunSpot = { x: number; y: number };
 
 export type EnemyAttack =
   | { kind: 'none' }
   /** One shot straight at the player. */
-  | { kind: 'aimed'; every: [number, number]; bulletSpeed: number }
+  | { kind: 'aimed'; every: [number, number]; bulletSpeed: number; at?: GunSpot[] }
   /** A fan of shots centered on the player. */
-  | { kind: 'spread'; every: [number, number]; bulletSpeed: number; count: number; angle: number }
+  | { kind: 'spread'; every: [number, number]; bulletSpeed: number; count: number; angle: number; at?: GunSpot[] }
   /** A ring of shots in every direction. */
   | { kind: 'ring'; every: [number, number]; bulletSpeed: number; count: number };
 
@@ -98,13 +148,41 @@ export interface Enemy {
   spin?: number; // degrees per second the sprite spins (sawbot)
 }
 
+// --- Bosses ---------------------------------------------------------------------
+
+export type BossAttack =
+  | EnemyAttack
+  /** Streams of shots that turn like a sprinkler. */
+  | { kind: 'spiral'; every: [number, number]; bulletSpeed: number; arms: number; turn: number }
+  /** Calls in a formation of helper robots. */
+  | { kind: 'summon'; every: [number, number]; enemy: string; count: number; formation: Formation; path: PathName };
+
+/** A boss fight has phases. The health bar shows one segment per phase. */
+export interface BossPhase {
+  armor: number;
+  sprite: string;
+  move: { y: number; range: number; rate: number }; // sways side to side: how far, how fast
+  attacks: BossAttack[];
+  pull?: number; // a magnet: drags your ship sideways toward the boss, units per second
+  line: string; // what the droid says when this phase starts (12 words or fewer)
+}
+
+export interface Boss {
+  id: string;
+  name: string;
+  hitRadius: number;
+  scrap: number; // the big scrap shower when it's beaten
+  intro: string; // the droid's warning (12 words or fewer)
+  phases: BossPhase[];
+}
+
 // --- Levels -------------------------------------------------------------------
 
 /** Shapes a group of robots can fly in. See src/systems/formations.ts. */
 export type Formation = 'single' | 'line' | 'v' | 'arc' | 'column' | 'box' | 'pincer' | 'circle';
 
 /** How a robot moves. See src/systems/paths.ts. */
-export type PathName = 'straight' | 'sway' | 'swoop' | 'hover' | 'zigzag' | 'cross' | 'ground';
+export type PathName = 'straight' | 'sway' | 'swoop' | 'hover' | 'zigzag' | 'cross' | 'ground' | 'dive';
 
 /** One group of robots arriving at a set time. */
 export interface Wave {
@@ -130,9 +208,64 @@ export interface Level {
   id: string;
   name: string;
   world: string;
-  lengthSecs: number; // the level is over after this (once the robots are gone)
+  /** Seconds of waves. The level ends after this, or the boss shows up now. */
+  lengthSecs: number;
   checkpoints: number[]; // seconds; retry starts from the last one you passed
   waves: Wave[];
   flyers: Flyers;
-  clearLine: string; // what the droid says on the results screen (≤ 12 words)
+  boss?: string; // a boss id: it arrives at lengthSecs, and beating it ends the level
+  scenery: string; // the background layers and weather: see src/data/scenery.ts
+  music: string; // the song: see src/data/music.ts
+  intro: string; // what the droid says as the level starts (12 words or fewer)
+  clearLine: string; // what the droid says on the results screen (12 words or fewer)
+  /** Story scenes (ids from src/data/story.ts), each shown the first time only. */
+  story?: { before?: string; after?: string };
+}
+
+// --- The story -------------------------------------------------------------------------
+
+/** Who's talking. Friends stand on the left of the screen, baddies on the right. */
+export type Speaker = 'pilot' | 'droid' | 'mentor' | 'null' | 'scrapjaw';
+export type StoryMood = 'neutral' | 'happy' | 'worried' | 'panic';
+
+export interface StoryLine {
+  who: Speaker;
+  mood?: StoryMood; // neutral if left out
+  /** 12 words or fewer. {pilot}, {droid} and {mentor} become their names. */
+  text: string;
+}
+
+/** A short talking scene, like a page of a comic. Tap to go to the next line. */
+export interface StoryScene {
+  id: string;
+  chapter: string; // shown at the top, e.g. "Chapter 1: Rustfall"
+  title: string; // e.g. "The Raid"
+  place: 'hangar' | 'rustfall'; // the picture behind the talking
+  music?: string; // a song id; keeps the current song if left out
+  lines: StoryLine[];
+  ending?: string; // a big closing card, e.g. "End of Chapter 1"
+}
+
+/**
+ * A level's background, built from layers that scroll at different speeds
+ * (far things slowly, near things fast). That's called parallax, and it
+ * makes a flat screen feel deep.
+ */
+export interface Scenery {
+  ground: string; // the far layer: tiles top to bottom
+  tint?: number; // colors the ground and props, for a different time of day
+  mid?: string; // a see-through layer above the ground that scrolls faster (ridges, canyon walls)
+  props: string[]; // scenery scattered along the edges
+  propTint?: number;
+  clouds?: number; // how dark the drifting cloud shadows are, 0–1 (0 = none)
+  weather?: 'dust' | 'storm' | 'embers'; // little bits flying past, nearest of all
+  shade?: { color: number; alpha: number }; // a see-through color over everything, for mood
+}
+
+/** A planet: its levels, in the order they open. */
+export interface World {
+  id: string;
+  name: string;
+  blurb: string;
+  levels: string[];
 }

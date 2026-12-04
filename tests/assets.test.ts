@@ -3,7 +3,11 @@ import { ASSETS, getAsset } from '../src/data/assets';
 import { HULLS } from '../src/data/hulls';
 import { ENEMIES } from '../src/data/enemies';
 import { NOSE_CANNONS } from '../src/data/noseCannons';
-import { POWER_CORES, SHIELD_CORES } from '../src/data/cores';
+import { ITEMS } from '../src/data/items';
+import { WINGBOTS } from '../src/data/wingbots';
+import { BOSSES } from '../src/data/bosses';
+import { SCENERY } from '../src/data/scenery';
+import { SONGS } from '../src/data/music';
 
 describe('asset manifest', () => {
   it('has no duplicate keys', () => {
@@ -19,7 +23,8 @@ describe('asset manifest', () => {
 
   it('puts sprites on square canvases', () => {
     for (const a of ASSETS) {
-      if (a.kind === 'image' && a.transparent && Array.isArray(a.display) && a.view !== 'flat') {
+      const layer = a.kind === 'image' && a.file.includes('/backgrounds/'); // see-through background layers are tall
+      if (a.kind === 'image' && a.transparent && Array.isArray(a.display) && a.view !== 'flat' && !layer) {
         expect(a.size[0], a.key).toBe(a.size[1]);
       }
     }
@@ -31,6 +36,19 @@ describe('asset manifest', () => {
       expect(getAsset(enemy.sprite).kind).toBe('image');
       if (enemy.turret) expect(getAsset(enemy.turret).kind).toBe('image');
     }
-    for (const item of [...NOSE_CANNONS, ...SHIELD_CORES, ...POWER_CORES]) expect(getAsset(item.icon).kind).toBe('image');
+    for (const item of ITEMS) expect(getAsset(item.icon).kind, item.id).toBe('image');
+    for (const nose of NOSE_CANNONS) expect(getAsset(nose.shotSprite).kind).toBe('image');
+    for (const wing of WINGBOTS) expect(getAsset(wing.sprite).kind).toBe('image');
+    for (const boss of BOSSES) for (const phase of boss.phases) expect(getAsset(phase.sprite).kind).toBe('image');
+  });
+
+  it('has art for every background layer and prop', () => {
+    for (const scene of Object.values(SCENERY)) {
+      for (const key of [scene.ground, scene.mid, ...scene.props]) if (key) expect(getAsset(key).kind, key).toBe('image');
+    }
+  });
+
+  it('lists a music file for every song', () => {
+    for (const song of SONGS) expect(getAsset(`music-${song.id}`).kind, song.id).toBe('sound');
   });
 });

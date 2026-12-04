@@ -5,6 +5,11 @@ import { LevelTimeline } from '../src/systems/timeline';
 import { LEVELS } from '../src/data/levels';
 import { ENEMIES } from '../src/data/enemies';
 import { NOSE_CANNONS } from '../src/data/noseCannons';
+import { TAIL_GUNS } from '../src/data/tailGuns';
+import { BOSSES } from '../src/data/bosses';
+import { WORLDS } from '../src/data/worlds';
+import { SCENERY } from '../src/data/scenery';
+import { SONGS } from '../src/data/music';
 import type { Formation, Level } from '../src/data/types';
 
 const FORMATIONS: Formation[] = ['single', 'line', 'v', 'arc', 'column', 'box', 'pincer', 'circle'];
@@ -54,10 +59,19 @@ describe('paths', () => {
     expect(deepest).toBeGreaterThan(early);
     expect(late).toBeLessThan(deepest);
   });
+
+  it('a diver rushes in, stops to shoot, then rushes on', () => {
+    const p = { speed: 260, wobble: 0, side: 1 as const };
+    expect(pathOffset('dive', 0.5, p).y).toBeCloseTo(130);
+    expect(pathOffset('dive', 1.2, p).y).toBeCloseTo(260); // stopped
+    expect(pathOffset('dive', 1.8, p).y).toBeCloseTo(260); // still stopped
+    expect(pathOffset('dive', 3, p).y).toBeGreaterThan(400); // gone again
+  });
 });
 
 const tinyLevel: Level = {
-  id: 'test', name: 'Test', world: 'rustfall', lengthSecs: 30, checkpoints: [10, 20], clearLine: '',
+  id: 'test', name: 'Test', world: 'rustfall', lengthSecs: 30, checkpoints: [10, 20],
+  scenery: 'rustfall-day', music: 'rustfall', intro: '', clearLine: '',
   flyers: { enemies: ['rustfall-drone'], every: [2, 2], quietNear: 1 },
   waves: [
     { at: 5, enemy: 'rustfall-drone', count: 1, formation: 'single', path: 'straight', x: 384 },
@@ -105,6 +119,30 @@ describe('level timeline', () => {
   });
 });
 
+describe('boss timeline', () => {
+  const bossLevel: Level = { ...tinyLevel, boss: 'rustfall-scrapjaw' };
+
+  it('sends the boss once, when the waves are over', () => {
+    const tl = new LevelTimeline(bossLevel, 0, 1, () => 0.5);
+    let sent = 0;
+    let at = 0;
+    for (let i = 0; i < 40 * 60; i++) {
+      if (tl.update(1 / 60).boss) {
+        sent++;
+        at = tl.time;
+      }
+    }
+    expect(sent).toBe(1);
+    expect(at).toBeGreaterThanOrEqual(bossLevel.lengthSecs);
+    expect(at).toBeLessThan(bossLevel.lengthSecs + 0.05);
+  });
+
+  it('a level without a boss never sends one', () => {
+    const tl = new LevelTimeline(tinyLevel, 0, 1, () => 0.5);
+    for (let i = 0; i < 40 * 60; i++) expect(tl.update(1 / 60).boss).toBe(false);
+  });
+});
+
 describe('game data', () => {
   const enemyIds = new Set(ENEMIES.map((e) => e.id));
 
@@ -116,11 +154,35 @@ describe('game data', () => {
   it.each(LEVELS.map((l) => [l.id, l] as const))('level %s has its waves and checkpoints inside its length', (_id, level) => {
     for (const w of level.waves) expect(w.at).toBeLessThan(level.lengthSecs);
     for (const cp of level.checkpoints) expect(cp).toBeLessThan(level.lengthSecs);
-    expect(level.lengthSecs).toBeGreaterThanOrEqual(150);
+    // Boss levels are shorter, because the boss fight comes after the waves
+    expect(level.lengthSecs).toBeGreaterThanOrEqual(level.boss ? 60 : 150);
     expect(level.lengthSecs).toBeLessThanOrEqual(300);
   });
 
-  it('every Nose Cannon has exactly 11 power levels', () => {
+  it.each(LEVELS.map((l) => [l.id, l] as const))('level %s has real scenery, music and boss', (_id, level) => {
+    expect(SCENERY[level.scenery], level.scenery).toBeDefined();
+    expect(SONGS.map((s) => s.id)).toContain(level.music);
+    if (level.boss) expect(BOSSES.map((b) => b.id)).toContain(level.boss);
+    for (const line of [level.intro, level.clearLine]) expect(line.split(/\s+/).length, line).toBeLessThanOrEqual(12);
+  });
+
+  it('every level is in a world, exactly once', () => {
+    const inWorlds = WORLDS.flatMap((w) => w.levels);
+    expect([...inWorlds].sort()).toEqual(LEVELS.map((l) => l.id).sort());
+  });
+
+  it('bosses only call in robots that exist, and keep their lines short', () => {
+    for (const boss of BOSSES) {
+      expect(boss.intro.split(/\s+/).length).toBeLessThanOrEqual(12);
+      for (const phase of boss.phases) {
+        expect(phase.line.split(/\s+/).length, phase.line).toBeLessThanOrEqual(12);
+        for (const a of phase.attacks) if (a.kind === 'summon') expect(enemyIds.has(a.enemy), a.enemy).toBe(true);
+      }
+    }
+  });
+
+  it('every Nose Cannon and Tail Gun mode has exactly 11 power levels', () => {
     for (const nose of NOSE_CANNONS) expect(nose.levels, nose.id).toHaveLength(11);
+    for (const tail of TAIL_GUNS) for (const mode of tail.modes) expect(mode.levels, tail.id).toHaveLength(11);
   });
 });

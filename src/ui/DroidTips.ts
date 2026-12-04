@@ -1,0 +1,104 @@
+/**
+ * DROID TIPS: your droid pops up in a speech bubble with a short line.
+ *
+ *   tips.say('Drag anywhere to fly!')
+ *   tips.say('Tap the glowing button!', { pointAt: { x: 690, y: 950 } })
+ *   tips.once(profile, 'spark', TIPS.spark, ...)   → only the first time ever
+ *
+ * Lines wait in a queue, so two never overlap. The game keeps going while
+ * the droid talks.
+ */
+import Phaser from 'phaser';
+import { GAME_W } from '../config/display';
+import { PALETTE } from '../data/palette';
+import { addArt } from '../game/art';
+import { playSound } from '../game/audio';
+import { commit } from '../game/session';
+import type { Profile } from '../systems/save';
+import { addText } from './widgets';
+
+export type Mood = 'neutral' | 'happy' | 'worried' | 'panic';
+
+export interface TipOptions {
+  mood?: Mood;
+  pointAt?: { x: number; y: number }; // a bouncing arrow points here
+  secs?: number; // how long it stays (default: depends on length)
+}
+
+/** Every first-time tip. Keep them 12 words or fewer, with a joke if you can. */
+export const TIPS = {
+  fly: 'Drag anywhere to fly. Your guns shoot by themselves!',
+  spark: 'Spark meter full! Tap the glowing button. Kaboom!',
+  powerUp: 'Power-up! Your cannon is stronger until this level ends.',
+  tailGun: 'Tap the arrow button to point your Tail Gun!',
+  hangar: 'Welcome to the Hangar! Tap a part to go shopping.',
+  energyRed: 'Uh oh. That needs a bigger Power Core, or guns slow down.',
+  checkpoint: 'Checkpoint! If we crash, we start again from here.',
+} as const;
+
+export class DroidTips {
+  private queue: { text: string; opts: TipOptions }[] = [];
+  private showing = false;
+
+  constructor(
+    private scene: Phaser.Scene,
+    private y: number, // where the bubble sits
+  ) {}
+
+  say(text: string, opts: TipOptions = {}): void {
+    this.queue.push({ text, opts });
+    if (!this.showing) this.next();
+  }
+
+  /** Says a tip only the first time this pilot ever sees it. */
+  once(profile: Profile, id: keyof typeof TIPS, opts: TipOptions = {}): void {
+    if (profile.tutorialsSeen.includes(id)) return;
+    profile.tutorialsSeen.push(id);
+    commit();
+    this.say(TIPS[id], opts);
+  }
+
+  private next(): void {
+    const item = this.queue.shift();
+    // Stop if the screen has closed (a tip asked for during create() is fine)
+    if (!item || this.scene.sys.settings.status >= Phaser.Scenes.SLEEPING) {
+      this.showing = false;
+      return;
+    }
+    this.showing = true;
+    const { text, opts } = item;
+    const scene = this.scene;
+
+    const w = 640;
+    const h = 92;
+    const bg = scene.add.graphics();
+    bg.fillStyle(PALETTE.outline, 0.92).fillRoundedRect(-w / 2, -h / 2, w, h, 20);
+    bg.lineStyle(4, PALETTE.heroEnamel, 1).strokeRoundedRect(-w / 2, -h / 2, w, h, 20);
+    const face = addArt(scene, -w / 2 + 50, 0, `portrait-droid-${opts.mood ?? 'happy'}`);
+    face.setScale(76 / face.width);
+    const line = addText(scene, -w / 2 + 100, 0, text, 23).setOrigin(0, 0.5).setWordWrapWidth(w - 124).setAlign('left');
+    const bubble = scene.add.container(GAME_W / 2, this.y, [bg, face, line]).setDepth(160).setScale(0.6).setAlpha(0);
+
+    let arrow: Phaser.GameObjects.Triangle | undefined;
+    if (opts.pointAt) {
+      const { x, y } = opts.pointAt;
+      arrow = scene.add.triangle(x, y - 92, 0, 0, 44, 0, 22, 34, PALETTE.supernovaGold).setStrokeStyle(4, PALETTE.outline).setDepth(161);
+      scene.tweens.add({ targets: arrow, y: y - 76, duration: 300, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    }
+
+    playSound(scene, 'sfx-droid-blip-1');
+    const secs = opts.secs ?? Math.min(5, 2.2 + text.split(' ').length * 0.18);
+    scene.tweens.chain({
+      targets: bubble,
+      tweens: [
+        { scale: 1, alpha: 1, duration: 220, ease: 'Back.easeOut' },
+        { alpha: 0, y: this.y + 20, delay: secs * 1000, duration: 260 },
+      ],
+      onComplete: () => {
+        bubble.destroy();
+        arrow?.destroy();
+        this.next();
+      },
+    });
+  }
+}

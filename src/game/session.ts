@@ -5,8 +5,9 @@
  *   commit()         → write everything to the iPad's storage
  *
  * The game also saves by itself when the app goes to the background.
- * Choosing between the two pilots arrives in M3; until then pilot 1 plays.
+ * Two pilots can each have their own save: pick one on the Pilots screen.
  */
+import type { DifficultyId } from '../data/difficulty';
 import { loadSave, newProfile, writeSave, type KeyValueStore, type LoadStatus, type Profile, type SaveFile } from '../systems/save';
 
 let save: SaveFile | null = null;
@@ -42,7 +43,26 @@ export function getSave(): SaveFile {
   return save!;
 }
 
-/** The pilot who's playing. Makes a Cadet pilot the first time. */
+/** Picks which pilot (0 or 1) is playing. */
+export function setActiveSlot(slot: 0 | 1): void {
+  activeSlot = slot;
+}
+
+export function activeSlotIndex(): 0 | 1 {
+  return activeSlot;
+}
+
+/** Makes a new pilot in a slot, saves, and makes them the active pilot. */
+export function createProfile(slot: 0 | 1, name: string, avatar: string, difficulty: DifficultyId): Profile {
+  const s = getSave();
+  const profile = newProfile(slot === 0 ? 1 : 2, name, avatar, difficulty);
+  s.profiles[slot] = profile;
+  activeSlot = slot;
+  commit();
+  return profile;
+}
+
+/** The pilot who's playing. (Makes a Cadet pilot if the slot is somehow empty.) */
 export function activeProfile(): Profile {
   const s = getSave();
   if (!s.profiles[activeSlot]) s.profiles[activeSlot] = newProfile(activeSlot === 0 ? 1 : 2, 'Pilot', 'hero-1', 'cadet');

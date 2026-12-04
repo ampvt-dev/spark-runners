@@ -1,0 +1,60 @@
+/**
+ * TAIL GUNS (Tyrian's "rear gun").
+ * A Tail Gun has two modes. Tap the arrow button on the dashboard (or press T)
+ * to switch between them while you fly. Both modes share one power level.
+ */
+import type { Shot, TailGun } from './types';
+
+/** Shots at these angles. 180 = straight back, 90 = right, -90 = left. */
+const at = (speed: number, ...angles: number[]): Shot[] =>
+  angles.map((a) => ({ angle: a, speed, offsetX: a === 180 ? 0 : Math.sign(a) * 14 }));
+
+export const TAIL_GUNS: TailGun[] = [
+  {
+    id: 'tail.back-blaster',
+    slot: 'tail',
+    name: 'Back Blaster',
+    blurb: 'Shoots behind you. Or sideways! Sneaky robots beware.',
+    icon: 'icon-tail-back-blaster',
+    price: 300,
+    powerPrice: 90,
+    shotSprite: 'shot-player-dash',
+    unlock: { kind: 'level', level: 'rustfall-1' },
+    modes: [
+      {
+        label: 'Back',
+        icon: 'icon-tailmode-back',
+        levels: [
+          /*  1 */ { fireRate: 2.5, energyPerShot: 1, damage: 1, shots: at(900, 180) },
+          /*  2 */ { fireRate: 3, energyPerShot: 1, damage: 1, shots: at(900, 180) },
+          /*  3 */ { fireRate: 3, energyPerShot: 2, damage: 1, shots: at(900, 176, 184) },
+          /*  4 */ { fireRate: 3.5, energyPerShot: 2, damage: 1, shots: at(900, 176, 184) },
+          /*  5 */ { fireRate: 3.5, energyPerShot: 2, damage: 1, shots: at(900, 170, 180, 190) },
+          /*  6 */ { fireRate: 4, energyPerShot: 2, damage: 1, shots: at(900, 170, 180, 190) },
+          /*  7 */ { fireRate: 4, energyPerShot: 3, damage: 1, shots: at(900, 165, 175, 185, 195) },
+          /*  8 */ { fireRate: 4.5, energyPerShot: 3, damage: 1, shots: at(900, 165, 175, 185, 195) },
+          /*  9 */ { fireRate: 4.5, energyPerShot: 3, damage: 2, shots: at(900, 165, 175, 185, 195) },
+          /* 10 */ { fireRate: 5, energyPerShot: 3, damage: 2, shots: at(900, 160, 170, 180, 190, 200) },
+          /* 11 */ { fireRate: 5.5, energyPerShot: 4, damage: 2, shots: at(900, 160, 170, 180, 190, 200) },
+        ],
+      },
+      {
+        label: 'Sides',
+        icon: 'icon-tailmode-sides',
+        levels: [
+          /*  1 */ { fireRate: 2.5, energyPerShot: 1, damage: 1, shots: at(900, -90, 90) },
+          /*  2 */ { fireRate: 3, energyPerShot: 1, damage: 1, shots: at(900, -90, 90) },
+          /*  3 */ { fireRate: 3, energyPerShot: 2, damage: 1, shots: at(900, -85, -95, 85, 95) },
+          /*  4 */ { fireRate: 3.5, energyPerShot: 2, damage: 1, shots: at(900, -85, -95, 85, 95) },
+          /*  5 */ { fireRate: 3.5, energyPerShot: 2, damage: 1, shots: at(900, -80, -90, -100, 80, 90, 100) },
+          /*  6 */ { fireRate: 4, energyPerShot: 2, damage: 1, shots: at(900, -80, -90, -100, 80, 90, 100) },
+          /*  7 */ { fireRate: 4, energyPerShot: 3, damage: 1, shots: at(900, -60, -90, -120, 60, 90, 120) },
+          /*  8 */ { fireRate: 4.5, energyPerShot: 3, damage: 1, shots: at(900, -60, -90, -120, 60, 90, 120) },
+          /*  9 */ { fireRate: 4.5, energyPerShot: 3, damage: 2, shots: at(900, -60, -90, -120, 60, 90, 120) },
+          /* 10 */ { fireRate: 5, energyPerShot: 3, damage: 2, shots: at(900, -45, -70, -100, -125, 45, 70, 100, 125) },
+          /* 11 */ { fireRate: 5.5, energyPerShot: 4, damage: 2, shots: at(900, -45, -70, -100, -125, 45, 70, 100, 125) },
+        ],
+      },
+    ],
+  },
+];

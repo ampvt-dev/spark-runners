@@ -11,8 +11,8 @@ Every picture the game needs is listed here with its exact filename and size.
 | Priority | Designer files | Delivered |
 |---|---|---|
 | 1 | 40 | 40 |
-| 2 | 49 | 0 |
-| 3 | 29 | 0 |
+| 2 | 67 | 2 |
+| 3 | 23 | 0 |
 | 4–5 | planned (see the end) | — |
 
 ## Rules for every picture
@@ -198,11 +198,14 @@ Make the later images as edits of the first one.
 
 | Done | File | Size | On screen | Ink | View | Alpha | Description |
 |---|---|---|---|---|---|---|---|
-| ⬜ | `ships/hull-scrapper-2.png` | 512×512 | 96×96 | 11 px | top-down, faces UP | yes | Starter hull, stage 2 (Nose Cannon power 5+): extra armor plates, a second small nozzle. Same canvas and center as stage 1. |
-| ⬜ | `ships/hull-scrapper-3.png` | 512×512 | 96×96 | 11 px | top-down, faces UP | yes | Starter hull, stage 3 (power 9+): fully kitted, fins and bolted-on extras. Same canvas and center. |
+| ✅ | `ships/hull-scrapper-2.png` | 512×512 | 96×96 | 11 px | top-down, faces UP | yes | Starter hull, stage 2 (Nose Cannon power 5+): extra armor plates, a second small nozzle. Same canvas and center as stage 1. |
+| ✅ | `ships/hull-scrapper-3.png` | 512×512 | 96×96 | 11 px | top-down, faces UP | yes | Starter hull, stage 3 (power 9+): fully kitted, fins and bolted-on extras. Same canvas and center. |
 | ⬜ | `ships/hull-dune-hopper-1.png` | 512×512 | 96×96 | 11 px | top-down, faces UP | yes | Dune Hopper (Rustfall shop): light and fast, thin armor. Slim sand-skimmer with stubby fins. |
 | ⬜ | `ships/hull-dune-hopper-2.png` | 512×512 | 96×96 | 11 px | top-down, faces UP | yes | Dune Hopper, stage 2. Same canvas and center as stage 1. |
 | ⬜ | `ships/hull-dune-hopper-3.png` | 512×512 | 96×96 | 11 px | top-down, faces UP | yes | Dune Hopper, stage 3. Same canvas and center as stage 1. |
+| ⬜ | `ships/hull-tin-turtle-1.png` | 512×512 | 96×96 | 11 px | top-down, faces UP | yes | Tin Turtle (Rustfall shop): slow and very tough. Wide, rounded shell-like armor dome, stubby nose, two engines. |
+| ⬜ | `ships/hull-tin-turtle-2.png` | 512×512 | 96×96 | 11 px | top-down, faces UP | yes | Tin Turtle, stage 2. Same canvas and center as stage 1. |
+| ⬜ | `ships/hull-tin-turtle-3.png` | 512×512 | 96×96 | 11 px | top-down, faces UP | yes | Tin Turtle, stage 3. Same canvas and center as stage 1. |
 
 ### Wingbots
 
@@ -223,10 +226,43 @@ Make the later images as edits of the first one.
 | ⬜ | `icons/icon-shield-hubcap.png` | 256×256 | 96×96 | 5 px | 3/4 view | yes | Shield Core "Hubcap": holds more and recharges faster. |
 | ⬜ | `icons/icon-power-battery-can.png` | 256×256 | 96×96 | 5 px | 3/4 view | yes | Power Core "Battery Can": starter core, barely enough energy. |
 | ⬜ | `icons/icon-power-dynamo.png` | 256×256 | 96×96 | 5 px | 3/4 view | yes | Power Core "Dynamo": more energy for bigger guns. Cadet pilots start with it. |
-| ⬜ | `icons/icon-hull-scrapper.png` | 256×256 | 96×96 | — | 3/4 view | yes | *Auto, skip:* Made from the hull sprite automatically. |
-| ⬜ | `icons/icon-hull-dune-hopper.png` | 256×256 | 96×96 | — | 3/4 view | yes | *Auto, skip:* Made from the hull sprite automatically. |
-| ⬜ | `icons/icon-wing-buzz-drone.png` | 256×256 | 96×96 | — | 3/4 view | yes | *Auto, skip:* Made from the Wingbot sprite automatically. |
-| ⬜ | `icons/icon-wing-rocket-pod.png` | 256×256 | 96×96 | — | 3/4 view | yes | *Auto, skip:* Made from the Wingbot sprite automatically. |
+| ⬜ | `icons/icon-nose-bolt-driver.png` | 256×256 | 96×96 | 5 px | 3/4 view | yes | Nose Cannon "Bolt Driver": a chunky rivet gun that fires big bolts that punch through robots. |
+| ⬜ | `icons/icon-power-turbo-kettle.png` | 256×256 | 96×96 | 5 px | 3/4 view | yes | Power Core "Turbo Kettle": a souped-up kettle-shaped reactor with a whistle. Lots of energy. |
+
+### Rustfall robots: new for M3
+
+| Done | File | Size | On screen | Ink | View | Alpha | Description |
+|---|---|---|---|---|---|---|---|
+| ⬜ | `enemies/enemy-rustfall-zapper.png` | 256×256 | 64×64 | 8 px | top-down, faces DOWN | yes | Zapper. Fast, narrow dive robot: rushes down, stops, fires a quick double zap, rushes off. Twin prongs at the front. |
+| ⬜ | `enemies/enemy-rustfall-bunker.png` | 512×512 | 96×96 | 11 px | top-down, faces DOWN | yes | Bunker. A squat armored pillbox dug into the sand (ground robot). Body only: it uses the Crawler turret as its gun. |
+| ⬜ | `bullets/shot-player-pellet.png` | 128×128 | 14×14 | — | top-down, any angle | yes | *Code draws it; art optional:* Scatter Pipe pellet: small round cyan pellet with a white center. |
+| ⬜ | `bullets/shot-player-bolt.png` | 128×128 | 12×40 | — | top-down, any angle | yes | *Code draws it; art optional:* Bolt Driver bolt: long, thick cyan bolt with a white core. |
+
+### Background layers (parallax: far layers scroll slowly, near ones fast)
+
+| Done | File | Size | On screen | Ink | View | Alpha | Description |
+|---|---|---|---|---|---|---|---|
+| ⬜ | `backgrounds/bg-rustfall-mid.png` | 1024×1536 | 768×1152 | 3 px | top-down | yes | Rustfall MIDDLE layer, transparent: dune ridges and half-buried scrap hugging both edges (outer 20% each side), the middle fully see-through. Must tile top-to-bottom. Scrolls faster than the ground. |
+| ⬜ | `backgrounds/bg-rustfall-canyon.png` | 1024×1536 | 768×1152 | 3 px | top-down | yes | Rustfall CANYON layer, transparent: tall layered rock walls seen from above along both edges (outer 22% each side), with scrap stuck in them. Middle fully see-through. Tiles top-to-bottom. |
+| ⬜ | `fx/fx-cloud.png` | 512×512 | 420×420 | 2 px | top-down | yes | Soft cloud SHADOW seen from above: a fuzzy dark blob. The game makes it see-through and drifts it over the level. |
+
+### Cockpit dashboard
+
+| Done | File | Size | On screen | Ink | View | Alpha | Description |
+|---|---|---|---|---|---|---|---|
+| ⬜ | `ui/ui-cockpit.png` | 1536×320 | 768×160 | 4 px | flat | yes | The cockpit dashboard along the bottom of the screen (see design/hud-cockpit.svg). Riveted dark console, amber trim, a raised screen housing in the middle. Leave the recessed panels plain: the game draws the bars, buttons and text on top. |
+
+### Story characters (the story scenes start in M3)
+
+| Done | File | Size | On screen | Ink | View | Alpha | Description |
+|---|---|---|---|---|---|---|---|
+| ⬜ | `portraits/portrait-kestrel-neutral.png` | 1024×1024 | 320×320 | 6 px | 3/4 view | yes | Old Kestrel (name may change): gruff old junkyard owner and retired ace pilot. Goggles on the forehead, big gloves. |
+| ⬜ | `portraits/portrait-kestrel-happy.png` | 1024×1024 | 320×320 | 6 px | 3/4 view | yes | Kestrel, secretly proud (trying not to smile). |
+| ⬜ | `portraits/portrait-kestrel-worried.png` | 1024×1024 | 320×320 | 6 px | 3/4 view | yes | Kestrel, worried. |
+| ⬜ | `portraits/portrait-null-neutral.png` | 1024×1024 | 320×320 | 6 px | 3/4 view | yes | Emperor Null, neutral: cold, sleek robot brain with a huge ring eye. Dramatic, not scary. |
+| ⬜ | `portraits/portrait-null-happy.png` | 1024×1024 | 320×320 | 6 px | 3/4 view | yes | Emperor Null, smug. |
+| ⬜ | `portraits/portrait-null-worried.png` | 1024×1024 | 320×320 | 6 px | 3/4 view | yes | Emperor Null, glitching and annoyed. |
+| ⬜ | `portraits/portrait-scrapjaw-neutral.png` | 1024×1024 | 320×320 | 6 px | 3/4 view | yes | Scrapjaw, Null's boss on Rustfall: a huge junk robot that is mostly jaw. Silly-menacing, matches the boss sprite. |
 
 ### Hangar slot icons (each sets the shape family for its category)
 
@@ -293,17 +329,6 @@ Make the later images as edits of the first one.
 | ⬜ | `portraits/portrait-hero-6-neutral.png` | 1024×1024 | 320×320 | 6 px | 3/4 view | yes | Hero avatar 6 of 6: junkyard kid in a patched flight suit, neutral face. |
 
 ## Priority 3: story + galaxy map (M5)
-
-### Characters
-
-| Done | File | Size | On screen | Ink | View | Alpha | Description |
-|---|---|---|---|---|---|---|---|
-| ⬜ | `portraits/portrait-kestrel-neutral.png` | 1024×1024 | 320×320 | 6 px | 3/4 view | yes | Old Kestrel (name may change): gruff junkyard owner and retired rebel ace. |
-| ⬜ | `portraits/portrait-kestrel-happy.png` | 1024×1024 | 320×320 | 6 px | 3/4 view | yes | Kestrel, secretly proud. |
-| ⬜ | `portraits/portrait-kestrel-worried.png` | 1024×1024 | 320×320 | 6 px | 3/4 view | yes | Kestrel, worried. |
-| ⬜ | `portraits/portrait-null-neutral.png` | 1024×1024 | 320×320 | 6 px | 3/4 view | yes | Emperor Null, neutral: cold, sleek AI with a huge ring eye. Dramatic, not scary. |
-| ⬜ | `portraits/portrait-null-happy.png` | 1024×1024 | 320×320 | 6 px | 3/4 view | yes | Emperor Null, smug. |
-| ⬜ | `portraits/portrait-null-worried.png` | 1024×1024 | 320×320 | 6 px | 3/4 view | yes | Emperor Null, glitching and annoyed. |
 
 ### Galaxy map
 
@@ -408,6 +433,10 @@ Exact filenames get added here when we reach these milestones. The patterns show
 | ⬜ | `audio/music-hangar.mp3` | 60–120, loops | yes | Hangar: chill junkyard workshop groove. |
 | ⬜ | `audio/music-rustfall.mp3` | 60–120, loops | yes | Rustfall levels: upbeat desert adventure. |
 | ⬜ | `audio/music-boss.mp3` | 60–120, loops | yes | Boss fight: big and heroic. |
+| ⬜ | `audio/music-canyon.mp3` | 60–120, loops | yes | Crawler Canyon: echoing, galloping desert chase. |
+| ⬜ | `audio/music-storm.mp3` | 60–120, loops | yes | Scrap Storm: fast and windy. |
+| ⬜ | `audio/music-den.mp3` | 60–120, loops | yes | Scrapjaw's Den: tense, sneaking up on the boss. |
+| ⬜ | `audio/music-victory.mp3` | 6 | no | Level clear jingle (about 6 seconds, does not loop). |
 
 ### Sounds: story + map
 

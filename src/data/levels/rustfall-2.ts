@@ -1,0 +1,67 @@
+/**
+ * RUSTFALL 2: Crawler Canyon. Bunkers dug into the ground, and Zappers
+ * that dive in, stop, zap, and dive away.
+ */
+import type { Level } from '../types';
+import { MID, w } from './helpers';
+
+export const RUSTFALL_2: Level = {
+  id: 'rustfall-2',
+  name: 'Crawler Canyon',
+  world: 'rustfall',
+  lengthSecs: 180,
+  checkpoints: [60, 120],
+  scenery: 'rustfall-canyon',
+  music: 'canyon',
+  intro: 'Crawler Canyon. Watch the ground! And the sky. And everything.',
+  clearLine: 'Canyon cleared! My bolts are still rattling.',
+  story: { before: 'rustfall-2-before', after: 'rustfall-2-after' },
+  flyers: { enemies: ['rustfall-swooper', 'rustfall-zapper', 'rustfall-drone'], every: [3, 5], quietNear: 2 },
+  waves: [
+    // --- Into the canyon ---
+    w(2, 'drone', 5, 'v', 'sway', MID),
+    w(6, 'bunker', 1, 'single', 'ground', 110, { mirror: true }),
+    w(10, 'swooper', 5, 'v', 'swoop', 200, { mirror: true }),
+    w(15, 'zapper', 3, 'line', 'dive', MID, { spacing: 140 }),
+    w(20, 'crawler', 2, 'column', 'ground', 120, { mirror: true, spacing: 200 }),
+    w(24, 'drone', 6, 'arc', 'sway', MID, { spacing: 85 }),
+    w(29, 'zapper', 2, 'line', 'dive', 200, { mirror: true, spacing: 120 }),
+    w(33, 'sawbot', 1, 'single', 'zigzag', 230, { mirror: true }),
+    w(38, 'bunker', 1, 'single', 'ground', MID),
+    w(39, 'swooper', 4, 'column', 'swoop', 90, { mirror: true, spacing: 80 }),
+    w(45, 'hauler', 1, 'single', 'hover', MID),
+    w(46, 'drone', 3, 'v', 'sway', 170, { mirror: true }),
+    w(52, 'zapper', 5, 'v', 'dive', MID),
+    w(56, 'crawler', 3, 'column', 'ground', 115, { mirror: true, spacing: 180 }),
+
+    // --- Checkpoint 1 (60 s): deeper ---
+    w(63, 'swooper', 6, 'circle', 'straight', MID, { spacing: 70 }),
+    w(68, 'bunker', 2, 'line', 'ground', MID, { spacing: 300 }),
+    w(70, 'drone', 5, 'v', 'sway', MID),
+    w(75, 'zapper', 3, 'line', 'dive', 190, { mirror: true, spacing: 110 }),
+    w(80, 'sawbot', 2, 'line', 'zigzag', MID, { spacing: 260 }),
+    w(86, 'swooper', 7, 'v', 'swoop', 210, { mirror: true, spacing: 80 }),
+    w(92, 'hauler', 1, 'single', 'hover', 220, { mirror: true }),
+    w(93, 'zapper', 2, 'line', 'dive', MID, { spacing: 200 }),
+    w(100, 'crawler', 2, 'column', 'ground', 115, { mirror: true, spacing: 200 }),
+    w(101, 'bunker', 1, 'single', 'ground', MID),
+    w(106, 'drone', 8, 'box', 'sway', MID, { spacing: 100 }),
+    w(112, 'zapper', 6, 'pincer', 'dive', MID, { spacing: 90 }),
+    w(116, 'swooper', 5, 'arc', 'swoop', 230, { mirror: true, spacing: 70 }),
+
+    // --- Checkpoint 2 (120 s): the canyon exit ---
+    w(123, 'sawbot', 1, 'single', 'zigzag', MID),
+    w(124, 'bunker', 1, 'single', 'ground', 110, { mirror: true }),
+    w(128, 'zapper', 5, 'v', 'dive', MID),
+    w(133, 'drone', 7, 'arc', 'sway', MID, { spacing: 85 }),
+    w(138, 'hauler', 1, 'single', 'hover', MID),
+    w(139, 'swooper', 4, 'column', 'swoop', 90, { mirror: true, spacing: 80 }),
+    w(146, 'crawler', 3, 'column', 'ground', 115, { mirror: true, spacing: 180 }),
+    w(148, 'zapper', 3, 'line', 'dive', 200, { mirror: true, spacing: 110 }),
+    w(154, 'sawbot', 1, 'single', 'zigzag', 200, { mirror: true }),
+    w(158, 'swooper', 8, 'circle', 'straight', MID, { spacing: 75 }),
+    w(163, 'drone', 6, 'pincer', 'sway', MID),
+    w(166, 'hauler', 1, 'single', 'hover', 210, { mirror: true }),
+    w(170, 'zapper', 7, 'v', 'dive', MID),
+  ],
+};

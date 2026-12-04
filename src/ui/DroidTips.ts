@@ -34,6 +34,7 @@ export const TIPS = {
   hangar: 'Welcome to the Hangar! Tap a part to go shopping.',
   energyRed: 'Uh oh. That needs a bigger Power Core, or guns slow down.',
   checkpoint: 'Checkpoint! If we crash, we start again from here.',
+  laggy: 'Laggy? Try Fast graphics in Settings, on the title screen.',
 } as const;
 
 export class DroidTips {

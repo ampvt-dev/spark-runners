@@ -17,6 +17,13 @@ export const SHIP_BOUNDS = { minX: 44, maxX: 724, minY: 110 };
 export const SHIP_ABOVE_DASH = 48;
 export const SHIP_START_ABOVE_DASH = 130;
 
+// --- Ship looks ---------------------------------------------------------------
+/**
+ * The ship gets a cooler look as you bolt better parts onto it.
+ * Each number is the scrap value of parts (at Ace prices) for looks 1, 2, 3 and 4.
+ */
+export const SHIP_LOOK_STEPS = [0, 500, 1500, 3500];
+
 // --- Scrolling (parallax: nearer layers move faster) -------------------------
 /** Ground scroll speed, units per second. */
 export const SCROLL_SPEED = 70;

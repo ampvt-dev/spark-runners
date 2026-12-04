@@ -32,9 +32,10 @@ export interface Hull extends BaseItem {
   armor: number; // max armor; does NOT regenerate during a level
   speed: number; // top speed, units per second
   hitRadius: number; // the real hitbox: much smaller than the picture, to be fair
-  sprites: [string, string, string]; // stages 1–3; stage 2 at power 5+, stage 3 at power 9+
+  /** Looks 1–4, from junky to high-tech. Better parts = a cooler look (src/systems/shipLook.ts). */
+  sprites: [string, string, string, string];
   muzzle: { x: number; y: number }; // where shots leave the nose, from the ship's center
-  thruster: { x: number; y: number }; // where the flame sits, from the ship's center
+  thruster: { x: number; y: number }; // the bottom of the engine, where the flame hangs from (from the ship's center)
 }
 
 // --- Weapons ------------------------------------------------------------------
@@ -59,6 +60,7 @@ export interface WeaponStats {
 export interface PoweredWeapon extends BaseItem {
   powerPrice: number; // power level costs = powerPrice × the curve in src/config/tuning.ts
   shotSprite: string; // what its shots look like
+  mount?: string; // a picture of the gun, bolted onto the ship so you can see it
 }
 
 /** Tyrian's "front gun". */
@@ -96,6 +98,7 @@ export interface PowerCore extends BaseItem {
   slot: 'power';
   outputPerSec: number; // energy added each second
   capacity: number; // most energy it can store (the HUD energy bar)
+  flame: number; // the color of the engine flame (a better core burns hotter)
 }
 
 // --- Wingbots ------------------------------------------------------------------
@@ -260,6 +263,8 @@ export interface Scenery {
   clouds?: number; // how dark the drifting cloud shadows are, 0–1 (0 = none)
   weather?: 'dust' | 'storm' | 'embers'; // little bits flying past, nearest of all
   shade?: { color: number; alpha: number }; // a see-through color over everything, for mood
+  /** Moving light: sunbeams in a canyon, lightning in a storm, a furnace glow. */
+  light?: 'sunbeams' | 'lightning' | 'furnace';
 }
 
 /** A planet: its levels, in the order they open. */

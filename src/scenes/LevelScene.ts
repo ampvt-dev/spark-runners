@@ -8,7 +8,7 @@
  * it ends the level.
  */
 import Phaser from 'phaser';
-import { GAME_W, GAME_H, setupCamera } from '../config/display';
+import { GAME_W, GAME_H, GRAPHICS, setupCamera } from '../config/display';
 import * as T from '../config/tuning';
 import { DIFFICULTY, type Difficulty } from '../data/difficulty';
 import {
@@ -29,7 +29,7 @@ import { playSound } from '../game/audio';
 import { Effects } from '../game/fx';
 import { music } from '../game/music';
 import { SceneryLayers } from '../game/SceneryLayers';
-import { activeProfile, commit } from '../game/session';
+import { activeProfile, commit, shipLookOf } from '../game/session';
 import { BossRobot } from '../game/objects/Boss';
 import { BulletPool } from '../game/objects/Bullet';
 import { Pickup, PickupPool } from '../game/objects/Pickup';
@@ -37,10 +37,11 @@ import { Player } from '../game/objects/Player';
 import { Robot, WaveGroup, setGroundTint } from '../game/objects/Robot';
 import { SCRAP_BIG, SCRAP_SMALL, scrapAfterFail, scrapPickups } from '../systems/economy';
 import { formationSlots, mirrorX } from '../systems/formations';
+import { LagMeter, isLightest } from '../systems/graphics';
 import { circlesOverlap, dragTarget, type Bounds, type Point } from '../systems/motion';
 import { FIRST_LEVEL, type Profile } from '../systems/save';
 import { LevelTimeline } from '../systems/timeline';
-import { DroidTips } from '../ui/DroidTips';
+import { DroidTips, TIPS } from '../ui/DroidTips';
 import { Hud } from '../ui/Hud';
 
 /** What carries over when you retry from a checkpoint. */
@@ -67,6 +68,9 @@ export interface RunReport extends RunCarry {
 
 const freshRun = (): RunCarry => ({ collected: 0, scrapped: 0, seen: 0, armorLost: false, wiped: 0 });
 
+/** The lag tip is only shown once each time the game is opened. */
+let lagTipShown = false;
+
 export class LevelScene extends Phaser.Scene {
   levelId = FIRST_LEVEL;
   private level!: Level;
@@ -87,6 +91,8 @@ export class LevelScene extends Phaser.Scene {
   private fx!: Effects;
   private hud!: Hud;
   private tips!: DroidTips;
+  private lagMeter = new LagMeter(GRAPHICS.fps);
+  private lagClock = 0;
   private bounds!: Bounds;
   private keys?: Record<'up' | 'down' | 'left' | 'right' | 'w' | 'a' | 's' | 'd', Phaser.Input.Keyboard.Key>;
 
@@ -165,6 +171,7 @@ export class LevelScene extends Phaser.Scene {
       this.hud.dashTop - T.SHIP_START_ABOVE_DASH,
       {
         hull: getHull(loadout.hull),
+        look: shipLookOf(this.profile),
         nose: getNoseCannon(loadout.nose),
         noseLevel: loadout.noseLevel,
         tail: loadout.tail ? getTailGun(loadout.tail) : null,
@@ -231,8 +238,21 @@ export class LevelScene extends Phaser.Scene {
 
   // --- Every frame --------------------------------------------------------------
 
+  /** Once a second, checks the frame rate. If the iPad keeps struggling, the droid suggests Fast graphics (once). */
+  private watchForLag(deltaMs: number): void {
+    this.lagClock += deltaMs;
+    if (this.lagClock < 1000) return;
+    this.lagClock = 0;
+    if (lagTipShown || isLightest(GRAPHICS)) return;
+    if (this.lagMeter.second(this.game.loop.actualFps)) {
+      lagTipShown = true;
+      this.tips.say(TIPS.laggy);
+    }
+  }
+
   update(_time: number, deltaMs: number): void {
     const dt = Math.min(deltaMs / 1000, 1 / 20); // a hiccup never teleports anything
+    this.watchForLag(deltaMs);
 
     this.scenery.update(dt);
     this.updateKeyboard(dt);

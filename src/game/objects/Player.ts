@@ -9,7 +9,8 @@
  */
 import Phaser from 'phaser';
 import type { Hull, NoseCannon, PowerCore, ShieldCore, TailGun, WeaponStats, Wingbot } from '../../data/types';
-import { addArt, artScale, hasRealArt, tex } from '../art';
+import { ShipModel } from '../ShipModel';
+import type { ShipLook } from '../../systems/shipLook';
 import { stepToward, shotVelocity, type Point } from '../../systems/motion';
 import { absorbHit, chargePool, newEnergyState, rechargeShield, trySpend, type EnergyState } from '../../systems/energy';
 import type { BulletPool } from './Bullet';
@@ -18,6 +19,7 @@ import { WingbotHelper } from './WingbotHelper';
 
 export interface ShipParts {
   hull: Hull;
+  look: ShipLook; // 1–4: how cool the ship looks (src/systems/shipLook.ts)
   nose: NoseCannon;
   noseLevel: number; // 1–11
   tail: TailGun | null;
@@ -40,9 +42,7 @@ const TAIL_MUZZLE_Y = 26; // the Tail Gun sits near the back of the ship
 const SAFE_AFTER_HIT = 0.8; // seconds of safety after each hit
 
 export class Player {
-  readonly sprite: Phaser.GameObjects.Image;
-  private shadow: Phaser.GameObjects.Image;
-  private flame: Phaser.GameObjects.Image;
+  readonly model: ShipModel;
   private bubble: Phaser.GameObjects.Arc;
   private fireCooldown = 0;
   private tailCooldown = 0.2;
@@ -71,11 +71,8 @@ export class Player {
     this.shieldCapacity = Math.round(parts.shield.capacity * parts.shieldBonus);
     this.energy = newEnergyState(parts.power, this.shieldCapacity);
 
-    // Drop shadow: the same picture, dark and see-through, offset down-right
-    const sprite = this.stageSprite();
-    this.shadow = addArt(scene, x, y, sprite).setTintFill(0x000000).setAlpha(0.28).setDepth(28);
-    this.flame = addArt(scene, x, y, 'fx-thruster').setDepth(29);
-    this.sprite = addArt(scene, x, y, sprite).setDepth(30);
+    // The ship's picture: hull, guns, flame and glow (src/game/ShipModel.ts)
+    this.model = new ShipModel(scene, x, y, parts, { depth: 30 });
     this.bubble = scene.add.circle(x, y, 54).setStrokeStyle(4, 0x8fd8ff, 1).setDepth(31).setAlpha(0);
     this.target = { x, y };
     parts.wings.forEach((wing, i) => {
@@ -84,10 +81,10 @@ export class Player {
   }
 
   get x(): number {
-    return this.sprite.x;
+    return this.model.x;
   }
   get y(): number {
-    return this.sprite.y;
+    return this.model.y;
   }
   /** True for a moment after each hit, while the ship flashes and can't be hurt. */
   get isFlashing(): boolean {
@@ -117,21 +114,16 @@ export class Player {
     if (this.destroyed) return;
 
     // Fly toward the target, no faster than the hull's top speed
-    const next = stepToward(this.sprite, this.target, this.hull.speed, dt);
-    this.sprite.setPosition(next.x, next.y);
-    this.shadow.setPosition(next.x + 14, next.y + 20);
+    const next = stepToward(this.model, this.target, this.hull.speed, dt);
+    this.model.setPosition(next.x, next.y);
+    this.model.update(dt);
     this.bubble.setPosition(next.x, next.y);
-
-    // Thruster flicker
-    const s = this.flame.scaleX;
-    const t = this.hull.thruster;
-    this.flame.setPosition(next.x + t.x, next.y + t.y).setScale(s, s * (0.75 + Math.random() * 0.5));
 
     // Flashing after a hit
     if (this.hurtTimer > 0) {
       this.hurtTimer -= dt;
-      this.sprite.setAlpha(Math.floor(this.hurtTimer * 20) % 2 ? 0.35 : 1);
-      if (this.hurtTimer <= 0) this.sprite.setAlpha(1);
+      this.model.setAlpha(Math.floor(this.hurtTimer * 20) % 2 ? 0.35 : 1);
+      if (this.hurtTimer <= 0) this.model.setAlpha(1);
     }
     if (this.bubble.alpha > 0) this.bubble.setAlpha(Math.max(0, this.bubble.alpha - dt * 3));
 
@@ -204,7 +196,7 @@ export class Player {
   powerUp(): boolean {
     if (this.noseLevel >= this.parts.nose.levels.length) return false;
     this.noseLevel++;
-    this.refreshSprite();
+    this.model.flash();
     return true;
   }
 
@@ -220,22 +212,8 @@ export class Player {
 
   /** Hides the ship (it's just burst into scrap). */
   hide(): void {
-    for (const part of [this.sprite, this.shadow, this.flame, this.bubble]) part.setVisible(false);
+    this.model.setVisible(false);
+    this.bubble.setVisible(false);
     for (const wing of this.wings) wing.hide();
-  }
-
-  /** Stage 2 at power 5+, stage 3 at power 9+, once the designer's art exists. */
-  private stageSprite(): string {
-    const stage = this.noseLevel >= 9 ? 2 : this.noseLevel >= 5 ? 1 : 0;
-    for (let i = stage; i > 0; i--) if (hasRealArt(this.hull.sprites[i])) return this.hull.sprites[i];
-    return this.hull.sprites[0];
-  }
-
-  private refreshSprite(): void {
-    const key = this.stageSprite();
-    if (this.sprite.texture.key === key) return;
-    const scale = artScale(this.scene, key);
-    this.sprite.setTexture(tex(this.scene, key)).setScale(scale);
-    this.shadow.setTexture(key).setScale(scale);
   }
 }

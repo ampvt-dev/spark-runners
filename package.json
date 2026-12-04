@@ -6,7 +6,7 @@
   "type": "module",
   "scripts": {
     "dev": "tsx scripts/make-icons.ts && vite --host",
-    "build": "tsx scripts/make-icons.ts && tsc --noEmit && vite build",
+    "build": "tsx scripts/make-icons.ts && tsx scripts/lean-art.ts && tsc --noEmit && vite build",
     "preview": "vite preview --host",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",

@@ -12,7 +12,7 @@ export const RUSTFALL_4: Level = {
   lengthSecs: 85,
   checkpoints: [42, 84],
   boss: 'rustfall-scrapjaw',
-  scenery: 'rustfall-dusk',
+  scenery: 'rustfall-foundry',
   music: 'den',
   intro: "Scrapjaw's Den. I packed extra courage. And snacks.",
   clearLine: 'Scrapjaw is scrap! Rustfall is free! I need a nap.',

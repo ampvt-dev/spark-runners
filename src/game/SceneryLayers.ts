@@ -4,16 +4,21 @@
  * Far things scroll slowly and near things scroll fast. That's parallax,
  * and it's what makes a flat screen feel deep. From far to near:
  *   ground → mid layer → edge props → cloud shadows → weather
+ * Some levels also have moving light: sunbeams, lightning or a furnace glow.
  * The list of layers for each level is in src/data/scenery.ts.
+ *
+ * In Fast graphics (Settings), the cloud shadows, weather and moving light
+ * are left out, so older iPads have less to draw.
  */
 import Phaser from 'phaser';
-import { GAME_W, GAME_H } from '../config/display';
+import { FANCY_FX, GAME_W, GAME_H } from '../config/display';
 import * as T from '../config/tuning';
 import type { Scenery } from '../data/types';
 import { addArt, displaySize, tex } from './art';
+import { makeBeamTexture, makeEdgeGlowTexture, makeGlowTexture, makeSpeckTextures } from './fxTextures';
 
 /** Depths: everything else in the level is drawn relative to these. */
-export const DEPTH = { ground: 0, mid: 2, props: 3, clouds: 5, shade: 8, weather: 45 };
+export const DEPTH = { ground: 0, mid: 2, props: 3, clouds: 5, shade: 8, light: 8.5, weather: 45 };
 
 export class SceneryLayers {
   private ground: Phaser.GameObjects.TileSprite;
@@ -24,6 +29,11 @@ export class SceneryLayers {
   private clouds: Phaser.GameObjects.Image[] = [];
   private propIn = { left: 1.2, right: 2.2 };
   private propBag: string[] = [];
+  private time = 0;
+  private beams: Phaser.GameObjects.Image[] = [];
+  private furnaceGlow: Phaser.GameObjects.Image[] = [];
+  private flash?: Phaser.GameObjects.Rectangle;
+  private bolt?: Phaser.GameObjects.Graphics;
 
   constructor(
     private scene: Phaser.Scene,
@@ -43,7 +53,9 @@ export class SceneryLayers {
       if (s.tint) this.mid.setTint(s.tint);
     }
 
-    // 3. Props along the edges. Fill the screen straight away, so the first view isn't empty.
+    // 3. Props along the edges. Draw all their pictures now (not in the middle of
+    //    the level, which could make the game stutter), then fill the screen.
+    for (const prop of s.props) tex(scene, prop);
     this.props = scene.add.group();
     for (let y = 60; y < GAME_H; y += 280) {
       this.spawnProp('left', y);
@@ -51,7 +63,7 @@ export class SceneryLayers {
     }
 
     // 4. Cloud shadows
-    if (s.clouds) {
+    if (s.clouds && FANCY_FX) {
       for (let i = 0; i < 3; i++) this.clouds.push(this.makeCloud(Phaser.Math.Between(-200, GAME_H)));
     }
 
@@ -59,7 +71,10 @@ export class SceneryLayers {
     if (s.shade) scene.add.rectangle(GAME_W / 2, GAME_H / 2, GAME_W, GAME_H, s.shade.color, s.shade.alpha).setDepth(DEPTH.shade);
 
     // 6. Weather, nearest of all
-    if (s.weather) this.makeWeather(s.weather);
+    if (s.weather && FANCY_FX) this.makeWeather(s.weather);
+
+    // 7. Moving light
+    if (s.light && FANCY_FX) this.makeLight(s.light);
   }
 
   update(dt: number): void {
@@ -70,6 +85,7 @@ export class SceneryLayers {
       c.y += T.CLOUD_SCROLL_SPEED * dt;
       if (c.y > GAME_H + c.displayHeight / 2) this.resetCloud(c, -c.displayHeight / 2);
     }
+    this.updateLight(dt);
   }
 
   // --- Props ---------------------------------------------------------------------
@@ -86,6 +102,12 @@ export class SceneryLayers {
     prop.setScale(prop.scale * Phaser.Math.FloatBetween(0.85, 1.1)).setAngle(Phaser.Math.Between(-12, 12));
     if (this.s.propTint) prop.setTint(this.s.propTint);
     this.props.add(prop);
+    // Warning beacons get a red light that blinks (see updateLight)
+    if (prop.texture.key.includes('warning')) {
+      makeGlowTexture(this.scene);
+      const light = this.scene.add.image(x, y, 'px-glow').setDepth(DEPTH.props + 0.1).setTint(0xff3a3a).setBlendMode(Phaser.BlendModes.ADD);
+      this.props.add(light.setScale(0.9).setData('blink', true));
+    }
   }
 
   private updateProps(dt: number): void {
@@ -148,7 +170,7 @@ export class SceneryLayers {
           alpha: { min: 0.2, max: 0.45 },
           lifespan: 2000,
           frequency: 28,
-          tint: 0xffc890,
+          tint: 0xc8d4e0, // cold grey rain and grit
         })
         .setDepth(DEPTH.weather);
       // Big soft gusts of sand drifting by
@@ -162,7 +184,7 @@ export class SceneryLayers {
           alpha: { start: 0.08, end: 0 },
           lifespan: 4000,
           frequency: 400,
-          tint: 0xd8884a,
+          tint: 0x8a8f96,
         })
         .setDepth(DEPTH.shade);
     } else {
@@ -183,17 +205,84 @@ export class SceneryLayers {
         .setDepth(DEPTH.weather);
     }
   }
-}
 
-/** Tiny dots and streaks for weather, drawn once by code. */
-function makeSpeckTextures(scene: Phaser.Scene): void {
-  if (scene.textures.exists('px-dust')) return;
-  const g = scene.make.graphics({}, false);
-  g.fillStyle(0xffffff, 1).fillCircle(4, 4, 4);
-  g.generateTexture('px-dust', 8, 8);
-  g.clear().fillStyle(0xffffff, 1).fillRoundedRect(0, 0, 3, 26, 1.5);
-  g.generateTexture('px-streak', 3, 26);
-  g.clear().fillStyle(0xffffff, 0.35).fillCircle(6, 6, 6).fillStyle(0xffffff, 1).fillCircle(6, 6, 3);
-  g.generateTexture('px-ember', 12, 12);
-  g.destroy();
+  // --- Moving light ----------------------------------------------------------------
+
+  private makeLight(kind: NonNullable<Scenery['light']>): void {
+    const scene = this.scene;
+    if (kind === 'sunbeams') {
+      // Crawler Canyon: warm beams of sunlight slanting down between the cliffs
+      makeBeamTexture(scene);
+      for (let i = 0; i < 4; i++) {
+        const beam = scene.add.image((i + 0.5) * (GAME_W / 4), GAME_H / 2, 'px-beam').setDepth(DEPTH.light);
+        beam.setBlendMode(Phaser.BlendModes.ADD).setTint(0xffd9a0).setAngle(-24);
+        beam.setScale(Phaser.Math.FloatBetween(1.6, 3.2), (GAME_H * 1.4) / 8);
+        beam.setData({ speed: Phaser.Math.FloatBetween(6, 14), phase: Math.random() * Math.PI * 2 });
+        this.beams.push(beam);
+      }
+    } else if (kind === 'lightning') {
+      // Scrap Storm: now and then the sky flashes and a bolt cracks down at the edge
+      this.flash = scene.add.rectangle(GAME_W / 2, GAME_H / 2, GAME_W, GAME_H, 0xdfe8ff, 0).setDepth(DEPTH.weather - 1);
+      this.bolt = scene.add.graphics().setDepth(DEPTH.light).setBlendMode(Phaser.BlendModes.ADD);
+      this.nextLightning();
+    } else {
+      // Scrapjaw's Den: the molten metal along the sides glows and throbs
+      makeEdgeGlowTexture(scene);
+      for (const side of [0, 1]) {
+        const glow = scene.add.image(side === 0 ? 0 : GAME_W, GAME_H / 2, 'px-edge-glow').setOrigin(0, 0.5).setDepth(DEPTH.light);
+        glow.setBlendMode(Phaser.BlendModes.ADD).setTint(0xff6a20).setScale(1.8, GAME_H / 8);
+        if (side === 1) glow.setFlipX(true).setOrigin(1, 0.5);
+        this.furnaceGlow.push(glow);
+      }
+    }
+  }
+
+  private updateLight(dt: number): void {
+    this.time += dt;
+    const t = this.time;
+    for (const beam of this.beams) {
+      beam.x += beam.getData('speed') * dt;
+      if (beam.x > GAME_W + 250) beam.x = -250;
+      beam.setAlpha(0.11 + 0.06 * Math.sin(t * 0.6 + beam.getData('phase')));
+    }
+    for (const glow of this.furnaceGlow) glow.setAlpha(0.2 + 0.08 * Math.sin(t * 2.1) + 0.04 * Math.sin(t * 5.3));
+    // Warning beacons blink on and off
+    const on = Math.sin(t * 6) > 0;
+    for (const prop of this.props.getChildren() as Phaser.GameObjects.Image[]) {
+      if (prop.getData('blink')) prop.setAlpha(on ? 0.9 : 0.1);
+    }
+  }
+
+  /** Waits 4 to 9 seconds, then strikes. Uses the scene's clock, so it waits while the game is paused. */
+  private nextLightning(): void {
+    this.scene.time.delayedCall(Phaser.Math.Between(4000, 9000), () => {
+      this.strike();
+      this.nextLightning();
+    });
+  }
+
+  private strike(): void {
+    const bolt = this.bolt!;
+    // The bolt comes down near one edge, so it never hides the robots in the middle
+    const left = Math.random() < 0.5;
+    let x = left ? Phaser.Math.Between(40, 190) : Phaser.Math.Between(GAME_W - 190, GAME_W - 40);
+    const bottom = Phaser.Math.Between(350, 650);
+    const pts: Phaser.Math.Vector2[] = [];
+    for (let y = -20; y < bottom; y += Phaser.Math.Between(30, 60)) {
+      pts.push(new Phaser.Math.Vector2(x, y));
+      x += Phaser.Math.Between(-40, 40);
+    }
+    // One little branch splitting off
+    const from = pts[Math.floor(pts.length / 2)];
+    const branch = [from, new Phaser.Math.Vector2(from.x + (left ? 50 : -50), from.y + 50), new Phaser.Math.Vector2(from.x + (left ? 70 : -70), from.y + 110)];
+
+    bolt.clear().setAlpha(1);
+    for (const line of [pts, branch]) {
+      bolt.lineStyle(14, 0x8fd8ff, 0.35).strokePoints(line, false);
+      bolt.lineStyle(4, 0xffffff, 1).strokePoints(line, false);
+    }
+    this.scene.tweens.add({ targets: bolt, alpha: 0, delay: 80, duration: 350 });
+    // One gentle flash of the whole sky (not a strobe: kinder on the eyes)
+    this.scene.tweens.add({ targets: this.flash, fillAlpha: { from: 0.18, to: 0 }, duration: 450 });
+  }
 }

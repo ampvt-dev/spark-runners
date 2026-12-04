@@ -7,6 +7,8 @@
  *   playable offline.
  * - assetListPlugin tells the game which art files exist, so missing ones
  *   become placeholders instead of errors.
+ * - Builds use .lean-public/ (made by scripts/lean-art.ts): the same files as
+ *   public/, with oversized pictures shrunk so older iPads don't run out of memory.
  */
 import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
@@ -17,12 +19,13 @@ const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 
 // Local time, so you can tell at a glance whether the iPad has the newest build
 const builtAt = new Date().toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
 
-export default defineConfig({
+export default defineConfig(({ command }) => ({
   base: process.env.BASE_PATH ?? '/',
   define: {
     __APP_VERSION__: JSON.stringify(`${pkg.version} (${builtAt})`),
   },
   server: { port: 5173 },
+  publicDir: command === 'build' ? '.lean-public' : 'public',
   build: {
     target: 'es2022',
     chunkSizeWarningLimit: 2000, // Phaser alone is ~1.2 MB
@@ -53,4 +56,4 @@ export default defineConfig({
       },
     }),
   ],
-});
+}));

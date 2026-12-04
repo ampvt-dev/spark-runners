@@ -122,14 +122,33 @@ function img(
   };
 }
 
-const hull = (id: string, stage: 1 | 2 | 3, desc: string, color: number = PALETTE.heroEnamel) =>
-  img(`hull-${id}-${stage}`, 'ships', 512, [96, 96], 'top-down-up', desc, { shape: 'ship', color });
+const hull = (id: string, look: 1 | 2 | 3 | 4, desc: string, color: number = PALETTE.heroEnamel) =>
+  img(`hull-${id}-${look}`, 'ships', 512, [96, 96], 'top-down-up', desc, { shape: 'ship', color });
+
+/** What each of the 4 ship looks means. The ship gets a cooler look as better parts go on it. */
+const LOOKS = {
+  2: 'LOOK 2 "Fixed up": clean armor plates over the patches, small wingtip cannons, a second engine. The outline gets a little wider.',
+  3: 'LOOK 3 "High-tech": sleek new panels, glowing cyan energy lines, swept fins, bigger twin engines. The outline gets longer and sharper.',
+  4: 'LOOK 4 "Hero": polished white-and-amber armor, glowing power cores, longer wings with tip lights, three engines. The coolest ship on the planet.',
+} as const;
+
+/** All 4 looks of one hull. Every look is an edit on the same canvas and center as look 1. */
+const hullLooks = (id: string, name: string, look1: string, color: number = PALETTE.heroEnamel) => [
+  hull(id, 1, `${name}, LOOK 1 "Junk": ${look1}`, color),
+  hull(id, 2, `${name}, ${LOOKS[2]}`, color),
+  hull(id, 3, `${name}, ${LOOKS[3]}`, color),
+  hull(id, 4, `${name}, ${LOOKS[4]}`, color),
+];
 
 const wingbot = (id: string, desc: string) =>
   img(`wing-${id}`, 'ships', 256, [48, 48], 'top-down-up', desc, {
-    shape: 'circle',
+    shape: 'ship',
     color: PALETTE.heroPatch,
   });
+
+/** A gun bolted onto the ship, so every weapon you buy shows. */
+const mount = (id: string, display: number, desc: string) =>
+  img(`mount-${id}`, 'ships', 256, [display, display], 'top-down-up', desc, { shape: 'dash', color: PALETTE.nullGunmetalLight });
 
 function robot(
   key: string,
@@ -232,7 +251,7 @@ const LANE = PALETTE.rustfallLane;
 const priority1 = [
   ...section(1, 'Player ship', [
     hull('scrapper', 1,
-      'Starter hull, stage 1. Rounded amber pod of mismatched scrap, teal canopy, short tapered nose at top center, off-center salvage claw, one stubby thruster nozzle (no flame).'),
+      'Starter hull, LOOK 1 "Junk": a clear little starfighter (tapered nose, teal canopy, two wings, engine at the bottom center) told in scrap: patches, tape, one odd-colored wing panel. No flame.'),
     fx('thruster', 256, 40,
       'Thruster flame pointing DOWN: white-cyan core, amber edge. The game flickers and stretches it behind every ship.',
       'top-down-up'),
@@ -313,18 +332,18 @@ const priority1 = [
 
 const priority2 = [
   ...section(2, 'Player hulls', [
-    hull('scrapper', 2, 'Starter hull, stage 2 (Nose Cannon power 5+): extra armor plates, a second small nozzle. Same canvas and center as stage 1.'),
-    hull('scrapper', 3, 'Starter hull, stage 3 (power 9+): fully kitted, fins and bolted-on extras. Same canvas and center.'),
-    hull('dune-hopper', 1, 'Dune Hopper (Rustfall shop): light and fast, thin armor. Slim sand-skimmer with stubby fins.', 0xf2d36b),
-    hull('dune-hopper', 2, 'Dune Hopper, stage 2. Same canvas and center as stage 1.', 0xf2d36b),
-    hull('dune-hopper', 3, 'Dune Hopper, stage 3. Same canvas and center as stage 1.', 0xf2d36b),
-    hull('tin-turtle', 1, 'Tin Turtle (Rustfall shop): slow and very tough. Wide, rounded shell-like armor dome, stubby nose, two engines.', 0x5fb08a),
-    hull('tin-turtle', 2, 'Tin Turtle, stage 2. Same canvas and center as stage 1.', 0x5fb08a),
-    hull('tin-turtle', 3, 'Tin Turtle, stage 3. Same canvas and center as stage 1.', 0x5fb08a),
+    hull('scrapper', 2, `Starter hull (REDO: today's look 2 is too close to look 1). ${LOOKS[2]}`),
+    hull('scrapper', 3, `Starter hull (REDO). ${LOOKS[3]}`),
+    hull('scrapper', 4, `Starter hull (NEW). ${LOOKS[4]}`),
+    ...hullLooks('dune-hopper', 'Dune Hopper (Rustfall shop, light and fast)', 'a slim, long sand-skimmer with thin swept wings and one engine, a bit scuffed.', 0xf2d36b),
+    ...hullLooks('tin-turtle', 'Tin Turtle (Rustfall shop, slow and very tough)', 'a wide, armored shell-shaped fighter with a stubby nose and two engines, dented.', 0x5fb08a),
   ]),
   ...section(2, 'Wingbots', [
-    wingbot('buzz-drone', 'Buzz Drone: little round helper bot that always fires. Fits either side.'),
-    wingbot('rocket-pod', 'Rocket Pod: stubby launcher holding 6 rockets per level. Fits either side.'),
+    wingbot('buzz-drone', 'Buzz Drone: a tiny escort fighter that always fires straight ahead. Same style as the hero ship, not a ball. Fits either side.'),
+    wingbot('rocket-pod', 'Rocket Pod: a sleek little launcher drone with a rack of rockets showing. Fits either side.'),
+    mount('nose-scatter-pipe', 40, 'Scatter Pipe, bolted onto the ship\'s nose: a cluster of 3 short barrels fanned out. Sits over the nose tip (center of canvas = 10 units behind the tip).'),
+    mount('nose-bolt-driver', 40, 'Bolt Driver, bolted onto the nose: twin rail prongs with a glowing cyan core between them. Sits over the nose tip.'),
+    mount('tail-back-blaster', 36, 'Back Blaster, bolted onto the back of the ship: a small round turret with a barrel pointing DOWN (backwards).'),
     shot('rocket', [14, 32], 'Rocket from the Rocket Pod, nose up (the game rotates it as it homes).', PALETTE.playerShot, 'designer'),
   ]),
   ...section(2, 'Shop icons: Rustfall items', [
@@ -354,6 +373,36 @@ const priority2 = [
       'Rustfall CANYON layer, transparent: tall layered rock walls seen from above along both edges (outer 22% each side), with scrap stuck in them. Middle fully see-through. Tiles top-to-bottom.',
       { shape: 'rect', color: 0x8a4a3a }),
     fx('cloud', 512, 420, 'Soft cloud SHADOW seen from above: a fuzzy dark blob. The game makes it see-through and drifts it over the level.'),
+  ]),
+  ...section(2, 'Level looks: every Rustfall level is its own place', [
+    farLayer('bg-canyon-far',
+      'CRAWLER CANYON ground (level 2). Deep red-brown rock floor seen from above: cracked slabs, a dry riverbed of pebbles down the middle lane, mining-cart tracks. Cooler and darker than the dunes, with purple shadows. Must tile top-to-bottom; keep the middle lane low-detail.',
+      0x6e3330),
+    farLayer('bg-storm-far',
+      'SCRAP STORM ground (level 3). Grey-olive storm flats seen from above: wet cracked mud, dark rain puddles with light rims, scattered metal shards, tire tracks. Gloomy and cold, NOT orange. Tiles top-to-bottom; calm middle lane.',
+      0x55574c),
+    farLayer('bg-foundry-far',
+      "SCRAPJAW'S DEN ground (level 4). The floor of a huge junk foundry: dark riveted steel plates, floor grates, yellow-black hazard stripes near the edges, and glowing orange molten-metal channels running top to bottom along both sides (not the middle lane). Tiles top-to-bottom.",
+      0x2e2a33),
+    img('bg-foundry-mid', 'backgrounds', [1024, 1536], [768, 1152], 'top-down',
+      "SCRAPJAW'S DEN middle layer, transparent: steel girders, catwalks and pipes along both edges (outer 20% each side) seen from above, middle fully see-through. Tiles top-to-bottom.",
+      { shape: 'rect', color: 0x3a3440 }),
+    prop('canyon', 'boulder', 'Canyon: a big red boulder with darker strata lines.', 0x8a4a3a),
+    prop('canyon', 'drill', "Canyon: one of Null's mining drills, a robot rig with a big drill bit pointing down into the rock.", 0x8a4a3a),
+    prop('canyon', 'minecart', 'Canyon: an old mine cart full of glowing ore, on a short piece of track.', 0x8a4a3a),
+    prop('canyon', 'crystals', 'Canyon: a cluster of pale cyan crystals growing out of the rock.', 0x8a4a3a),
+    prop('canyon', 'scaffold', 'Canyon: wooden-and-metal mining scaffold with a little ladder.', 0x8a4a3a),
+    prop('storm', 'rod', 'Storm: a tall lightning-rod tower, with a little spark at the top.', 0x6a6e70),
+    prop('storm', 'dish', 'Storm: a broken satellite dish tilted on its side.', 0x6a6e70),
+    prop('storm', 'fence', 'Storm: a bent, broken chain-link fence section.', 0x6a6e70),
+    prop('storm', 'heap', 'Storm: a soggy scrap heap with a puddle around it.', 0x6a6e70),
+    prop('storm', 'tower', 'Storm: a wrecked radio tower lying on its side.', 0x6a6e70),
+    prop('foundry', 'stack', 'Foundry: a smokestack seen from above (round opening, soot ring, a puff of grey smoke).', 0x4a4250),
+    prop('foundry', 'crusher', 'Foundry: a car-crusher press with heavy jaws.', 0x4a4250),
+    prop('foundry', 'conveyor', 'Foundry: a short conveyor belt carrying scrap.', 0x4a4250),
+    prop('foundry', 'barrels', 'Foundry: a group of oil barrels, one glowing orange.', 0x4a4250),
+    prop('foundry', 'warning', 'Foundry: a red warning beacon on a post (the game makes it blink).', 0x4a4250),
+    prop('foundry', 'crane', 'Foundry: an overhead crane arm with a hook and a hanging crate.', 0x4a4250),
   ]),
   ...section(2, 'Cockpit dashboard', [
     ui('ui-cockpit', [1536, 320], [768, 160],

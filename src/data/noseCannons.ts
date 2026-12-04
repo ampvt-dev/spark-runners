@@ -48,6 +48,7 @@ export const NOSE_CANNONS: NoseCannon[] = [
     price: 500,
     powerPrice: 120,
     shotSprite: 'shot-player-pellet',
+    mount: 'mount-nose-scatter-pipe',
     unlock: { kind: 'level', level: 'rustfall-1' },
     levels: [
       /*  1 */ { fireRate: 5, energyPerShot: 3, damage: 1, shots: fan(950, -12, 0, 12) },
@@ -72,6 +73,7 @@ export const NOSE_CANNONS: NoseCannon[] = [
     price: 1100,
     powerPrice: 160,
     shotSprite: 'shot-player-bolt',
+    mount: 'mount-nose-bolt-driver',
     unlock: { kind: 'level', level: 'rustfall-3' },
     levels: [
       /*  1 */ { fireRate: 4.5, energyPerShot: 3, damage: 3, pierce: 2, shots: [s(0, 0, 1400)] },

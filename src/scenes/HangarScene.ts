@@ -16,10 +16,12 @@ import { avatarPortrait } from '../data/names';
 import { PALETTE } from '../data/palette';
 import { getHull, getItem, getLevel, getNoseCannon, getPowerCore, getShieldCore, getTailGun, getWingbot } from '../data/registry';
 import type { Item, PoweredWeapon, WeaponStats } from '../data/types';
-import { addArt, hasRealArt } from '../game/art';
+import { addArt } from '../game/art';
 import { playSound } from '../game/audio';
 import { music } from '../game/music';
-import { activeProfile, commit } from '../game/session';
+import { activeProfile, commit, shipLookOf, shipValueOf } from '../game/session';
+import { ShipModel } from '../game/ShipModel';
+import { nextLookAt, shipLook } from '../systems/shipLook';
 import { shopPrice } from '../systems/economy';
 import { energyLoad, meterColor, type MeterColor } from '../systems/energy';
 import {
@@ -64,6 +66,12 @@ const SLOT_ICONS: Record<HangarSlot, string> = {
 };
 const METER_COLORS: Record<MeterColor, number> = { green: 0x6fd36a, yellow: PALETTE.supernovaGold, red: PALETTE.heroPatch };
 const METER_WORDS: Record<MeterColor, string> = { green: 'Plenty of energy', yellow: 'Just enough', red: 'Too much! Guns slow down' };
+/** What the droid says when the ship gets a new look (looks 2, 3 and 4). */
+const LOOK_QUIPS = [
+  'New look! Fewer patches, more pew pew.',
+  'Whoa, glowing lines! We look high-tech now!',
+  'Top look! Robots will ask for autographs.',
+];
 const QUIPS = [
   'Shiny! Well... rusty-shiny.',
   'Ooh, that one smells like new bolts.',
@@ -81,7 +89,10 @@ export class HangarScene extends Phaser.Scene {
   private tips!: DroidTips;
   private scrapText!: Phaser.GameObjects.Text;
   private lastMeter: MeterColor = 'green';
+  private lastLook = 1;
   private confirm: { button: Button; label: string; timer?: Phaser.Time.TimerEvent } | null = null;
+  private ship: ShipModel | null = null;
+  private bob = 0;
 
   constructor() {
     super('Hangar');
@@ -110,8 +121,23 @@ export class HangarScene extends Phaser.Scene {
 
     this.tips = new DroidTips(this, 150); // over the top of the workbench, clear of the slots
     this.lastMeter = meterColor(this.energyUse());
+    this.lastLook = shipLookOf(this.profile);
     this.drawMain();
     this.tips.once(this.profile, 'hangar');
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.ship?.destroy();
+      this.ship = null;
+    });
+  }
+
+  update(_time: number, delta: number): void {
+    // The ship bobs gently on the workbench
+    const dt = delta / 1000;
+    this.bob += dt;
+    if (this.ship) {
+      this.ship.setPosition(GAME_W / 2, 234 + Math.sin(this.bob * 2.2) * 7);
+      this.ship.update(dt);
+    }
   }
 
   // --- The main view ----------------------------------------------------------------
@@ -126,14 +152,24 @@ export class HangarScene extends Phaser.Scene {
     const p = this.profile;
     this.scrapText.setText(p.scrap.toLocaleString('en-US'));
 
-    // The ship on its workbench, with its Wingbots
+    // The ship on its workbench, with its guns, flame and glow (src/game/ShipModel.ts)
     const cx = GAME_W / 2;
-    keep(this.add.ellipse(cx, 345, 330, 70, 0x000000, 0.3));
-    const hull = getHull(p.loadout.hull);
-    const stage = p.loadout.noseLevel >= 9 ? 2 : p.loadout.noseLevel >= 5 ? 1 : 0;
-    const sprite = hasRealArt(hull.sprites[stage]) ? hull.sprites[stage] : hull.sprites[0];
-    const ship = keep(fitImage(addArt(this, cx, 240, sprite), 200));
-    this.tweens.add({ targets: ship, y: 228, duration: 1400, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    keep(this.add.ellipse(cx, 352, 330, 70, 0x000000, 0.3));
+    this.ship?.destroy();
+    this.ship = new ShipModel(
+      this,
+      cx,
+      240,
+      {
+        hull: getHull(p.loadout.hull),
+        look: shipLookOf(p),
+        nose: getNoseCannon(p.loadout.nose),
+        tail: p.loadout.tail ? getTailGun(p.loadout.tail) : null,
+        power: getPowerCore(p.loadout.power),
+      },
+      { depth: 5, scale: 2, shadow: false },
+    );
+    this.lookMeter(keep);
     (['wingL', 'wingR'] as const).forEach((slot, i) => {
       const id = p.loadout[slot];
       if (!id) return;
@@ -192,6 +228,21 @@ export class HangarScene extends Phaser.Scene {
       playSound(this, 'sfx-ui-tap');
       this.openShop(slot);
     });
+  }
+
+  /** "Ship look ★★☆☆": how cool the ship looks, and how much more it needs for the next look. */
+  private lookMeter(keep: <T extends Phaser.GameObjects.GameObject>(o: T) => T): void {
+    const p = this.profile;
+    const value = shipValueOf(p);
+    const look = shipLook(value);
+    const next = nextLookAt(value);
+    const y = 112;
+    keep(addText(this, 40, y, 'Ship look', 20, '#E8DCCB').setOrigin(0, 0.5));
+    for (let i = 0; i < 4; i++) {
+      keep(this.add.star(150 + i * 30, y, 5, 6, 13, i < look ? PALETTE.supernovaGold : 0x3a2f4a).setStrokeStyle(3, PALETTE.outline));
+    }
+    const words = next === null ? 'Top look! Maximum cool.' : `${Math.ceil(((next - value) * this.priceMult) / 5) * 5} more scrap of parts for a cooler look`;
+    keep(addText(this, 270, y, words, 18, next === null ? '#FFD277' : '#B9AECB').setOrigin(0, 0.5));
   }
 
   /** True if this slot's shop has a part the pilot hasn't looked at yet. */
@@ -411,7 +462,14 @@ export class HangarScene extends Phaser.Scene {
     }
     playSound(this, kind === 'buy' ? 'sfx-ui-buy' : 'sfx-ui-sell');
     commit();
-    if (kind === 'buy' && Math.random() < 0.5) this.tips.say(Phaser.Utils.Array.GetRandom(QUIPS));
+    const lookNow = shipLookOf(this.profile);
+    if (lookNow > this.lastLook) {
+      playSound(this, 'sfx-level-clear');
+      this.tips.say(LOOK_QUIPS[lookNow - 2], { mood: 'happy' });
+    } else if (kind === 'buy' && Math.random() < 0.5) {
+      this.tips.say(Phaser.Utils.Array.GetRandom(QUIPS));
+    }
+    this.lastLook = lookNow;
 
     // Warn when the Power Core can't keep up any more
     const now = meterColor(this.energyUse());

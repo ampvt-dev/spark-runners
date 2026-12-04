@@ -25,10 +25,12 @@ Open http://localhost:5173 on this computer.
 - **Story, Chapter 1: Rustfall.** A prologue, a short talking scene before each level, and scenes after each clear, ending with "End of Chapter 1". Each scene plays once; the Missions screen has a **Story** button to watch it again.
 - **Two pilots** (one per kid), each with a name, a picture and Cadet or Ace difficulty.
 - **The Hangar:** all 7 slots, buy/sell with a 75% trade-in, power levels for the Nose Cannon and Tail Gun, and an energy meter (green, yellow, red).
+- **Ship looks:** every hull has 4 looks, from patched-up junk to a gleaming hero ship. The more scrap you've spent on parts, the cooler it looks. The guns you buy show on the ship, the engine flame takes your Power Core's color, and looks 3 and 4 glow and sparkle. The Hangar's star meter shows how close the next look is.
 - **Four Rustfall levels:** *Junk Run*, *Crawler Canyon*, *Scrap Storm* (the Magnet Crane mini-boss) and *Scrapjaw's Den* (the boss), picked on the Missions map.
 - **A cockpit dashboard** along the bottom of the screen, plus droid tips the first time you meet each thing.
 - **Chiptune music** for every screen and level, made in code. There's a music on/off button on the title and pause screens.
-- **Layered, scrolling backgrounds** (ground, ridges or canyon walls, cloud shadows, dust and storms).
+- **A different place for every level:** sunny dunes, a red mining canyon with sunbeams, grey storm flats with lightning, and Scrapjaw's foundry with glowing molten metal. Each has its own ground, props and weather, in scrolling layers.
+- **Settings** (title screen): **Fast** graphics and a **Steady** 30 frames a second, for older iPads.
 
 ## Test on the iPad (same Wi-Fi)
 
@@ -36,6 +38,13 @@ Open http://localhost:5173 on this computer.
 2. In a second terminal, run `npm run ipad` and scan the QR code with the iPad camera.
 
 This is good for testing gameplay. It can't install to the home screen or work offline, because iPad Safari only allows that over HTTPS. Use the GitHub Pages link for those.
+
+## If the game is slow or freezes
+
+Older iPads can struggle. Try these, in order:
+
+1. On the title screen, tap **Settings** and pick **Fast** and **Steady (30)**, then **Save and restart**. Fast draws the screen at half the detail and skips the weather and light effects. If a level keeps lagging, the droid suggests this too.
+2. Play the GitHub Pages version (or `npm run build` then `npm run preview -- --host`, port 4173) instead of `npm run dev`. The dev server is heavier, and only the build shrinks the art to the size the game needs (about 85 MB of memory instead of 142 MB).
 
 ## Install on the iPad (GitHub Pages)
 
@@ -69,7 +78,7 @@ Files already at the right size can go straight into `public/assets/` instead. A
 | `npm run dev` | Runs the game locally (also reachable over Wi-Fi) |
 | `npm run ipad` | Shows the Wi-Fi address and a QR code for the iPad |
 | `npm test` | Runs the unit tests |
-| `npm run build` | Builds the installable version into `dist/` |
+| `npm run build` | Builds the installable version into `dist/`, with lighter copies of the art (`scripts/lean-art.ts`) |
 | `npm run assets` | Rewrites ASSETS.md from `src/data/assets.ts` |
 | `npm run prep-art` | Processes new art in `art-inbox/` |
 
@@ -79,8 +88,8 @@ Files already at the right size can go straight into `public/assets/` instead. A
 |---|---|
 | `src/data/` | All game content: hulls, weapons, cores, robots, bosses, levels, songs, scenery, **the story** (`story.ts`), the droid and mentor names (`names.ts`), the asset list. Safe to edit! |
 | `src/config/` | Tuning numbers (speeds, spawn rates) and screen settings |
-| `src/systems/` | Pure game rules with no Phaser, covered by the tests: saving, energy, scrap, the shop, unlocks, story rules, music notes, formations, paths, the level timeline |
-| `src/game/` | Things that live in the game world: the ship, robots, bosses, bullets, effects, scenery layers, the music player |
+| `src/systems/` | Pure game rules with no Phaser, covered by the tests: saving, energy, scrap, the shop, unlocks, ship looks, graphics settings, story rules, music notes, formations, paths, the level timeline |
+| `src/game/` | Things that live in the game world: the ship (`ShipModel.ts`), robots, bosses, bullets, effects, scenery layers and lights, the music player, and the code-drawn placeholder art |
 | `src/scenes/` | One file per screen: title, pilots, hangar, missions, story, level, pause... |
 | `src/ui/` | The cockpit dashboard, droid tips, buttons and text |
 | `public/assets/` | The designer's art and sounds |

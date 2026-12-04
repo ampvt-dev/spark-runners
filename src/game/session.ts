@@ -7,7 +7,8 @@
  * The game also saves by itself when the app goes to the background.
  * Two pilots can each have their own save: pick one on the Pilots screen.
  */
-import type { DifficultyId } from '../data/difficulty';
+import { DIFFICULTY, type DifficultyId } from '../data/difficulty';
+import { shipLook, shipValue, type ShipLook } from '../systems/shipLook';
 import { loadSave, newProfile, writeSave, type KeyValueStore, type LoadStatus, type Profile, type SaveFile } from '../systems/save';
 
 let save: SaveFile | null = null;
@@ -77,4 +78,14 @@ export function commit(): void {
   } catch (err) {
     console.warn('Could not save the game', err);
   }
+}
+
+/** How much this pilot's ship parts are worth (at Ace prices), which picks its look. */
+export function shipValueOf(profile: Profile): number {
+  return shipValue(profile.paid, DIFFICULTY[profile.difficulty].priceMult);
+}
+
+/** This pilot's ship look, 1 (junky) to 4 (high-tech). */
+export function shipLookOf(profile: Profile): ShipLook {
+  return shipLook(shipValueOf(profile));
 }

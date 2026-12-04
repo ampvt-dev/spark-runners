@@ -19,6 +19,7 @@ export const TAIL_GUNS: TailGun[] = [
     price: 300,
     powerPrice: 90,
     shotSprite: 'shot-player-dash',
+    mount: 'mount-tail-back-blaster',
     unlock: { kind: 'level', level: 'rustfall-1' },
     modes: [
       {

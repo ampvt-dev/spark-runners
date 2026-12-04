@@ -1,5 +1,6 @@
 node_modules/
 dist/
+.lean-public/
 dev-dist/
 .DS_Store
 *.log

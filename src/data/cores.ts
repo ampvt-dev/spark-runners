@@ -45,6 +45,7 @@ export const POWER_CORES: PowerCore[] = [
     price: 0,
     unlock: { kind: 'start' },
     outputPerSec: 18,
+    flame: 0xffa040, // orange: an old battery
     capacity: 40,
   },
   {
@@ -56,6 +57,7 @@ export const POWER_CORES: PowerCore[] = [
     price: 400,
     unlock: { kind: 'start' },
     outputPerSec: 28,
+    flame: 0x5fe8ff, // cyan: a proper dynamo
     capacity: 60,
   },
   {
@@ -67,6 +69,7 @@ export const POWER_CORES: PowerCore[] = [
     price: 1000,
     unlock: { kind: 'level', level: 'rustfall-2' },
     outputPerSec: 40,
+    flame: 0xd8f4ff, // white-hot blue: full steam!
     capacity: 80,
   },
 ];

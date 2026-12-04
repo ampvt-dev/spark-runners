@@ -5,7 +5,7 @@
  * A scene is one screen of the game: the title, a level, the pause menu...
  */
 import Phaser from 'phaser';
-import { GAME_W, GAME_H, RENDER_SCALE } from './config/display';
+import { GAME_W, GAME_H, GRAPHICS, RENDER_SCALE } from './config/display';
 import { BootScene } from './scenes/BootScene';
 import { PreloadScene } from './scenes/PreloadScene';
 import { TitleScene } from './scenes/TitleScene';
@@ -18,6 +18,7 @@ import { PilotEditScene } from './scenes/PilotEditScene';
 import { HangarScene } from './scenes/HangarScene';
 import { MissionsScene } from './scenes/MissionsScene';
 import { StoryScene } from './scenes/StoryScene';
+import { SettingsScene } from './scenes/SettingsScene';
 import { getSave, initSession } from './game/session';
 import { music } from './game/music';
 import { initPwa } from './pwa';
@@ -30,9 +31,11 @@ const game = new Phaser.Game({
   type: Phaser.AUTO,
   parent: 'game',
   backgroundColor: '#211A2B',
-  // Drawn at 2× for sharp Retina art; every scene's camera zooms to 768 × 1024.
+  // Drawn at 2× for sharp Retina art (1× in Fast graphics); every scene's camera zooms to 768 × 1024.
   width: GAME_W * RENDER_SCALE,
   height: GAME_H * RENDER_SCALE,
+  // Steady (in Settings) draws 30 frames a second instead of 60: half the work for older iPads
+  fps: { target: GRAPHICS.fps, limit: GRAPHICS.fps === 30 ? 30 : 0 },
   scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
   render: { antialias: true, powerPreference: 'high-performance' },
   input: { activePointers: 3 }, // drag with one finger while tapping buttons with another
@@ -46,6 +49,7 @@ const game = new Phaser.Game({
     HangarScene,
     MissionsScene,
     StoryScene,
+    SettingsScene,
     LevelScene,
     PauseScene,
     DownedScene,

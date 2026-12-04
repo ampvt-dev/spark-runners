@@ -4,7 +4,7 @@ import type { PowerCore, ShieldCore } from '../src/data/types';
 
 const core: PowerCore = {
   id: 'c', slot: 'power', name: 'C', blurb: '', icon: '', price: 0, unlock: { kind: 'start' },
-  outputPerSec: 20, capacity: 40,
+  outputPerSec: 20, capacity: 40, flame: 0xffffff,
 };
 const shield: ShieldCore = {
   id: 's', slot: 'shield', name: 'S', blurb: '', icon: '', price: 0, unlock: { kind: 'start' },

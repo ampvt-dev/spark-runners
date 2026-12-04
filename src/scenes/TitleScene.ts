@@ -5,13 +5,13 @@
  * then goes to the Pilots screen ("Who's flying?").
  */
 import Phaser from 'phaser';
-import { GAME_W, GAME_H, setupCamera } from '../config/display';
+import { GAME_W, GAME_H, GRAPHICS, setupCamera } from '../config/display';
 import { PALETTE, toHex } from '../data/palette';
 import { addArt, displaySize, hasRealArt, tex } from '../game/art';
 import { playSound } from '../game/audio';
 import { music } from '../game/music';
 import { musicToggle } from '../ui/musicToggle';
-import { addText, textButton } from '../ui/widgets';
+import { addText, Button, textButton } from '../ui/widgets';
 import { applyUpdate, isInstalled, updateReady } from '../pwa';
 
 export class TitleScene extends Phaser.Scene {
@@ -52,7 +52,9 @@ export class TitleScene extends Phaser.Scene {
     this.tweens.add({ targets: tap, alpha: 0.35, duration: 700, yoyo: true, repeat: -1 });
 
     musicToggle(this, GAME_W - 120, 50);
-    addText(this, GAME_W / 2, GAME_H - 40, `M3 test build · v${__APP_VERSION__}${isInstalled() ? ' · installed' : ''}`, 20, '#E8DCCB');
+    new Button(this, 120, 50, 'Settings', () => this.scene.start('Settings'), { width: 190, height: 56, size: 22, style: 'quiet' });
+    const extras = [isInstalled() && 'installed', GRAPHICS.quality === 'fast' && 'fast graphics', GRAPHICS.fps === 30 && '30 fps'].filter(Boolean);
+    addText(this, GAME_W / 2, GAME_H - 40, ['M3 test build', `v${__APP_VERSION__}`, ...extras].join(' · '), 20, '#E8DCCB');
 
     // A newer version is waiting: offer it here, never mid-game
     if (updateReady()) {

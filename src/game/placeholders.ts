@@ -11,25 +11,8 @@ import Phaser from 'phaser';
 import type { ImageAsset } from '../data/assets';
 import { PALETTE } from '../data/palette';
 import { RENDER_SCALE, GAME_W, GAME_H } from '../config/display';
-
-type G = Phaser.GameObjects.Graphics;
-const INK = PALETTE.outline;
-
-/** A random-number generator that gives the same numbers for the same key, so placeholders don't change on reload. */
-function seeded(key: string): () => number {
-  let h = 2166136261;
-  for (let i = 0; i < key.length; i++) h = Math.imul(h ^ key.charCodeAt(i), 16777619);
-  return () => {
-    h = Math.imul(h ^ (h >>> 15), 2246822507);
-    h = Math.imul(h ^ (h >>> 13), 3266489909);
-    return ((h ^= h >>> 16) >>> 0) / 4294967296;
-  };
-}
-
-const lighten = (color: number, amount: number) =>
-  Phaser.Display.Color.IntegerToColor(color).clone().lighten(amount).color;
-const darken = (color: number, amount: number) =>
-  Phaser.Display.Color.IntegerToColor(color).clone().darken(amount).color;
+import { type Drawer, type G, INK, darken, lighten, seeded } from './drawKit';
+import { LEVEL_LOOKS } from './placeholderLevels';
 
 /** Picks a texture size: 2× the on-screen size for sprites, 1× for big backgrounds. */
 function textureSize(a: ImageAsset): [number, number] {
@@ -45,13 +28,12 @@ export function drawPlaceholder(scene: Phaser.Scene, a: ImageAsset): void {
   const [w, h] = textureSize(a);
   const g = scene.make.graphics({}, false);
   const ink = Math.max(2, Math.round(Math.min(w, h) / 40));
-  const draw = SPECIAL[a.key] ?? SPECIAL_PREFIX.find(([prefix]) => a.key.startsWith(prefix))?.[1] ?? SHAPES[a.placeholder.shape];
+  const draw =
+    SPECIAL[a.key] ?? LEVEL_LOOKS[a.key] ?? SPECIAL_PREFIX.find(([prefix]) => a.key.startsWith(prefix))?.[1] ?? SHAPES[a.placeholder.shape];
   draw(g, w, h, ink, a.placeholder.color, a.key);
   g.generateTexture(a.key, w, h);
   g.destroy();
 }
-
-type Drawer = (g: G, w: number, h: number, ink: number, color: number, key: string) => void;
 
 // ---------------------------------------------------------------------------
 // Generic shapes (picked by `placeholder.shape` in the manifest)
@@ -273,6 +255,9 @@ const SPECIAL: Record<string, Drawer> = {
 
 /** Drawings shared by every key that starts with a prefix. */
 const SPECIAL_PREFIX: [string, Drawer][] = [
+  ['hull-', drawHullLook],
+  ['wing-', drawWingbot],
+  ['mount-', drawMount],
   ['slot-', drawPartIcon],
   ['icon-nose-', drawPartIcon],
   ['icon-tail-', drawPartIcon],
@@ -575,4 +560,228 @@ function drawScrapjaw(g: G, w: number, h: number, ink: number): void {
     g.fillRect(x, h * 0.5, w * 0.08, h * 0.08).strokeRect(x, h * 0.5, w * 0.08, h * 0.08);
   }
   g.fillStyle(PALETTE.nullGunmetalLight).fillCircle(w * 0.2, h * 0.67, w * 0.04).fillCircle(w * 0.8, h * 0.67, w * 0.04); // bolts
+}
+
+// ---------------------------------------------------------------------------
+// The player's ships: a real starfighter shape that gets cooler with each look
+// ---------------------------------------------------------------------------
+
+/** Body shape for each hull. Numbers are fractions of the canvas. */
+const HULL_SHAPES: Record<string, { body: number; nose: number; tail: number; root: number; tip: number; span: number; engines: number }> = {
+  scrapper: { body: 0.1, nose: 0.12, tail: 0.84, root: 0.42, tip: 0.66, span: 0.36, engines: 1 },
+  'dune-hopper': { body: 0.075, nose: 0.08, tail: 0.88, root: 0.46, tip: 0.8, span: 0.32, engines: 1 },
+  'tin-turtle': { body: 0.17, nose: 0.18, tail: 0.84, root: 0.44, tip: 0.6, span: 0.34, engines: 2 },
+};
+
+/** "hull-dune-hopper-3" → the Dune Hopper's look 3. */
+function drawHullLook(g: G, w: number, h: number, ink: number, color: number, key: string): void {
+  const m = key.match(/^hull-(.+)-(\d)$/);
+  drawFighter(g, w, h, ink, color, m?.[1] ?? 'scrapper', Number(m?.[2] ?? 1));
+}
+
+function drawFighter(g: G, w: number, h: number, ink: number, color: number, hullId: string, look: number): void {
+  const base = HULL_SHAPES[hullId] ?? HULL_SHAPES.scrapper;
+  const L = look - 1; // 0–3
+  const V = (x: number, y: number) => new Phaser.Math.Vector2(x * w, y * h);
+  const cx = 0.5;
+  const bw = base.body;
+  const noseY = base.nose - L * 0.025; // the nose gets longer
+  const span = Math.min(0.47, base.span + L * 0.035); // and the wings wider
+  const tailY = base.tail;
+  const engines = Math.min(3, base.engines + Math.floor(look / 2));
+  const hiTech = look >= 3;
+  const hero = look === 4;
+  const bodyColor = hero ? 0xf2f0ea : color;
+  const shade = darken(bodyColor, hero ? 10 : 14);
+  const glowLine = 0x43edff;
+
+  const poly = (pts: Phaser.Math.Vector2[], fill: number, stroke = true) => {
+    g.fillStyle(fill, 1).fillPoints(pts, true);
+    if (stroke) g.lineStyle(ink, INK, 1).strokePoints(pts, true);
+  };
+  const mirror = (pts: [number, number][]) => pts.map(([x, y]) => V(1 - x, y));
+
+  // Wings (behind the body)
+  const wing: [number, number][] = [
+    [cx - bw, base.root],
+    [cx - span, base.tip - (hiTech ? 0.04 : 0)],
+    [cx - span + 0.05, base.tip + 0.07],
+    [cx - bw, base.tip + 0.1],
+  ];
+  poly(wing.map(([x, y]) => V(x, y)), color);
+  poly(mirror(wing), darken(color, 12));
+  if (hero) {
+    // White armor plates on the wings
+    const plate: [number, number][] = [
+      [cx - bw - 0.02, base.root + 0.06],
+      [cx - span + 0.06, base.tip - 0.01],
+      [cx - span + 0.08, base.tip + 0.04],
+      [cx - bw - 0.02, base.tip + 0.06],
+    ];
+    poly(plate.map(([x, y]) => V(x, y)), 0xf2f0ea, false);
+    poly(mirror(plate), 0xdcd8d0, false);
+  } else if (look === 2) {
+    const plate: [number, number][] = [
+      [cx - bw - 0.03, base.root + 0.08],
+      [cx - span + 0.1, base.tip],
+      [cx - bw - 0.03, base.tip + 0.04],
+    ];
+    poly(plate.map(([x, y]) => V(x, y)), lighten(color, 14), false);
+    poly(mirror(plate), lighten(color, 6), false);
+  } else if (look === 1) {
+    // Junk: a coral patch on one wing, a tan panel on the other
+    const patch: [number, number][] = [
+      [cx - bw - 0.04, base.root + 0.1],
+      [cx - span + 0.12, base.tip - 0.02],
+      [cx - span + 0.14, base.tip + 0.04],
+      [cx - bw - 0.04, base.tip + 0.04],
+    ];
+    poly(patch.map(([x, y]) => V(x, y)), PALETTE.heroPatch);
+    poly(mirror(patch), 0xf2d9a8);
+  }
+  if (hiTech) {
+    // Glowing lines along the front edge of each wing
+    g.lineStyle(ink * 0.9, glowLine, 1);
+    for (const side of [-1, 1]) {
+      g.lineBetween((cx + side * bw) * w, (base.root + 0.03) * h, (cx + side * (span - 0.02)) * w, (base.tip - 0.01) * h);
+    }
+  }
+  if (look >= 2) {
+    // Wingtip cannons, and on look 4 wingtip lights
+    for (const side of [-1, 1]) {
+      const x = cx + side * (span - 0.02);
+      g.fillStyle(PALETTE.nullGunmetal, 1).fillRect((x - 0.012) * w, (base.tip - 0.12) * h, 0.024 * w, 0.12 * h);
+      g.lineStyle(ink * 0.7, INK, 1).strokeRect((x - 0.012) * w, (base.tip - 0.12) * h, 0.024 * w, 0.12 * h);
+      if (hero) g.fillStyle(glowLine, 1).fillCircle(x * w, (base.tip + 0.02) * h, 0.022 * w);
+    }
+  }
+
+  // Tail fins (look 3+)
+  if (hiTech) {
+    const fin: [number, number][] = [
+      [cx - bw, tailY - 0.16],
+      [cx - bw - 0.09, tailY + 0.03],
+      [cx - bw, tailY - 0.02],
+    ];
+    poly(fin.map(([x, y]) => V(x, y)), darken(color, 8));
+    poly(mirror(fin), darken(color, 18));
+  }
+
+  // Engines
+  const gap = 0.085;
+  for (let i = 0; i < engines; i++) {
+    const x = cx + (i - (engines - 1) / 2) * gap;
+    const ew = hiTech ? 0.07 : 0.06;
+    g.fillStyle(0x8a8296, 1).fillRoundedRect((x - ew / 2) * w, (tailY - 0.07) * h, ew * w, 0.12 * h, 0.015 * w);
+    g.lineStyle(ink, INK, 1).strokeRoundedRect((x - ew / 2) * w, (tailY - 0.07) * h, ew * w, 0.12 * h, 0.015 * w);
+    g.fillStyle(hiTech ? glowLine : 0x3a3346, 1).fillRect((x - ew / 3) * w, (tailY + 0.025) * h, (ew * 2 / 3) * w, 0.02 * h);
+  }
+
+  // The body
+  const body: [number, number][] = [
+    [cx, noseY],
+    [cx + bw * 0.6, noseY + 0.13],
+    [cx + bw, 0.38],
+    [cx + bw, tailY - 0.04],
+    [cx + bw * 0.7, tailY],
+    [cx - bw * 0.7, tailY],
+    [cx - bw, tailY - 0.04],
+    [cx - bw, 0.38],
+    [cx - bw * 0.6, noseY + 0.13],
+  ];
+  poly(body.map(([x, y]) => V(x, y)), bodyColor, false);
+  // Flat shadow on the right half
+  poly([V(cx, noseY), V(cx + bw * 0.6, noseY + 0.13), V(cx + bw, 0.38), V(cx + bw, tailY - 0.04), V(cx + bw * 0.7, tailY), V(cx, tailY)], shade, false);
+  g.lineStyle(ink, INK, 1).strokePoints(body.map(([x, y]) => V(x, y)), true);
+
+  if (hero) {
+    // Gold racing stripe and a glowing power core
+    g.fillStyle(PALETTE.supernovaGold, 1).fillRect((cx - 0.012) * w, (noseY + 0.08) * h, 0.024 * w, (tailY - noseY - 0.14) * h);
+    g.fillStyle(glowLine, 1).fillCircle(cx * w, 0.55 * h, 0.035 * w);
+    g.lineStyle(ink * 0.7, INK, 1).strokeCircle(cx * w, 0.55 * h, 0.035 * w);
+    // Little canards by the nose
+    poly([V(cx - bw * 0.8, 0.27), V(cx - bw - 0.07, 0.34), V(cx - bw * 0.8, 0.36)], color);
+    poly([V(1 - cx + bw * 0.8, 0.27), V(1 - cx + bw + 0.07, 0.34), V(1 - cx + bw * 0.8, 0.36)], darken(color, 12));
+  } else if (hiTech) {
+    g.lineStyle(ink * 0.9, glowLine, 1).lineBetween(cx * w, 0.42 * h, cx * w, (tailY - 0.1) * h);
+  } else if (look === 1) {
+    // Tape and rivets
+    g.fillStyle(0xe8dccb, 0.9).fillRect((cx - bw * 0.9) * w, 0.6 * h, bw * 1.2 * w, 0.03 * h);
+    for (const y of [0.47, 0.53, 0.7]) g.fillStyle(0xf2d9a8, 1).fillCircle((cx - bw * 0.5) * w, y * h, 0.012 * w);
+  } else {
+    for (const y of [0.47, 0.53, 0.59, 0.65]) g.fillStyle(lighten(color, 20), 1).fillCircle((cx - bw * 0.55) * w, y * h, 0.01 * w);
+  }
+
+  // Canopy
+  const canopyLen = hiTech ? 0.17 : 0.13;
+  g.fillStyle(PALETTE.canopy, 1).fillEllipse(cx * w, (0.3 - L * 0.01) * h, bw * 1.25 * w, canopyLen * h);
+  g.lineStyle(ink, INK, 1).strokeEllipse(cx * w, (0.3 - L * 0.01) * h, bw * 1.25 * w, canopyLen * h);
+  g.fillStyle(0xffffff, 0.8).fillEllipse((cx - bw * 0.2) * w, (0.27 - L * 0.01) * h, bw * 0.35 * w, canopyLen * 0.35 * h);
+
+  // Gun tip
+  g.fillStyle(PALETTE.nullGunmetal, 1).fillRect((cx - 0.015) * w, (noseY - 0.03) * h, 0.03 * w, 0.05 * h);
+  g.lineStyle(ink * 0.7, INK, 1).strokeRect((cx - 0.015) * w, (noseY - 0.03) * h, 0.03 * w, 0.05 * h);
+}
+
+/** Wingbots: little escort ships, not balls. */
+function drawWingbot(g: G, w: number, h: number, ink: number, color: number, key: string): void {
+  const V = (x: number, y: number) => new Phaser.Math.Vector2(x * w, y * h);
+  g.lineStyle(ink, INK, 1);
+  if (key.includes('rocket')) {
+    // A pod with two rockets showing
+    for (const x of [0.36, 0.64]) {
+      g.fillStyle(0xe8dccb, 1).fillRoundedRect((x - 0.06) * w, 0.12 * h, 0.12 * w, 0.34 * h, 0.05 * w).strokeRoundedRect((x - 0.06) * w, 0.12 * h, 0.12 * w, 0.34 * h, 0.05 * w);
+      g.fillStyle(PALETTE.heroPatch, 1).fillTriangle((x - 0.06) * w, 0.2 * h, (x + 0.06) * w, 0.2 * h, x * w, 0.06 * h);
+    }
+    g.fillStyle(color, 1).fillRoundedRect(0.24 * w, 0.36 * h, 0.52 * w, 0.44 * h, 0.12 * w).strokeRoundedRect(0.24 * w, 0.36 * h, 0.52 * w, 0.44 * h, 0.12 * w);
+    g.fillStyle(darken(color, 15), 1).fillTriangle(0.24 * w, 0.66 * h, 0.12 * w, 0.88 * h, 0.3 * w, 0.8 * h);
+    g.fillTriangle(0.76 * w, 0.66 * h, 0.88 * w, 0.88 * h, 0.7 * w, 0.8 * h);
+    g.fillStyle(PALETTE.playerShot, 1).fillCircle(0.5 * w, 0.56 * h, 0.07 * w);
+    return;
+  }
+  // Buzz Drone: a tiny delta fighter with a glowing eye
+  const body = [V(0.5, 0.08), V(0.66, 0.5), V(0.9, 0.72), V(0.6, 0.78), V(0.5, 0.9), V(0.4, 0.78), V(0.1, 0.72), V(0.34, 0.5)];
+  g.fillStyle(color, 1).fillPoints(body, true);
+  g.fillStyle(darken(color, 14), 1).fillPoints([V(0.5, 0.08), V(0.66, 0.5), V(0.9, 0.72), V(0.6, 0.78), V(0.5, 0.9)], true);
+  g.lineStyle(ink, INK, 1).strokePoints(body, true);
+  g.fillStyle(PALETTE.outline, 1).fillCircle(0.5 * w, 0.48 * h, 0.1 * w);
+  g.fillStyle(PALETTE.playerShot, 1).fillCircle(0.5 * w, 0.48 * h, 0.06 * w);
+}
+
+/** Guns bolted onto the ship. */
+function drawMount(g: G, w: number, h: number, ink: number, _color: number, key: string): void {
+  const metal = PALETTE.nullGunmetalLight;
+  g.lineStyle(ink, INK, 1);
+  if (key.includes('scatter')) {
+    // Three short barrels fanned out, on a base block
+    for (const angle of [-22, 0, 22]) {
+      const a = Phaser.Math.DegToRad(angle);
+      const bx = w / 2 + Math.sin(a) * w * 0.3;
+      const by = h * 0.55 - Math.cos(a) * h * 0.38;
+      g.lineStyle(w * 0.13, INK, 1).lineBetween(w / 2, h * 0.55, bx, by);
+      g.lineStyle(w * 0.08, metal, 1).lineBetween(w / 2, h * 0.55, bx, by);
+      g.fillStyle(PALETTE.playerShot, 1).fillCircle(bx, by, w * 0.045);
+    }
+    g.fillStyle(PALETTE.nullGunmetal, 1).fillRoundedRect(w * 0.3, h * 0.48, w * 0.4, h * 0.22, w * 0.06);
+    g.lineStyle(ink, INK, 1).strokeRoundedRect(w * 0.3, h * 0.48, w * 0.4, h * 0.22, w * 0.06);
+    return;
+  }
+  if (key.includes('bolt')) {
+    // Twin rails with a glowing core between them
+    g.fillStyle(PALETTE.playerShot, 0.9).fillRoundedRect(w * 0.44, h * 0.1, w * 0.12, h * 0.6, w * 0.05);
+    for (const x of [0.3, 0.6]) {
+      g.fillStyle(metal, 1).fillRoundedRect(x * w, h * 0.04, w * 0.1, h * 0.72, w * 0.03);
+      g.lineStyle(ink, INK, 1).strokeRoundedRect(x * w, h * 0.04, w * 0.1, h * 0.72, w * 0.03);
+    }
+    g.fillStyle(0xffffff, 1).fillRoundedRect(w * 0.47, h * 0.14, w * 0.06, h * 0.5, w * 0.03);
+    g.fillStyle(PALETTE.nullGunmetal, 1).fillRoundedRect(w * 0.26, h * 0.62, w * 0.48, h * 0.18, w * 0.05);
+    g.lineStyle(ink, INK, 1).strokeRoundedRect(w * 0.26, h * 0.62, w * 0.48, h * 0.18, w * 0.05);
+    return;
+  }
+  // Tail turret: a round dome with a barrel pointing backwards (down)
+  g.fillStyle(metal, 1).fillRect(w * 0.43, h * 0.5, w * 0.14, h * 0.44);
+  g.strokeRect(w * 0.43, h * 0.5, w * 0.14, h * 0.44);
+  g.fillStyle(PALETTE.nullGunmetal, 1).fillCircle(w / 2, h * 0.42, w * 0.28);
+  g.strokeCircle(w / 2, h * 0.42, w * 0.28);
+  g.fillStyle(PALETTE.playerShot, 1).fillCircle(w / 2, h * 0.42, w * 0.1);
 }

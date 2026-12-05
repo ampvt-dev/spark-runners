@@ -80,7 +80,7 @@ export class SceneryLayers {
     // 7. Moving light
     if (s.light && FANCY_FX) this.makeLight(s.light);
 
-    // 8. Rain, as near as the weather
+    // 9. Rain, as near as the weather (Neon Bazaar)
     if (s.rain && FANCY_FX) this.makeRain(s.rain);
   }
 
@@ -116,15 +116,7 @@ export class SceneryLayers {
       const light = this.scene.add.image(x, y, 'px-glow').setDepth(DEPTH.props + 0.1).setTint(0xff3a3a).setBlendMode(Phaser.BlendModes.ADD);
       this.props.add(light.setScale(0.9).setData('blink', true));
     }
-    // Neon signs get a soft glow in one of the level's neon colors (see updateNeon)
-    if (this.s.neon && FANCY_FX && prop.texture.key.includes('sign')) {
-      makeGlowTexture(this.scene);
-      const color = Phaser.Utils.Array.GetRandom(this.s.neon) as number;
-      const glow = this.scene.add.image(x, y, 'px-glow').setDepth(DEPTH.props - 0.1).setTint(color).setBlendMode(Phaser.BlendModes.ADD);
-      glow.setScale(2.2).setData({ sign: prop, wait: Phaser.Math.FloatBetween(1, 6) });
-      this.props.add(glow);
-      this.neonOn.set(glow, true);
-    }
+    this.addNeonGlow(prop, x, y);
   }
 
   private updateProps(dt: number): void {
@@ -366,6 +358,17 @@ export class SceneryLayers {
   }
 
   // --- Rain and neon (Neon Bazaar) ---------------------------------------------------
+
+  /** A neon sign prop (one with 'sign' in its name) gets a soft glow in one of the level's neon colors. */
+  private addNeonGlow(prop: Phaser.GameObjects.Image, x: number, y: number): void {
+    if (!this.s.neon || !FANCY_FX || !prop.texture.key.includes('sign')) return;
+    makeGlowTexture(this.scene);
+    const color = Phaser.Utils.Array.GetRandom(this.s.neon) as number;
+    const glow = this.scene.add.image(x, y, 'px-glow').setDepth(DEPTH.props - 0.1).setTint(color).setBlendMode(Phaser.BlendModes.ADD);
+    glow.setScale(2.2).setData({ sign: prop, wait: Phaser.Math.FloatBetween(1, 6) });
+    this.props.add(glow);
+    this.neonOn.set(glow, true); // updateNeon makes it hum and flicker
+  }
 
   /** Rain: thin streaks falling fast and a little slanted. More `amount`, more streaks. */
   private makeRain(amount: number): void {

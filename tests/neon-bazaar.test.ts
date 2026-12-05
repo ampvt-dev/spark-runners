@@ -330,8 +330,11 @@ describe('Memory Chips 10 and 11: EMPEROR NULL is born', () => {
   const chip = (id: string) => MEMORY_CHIPS.find((c) => c.id === id)!;
 
   it('come after the older chips (save codes number chips by their place)', () => {
+    // Chips 4 to 9 come from other worlds' branches: chip 10 goes after whichever exist
     const ids = MEMORY_CHIPS.map((c) => c.id);
-    expect(ids.indexOf('chip-10')).toBeGreaterThan(ids.indexOf('chip-3'));
+    for (let n = 1; n < 10; n++) {
+      if (ids.includes(`chip-${n}`)) expect(ids.indexOf('chip-10'), `chip-${n}`).toBeGreaterThan(ids.indexOf(`chip-${n}`));
+    }
     expect(ids.indexOf('chip-11')).toBe(ids.indexOf('chip-10') + 1);
   });
 

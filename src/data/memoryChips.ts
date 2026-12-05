@@ -57,6 +57,9 @@ export const MEMORY_CHIPS: MemoryChip[] = [
   ]),
 
   // --- Neon Bazaar (World 5): Null buys a crown and a very loud speaker ---
+  // These are chips 10 and 11. Chips 4 to 9 (Frostline, Verdance, Coral Deep) are
+  // written on other branches: when they're merged, keep the list in number order
+  // (... 8, 9, 10, 11), because save codes count chips by their place in this list.
   chip(10, 'neon-bazaar-2', 125, 680, 'Log Ten: The Crown', [
     { who: 'null', text: 'LOG TEN. MY HELPERS TIDY. BUT NOBODY LISTENS TO ME.' },
     { who: 'null', mood: 'worried', text: 'NOBODY OBEYS A ROBOT WITHOUT A HAT.' },

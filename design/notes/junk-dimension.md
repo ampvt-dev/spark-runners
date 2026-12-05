@@ -96,6 +96,16 @@ seriously. One picture for all three phases (the game shakes and tints him):
 He is an original character. Please don't make him look like any real
 vacuum brand: no logos, no real product shapes.
 
+**Signature moves and weak points.** Sir Lintsalot's two **spinning side
+brushes** are weak points in phase 1 (his aimed shots come from them), and he
+**zooms forward** down his lane like a robot vacuum (a charge). In phase 2 a
+**wall of lint** sweeps down with one gap, and in phase 3 he drops **lint
+balls** that land, blink and pop (a drop). Weak points are separate pictures,
+drawn on top of the boss at fixed spots (see "Junk Dimension boss parts" in
+ASSETS.md). When one is shot off it bursts into bolts, and the game draws a
+broken, sparking stub where it was, so the boss's own pictures can keep
+showing it.
+
 ## New in the shop (no new hulls)
 
 - **Vac Pup** (Wingbot, 1700 scrap, after The Lost Sock Nebula): a happy little robot vacuum puppy that nibbles nearby robots. `wing-vac-pup`, drawn like the hero ship (amber paint, no ring eye: it's on your side).

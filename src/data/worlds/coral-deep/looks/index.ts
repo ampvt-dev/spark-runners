@@ -9,12 +9,14 @@
  *   props.ts    the corals, shells and shipwreck bits along the edges
  *   robots.ts   Null's helper robots
  *   bosses.ts   Octo-Mop and the Tide Dredger
+ *   parts.ts    boss parts: the mop, the claw scoops, the barnacle mines
  */
 import type { Drawer } from '../../../../game/drawKit';
 import { drawDredger, drawOctoMop } from './bosses';
 import { drawKelpGround, drawKelpMid, drawReefGround, drawReefMid, drawTrenchMid, drawVentsGround, drawWreckGround } from './grounds';
 import { CORAL_DEEP_PROPS } from './props';
 import { drawBuffer, drawCrab, drawJelly, drawPeeker, drawPuffer, drawRowBot, drawSub, drawSubTurret } from './robots';
+import { CORAL_DEEP_PART_LOOKS } from './parts';
 
 /** Each prop's asset key is "prop-coral-deep-" plus its name. */
 const propLooks = Object.fromEntries(Object.entries(CORAL_DEEP_PROPS).map(([name, draw]) => [`prop-coral-deep-${name}`, draw]));
@@ -44,4 +46,6 @@ export const CORAL_DEEP_LOOKS: Record<string, Drawer> = {
   'boss-coral-deep-tide-dredger': (g, w, h, ink) => drawDredger(g, w, h, ink, 'base'),
   'boss-coral-deep-tide-dredger-attack': (g, w, h, ink) => drawDredger(g, w, h, ink, 'attack'),
   'boss-coral-deep-tide-dredger-damaged': (g, w, h, ink) => drawDredger(g, w, h, ink, 'damaged'),
+  // Boss parts (and the pieces bosses throw)
+  ...CORAL_DEEP_PART_LOOKS,
 };

@@ -59,6 +59,16 @@ a helmet with one big ring eye, a chest plate. Three poses on the same canvas:
 Shot positions are fixed in code, so keep the shoulder cannons about 27% out
 from the middle and a little below center, and the chest core low on the body.
 
+**Signature moves and weak points.** The Blizzard Blower blows a **wall of
+snow** down the screen with one gap to fly through (a sweep). The Cryo
+Sentinel **charges** down its lane, breathes a sweeping **wall of frost** in
+phase 2, and still charges when it's wobbly. Its two **shoulder cannons** are
+weak points: each fires its own fan of ice, and while they're on, shots at the
+middle just go *clink*. Weak points are separate pictures, drawn on top of the
+boss at fixed spots (see "Frostline boss parts" in ASSETS.md). When one is
+shot off it bursts into bolts, and the game draws a broken, sparking stub
+where it was, so the boss's own pictures can keep showing it.
+
 ## The secret (noticeable, not obvious)
 
 On Frozen Lake, Null has put four **Signal Jammer** towers right at the very

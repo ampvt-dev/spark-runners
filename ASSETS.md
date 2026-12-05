@@ -11,10 +11,10 @@ Every picture the game needs is listed here with its exact filename and size.
 | Priority | Designer files | Delivered |
 |---|---|---|
 | 1 | 40 | 40 |
-| 2 | 99 | 94 |
+| 2 | 102 | 94 |
 | 3 | 25 | 25 |
-| 4 | 214 | 0 |
-| 5 | 35 | 0 |
+| 4 | 227 | 0 |
+| 5 | 37 | 0 |
 | 4–5 | more planned (see the end) | — |
 
 ## Rules for every picture
@@ -332,6 +332,14 @@ Make the later images as edits of the first one.
 | ✅ | `bosses/boss-rustfall-scrapjaw-attack.png` | 1024×1024 | 448×448 | 7 px | top-down, faces DOWN | yes | Scrapjaw, jaws wide open. Make it as an edit of the base pose so it lines up exactly. |
 | ✅ | `bosses/boss-rustfall-scrapjaw-damaged.png` | 1024×1024 | 448×448 | 7 px | top-down, faces DOWN | yes | Scrapjaw, battered: dents, loose panels, sparks. Same pose and canvas as the base. |
 
+### Rustfall boss parts
+
+| Done | File | Size | On screen | Ink | View | Alpha | Description |
+|---|---|---|---|---|---|---|---|
+| ⬜ | `bosses/bosspart-rustfall-scrapjaw-plate.png` | 512×512 | 88×88 | 17 px | top-down, faces DOWN | yes | Scrapjaw's jaw armor plate (a WEAK POINT): a chunky steel plate shaped like a shield, bolted over his LEFT orange jaw, with caution stripes and rust. The game mirrors it for the right jaw. Shoot both off before his middle can be hurt. |
+| ⬜ | `bosses/bosspart-rustfall-scrapjaw-chomper.png` | 512×512 | 104×104 | 15 px | top-down, faces DOWN | yes | Scrapjaw's chomper: a small pair of orange scoop jaws snapped shut (like his big ones), teeth in the middle, a steel ring at the TOP where the chain hooks on. He fires it at you on a chain and reels it back. Faces down. |
+| ⬜ | `bosses/bosspart-rustfall-junk.png` | 256×256 | 64×64 | 12 px | top-down, faces DOWN | yes | A lump of junk Scrapjaw drops: a round ball of scrap and gears with a bent pipe, and a caution-yellow light on top (the game blinks it before it pops into shots). Round and evenly lit; NOT pink. |
+
 ### Rustfall secrets (clues should be noticeable, not obvious)
 
 | Done | File | Size | On screen | Ink | View | Alpha | Description |
@@ -506,6 +514,12 @@ Make the later images as edits of the first one.
 |---|---|---|---|---|---|---|---|
 | ⬜ | `enemies/enemy-frostline-jammer.png` | 512×512 | 96×96 | 11 px | top-down, faces DOWN | yes | Signal Jammer (SECRET): a squat radio tower on a little ice base, seen from above: an antenna mast with a red light on top, hazard stripes, Null's purple and a ring eye. It sits at the very edge of Frozen Lake and never shoots. It must read as something to SHOOT, not scenery. |
 
+### Frostline boss parts
+
+| Done | File | Size | On screen | Ink | View | Alpha | Description |
+|---|---|---|---|---|---|---|---|
+| ⬜ | `bosses/bosspart-frostline-cryo-cannon.png` | 512×512 | 84×84 | 18 px | top-down, faces DOWN | yes | The Cryo Sentinel's LEFT shoulder cannon (a WEAK POINT): a round icy mount with frost crystals behind it, a steel barrel pointing DOWN at you, and a cold cyan glow in the muzzle. The game mirrors it for the right shoulder. Shoot both off before its middle can be hurt. |
+
 ### Verdance robots
 
 | Done | File | Size | On screen | Ink | View | Alpha | Description |
@@ -570,6 +584,12 @@ Make the later images as edits of the first one.
 | ⬜ | `icons/icon-shield-bark-shield.png` | 256×256 | 96×96 | 5 px | 3/4 view | yes | Shield Core "Bark Shield": a round shield dome made of thick tree bark rings, with a glowing cyan edge. Shown about 104 units wide on shop cards and 64 on the results screen; while locked, the game tints it dark grey. |
 | ⬜ | `ships/wing-bumble-bot.png` | 256×256 | 48×48 | 11 px | top-down, faces UP | yes | Bumble Bot (Wingbot): a round little bee-shaped drone with pale gold (not amber) and dark stripes, two glassy wings painted solid, and a cyan eye, nose up. Fires tiny homing darts. Same style as the hero ship. Fits either side. Also its own shop icon (about 104 units). |
 
+### Verdance boss parts
+
+| Done | File | Size | On screen | Ink | View | Alpha | Description |
+|---|---|---|---|---|---|---|---|
+| ⬜ | `bosses/bosspart-verdance-saw-arm.png` | 512×512 | 96×96 | 16 px | top-down, faces DOWN | yes | The Logger Walker's LEFT saw arm (a WEAK POINT that shoots out on a chain): a green arm bracket at the TOP holding a round steel tree-trimming saw with chunky blunt teeth and a yellow hub. The game mirrors it for the right arm. Friendly tool, not scary. |
+
 ### Coral Deep robots
 
 | Done | File | Size | On screen | Ink | View | Alpha | Description |
@@ -632,6 +652,14 @@ Make the later images as edits of the first one.
 | ⬜ | `icons/icon-tail-back-splash.png` | 256×256 | 96×96 | 5 px | 3/4 view | yes | Tail Gun "Back Splash": a chunky backwards-facing nozzle gun with a wide spray head, water splashing out. Shown about 104 units wide on shop cards and 64 on the results screen; while locked, the game tints it dark grey. |
 | ⬜ | `ships/mount-tail-back-splash.png` | 256×256 | 36×36 | 14 px | top-down, faces UP | yes | Back Splash, bolted onto the back of the ship: a short wide nozzle pointing DOWN (backwards), with a fan-shaped spray head. |
 | ⬜ | `ships/wing-torpedo-pup.png` | 256×256 | 48×48 | 11 px | top-down, faces UP | yes | Torpedo Pup (Wingbot): a little round robot-puppy submarine with floppy fin ears and a torpedo tube on its nose, nose up. Same style as the hero ship. Fits either side. Also its own shop icon (about 104 units). |
+
+### Coral Deep boss parts
+
+| Done | File | Size | On screen | Ink | View | Alpha | Description |
+|---|---|---|---|---|---|---|---|
+| ⬜ | `bosses/bosspart-coral-deep-mop.png` | 512×512 | 96×96 | 16 px | top-down, faces DOWN | yes | Octo-Mop's mop head (it flings it out on a chain): a steel ring at the TOP for the chain, a short handle, a sea-teal cuff and a floppy bunch of soapy pale blue-grey strands hanging DOWN. |
+| ⬜ | `bosses/bosspart-coral-deep-claw.png` | 512×512 | 88×88 | 17 px | top-down, faces DOWN | yes | The Tide Dredger's LEFT claw scoop (a WEAK POINT): a yellow digging bucket facing DOWN with a teal hinge on top and blunt steel teeth along the bottom. The game mirrors it for the right claw. Shoot both off before its middle can be hurt. |
+| ⬜ | `bosses/bosspart-coral-deep-barnacle.png` | 256×256 | 64×64 | 12 px | top-down, faces DOWN | yes | A barnacle mine (the Tide Dredger dumps them, and Emperor Null borrows them): a teal ball covered in little cream barnacle shells, with a caution-yellow light on top (the game blinks it before it pops into shots). Round, evenly lit; NOT pink. |
 
 ### Neon Bazaar robots (shop-robots: they shout sales as they fly in)
 
@@ -700,6 +728,14 @@ Make the later images as edits of the first one.
 | ⬜ | `bullets/shot-player-noodle.png` | 128×128 | 8×44 | — | top-down, faces UP | yes | *Code draws it; art optional:* Neon Noodle shot, pointing UP: a long, thin cyan neon tube with a white-hot core and rounded ends. Goes through several robots. |
 | ⬜ | `ships/wing-firework-pod.png` | 256×256 | 48×48 | 11 px | top-down, faces UP | yes | Firework Pod (Wingbot): a little drone with a bundle of striped firework rockets on its back, nose up. Same style as the hero ship. Fits either side. Also its own shop icon (about 104 units). |
 
+### Neon Bazaar boss parts
+
+| Done | File | Size | On screen | Ink | View | Alpha | Description |
+|---|---|---|---|---|---|---|---|
+| ⬜ | `bosses/bosspart-neon-bazaar-drawer.png` | 512×512 | 96×96 | 16 px | top-down, faces DOWN | yes | The Mega Register's cash drawer (KA-CHING! it shoots out on a chain): a dark box with neon cyan trim, four trays of gold coins and a handle at the front (bottom), with a steel ring at the TOP for the chain. |
+| ⬜ | `bosses/bosspart-neon-bazaar-coin-bag.png` | 256×256 | 64×64 | 12 px | top-down, faces DOWN | yes | A coin bag that falls and pops into shots (the Register's sale, the Blimp's bargain bags): a tied canvas money sack with a gold star on the front and a caution-yellow light on the knot. NOT pink. |
+| ⬜ | `bosses/bosspart-neon-bazaar-screen.png` | 512×512 | 88×88 | 17 px | top-down, faces DOWN | yes | The Ad-Bot Blimp's LEFT side screen (a WEAK POINT): a dark frame holding a bright cyan ad with violet and amber bars of 'text' (no real words), a speaker grille under it and a bolt in each corner. The game mirrors it for the right side. |
+
 ### Null Citadel robots (office robots: they keep everything tidy)
 
 | Done | File | Size | On screen | Ink | View | Alpha | Description |
@@ -766,6 +802,14 @@ Make the later images as edits of the first one.
 | ⬜ | `bullets/shot-player-cog.png` | 128×128 | 18×18 | — | top-down, any angle | yes | *Code draws it; art optional:* Cog Cannon shot: a small cog with chunky teeth, bright cyan (like every player shot) with a white-hot middle. Goes through a couple of robots. |
 | ⬜ | `ships/wing-cuckoo.png` | 256×256 | 48×48 | 11 px | top-down, faces UP | yes | Cuckoo (Wingbot): the little wooden robot bird from the Cuckoo Clock, now on YOUR side, flapping, beak pointing up. Same style as the hero ship. Fits either side. |
 
+### Null Citadel boss parts
+
+| Done | File | Size | On screen | Ink | View | Alpha | Description |
+|---|---|---|---|---|---|---|---|
+| ⬜ | `bosses/bosspart-null-citadel-mop.png` | 512×512 | 84×84 | 18 px | top-down, faces DOWN | yes | Emperor Null's LEFT mop arm end (a WEAK POINT that shoots out on a chain): a steel ring at the TOP, a short handle, a royal violet cuff and floppy pale strands hanging DOWN. The game mirrors it for the right arm. |
+| ⬜ | `bosses/bosspart-null-citadel-megaphone.png` | 512×512 | 100×100 | 15 px | top-down, faces DOWN | yes | Emperor Null's megaphone (phase 4's WEAK POINT: his rings of sound come out of it): a brass horn with two violet stripes pointing DOWN at you, widening to a big round opening, with a violet handle on top. |
+| ⬜ | `bosses/bosspart-null-citadel-cuckoo.png` | 512×512 | 96×96 | 16 px | top-down, faces DOWN | yes | The Cuckoo Clock's bird (it springs out at you): a carved-wood robot bird on a yellow coiled spring (the spring at the TOP), wings out, bolt eyes and an open brass beak pointing DOWN. Silly, not scary. |
+
 ### Junk Dimension robots (the secret world)
 
 | Done | File | Size | On screen | Ink | View | Alpha | Description |
@@ -796,6 +840,13 @@ Make the later images as edits of the first one.
 |---|---|---|---|---|---|---|---|
 | ⬜ | `icons/icon-shield-couch-cushion.png` | 256×256 | 96×96 | 5 px | 3/4 view | yes | Shield Core "Couch Cushion": a big puffy purple couch cushion with gold piping and button dimples, with a soft gold shield glow around it. |
 | ⬜ | `ships/wing-vac-pup.png` | 256×256 | 48×48 | 11 px | top-down, faces UP | yes | Vac Pup (Wingbot): a little round robot-vacuum puppy in the hero's amber paint, floppy ears, a cockpit-glass face (no ring eye: it's on your side), and a gold sweeping brush at its front, nose up. Same style as the hero ship. It spins as it nibbles robots. |
+
+### Junk Dimension boss parts
+
+| Done | File | Size | On screen | Ink | View | Alpha | Description |
+|---|---|---|---|---|---|---|---|
+| ⬜ | `bosses/bosspart-junk-dimension-brush.png` | 256×256 | 60×60 | 13 px | top-down, faces DOWN | yes | One of Sir Lintsalot's spinning side brushes (a WEAK POINT): a little steel hub with six tufts of dusty cream bristles sticking out all round, like a robot vacuum's. The game spins and mirrors it. |
+| ⬜ | `bosses/bosspart-junk-dimension-lint.png` | 256×256 | 64×64 | 12 px | top-down, faces DOWN | yes | A lint ball that falls out of Sir Lintsalot's burst dust bag and pops into shots: a fluffy grey-lilac ball with fluff bumps all round and a caution-yellow light on top. NOT pink. |
 
 ## Priority 5: Supernova Mode (M7)
 
@@ -864,6 +915,13 @@ Make the later images as edits of the first one.
 | ⬜ | `ships/hull-rift-runner-2.png` | 512×512 | 96×96 | 11 px | top-down, faces UP | yes | Rift Runner, LOOK 2: wingtip cannons and a second engine, the gold trim line now runs down both wings. |
 | ⬜ | `ships/hull-rift-runner-3.png` | 512×512 | 96×96 | 11 px | top-down, faces UP | yes | Rift Runner, LOOK 3: glowing blue-violet rift crystals set into the wings, longer, sharper outline. |
 | ⬜ | `ships/hull-rift-runner-4.png` | 512×512 | 96×96 | 11 px | top-down, faces UP | yes | Rift Runner, LOOK 4 "Legend": polished white-and-gold armor, three engines, crystal wingtip lights. The coolest ship in the whole game. |
+
+### Far Rift boss parts
+
+| Done | File | Size | On screen | Ink | View | Alpha | Description |
+|---|---|---|---|---|---|---|---|
+| ⬜ | `bosses/bosspart-far-rift-knob.png` | 512×512 | 72×72 | 21 px | top-down, faces DOWN | yes | One of Static Prime's volume knobs (a WEAK POINT: turn it down!): a dark old-TV knob with grippy ridges round the rim, tick marks round the outside and a yellow pointer turned all the way UP. The game mirrors it for the other knob. |
+| ⬜ | `bosses/bosspart-far-rift-static.png` | 256×256 | 64×64 | 12 px | top-down, faces DOWN | yes | A blob of static Static Prime drops (it pops into shots): a grey blob with white static dashes and a caution-yellow light on top. Spooky-silly, NOT pink. |
 
 ## Priorities 4–5: planned
 
@@ -951,6 +1009,13 @@ Exact filenames get added here when we reach these milestones. The patterns show
 | ⬜ | `audio/music-map.mp3` | 60–120, loops | yes | Galaxy map: wonder and adventure. |
 | ⬜ | `audio/music-story.mp3` | 60–120, loops | yes | Cutscenes: light, comic. |
 | ⬜ | `audio/sfx-power-stall.mp3` | 0.5 | no | Power Core runs dry: a sad engine sputter going down (plays rarely). |
+
+### Sounds: boss parts and signature moves
+
+| Done | File | Seconds | Loops | Description |
+|---|---|---|---|---|
+| ⬜ | `audio/sfx-boss-clink.mp3` | 0.1 | no | A shot bounces off a boss whose weak points are still on: a tiny bright metal "clink!" (plays a lot, so keep it quiet). |
+| ⬜ | `audio/sfx-boss-move.mp3` | 0.4 | no | A boss winds up its signature move: a rising "here it comes!" whoop. Exciting, not scary. |
 
 ### Sounds: Frostline
 

@@ -69,6 +69,15 @@ Shot positions are fixed in code, so keep the saws about 29% out from the
 middle and a bit below center, and the chipper chute low on the body
 (phase 3 fires a wide fan from it).
 
+**Signature moves and weak points.** Big Snip **charges** down its lane,
+snipping. The Logger Walker's two **saw arms** are weak points in phase 1, and
+each one shoots out on a chain toward you, then reels back in (a lunge). In
+phase 2 a **log rolls down** the screen with one gap (a sweep), and in phase 3
+it **tips over** at you (a charge). Weak points are separate pictures, drawn
+on top of the boss at fixed spots (see "Verdance boss parts" in ASSETS.md).
+When one is shot off it bursts into bolts, and the game draws a broken,
+sparking stub where it was, so the boss's own pictures can keep showing it.
+
 ## The secret (noticeable, not obvious)
 
 In Waterfall Gorge, three **Seed Snatchers** are running off with the jungle's

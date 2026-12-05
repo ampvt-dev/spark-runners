@@ -6,7 +6,7 @@
  * (src/data/worlds/frostline/looks.ts), so nothing is blocked.
  * Rules for every picture (canvas, ink, light, facing) are in ASSETS.md.
  */
-import { farLayer, edgeLayer, music, prop, robot, section } from '../../assetKit';
+import { bossPart, farLayer, edgeLayer, music, prop, robot, section } from '../../assetKit';
 import { PALETTE, WORLD_ACCENT } from '../../palette';
 
 const FL = WORLD_ACCENT.frostline;
@@ -85,5 +85,9 @@ export const FROSTLINE_ASSETS = [
     music('blizzard', 'Whiteout: fast and stormy, wind howling.'),
     music('ice-fortress', 'The Ice Fortress: a slow, cold march toward the boss.'),
     music('cryo', 'Cryo Sentinel boss fight: big, icy and heroic.'),
+  ]),
+  ...section(4, 'Frostline boss parts', [
+    bossPart('bosspart-frostline-cryo-cannon', 84,
+      "The Cryo Sentinel's LEFT shoulder cannon (a WEAK POINT): a round icy mount with frost crystals behind it, a steel barrel pointing DOWN at you, and a cold cyan glow in the muzzle. The game mirrors it for the right shoulder. Shoot both off before its middle can be hurt."),
   ]),
 ];

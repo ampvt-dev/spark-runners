@@ -245,7 +245,53 @@ export type BossAttack =
   /** Streams of shots that turn like a sprinkler. */
   | { kind: 'spiral'; every: [number, number]; bulletSpeed: number; arms: number; turn: number }
   /** Calls in a formation of helper robots. */
-  | { kind: 'summon'; every: [number, number]; enemy: string; count: number; formation: Formation; path: PathName };
+  | { kind: 'summon'; every: [number, number]; enemy: string; count: number; formation: Formation; path: PathName }
+  | SignatureMove;
+
+/**
+ * A boss's SIGNATURE MOVE: its own big trick, not just more bullets.
+ * Every one WARNS first (a flash, a glow or a dotted line, about a second)
+ * so there's always time to dodge. On Cadet the moves are slower and the
+ * warnings longer. The rules are in src/systems/bossMoves.ts.
+ * `say` is what the droid says the first time the move comes (12 words or fewer).
+ */
+export type SignatureMove =
+  /** A piece shoots out on a chain toward you, then reels back in (Scrapjaw's jaw). As a part's own attack, the part itself shoots out. */
+  | { kind: 'lunge'; every: [number, number]; reach: number; sprite?: string; from?: GunSpot; say?: string }
+  /** A long beam sweeps down across every lane, with one gap to fly through. `gap` is how wide the gap is, in units. */
+  | { kind: 'sweep'; every: [number, number]; gap: number; color: number; say?: string }
+  /** The whole boss dives down the screen at you, then floats back up. */
+  | { kind: 'charge'; every: [number, number]; say?: string }
+  /** It drops slow mines (or junk). They land, blink, then pop into a ring of `shots` shots. */
+  | { kind: 'drop'; every: [number, number]; sprite: string; count: number; shots: number; say?: string };
+
+/**
+ * A PART bolted onto a boss: an armor plate, an arm cannon, a shield maker...
+ * It's a target of its own: shoot it and it flashes, cracks, then pops off in
+ * a burst of bolts. Its armor is a SHARE of its phase's armor (the core gets
+ * the rest), so a phase with parts takes about as long as it did without.
+ * The rules are in src/systems/bossParts.ts.
+ */
+export interface BossPart {
+  id: string; // its name on this boss, like 'plate-left'
+  sprite: string; // its picture (a key in the asset list)
+  x: number; // where it's bolted on, from the boss's middle (+y is down, toward you)
+  y: number;
+  hitRadius: number;
+  share: number; // its share of the phase's armor: 0.2 = a fifth
+  /** A WEAK POINT: while it's on, shots bounce off the boss's core. Shoot it off first! */
+  weakPoint?: boolean;
+  /** Draw the picture mirrored left-to-right (one picture makes a left AND a right plate). */
+  flip?: boolean;
+  /** Its own attack, from where it sits (gun spots `at` are measured from the part). It stops when the part pops off. */
+  attack?: BossAttack;
+  /**
+   * When it pops off, a broken, sparking STUB stays where it was. Use it when
+   * the boss's own picture shows this part too (the Logger Walker's saws), so
+   * you can see it's really gone.
+   */
+  stub?: boolean;
+}
 
 /** A boss fight has phases. The health bar shows one segment per phase. */
 export interface BossPhase {
@@ -260,6 +306,8 @@ export interface BossPhase {
   shout?: string;
   /** A color the boss glows in this phase (Supernova's extra phase glows star-gold). */
   glow?: number;
+  /** Parts bolted on for this phase (armor plates, arm cannons...). Weak points must go before the core can be hurt. */
+  parts?: BossPart[];
 }
 
 export interface Boss {

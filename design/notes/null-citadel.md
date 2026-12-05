@@ -84,6 +84,19 @@ Shot positions are fixed in code: the mop and duster about 29% out from the
 middle and a bit below center; the clipper tips 20% out, lower down; a chin
 cannon low in the middle.
 
+**Signature moves and weak points.** The Cuckoo Clock's **pendulum** sweeps
+down with one gap, and in phase 2 the **cuckoo bird** springs out on a chain
+at you (a lunge). Emperor Null borrows a move in most of his phases: his two
+**mop arms** are weak points in phase 1 and each shoots out on a chain; in
+phase 2 he **charges** with the hedge clippers; in phase 3 he drops **barnacle
+mines** like the Tide Dredger; in phase 4 his **megaphone** is a weak point
+(the rings of sound come from it) while a **wall of noise** sweeps down; and
+in phase 5 a **glitchy scan line** sweeps down. His loudspeaker shouts are the
+same as before. Weak points are separate pictures, drawn on top of the boss at
+fixed spots (see "Null Citadel boss parts" in ASSETS.md). When one is shot off
+it bursts into bolts, and the game draws a broken, sparking stub where it was,
+so the boss's own pictures can keep showing it.
+
 ## The ending: NUL-1
 
 After the fight, a note falls out of the throne's drawer. The pilot reads it

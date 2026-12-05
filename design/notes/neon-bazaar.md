@@ -76,6 +76,17 @@ gondola underneath with the ring eye. Three poses on the same canvas:
 Shot positions are fixed in code, so keep the side screens about 29% out from
 the middle and a bit below center, and the gondola low in the middle.
 
+**Signature moves and weak points.** The Mega Register's **cash drawer**
+shoots out on a chain (a lunge), and in phase 2 it drops **coin bags** that
+land, blink and burst into shots (a drop). The Ad-Bot Blimp's two **side
+screens** are weak points in phase 1 (each fires its own fan of shots), while
+a **giant banner ad** sweeps down with one hole to fly through. In phase 2 it
+drops bargain bags, and in phase 3 it **zooms** down its lane, leaking air (a
+charge). Weak points are separate pictures, drawn on top of the boss at fixed
+spots (see "Neon Bazaar boss parts" in ASSETS.md). When one is shot off it
+bursts into bolts, and the game draws a broken, sparking stub where it was, so
+the boss's own pictures can keep showing it.
+
 ## The secret (noticeable, not obvious)
 
 On Market Lanes, a shop's sign has come loose: its four **neon letters**

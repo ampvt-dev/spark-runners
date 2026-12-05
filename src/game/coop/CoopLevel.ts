@@ -82,11 +82,13 @@ export class CoopLevel {
   }
 
   private sendTick(): void {
-    const { hits, boss } = this.hits.take();
+    const { hits, boss, parts } = this.hits.take();
     const tick: Tick = { type: 'tick', ...this.hooks.myShip(), hits, boss };
+    if (parts.length > 0) tick.partHits = parts; // hits on the boss's parts
     if (this.isHost) {
       const health = this.hooks.bossHealth();
       if (health) tick.bossState = [health.phase, Math.round(health.armor * 10) / 10];
+      if (health?.parts?.length) tick.bossParts = health.parts.map((armor) => Math.round(armor * 10) / 10);
     }
     coop.send(tick);
   }

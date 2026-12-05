@@ -10,8 +10,8 @@ import type { Formation, PathName } from '../../data/types';
 import type { Loadout } from '../../systems/save';
 import type { ShipLook } from '../../systems/shipLook';
 
-/** Bump this if the messages change, so old and new versions don't mix. */
-export const PROTOCOL_VERSION = 1;
+/** Bump this if the messages change, so old and new versions don't mix. (2: boss parts and signature moves) */
+export const PROTOCOL_VERSION = 2;
 
 /** What your co-pilot needs to draw your ship and show your name. */
 export interface PilotCard {
@@ -47,11 +47,15 @@ export type CoopMsg =
       hits: [string, number][]; // [robot name, damage]
       boss: number; // damage to the boss
       bossState?: [number, number]; // host only: [phase, armor]
+      bossParts?: number[]; // host only: armor left on each of the boss's parts (0 = shot off)
+      partHits?: [string, number][]; // [boss part name, damage] (see partKey in src/systems/bossParts.ts)
     }
   /** Host only: a loose flyer appears. */
   | { type: 'flyer'; id: string; enemy: string; x: number; y: number; side: 1 | -1 }
   /** Host only: the boss calls in helpers. `n` names them (see summonRobotId). */
   | { type: 'summon'; n: number; enemy: string; count: number; formation: Formation; path: PathName; x: number }
+  /** Host only: the boss starts a signature move. `slot` numbers it (see moveSlots), `at` and `pace` are its plan. */
+  | { type: 'bossMove'; phase: number; slot: number; at: [number, number][]; pace: number }
   /** I used my Spark Burst (robot damage comes in my next tick). */
   | { type: 'spark' }
   /** My ship went down / came back. */

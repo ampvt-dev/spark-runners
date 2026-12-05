@@ -11,7 +11,7 @@
  * little amber), never round pink lamps or dots. The middle lane is always
  * a dark street, so bullets stand out.
  */
-import { farLayer, edgeLayer, img, music, prop, robot, section } from '../../assetKit';
+import { bossPart, farLayer, edgeLayer, img, music, prop, robot, section } from '../../assetKit';
 import { PALETTE } from '../../palette';
 import { NEON_CYAN, NEON_VIOLET, NIGHT, ROOF } from './colors';
 
@@ -120,5 +120,13 @@ export const NEON_BAZAAR_ASSETS = [
     music('midnight-sale', 'Midnight Madness: fast and frantic, rain and a ticking clock.'),
     music('billboard-sky', 'Billboard Sky: a big bright march high above the city.'),
     music('ad-bot', 'Ad-Bot Blimp boss fight: a catchy advert jingle gone wrong, big and loud.'),
+  ]),
+  ...section(4, 'Neon Bazaar boss parts', [
+    bossPart('bosspart-neon-bazaar-drawer', 96,
+      "The Mega Register's cash drawer (KA-CHING! it shoots out on a chain): a dark box with neon cyan trim, four trays of gold coins and a handle at the front (bottom), with a steel ring at the TOP for the chain."),
+    bossPart('bosspart-neon-bazaar-coin-bag', 64,
+      "A coin bag that falls and pops into shots (the Register's sale, the Blimp's bargain bags): a tied canvas money sack with a gold star on the front and a caution-yellow light on the knot. NOT pink."),
+    bossPart('bosspart-neon-bazaar-screen', 88,
+      "The Ad-Bot Blimp's LEFT side screen (a WEAK POINT): a dark frame holding a bright cyan ad with violet and amber bars of 'text' (no real words), a speaker grille under it and a bolt in each corner. The game mirrors it for the right side."),
   ]),
 ];

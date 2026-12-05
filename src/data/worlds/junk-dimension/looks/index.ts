@@ -11,12 +11,14 @@
  *   props.ts    lost things along the edges
  *   robots.ts   the junk robots
  *   shop.ts     the Vac Pup and the Couch Cushion
+ *   parts.ts    boss parts: Sir Lintsalot's brushes and lint balls
  */
 import type { Drawer } from '../../../../game/drawKit';
 import { drawDrawerGround, drawJunkMid, drawVoidGround } from './grounds';
 import { JUNK_DIMENSION_PROPS } from './props';
 import { drawBoot, drawDustBunny, drawSock, drawWindup } from './robots';
 import { drawCouchCushionIcon, drawVacPup } from './shop';
+import { JUNK_DIMENSION_PART_LOOKS } from './parts';
 
 /** Each prop's asset key is "prop-junk-dimension-" plus its name. */
 const propLooks = Object.fromEntries(Object.entries(JUNK_DIMENSION_PROPS).map(([name, draw]) => [`prop-junk-dimension-${name}`, draw]));
@@ -36,4 +38,6 @@ export const JUNK_DIMENSION_LOOKS: Record<string, Drawer> = {
   // Shop parts
   'wing-vac-pup': drawVacPup,
   'icon-shield-couch-cushion': drawCouchCushionIcon,
+  // Boss parts (and the pieces bosses throw)
+  ...JUNK_DIMENSION_PART_LOOKS,
 };

@@ -30,6 +30,7 @@ export function shouldPlay(storySeen: string[], sceneId: string | undefined): sc
 
 /** Friends stand on the left, baddies on the right. */
 export function sideOf(who: Speaker): 'left' | 'right' {
+  if (who === 'static') return 'right'; // Static Prime, from the Far Rift
   return who === 'null' || who === 'scrapjaw' ? 'right' : 'left';
 }
 
@@ -39,5 +40,6 @@ export function portraitKey(who: Speaker, mood: StoryMood, avatar: string): stri
   if (who === 'mentor') return `portrait-kestrel-${mood === 'panic' ? 'worried' : mood}`;
   if (who === 'scrapjaw') return 'portrait-scrapjaw-neutral';
   if (who === 'null') return `portrait-null-${mood === 'panic' ? 'worried' : mood}`;
+  if (who === 'static') return `portrait-static-prime-${mood === 'panic' ? 'worried' : mood}`;
   return `portrait-droid-${mood}`;
 }

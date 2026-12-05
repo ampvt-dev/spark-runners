@@ -44,6 +44,7 @@ const NAME_COLORS: Record<Speaker, string> = {
   mentor: '#FFD277',
   null: '#FF9FBD',
   scrapjaw: '#FF9F8F',
+  static: '#C7B6FF',
 };
 const LETTERS_PER_SEC = 45;
 const PORTRAIT = 300;
@@ -260,6 +261,8 @@ export class StoryScene extends Phaser.Scene {
         return 'Emperor Null';
       case 'scrapjaw':
         return 'Scrapjaw';
+      case 'static':
+        return 'Static Prime';
     }
   }
 }

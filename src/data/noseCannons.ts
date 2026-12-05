@@ -249,4 +249,35 @@ export const NOSE_CANNONS: NoseCannon[] = [
       /* 11 */ { fireRate: 4.5, energyPerShot: 12, damage: 7, pierce: 6, shots: columns(1600, 4, 18) },
     ],
   },
+
+  // --- Supernova's Hangar tier (only in the shop once Supernova is unlocked) ---
+
+  {
+    // A wide fan of twinkly gold stars that each go through 2 robots. Each
+    // star hits softly, but there are LOTS of them: up to 8 at power 11.
+    // Power 11 needs 55 energy a second, just under a Thunder Toaster's 56.
+    id: 'nose.star-shower',
+    slot: 'nose',
+    name: 'Star Shower',
+    blurb: 'A whole fan of shooting stars. Make a wish!',
+    icon: 'icon-nose-star-shower',
+    price: 3600,
+    powerPrice: 280,
+    shotSprite: 'shot-player-star',
+    mount: 'mount-nose-star-shower',
+    unlock: { kind: 'supernova' },
+    levels: [
+      /*  1 */ { fireRate: 6, energyPerShot: 3, damage: 1, pierce: 2, shots: fan(1250, -6, 0, 6) },
+      /*  2 */ { fireRate: 7, energyPerShot: 3, damage: 1, pierce: 2, shots: fan(1250, -6, 0, 6) },
+      /*  3 */ { fireRate: 7, energyPerShot: 3.5, damage: 1, pierce: 2, shots: fan(1250, -8, -3, 3, 8) },
+      /*  4 */ { fireRate: 8, energyPerShot: 3.5, damage: 1, pierce: 2, shots: fan(1250, -8, -3, 3, 8) },
+      /*  5 */ { fireRate: 8, energyPerShot: 4, damage: 2, pierce: 2, shots: fan(1250, -10, -5, 0, 5, 10) },
+      /*  6 */ { fireRate: 8, energyPerShot: 4.5, damage: 2, pierce: 2, shots: fan(1250, -10, -5, 0, 5, 10) },
+      /*  7 */ { fireRate: 9, energyPerShot: 4.5, damage: 2, pierce: 2, shots: fan(1250, -12, -6, -2, 2, 6, 12) },
+      /*  8 */ { fireRate: 9, energyPerShot: 5, damage: 2, pierce: 2, shots: fan(1250, -12, -6, -2, 2, 6, 12) },
+      /*  9 */ { fireRate: 9, energyPerShot: 5.5, damage: 2, pierce: 2, shots: fan(1250, -14, -9, -4, 0, 4, 9, 14) },
+      /* 10 */ { fireRate: 10, energyPerShot: 5.2, damage: 2, pierce: 2, shots: fan(1250, -14, -9, -4, 0, 4, 9, 14) },
+      /* 11 */ { fireRate: 10, energyPerShot: 5.5, damage: 2, pierce: 2, shots: fan(1250, -16, -11, -6, -2, 2, 6, 11, 16) },
+    ],
+  },
 ];

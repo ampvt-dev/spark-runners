@@ -79,8 +79,19 @@ export function pathOffset(path: PathName, t: number, p: PathParams): Point {
       // Sneaks UP the screen from behind the player. Start it below the screen
       // (give its wave a big `y`, like 1110), and it wiggles a little as it climbs.
       return { x: Math.sin(t * 1.5) * p.wobble * p.side, y: -p.speed * t };
+
+    case 'glitch': {
+      // Drifts down, and every so often SKIPS sideways in one jump, like a
+      // glitchy video: middle, right, middle, left, middle...
+      const hop = Math.floor(t / GLITCH_SECS) % 4;
+      const spots = [0, 1, 0, -1];
+      return { x: spots[hop] * p.wobble * p.side, y: p.speed * t };
+    }
   }
 }
 
 /** Seconds from one jellyfish spurt to the next (the 'pulse' path). */
 export const PULSE_SECS = 1.6;
+
+/** Seconds between a glitchy robot's sideways skips (the 'glitch' path). */
+export const GLITCH_SECS = 1.2;

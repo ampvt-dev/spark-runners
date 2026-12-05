@@ -81,6 +81,24 @@ export const SHIELD_CORES: ShieldCore[] = [
     energyPerPoint: 3.5,
     rechargeDelay: 1.0,
   },
+
+  {
+    // Supernova's Hangar tier: a ring of gold light floating over the ship.
+    // Not the biggest (the Umbrella is), but the QUICKEST: it starts refilling
+    // soonest after a hit and refills fastest, sipping only 2.5 energy a point
+    // (6 points a second drinks 15 energy a second).
+    id: 'shield.halo',
+    slot: 'shield',
+    name: 'Star Halo',
+    blurb: 'A ring of starlight. It heals up super fast!',
+    icon: 'icon-shield-halo',
+    price: 3200,
+    unlock: { kind: 'supernova' },
+    capacity: 20,
+    rechargePerSec: 6,
+    energyPerPoint: 2.5,
+    rechargeDelay: 0.7,
+  },
 ];
 
 export const POWER_CORES: PowerCore[] = [

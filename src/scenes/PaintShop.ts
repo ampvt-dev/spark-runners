@@ -153,7 +153,9 @@ export class PaintShop {
 
     this.infoBox();
     this.tabs();
-    const choices: Choice[] = this.tab === 'paint' ? PAINTS : ['no-decal', ...DECALS];
+    // A reward paint (the true ending's Supernova Gold) only shows once it's yours
+    const paints = PAINTS.filter((paint) => !paint.reward || this.profile.cosmeticsOwned.includes(paint.id));
+    const choices: Choice[] = this.tab === 'paint' ? paints : ['no-decal', ...DECALS];
     choices.forEach((choice, i) => {
       // Rows of 5, and a shorter last row sits in the middle
       const row = Math.floor(i / PER_ROW);

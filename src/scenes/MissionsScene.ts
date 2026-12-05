@@ -13,6 +13,10 @@
  *
  * On a tall phone the title bar and the info panel move to the screen's
  * edges and the trail stretches out between them (src/systems/screenLayout.ts).
+ *
+ * SUPERNOVA: with the galaxy map's gold switch on, this map shows the pilot's
+ * Supernova progress (src/systems/supernova.ts), the title line says so in
+ * gold, and "Play together" is hidden (Supernova is for flying alone).
  */
 import Phaser from 'phaser';
 import { GAME_W, setupCamera } from '../config/display';
@@ -30,6 +34,7 @@ import { worldDifficulty } from '../systems/coop';
 import { currentWorld, isWorldOpen, secretSpot, trailSpots, type Spot } from '../systems/galaxy';
 import { isSecretLevel, secretSource } from '../systems/secrets';
 import { isLevelOpen } from '../systems/unlocks';
+import { isPlaying, progressOf, worldsFor } from '../systems/supernova';
 import type { Profile } from '../systems/save';
 import { pinBottom, pinTop, spread, type MenuLayout } from '../systems/screenLayout';
 import { addText, box, Button } from '../ui/widgets';
@@ -58,6 +63,11 @@ export class MissionsScene extends Phaser.Scene {
     super('Missions');
   }
 
+  /** The worlds on the map in this mode (the Far Rift only in Supernova). */
+  private get worlds(): World[] {
+    return worldsFor(this.profile, WORLDS);
+  }
+
   /** Loads this screen's big background picture before it's drawn. */
   preload(): void {
     loadBigArt(this, menuBackgroundArt());
@@ -76,9 +86,9 @@ export class MissionsScene extends Phaser.Scene {
     this.panelParts = [];
     this.rings = new Map();
 
-    const progress = this.profile.campaign;
-    const remembered = WORLDS.find((w) => w.id === (data.worldId ?? lastWorldId));
-    const world = remembered && isWorldOpen(progress, WORLDS, remembered) ? remembered : currentWorld(progress, WORLDS);
+    const progress = progressOf(this.profile);
+    const remembered = this.worlds.find((w) => w.id === (data.worldId ?? lastWorldId));
+    const world = remembered && isWorldOpen(progress, this.worlds, remembered) ? remembered : currentWorld(progress, this.worlds);
     this.world = world;
     lastWorldId = world.id;
     // The trail runs up the screen (stretched taller on a phone)
@@ -86,9 +96,13 @@ export class MissionsScene extends Phaser.Scene {
     addText(this, GAME_W / 2, pinTop(m, 60), world.name, 56, '#FFD277');
     const together = coop.active;
     const partnerLine = coop.partner ? `Playing with ${coop.partner.name}!` : 'Waiting for your co-pilot...';
-    addText(this, GAME_W / 2, pinTop(m, 112), together ? partnerLine : world.blurb, 22, together ? '#9BE7FF' : '#E8DCCB');
+    const supernova = isPlaying(this.profile);
+    if (supernova && !together) addText(this, GAME_W / 2, pinTop(m, 112), 'SUPERNOVA: gold robots, extra waves, lots more scrap!', 22, '#FFE9A8');
+    else addText(this, GAME_W / 2, pinTop(m, 112), together ? partnerLine : world.blurb, 22, together ? '#9BE7FF' : '#E8DCCB');
     new Button(this, 100, pinTop(m, 60), '< Galaxy', () => this.scene.start('Galaxy'), { width: 170, height: 60, size: 22, style: 'quiet' });
-    new Button(this, GAME_W - 100, pinTop(m, 60), together ? 'Co-op' : 'Together', () => this.scene.start('Coop'), { width: 170, height: 60, size: 22, style: together ? 'go' : 'normal' });
+    if (!supernova || together) {
+      new Button(this, GAME_W - 100, pinTop(m, 60), together ? 'Co-op' : 'Together', () => this.scene.start('Coop'), { width: 170, height: 60, size: 22, style: together ? 'go' : 'normal' });
+    }
 
     // Co-op host: redraw the launch button when the co-pilot is (or stops being) ready
     if (together) {
@@ -113,7 +127,7 @@ export class MissionsScene extends Phaser.Scene {
     for (const id of world.secretLevels ?? []) this.secretNode(id, g);
 
     // Start on the newest open level (or the checkpoint level, if there is one)
-    const open = world.levels.filter((id) => isLevelOpen(progress, WORLDS, id));
+    const open = world.levels.filter((id) => isLevelOpen(progress, this.worlds, id));
     const resume = progress.checkpoint?.level;
     this.select(resume && open.includes(resume) ? resume : open.find((id) => !progress.levelsDone.includes(id)) ?? open[open.length - 1]);
   }
@@ -121,9 +135,9 @@ export class MissionsScene extends Phaser.Scene {
   private node(id: string, index: number): void {
     const level = getLevel(id);
     const { x, y } = this.spots[index];
-    const progress = this.profile.campaign;
+    const progress = progressOf(this.profile);
     const done = progress.levelsDone.includes(id);
-    const open = isLevelOpen(progress, WORLDS, id);
+    const open = isLevelOpen(progress, this.worlds, id);
     const r = level.boss ? 70 : 52;
 
     const ring = this.add.circle(x, y, r + 12, 0x000000, 0).setStrokeStyle(6, 0xffffff).setVisible(false);
@@ -173,7 +187,7 @@ export class MissionsScene extends Phaser.Scene {
     if (!from) return; // its secret hides in another world: shown there instead
     const fixed = SECRET_SPOTS[id];
     const spot = fixed ? { x: fixed.x, y: spread(this.m, fixed.y) } : secretSpot(from, GAME_W);
-    const progress = this.profile.campaign;
+    const progress = progressOf(this.profile);
     const found = progress.secretsFound.includes(source.secret.id);
     if (!found && !progress.levelsDone.includes(source.level.id)) return; // not even a whisper yet
 
@@ -212,12 +226,13 @@ export class MissionsScene extends Phaser.Scene {
 
     const level = getLevel(id);
     const cx = GAME_W / 2;
-    const done = this.profile.campaign.levelsDone.includes(id);
+    const progress = progressOf(this.profile);
+    const done = progress.levelsDone.includes(id);
     const dy = pinBottom(this.m, 900) - 900; // the panel sits at the bottom of the screen (0 on an iPad)
-    keep(box(this, cx, dy + 900, 720, 220));
+    keep(box(this, cx, dy + 900, 720, 220, isPlaying(this.profile) ? PALETTE.supernovaGold : PALETTE.heroEnamel));
 
     // A secret level you haven't found yet: just a hint
-    if (isSecretLevel(id, WORLDS) && !isLevelOpen(this.profile.campaign, WORLDS, id)) {
+    if (isSecretLevel(id, this.worlds) && !isLevelOpen(progress, this.worlds, id)) {
       const hint = secretSource(id, LEVELS)?.secret.hint;
       keep(addText(this, cx, dy + 840, 'A secret level!', 34, '#D8C4FF'));
       if (hint) keep(addText(this, cx, dy + 915, `Hint: ${this.profile.difficulty === 'ace' ? hint.ace : hint.cadet}`, 24, '#E8DCCB').setWordWrapWidth(640));
@@ -239,7 +254,7 @@ export class MissionsScene extends Phaser.Scene {
       return;
     }
 
-    const checkpoint = this.profile.campaign.checkpoint;
+    const checkpoint = progress.checkpoint;
     const canResume = checkpoint && checkpoint.level === id && checkpoint.time > 0;
     if (canResume) {
       keep(new Button(this, cx - 170, dy + 950, 'From the start', () => this.launch(0), { width: 300, height: 76, size: 26 }).container);

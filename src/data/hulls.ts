@@ -55,4 +55,26 @@ export const HULLS: Hull[] = [
     thruster: { x: 0, y: 34 },
     decalSpot: { x: 24, y: 10 },
   },
+
+  // --- The TRUE ENDING's reward (Supernova) ---------------------------------------
+
+  {
+    // The legendary hull: it shows up in the shop, FREE, once you beat Static
+    // Prime in the Far Rift (src/systems/supernova.ts). The toughest AND the
+    // zippiest ship, with a small hitbox. Wear it with the Supernova Gold paint!
+    id: 'hull.rift-runner',
+    slot: 'hull',
+    name: 'Rift Runner',
+    blurb: 'One of a kind. It flew through the Rift and back!',
+    icon: 'hull-rift-runner-1',
+    price: 0,
+    unlock: { kind: 'trueEnding' },
+    armor: 20,
+    speed: 1150,
+    hitRadius: 12,
+    sprites: ['hull-rift-runner-1', 'hull-rift-runner-2', 'hull-rift-runner-3', 'hull-rift-runner-4'],
+    muzzle: { x: 0, y: -42 },
+    thruster: { x: 0, y: 36 },
+    decalSpot: { x: 22, y: 12 },
+  },
 ];

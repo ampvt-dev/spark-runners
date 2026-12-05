@@ -26,6 +26,9 @@ export const PAINTS: Paint[] = [
   { kind: 'paint', id: 'paint.lemon-zest', name: 'Lemon Zest', blurb: 'Super sunny yellow. Sunglasses on!', price: 350, color: 0xffe04f },
   { kind: 'paint', id: 'paint.snowcap', name: 'Snowcap White', blurb: 'Clean and bright, like fresh snow.', price: 450, color: 0xf2f4fa },
   { kind: 'paint', id: 'paint.robot-chrome', name: 'Robot Chrome', blurb: 'Shiny silver that shimmers. Robots will be jealous!', price: 800, color: 0xc4ccd8, shimmer: true },
+  // The true ending's reward: never sold (the Paint Shop hides it until it's yours),
+  // given when Static Prime is beaten (src/systems/supernova.ts). Its price is just its "worth".
+  { kind: 'paint', id: 'paint.supernova-gold', name: 'Supernova Gold', blurb: 'Pure star-gold. Only true heroes wear this.', price: 5000, color: PALETTE.supernovaGold, shimmer: true, reward: 'trueEnding' },
 ];
 
 export const DECALS: Decal[] = [

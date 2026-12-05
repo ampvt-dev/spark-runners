@@ -47,3 +47,25 @@ export const DIFFICULTY: Record<DifficultyId, Difficulty> = {
     bonusShield: 1.0,
   },
 };
+
+/**
+ * SUPERNOVA MODE: unlocked by beating the campaign. These multiply ON TOP of
+ * Cadet or Ace (PLAN.md section 3.5), so a Cadet can play Supernova too:
+ * a Supernova Cadet's robots are about as tough as a campaign Ace's.
+ * src/systems/supernova.ts puts the two together (difficultyFor).
+ */
+export const SUPERNOVA = {
+  enemyArmor: 1.6, // × robot armor
+  bulletSpeed: 1.25, // × robot bullet speed
+  waveDensity: 1.4, // × how often random flyers show up
+  scrapMult: 2.5, // × scrap dropped
+  extraWaves: true, // waves marked supernovaOnly come too (and the echo waves, see src/systems/elites.ts)
+  eliteVariants: true, // gold ELITE robots lead the formations
+} as const;
+
+/**
+ * Carry-over (decision D4): true = a pilot keeps their ship parts and scrap
+ * when Supernova begins. false = Supernova starts with the starter ship and
+ * no scrap. It's this one switch.
+ */
+export const SUPERNOVA_CARRY_OVER = true;

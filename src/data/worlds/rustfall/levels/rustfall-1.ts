@@ -54,5 +54,9 @@ export const RUSTFALL_1: Level = {
     w(160, 'drone', 7, 'v', 'sway', MID),
     w(161, 'swooper', 5, 'column', 'swoop', 90, { mirror: true, spacing: 80 }),
     w(164, 'hauler', 1, 'single', 'hover', 200, { mirror: true }),
+
+    // --- SUPERNOVA ONLY: extra robots when you fly it again in Supernova mode ---
+    w(58, 'zapper', 2, 'line', 'dive', MID, { spacing: 260, supernovaOnly: true }),
+    w(132, 'swooper', 6, 'arc', 'swoop', 230, { mirror: true, spacing: 70, supernovaOnly: true }),
   ],
 };

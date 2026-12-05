@@ -118,7 +118,8 @@ export function panel(scene: Phaser.Scene, x: number, y: number, width: number, 
 
 // --- Code-drawn buttons with colors and an on/off state --------------------------------
 
-export type ButtonStyle = 'normal' | 'go' | 'quiet' | 'danger' | 'locked';
+export type ButtonStyle = 'normal' | 'go' | 'quiet' | 'danger' | 'locked'
+  | 'gold'; // Supernova's star-gold (the galaxy map's Supernova switch)
 
 const BUTTON_COLORS: Record<ButtonStyle, { fill: number; edge: number; text: string }> = {
   normal: { fill: 0x3a2f52, edge: PALETTE.heroEnamel, text: '#FFFFFF' },
@@ -126,6 +127,7 @@ const BUTTON_COLORS: Record<ButtonStyle, { fill: number; edge: number; text: str
   quiet: { fill: 0x2a2238, edge: 0x5a4e72, text: '#B9AECB' },
   danger: { fill: 0x8a3340, edge: PALETTE.heroPatch, text: '#FFFFFF' },
   locked: { fill: 0x2a2238, edge: 0x4a4058, text: '#7D7290' },
+  gold: { fill: 0x5a4210, edge: PALETTE.supernovaGold, text: '#FFF3B0' },
 };
 
 export interface ButtonOptions {

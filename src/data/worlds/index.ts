@@ -21,8 +21,11 @@ import { RUSTFALL } from './rustfall';
 import { VERDANCE } from './verdance';
 import { CORAL_DEEP } from './coral-deep';
 import { NEON_BAZAAR } from './neon-bazaar';
+import { FAR_RIFT } from './far-rift';
 
-export const WORLD_MODULES: WorldModule[] = [RUSTFALL, FROSTLINE, VERDANCE, CORAL_DEEP, NEON_BAZAAR];
+export const WORLD_MODULES: WorldModule[] = [RUSTFALL, FROSTLINE, VERDANCE, CORAL_DEEP, NEON_BAZAAR,
+  FAR_RIFT, // World 7, Supernova only (it stays last: Citadel and Junk Dimension go before it when merged)
+];
 
 /** The worlds, in the order you play them. */
 export const WORLDS = WORLD_MODULES.map((m) => m.world);

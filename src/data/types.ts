@@ -14,7 +14,9 @@ export type ItemSlot = 'hull' | 'nose' | 'tail' | 'shield' | 'power' | 'wing';
 /** When an item shows up in the Hangar shop. */
 export type UnlockRule =
   | { kind: 'start' } // from the very beginning
-  | { kind: 'level'; level: string }; // after you clear this level
+  | { kind: 'level'; level: string } // after you clear this level
+  | { kind: 'supernova' } // the Supernova Hangar tier: once Supernova mode is unlocked
+  | { kind: 'trueEnding' }; // the legendary hull: once Static Prime is beaten (the true ending)
 
 /** Every shop item has these. */
 export interface BaseItem {
@@ -167,6 +169,8 @@ export interface Paint {
   price: number; // scrap, before the difficulty discount (0 = free)
   color: number; // the paint color, 0xRRGGBB
   shimmer?: boolean; // the paint sparkles: it fades toward white and back
+  /** A reward, never sold: it stays hidden in the Paint Shop until it's given to you (the true ending's gold paint). */
+  reward?: 'trueEnding';
 }
 
 /** A sticker (also called a decal): a little picture stuck on each wing. */
@@ -217,6 +221,20 @@ export interface Enemy {
   popRing?: { count: number; bulletSpeed: number };
   /** Sales pitches a shop-robot shouts as it flies in, like 'COLD SODA!' (Neon Bazaar). Keep them short. */
   pitches?: string[];
+  /**
+   * SUPERNOVA: how this robot's gold ELITE version differs. Every robot gets an
+   * elite version by the general rule in src/systems/elites.ts (gold glow, more
+   * armor, a tougher attack); fill these in only to change that for one robot.
+   */
+  elite?: EliteOverride;
+}
+
+/** One robot's own elite numbers (base numbers, before difficulty). Anything left out follows the general rule. */
+export interface EliteOverride {
+  armor?: number;
+  attack?: EnemyAttack;
+  scrap?: number;
+  sprite?: string; // its own elite picture, if the designer draws one
 }
 
 // --- Bosses ---------------------------------------------------------------------
@@ -237,6 +255,8 @@ export interface BossPhase {
   /** A magnet: drags your ship sideways toward the boss, units per second. Negative pushes you away (a giant fan). */
   pull?: number;
   line: string; // what the droid says when this phase starts (12 words or fewer)
+  /** A color the boss glows in this phase (Supernova's extra phase glows star-gold). */
+  glow?: number;
 }
 
 export interface Boss {
@@ -248,6 +268,14 @@ export interface Boss {
   phases: BossPhase[];
   /** This fight's own song (see src/data/music.ts). Until the level scene reads it, every fight plays 'boss'. */
   music?: string;
+  /**
+   * SUPERNOVA: the extra phase this boss gets in Supernova mode. Leave it out and
+   * the general rule makes one (src/systems/elites.ts). 'none' = no extra phase
+   * (Static Prime only lives in Supernova, so its phases are already tough).
+   */
+  supernovaPhase?: BossPhase | 'none';
+  /** Its LAST phase starts behind a crackly shield that only a Spark Burst can break (Static Prime). */
+  needsSparkBurst?: boolean;
 }
 
 // --- Levels -------------------------------------------------------------------
@@ -258,7 +286,8 @@ export type Formation = 'single' | 'line' | 'v' | 'arc' | 'column' | 'box' | 'pi
 /** How a robot moves. See src/systems/paths.ts. */
 export type PathName = 'straight' | 'sway' | 'swoop' | 'hover' | 'zigzag' | 'cross' | 'ground' | 'dive'
   | 'pulse' // swims in spurts, like a jellyfish (Coral Deep)
-  | 'rise'; // sneaks UP from below the screen, behind you (Coral Deep)
+  | 'rise' // sneaks UP from below the screen, behind you (Coral Deep)
+  | 'glitch'; // drifts down, then glitches: hops sideways in jumps (the Far Rift)
 
 /** One group of robots arriving at a set time. */
 export interface Wave {
@@ -272,6 +301,7 @@ export interface Wave {
   spacing?: number; // gap between robots (default 90)
   mirror?: boolean; // also send a copy flipped left↔right
   tag?: string; // a name for these robots, so a secret can watch for them (see SecretTrigger)
+  supernovaOnly?: boolean; // an extra wave that only comes in Supernova mode
 }
 
 /** Loose robots that cross the screen on their own between waves. */
@@ -333,7 +363,8 @@ export interface SecretTrigger {
 // --- The story -------------------------------------------------------------------------
 
 /** Who's talking. Friends stand on the left of the screen, baddies on the right. */
-export type Speaker = 'pilot' | 'droid' | 'mentor' | 'null' | 'scrapjaw';
+export type Speaker = 'pilot' | 'droid' | 'mentor' | 'null' | 'scrapjaw'
+  | 'static'; // Static Prime, the crackly signal from the Far Rift
 export type StoryMood = 'neutral' | 'happy' | 'worried' | 'panic';
 
 export interface StoryLine {
@@ -370,7 +401,8 @@ export interface Scenery {
   propTint?: number;
   clouds?: number; // how dark the drifting cloud shadows are, 0–1 (0 = none)
   weather?: 'dust' | 'storm' | 'embers' | 'snow' | 'blizzard' // little bits flying past, nearest of all
-    | 'bubbles'; // underwater: bubbles wobbling up from the sea floor (Coral Deep)
+    | 'bubbles' // underwater: bubbles wobbling up from the sea floor (Coral Deep)
+    | 'static'; // TV-snow specks and glitchy lines, under the robots (the Far Rift)
   shade?: { color: number; alpha: number }; // a see-through color over everything, for mood
   /** Moving light: sunbeams in a canyon, lightning in a storm, a furnace glow, the northern lights. */
   light?: 'sunbeams' | 'lightning' | 'furnace' | 'aurora';
@@ -398,6 +430,8 @@ export interface World {
   levels: string[];
   /** Secret levels: not on the trail. They open when you find their secret (see SecretTrigger). */
   secretLevels?: string[];
+  /** Only in Supernova mode (the Far Rift): hidden on the campaign map, and its first level opens by a special rule (src/systems/supernova.ts). */
+  supernovaOnly?: boolean;
 }
 
 /**

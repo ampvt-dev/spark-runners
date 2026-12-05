@@ -67,6 +67,12 @@ describe('the story script', () => {
     }
   });
 
+  it('only shows story pictures that are on the art list', () => {
+    const pictures = STORY.flatMap((scene) => scene.lines.filter((line) => line.picture).map((line) => `${scene.id}: ${line.picture}`));
+    expect(pictures.length).toBeGreaterThan(0);
+    for (const where of pictures) expect(imageKeys.has(where.split(': ')[1]), where).toBe(true);
+  });
+
   it('only uses songs that exist', () => {
     const songs = new Set(SONGS.map((s) => s.id));
     for (const scene of STORY) if (scene.music) expect(songs.has(scene.music), scene.id).toBe(true);

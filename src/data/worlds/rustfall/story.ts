@@ -29,15 +29,15 @@ export const RUSTFALL_STORY: StoryScene[] = [
     place: 'hangar',
     music: 'title',
     lines: [
-      { who: 'mentor', mood: 'worried', text: "{pilot}! Wake up! Null's robots are raiding Rustfall again!" },
+      { who: 'mentor', mood: 'worried', text: "{pilot}! Wake up! Null's robots are raiding Rustfall again!", picture: 'scene-intro-1' },
       { who: 'droid', mood: 'panic', text: 'Raiding? With lasers? I am extremely allergic to lasers!' },
       { who: 'null', mood: 'happy', text: 'ATTENTION, JUNK PLANET. ALL YOUR SCRAP NOW BELONGS TO NULL.' },
       { who: 'null', text: 'ALSO, PLEASE SORT YOUR RECYCLING. I AM VERY TIDY.' },
       { who: 'mentor', mood: 'worried', text: "He'll melt every bolt in the galaxy. Even my teapot." },
-      { who: 'mentor', text: "That old ship out back. It's time you finished it." },
+      { who: 'mentor', text: "That old ship out back. It's time you finished it.", picture: 'scene-intro-2' },
       { who: 'droid', mood: 'worried', text: 'The one held together with tape and hope?' },
       { who: 'pilot', text: 'Tape and hope. My two favorite building supplies.' },
-      { who: 'mentor', mood: 'happy', text: 'Scrap robots, grab their scrap, build a better ship. Go!' },
+      { who: 'mentor', mood: 'happy', text: 'Scrap robots, grab their scrap, build a better ship. Go!', picture: 'scene-intro-3' },
     ],
   },
 

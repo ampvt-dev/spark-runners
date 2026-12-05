@@ -53,12 +53,18 @@ const LOOKS = {
 } as const;
 
 /** All 4 looks of one hull. Every look is an edit on the same canvas and center as look 1. */
-const hullLooks = (id: string, name: string, look1: string, color: number = PALETTE.heroEnamel) => [
-  hull(id, 1, `${name}, LOOK 1 "Junk": ${look1}`, color),
-  hull(id, 2, `${name}, ${LOOKS[2]}`, color),
-  hull(id, 3, `${name}, ${LOOKS[3]}`, color),
-  hull(id, 4, `${name}, ${LOOKS[4]}`, color),
-];
+/** `redo` lists the looks the last art review sent back: they work in the game, but need another pass. */
+const hullLooks = (id: string, name: string, look1: string, color: number = PALETTE.heroEnamel, redo: number[] = []) => {
+  const tag = (look: number) => (redo.includes(look) ? ` (${REDO_08})` : '');
+  return [
+    hull(id, 1, `${name}${tag(1)}, LOOK 1 "Junk": ${look1}`, color),
+    hull(id, 2, `${name}${tag(2)}, ${LOOKS[2]}`, color),
+    hull(id, 3, `${name}${tag(3)}, ${LOOKS[3]}`, color),
+    hull(id, 4, `${name}${tag(4)}, ${LOOKS[4]}`, color),
+  ];
+};
+/** The note on a hull look that review 08 sent back. */
+const REDO_08 = 'REDO: see design/feedback-08.md';
 
 const wingbot = (id: string, desc: string) =>
   img(`wing-${id}`, 'ships', 256, [48, 48], 'top-down-up', desc, {
@@ -231,11 +237,11 @@ const priority1 = [
 
 const priority2 = [
   ...section(2, 'Player hulls', [
-    hull('scrapper', 2, `Starter hull (REDO: today's look 2 is too close to look 1). ${LOOKS[2]}`),
-    hull('scrapper', 3, `Starter hull (REDO). ${LOOKS[3]}`),
-    hull('scrapper', 4, `Starter hull (NEW). ${LOOKS[4]}`),
-    ...hullLooks('dune-hopper', 'Dune Hopper (Rustfall shop, light and fast)', 'a slim, long sand-skimmer with thin swept wings and one engine, a bit scuffed.', 0xf2d36b),
-    ...hullLooks('tin-turtle', 'Tin Turtle (Rustfall shop, slow and very tough)', 'a wide, armored shell-shaped fighter with a stubby nose and two engines, dented.', 0x5fb08a),
+    hull('scrapper', 2, `Starter hull (${REDO_08}). ${LOOKS[2]}`),
+    hull('scrapper', 3, `Starter hull (${REDO_08}). ${LOOKS[3]}`),
+    hull('scrapper', 4, `Starter hull (${REDO_08}). ${LOOKS[4]}`),
+    ...hullLooks('dune-hopper', 'Dune Hopper (Rustfall shop, light and fast)', 'a slim, long sand-skimmer with thin swept wings and one engine, a bit scuffed.', 0xf2d36b, [1, 2, 3, 4]),
+    ...hullLooks('tin-turtle', 'Tin Turtle (Rustfall shop, slow and very tough)', 'a wide, armored shell-shaped fighter with a stubby nose and two engines, dented.', 0x5fb08a, [2, 3, 4]),
   ]),
   ...section(2, 'Wingbots', [
     wingbot('buzz-drone', 'Buzz Drone: a tiny escort fighter that always fires straight ahead. Same style as the hero ship, not a ball. Fits either side.'),

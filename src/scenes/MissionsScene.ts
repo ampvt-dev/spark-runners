@@ -18,6 +18,7 @@ import { LEVELS } from '../data/levels';
 import { getLevel } from '../data/registry';
 import type { World } from '../data/types';
 import { WORLDS } from '../data/worlds';
+import { addArt, hasRealArt } from '../game/art';
 import { playSound } from '../game/audio';
 import { music } from '../game/music';
 import { coop } from '../game/coop/coopSession';
@@ -115,10 +116,9 @@ export class MissionsScene extends Phaser.Scene {
 
     const ring = this.add.circle(x, y, r + 12, 0x000000, 0).setStrokeStyle(6, 0xffffff).setVisible(false);
     this.rings.set(id, ring);
-    this.add.circle(x, y, r + 4, PALETTE.outline);
     const color = done ? PALETTE.supernovaGold : open ? PALETTE.heroEnamel : 0x4a4058;
-    const disc = this.add.circle(x, y, r, color);
-    if (open && !done) this.tweens.add({ targets: disc, scale: 1.08, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    const disc = this.nodeDisc(x, y, r, level.boss ? 'map-node-boss' : 'map-node-level', color, open);
+    if (open && !done) this.tweens.add({ targets: disc, scale: disc.scale * 1.08, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
 
     // What's on the node: a number, a star, a lock, or a boss face
     const mark = !open ? 'LOCK' : level.boss ? '!' : `${index + 1}`;
@@ -134,6 +134,23 @@ export class MissionsScene extends Phaser.Scene {
       playSound(this, 'sfx-ui-tap');
       this.select(id);
     });
+  }
+
+  /**
+   * The round stop under a level's number: the designer's node picture if it has
+   * arrived, else a code-drawn disc. The white level node takes the state's color
+   * (gold done, amber open, grey locked); the boss and secret nodes keep their own
+   * colors and just go dark while locked.
+   */
+  private nodeDisc(x: number, y: number, r: number, art: string, color: number, open: boolean): Phaser.GameObjects.Image | Phaser.GameObjects.Arc {
+    if (hasRealArt(art)) {
+      const img = addArt(this, x, y, art);
+      if (art === 'map-node-level') img.setTint(color);
+      else if (!open) img.setTint(0x6b6080);
+      return img;
+    }
+    this.add.circle(x, y, r + 4, PALETTE.outline);
+    return this.add.circle(x, y, r, color);
   }
 
   /** A secret level's node: hidden, then "???" (with a hint), then open once you find the secret. */
@@ -155,10 +172,9 @@ export class MissionsScene extends Phaser.Scene {
     const r = 44;
     const ring = this.add.circle(x, y, r + 12, 0x000000, 0).setStrokeStyle(6, 0xffffff).setVisible(false);
     this.rings.set(id, ring);
-    this.add.circle(x, y, r + 4, PALETTE.outline);
     const done = progress.levelsDone.includes(id);
-    const disc = this.add.circle(x, y, r, found ? 0x9b6bff : 0x3a2f52);
-    if (found && !done) this.tweens.add({ targets: disc, scale: 1.08, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    const disc = this.nodeDisc(x, y, r, 'map-node-secret', found ? 0x9b6bff : 0x3a2f52, found);
+    if (found && !done) this.tweens.add({ targets: disc, scale: disc.scale * 1.08, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
     addText(this, x, y - 2, found ? '?' : '???', found ? 44 : 24, found ? '#FFFFFF' : '#9D90B0');
     if (done) this.add.star(x + r * 0.7, y - r * 0.7, 5, 10, 24, 0xfff3b0).setStrokeStyle(4, PALETTE.outline);
     addText(this, x, y + r + 24, found ? getLevel(id).name : 'Secret?', 22, found ? '#D8C4FF' : '#7D7290');
@@ -170,7 +186,7 @@ export class MissionsScene extends Phaser.Scene {
 
   /** Shows the selected level's info panel at the bottom. */
   private select(id: string): void {
-    if (!this.scene.isActive()) return;
+    if (!this.scene.isActive() || !id) return; // (no level picked yet: nothing to show)
     this.selected = id;
     if (coop.active) coop.send({ type: 'picking', levelId: id });
     for (const [levelId, ring] of this.rings) ring.setVisible(levelId === id);

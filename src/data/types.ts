@@ -325,6 +325,8 @@ export interface StoryLine {
   mood?: StoryMood; // neutral if left out
   /** 12 words or fewer. {pilot}, {droid} and {mentor} become their names. */
   text: string;
+  /** From this line on, a big story picture fills the background (once the designer's art has arrived). */
+  picture?: string;
 }
 
 /** A short talking scene, like a page of a comic. Tap to go to the next line. */

@@ -7,7 +7,7 @@
 import Phaser from 'phaser';
 import { FONT, RENDER_SCALE } from '../config/display';
 import { PALETTE, toHex } from '../data/palette';
-import { addArt, displaySize, tex, artScale } from '../game/art';
+import { addArt, artScale, displaySize, hasRealArt, tex } from '../game/art';
 import { playSound } from '../game/audio';
 
 /** Big, bold, outlined text, centered on (x, y). */
@@ -78,19 +78,25 @@ export function textButton(
 ): Phaser.GameObjects.Container {
   const inset = 40; // matches nineSlice in src/data/assets.ts
   // Drawn at 2× and scaled down by half, so the borders stay crisp.
-  const bg = scene.add
-    .nineslice(0, 0, tex(scene, 'ui-button'), undefined, width * 2, height * 2, inset, inset, inset, inset)
-    .setScale(0.5);
+  const slice = (key: string) => scene.add.nineslice(0, 0, tex(scene, key), undefined, width * 2, height * 2, inset, inset, inset, inset).setScale(0.5);
+  const bg = slice('ui-button');
+  // The pressed-in picture, shown while a finger is down (only once the designer's art is here)
+  const pressed = hasRealArt('ui-button-pressed') ? slice('ui-button-pressed').setVisible(false) : null;
   const text = addText(scene, 0, -2, label, 36);
-  const button = scene.add.container(x, y, [bg, text]).setSize(width, height).setDepth(200);
+  const button = scene.add.container(x, y, pressed ? [bg, pressed, text] : [bg, text]).setSize(width, height).setDepth(200);
   button.setInteractive(new Phaser.Geom.Rectangle(0, 0, width, height), Phaser.Geom.Rectangle.Contains);
+  const press = (down: boolean) => {
+    button.setScale(down ? 0.95 : 1);
+    pressed?.setVisible(down);
+    bg.setVisible(!down || !pressed);
+  };
   button.on('pointerdown', () => {
-    button.setScale(0.95);
+    press(true);
     playSound(scene, 'sfx-ui-tap');
   });
-  button.on('pointerout', () => button.setScale(1));
+  button.on('pointerout', () => press(false));
   button.on('pointerup', () => {
-    button.setScale(1);
+    press(false);
     onPress();
   });
   return button;

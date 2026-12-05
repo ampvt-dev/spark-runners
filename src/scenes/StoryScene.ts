@@ -14,7 +14,7 @@ import { PALETTE } from '../data/palette';
 import { getStory } from '../data/registry';
 import type { Speaker, StoryLine, StoryScene as Scene } from '../data/types';
 import { WORLDS } from '../data/worlds';
-import { addArt, tex } from '../game/art';
+import { addArt, hasRealArt, tex } from '../game/art';
 import { playSound } from '../game/audio';
 import { music } from '../game/music';
 import { activeProfile, commit } from '../game/session';
@@ -60,6 +60,8 @@ export class StoryScene extends Phaser.Scene {
   private shown = 0;
   private typing?: Phaser.Time.TimerEvent;
   private finished = false;
+  private picture?: Phaser.GameObjects.Image; // a big story picture, when a line asks for one
+  private dim?: Phaser.GameObjects.Rectangle; // darkens the background so the words stand out
 
   constructor() {
     super('Story');
@@ -76,7 +78,9 @@ export class StoryScene extends Phaser.Scene {
     // The Hangar, or the ground of the world the scene happens on
     const world = WORLDS.find((w) => w.id === this.story.place);
     drawMenuBackground(this, this.story.place === 'hangar', world?.backdrop);
-    this.add.rectangle(GAME_W / 2, GAME_H / 2, GAME_W, GAME_H, 0x0c0912, 0.45);
+    // A story picture (like the prologue's) goes over the background, under everything else
+    this.picture = this.add.image(GAME_W / 2, GAME_H / 2, '__DEFAULT').setVisible(false);
+    this.dim = this.add.rectangle(GAME_W / 2, GAME_H / 2, GAME_W, GAME_H, 0x0c0912, 0.45);
     music.duck(false);
     if (this.story.music) music.play(this, this.story.music);
 
@@ -117,6 +121,7 @@ export class StoryScene extends Phaser.Scene {
 
   /** Puts the speaker on their side of the stage, lights them up, and starts typing. */
   private showLine(line: StoryLine): void {
+    if (line.picture) this.showPicture(line.picture);
     const mood = line.mood ?? 'neutral';
     const side = sideOf(line.who);
     const stand = this.stands[side];
@@ -164,6 +169,17 @@ export class StoryScene extends Phaser.Scene {
         if (this.shown >= this.fullText.length) this.doneTyping();
       },
     });
+  }
+
+  /** Fades in a big story picture behind the talking (only if the designer's art is here). */
+  private showPicture(key: string): void {
+    if (!hasRealArt(key) || !this.picture) return;
+    const first = !this.picture.visible;
+    const pic = this.picture.setTexture(tex(this, key)).setVisible(true);
+    pic.setScale(Math.max(GAME_W / pic.width, GAME_H / pic.height)); // fill the screen
+    this.dim?.setAlpha(0.2); // lighter, so you can see the picture
+    if (first) this.tweens.add({ targets: pic, alpha: { from: 0, to: 1 }, duration: 400 });
+    else this.tweens.add({ targets: pic, alpha: { from: 0.4, to: 1 }, duration: 300 });
   }
 
   private doneTyping(): void {

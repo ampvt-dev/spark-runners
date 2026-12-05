@@ -6,12 +6,13 @@
  * a dark "???" planet. Tap an open world to see its levels.
  */
 import Phaser from 'phaser';
-import { GAME_W, setupCamera } from '../config/display';
+import { GAME_H, GAME_W, setupCamera } from '../config/display';
 import { LEVELS } from '../data/levels';
 import { MEMORY_CHIPS } from '../data/memoryChips';
 import { PALETTE, WORLD_ACCENT } from '../data/palette';
 import type { World } from '../data/types';
 import { WORLDS } from '../data/worlds';
+import { addArt, hasRealArt } from '../game/art';
 import { playSound } from '../game/audio';
 import { music } from '../game/music';
 import { activeProfile } from '../game/session';
@@ -31,7 +32,9 @@ export class GalaxyScene extends Phaser.Scene {
 
   create(): void {
     setupCamera(this);
-    drawMenuBackground(this);
+    // The designer's deep-space picture if it has arrived, else the usual scrolling ground
+    if (hasRealArt('bg-galaxy-map')) addArt(this, GAME_W / 2, GAME_H / 2, 'bg-galaxy-map');
+    else drawMenuBackground(this);
     music.play(this, 'hangar');
     const cx = GAME_W / 2;
     addText(this, cx, 60, 'The Galaxy', 56, '#FFD277');

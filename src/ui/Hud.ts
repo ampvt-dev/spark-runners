@@ -7,14 +7,16 @@
  *  Dashboard, right:   Tail Gun switch and the big Spark Burst button
  *  Top:                level progress (or the boss's health bar), scrap, pause
  *
- * The layout is drawn in design/hud-cockpit.svg. If the designer's
- * 'ui-cockpit' picture exists, it's used as the dashboard; otherwise the
- * code draws one.
+ * The layout is drawn in design/hud-cockpit.svg. Where everything goes on
+ * each screen shape (iPad or phone) comes from src/systems/hudLayout.ts, and
+ * the metal panels are drawn by src/ui/hudPanels.ts.
  */
 import Phaser from 'phaser';
-import { GAME_W, GAME_H, safeInsets } from '../config/display';
+import { GAME_W } from '../config/display';
 import { PALETTE } from '../data/palette';
-import { addArt, artScale, hasRealArt, tex } from '../game/art';
+import { addArt, artScale, tex } from '../game/art';
+import type { LevelLayout } from '../systems/hudLayout';
+import { drawDashboard, drawTopBand } from './hudPanels';
 import { addText, roundButton } from './widgets';
 
 export interface HudSetup {
@@ -49,22 +51,15 @@ export interface HudState {
 
 const COLORS = {
   ink: PALETTE.outline,
-  metal: 0x2e2640,
-  metalLight: 0x4a3f63,
-  recess: 0x1b1527,
   empty: 0x3a2f4a,
   armor: PALETTE.heroPatch,
   shield: 0x8fd8ff,
   energy: PALETTE.supernovaGold,
   pip: PALETTE.playerShot,
   amber: PALETTE.heroEnamel,
-  screen: 0x0e2a2e,
-  screenEdge: PALETTE.canopy,
   boss: PALETTE.enemyShotRim,
 };
 
-/** Height of the dashboard (plus the iPad's bottom safe area). */
-export const DASH_H = 160;
 const BAR_W = 168;
 const BAR_H = 16;
 const SHOW_FPS = import.meta.env.DEV || location.search.includes('fps');
@@ -73,6 +68,8 @@ export class Hud {
   private lastBanner?: Phaser.GameObjects.Text;
   /** Where the dashboard starts. The ship can't fly below this. */
   readonly dashTop: number;
+  /** Where the gauges, weapon screen and buttons start (lower than dashTop on a phone). */
+  private readonly blockTop: number;
   readonly sparkPos: { x: number; y: number };
   readonly tailPos: { x: number; y: number };
 
@@ -99,15 +96,17 @@ export class Hud {
   constructor(
     private scene: Phaser.Scene,
     private setup: HudSetup,
+    layout: LevelLayout,
   ) {
-    const inset = safeInsets(scene.game);
-    this.dashTop = GAME_H - DASH_H - inset.bottom;
-    this.stripY = 24 + inset.top;
-    const d = this.dashTop;
-    this.sparkPos = { x: GAME_W - 76 - inset.right, y: d + 82 };
+    this.dashTop = layout.dashTop;
+    this.blockTop = layout.blockTop;
+    this.stripY = layout.stripY;
+    const d = this.blockTop;
+    this.sparkPos = { x: GAME_W - 76 - layout.insetRight, y: d + 82 };
     this.tailPos = { x: this.sparkPos.x - 116, y: d + 82 };
 
-    this.drawDashboard(inset.bottom);
+    drawDashboard(scene, layout, { wings: setup.wings, hasTail: !!setup.tail, sparkPos: this.sparkPos, tailPos: this.tailPos });
+    drawTopBand(scene, layout);
 
     // --- Left: gauge icons (the bars are redrawn every frame)
     ['hud-armor', 'hud-shield', 'hud-energy'].forEach((key, i) => {
@@ -143,79 +142,18 @@ export class Hud {
     // --- Top strip: progress, level name, scrap, pause
     this.top = scene.add.graphics().setDepth(100);
     this.levelText = addText(scene, GAME_W / 2, this.stripY + 32, setup.levelName, 20, '#E8DCCB').setDepth(101);
-    const pauseX = GAME_W - 54 - inset.right;
+    const pauseX = GAME_W - 54 - layout.insetRight;
     const pauseY = this.stripY + 30;
     this.scrapText = addText(scene, pauseX - 56, pauseY, '0', 28).setOrigin(1, 0.5).setDepth(101);
     this.scrapIcon = addArt(scene, 0, pauseY, 'hud-scrap').setDepth(101);
     roundButton(scene, pauseX, pauseY, 'icon-btn-pause', setup.onPause).setScale(0.8);
-    this.fpsText = addText(scene, 14 + inset.left, this.stripY, '', 14, '#E8DCCB').setOrigin(0, 0.5).setAlpha(0.6).setDepth(101);
+    this.fpsText = addText(scene, 14 + layout.insetLeft, this.stripY, '', 14, '#E8DCCB').setOrigin(0, 0.5).setAlpha(0.6).setDepth(101);
     // Flashes just above the dashboard while the Power Core is stalled
     this.lowPower = addText(scene, GAME_W / 2, this.dashTop - 34, 'LOW POWER!', 30, '#FF6B5B').setDepth(101).setVisible(false);
   }
 
   private gaugeY(row: number): number {
-    return this.dashTop + 44 + row * 34;
-  }
-
-  // --- The dashboard picture --------------------------------------------------------
-
-  private drawDashboard(bottomInset: number): void {
-    const { scene } = this;
-    const d = this.dashTop;
-    const g = scene.add.graphics().setDepth(100);
-
-    if (hasRealArt('ui-cockpit')) {
-      const art = addArt(scene, GAME_W / 2, d, 'ui-cockpit').setOrigin(0.5, 0).setDepth(100);
-      art.setScale(artScale(scene, 'ui-cockpit'));
-      if (bottomInset > 0) g.fillStyle(COLORS.metal, 1).fillRect(0, d + DASH_H, GAME_W, bottomInset);
-      return;
-    }
-
-    // A soft shadow on the ground just above the dashboard
-    g.fillStyle(0x000000, 0.25).fillRect(0, d + 8, GAME_W, 12);
-
-    // The console body: flat sides, a raised screen housing in the middle
-    const V = (x: number, y: number) => new Phaser.Math.Vector2(x, y);
-    const body = [V(0, d + 18), V(244, d + 18), V(266, d - 6), V(502, d - 6), V(524, d + 18), V(GAME_W, d + 18), V(GAME_W, GAME_H), V(0, GAME_H)];
-    g.fillStyle(COLORS.metal, 1).fillPoints(body, true);
-    g.lineStyle(6, COLORS.metalLight, 1).strokePoints(body.slice(0, 6), false);
-    g.lineStyle(3, COLORS.amber, 1).strokePoints(body.slice(0, 6), false);
-
-    // Rivets along the top
-    for (let x = 18; x < GAME_W; x += 38) {
-      if (x > 250 && x < 518) continue;
-      g.fillStyle(COLORS.metalLight, 1).fillCircle(x, d + 28, 3.5);
-      g.fillStyle(COLORS.ink, 1).fillCircle(x + 1, d + 29, 1.5);
-    }
-
-    // Left recess for the gauges
-    g.fillStyle(COLORS.recess, 1).fillRoundedRect(14, d + 34, 228, 112, 12);
-    g.lineStyle(2, COLORS.metalLight, 1).strokeRoundedRect(14, d + 34, 228, 112, 12);
-
-    // The weapon screen: dark glass with faint scan lines
-    g.fillStyle(COLORS.screen, 1).fillRoundedRect(272, d + 6, 224, 146, 14);
-    g.fillStyle(0xffffff, 0.04);
-    for (let y = d + 10; y < d + 148; y += 4) g.fillRect(276, y, 216, 1);
-    g.lineStyle(3, COLORS.screenEdge, 1).strokeRoundedRect(272, d + 6, 224, 146, 14);
-    g.lineStyle(1, COLORS.screenEdge, 0.4).lineBetween(284, d + 70, 484, d + 70);
-
-    // Wingbot sockets on the screen
-    this.setup.wings.forEach((name, i) => {
-      const x = GAME_W / 2 + (i === 0 ? -62 : 62);
-      g.lineStyle(3, COLORS.amber, 1).strokeCircle(x, d + 122, 11);
-      if (name) g.fillStyle(COLORS.amber, 1).fillCircle(x, d + 122, 7);
-    });
-
-    // Right side: round housings for the two buttons
-    g.fillStyle(COLORS.recess, 1).fillCircle(this.sparkPos.x, this.sparkPos.y, 62);
-    g.lineStyle(2, COLORS.metalLight, 1).strokeCircle(this.sparkPos.x, this.sparkPos.y, 62);
-    if (this.setup.tail) {
-      g.fillStyle(COLORS.recess, 1).fillCircle(this.tailPos.x, this.tailPos.y, 42);
-      g.lineStyle(2, COLORS.metalLight, 1).strokeCircle(this.tailPos.x, this.tailPos.y, 42);
-    } else {
-      // No Tail Gun yet: a little air vent instead
-      for (let i = 0; i < 5; i++) g.fillStyle(COLORS.recess, 1).fillRoundedRect(this.tailPos.x - 30, d + 54 + i * 12, 60, 6, 3);
-    }
+    return this.blockTop + 44 + row * 34;
   }
 
   // --- Every frame -------------------------------------------------------------------
@@ -234,7 +172,7 @@ export class Hud {
     // Power pips on the weapon screen
     const pipsX = GAME_W / 2 - (this.setup.powerLevels * 18 - 4) / 2;
     for (let i = 0; i < this.setup.powerLevels; i++) {
-      g.fillStyle(i < s.noseLevel ? COLORS.pip : 0x24484c, 1).fillRoundedRect(pipsX + i * 18, this.dashTop + 46, 14, 14, 3);
+      g.fillStyle(i < s.noseLevel ? COLORS.pip : 0x24484c, 1).fillRoundedRect(pipsX + i * 18, this.blockTop + 46, 14, 14, 3);
     }
 
     // Tail Gun mode

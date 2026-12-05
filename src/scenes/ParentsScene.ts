@@ -7,17 +7,27 @@
  *  - Restore: bring a pilot back from a code (on this iPad or a new one),
  *  - switch between Cadet and Ace,
  *  - delete the pilot (tap twice, to be sure).
+ *
+ * On a tall phone the title and buttons move to the screen's edges and the
+ * cards spread out (src/systems/screenLayout.ts).
  */
 import Phaser from 'phaser';
-import { GAME_W, GAME_H, setupCamera } from '../config/display';
+import { GAME_W, currentMenuLayout, isSmallScreen, setupCamera } from '../config/display';
 import { LEVELS } from '../data/levels';
 import { WORLDS } from '../data/worlds';
 import { commit, getSave } from '../game/session';
 import type { Profile } from '../systems/save';
 import { makeSaveCode, twoLines } from '../systems/saveCode';
-import { addText, box, Button } from '../ui/widgets';
 import { loadBigArt } from '../game/art';
+import { pinBottom, pinTop, spread } from '../systems/screenLayout';
+import { addText, box, Button, coverScreen } from '../ui/widgets';
 import { drawMenuBackground, menuBackgroundArt } from './menuBackground';
+
+/** A pilot card's height, and where each line sits in it: taller on a phone, where the words are bigger. */
+const CARD_LOOKS = {
+  ipad: { h: 270, nameY: -100, statsY: -62, labelY: -36, codeY: 10, buttonsY: 85 },
+  phone: { h: 340, nameY: -128, statsY: -88, labelY: -56, codeY: -6, buttonsY: 112 },
+};
 
 export interface ParentsData {
   message?: string; // a line to show at the top, e.g. "Bolt is back!"
@@ -48,22 +58,25 @@ export class ParentsScene extends Phaser.Scene {
   private draw(): void {
     this.children.removeAll(true);
     const cx = GAME_W / 2;
+    const m = currentMenuLayout();
     drawMenuBackground(this, false);
-    this.add.rectangle(cx, GAME_H / 2, GAME_W, GAME_H, 0x0c0912, 0.55);
-    addText(this, cx, 70, 'Grown-ups', 52, '#FFD277');
-    addText(this, cx, 120, this.message || 'Write down each save code, in case this iPad loses the game.', 22, this.message ? '#9BE27A' : '#B9AECB')
+    coverScreen(this, 0x0c0912, 0.55);
+    addText(this, cx, pinTop(m, 70), 'Grown-ups', 52, '#FFD277');
+    // (on a phone the bigger words wrap onto two lines, so they sit a little lower, clear of the title)
+    addText(this, cx, pinTop(m, isSmallScreen() ? 134 : 120), this.message || 'Write down each save code, in case this iPad loses the game.', 22, this.message ? '#9BE27A' : '#B9AECB')
       .setWordWrapWidth(680);
 
     const save = getSave();
-    ([0, 1] as const).forEach((slot) => this.pilotCard(slot, save.profiles[slot], 300 + slot * 300));
+    ([0, 1] as const).forEach((slot) => this.pilotCard(slot, save.profiles[slot], spread(m, 300 + slot * 300)));
 
-    new Button(this, cx - 160, 940, 'Graphics', () => this.scene.start('Settings'), { width: 260, height: 76, size: 26, style: 'quiet' });
-    new Button(this, cx + 160, 940, 'Done', () => this.scene.start('Title'), { width: 260, height: 76, size: 30 });
+    new Button(this, cx - 160, pinBottom(m, 940), 'Graphics', () => this.scene.start('Settings'), { width: 260, height: 76, size: 26, style: 'quiet' });
+    new Button(this, cx + 160, pinBottom(m, 940), 'Done', () => this.scene.start('Title'), { width: 260, height: 76, size: 30 });
   }
 
   private pilotCard(slot: 0 | 1, p: Profile | null, y: number): void {
     const cx = GAME_W / 2;
-    box(this, cx, y, 700, 270);
+    const look = isSmallScreen() ? CARD_LOOKS.phone : CARD_LOOKS.ipad;
+    box(this, cx, y, 700, look.h);
     const restore = () => this.scene.start('SaveCode', { slot });
 
     if (!p) {
@@ -76,13 +89,13 @@ export class ParentsScene extends Phaser.Scene {
     const trail = WORLDS.flatMap((w) => w.levels);
     const cleared = p.campaign.levelsDone.filter((id) => trail.includes(id)).length;
     const secrets = LEVELS.flatMap((l) => l.secrets ?? []).length;
-    addText(this, cx, y - 100, `Pilot ${slot + 1}: ${p.name} (${p.difficulty === 'ace' ? 'Ace' : 'Cadet'})`, 30, '#FFD277');
-    addText(this, cx, y - 62, `${p.scrap.toLocaleString('en-US')} scrap · ${cleared} of ${trail.length} levels · ${p.campaign.secretsFound.length} of ${secrets} secrets`, 20, '#B9AECB');
-    addText(this, cx, y - 36, 'Save code', 18, '#7D7290');
+    addText(this, cx, y + look.nameY, `Pilot ${slot + 1}: ${p.name} (${p.difficulty === 'ace' ? 'Ace' : 'Cadet'})`, 30, '#FFD277');
+    addText(this, cx, y + look.statsY, `${p.scrap.toLocaleString('en-US')} scrap · ${cleared} of ${trail.length} levels · ${p.campaign.secretsFound.length} of ${secrets} secrets`, 20, '#B9AECB');
+    addText(this, cx, y + look.labelY, 'Save code', 18, '#7D7290');
     const code = makeSaveCode(p);
-    addText(this, cx, y + 10, twoLines(code), 26, '#FFFFFF').setAlign('center').setLineSpacing(4);
+    addText(this, cx, y + look.codeY, twoLines(code), 26, '#FFFFFF').setAlign('center').setLineSpacing(4);
 
-    const by = y + 85;
+    const by = y + look.buttonsY;
     new Button(this, cx - 255, by, this.copied === slot ? 'Copied!' : 'Copy code', () => this.copy(slot, code), { width: 160, height: 64, size: 20 });
     new Button(this, cx - 85, by, 'Restore', restore, { width: 160, height: 64, size: 20 });
     new Button(this, cx + 85, by, p.difficulty === 'ace' ? 'Make Cadet' : 'Make Ace', () => this.switchDifficulty(p), {

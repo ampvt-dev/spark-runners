@@ -40,6 +40,18 @@ Open http://localhost:5173 on this computer.
 - **A secret level:** something shiny hides in *Crawler Canyon*. Find it and a hidden level opens on the Missions map. The map shows a "???" after you clear the level it hides in, and the droid gives Cadets a hint.
 - **Save codes and a grown-ups area** (see below).
 
+## Supported devices
+
+- **iPad, standing up (portrait).** This is what the game is made for. Every iPad size works; iPads that aren't exactly 3:4 get a thin border.
+- **iPhones and other phones, standing up.** The playfield is exactly the same as on an iPad (so co-op between a phone and an iPad is fair). The phone's extra height goes to things around it:
+  - in a level, the progress bar sits in a band above the field, and a **drag pad** ("Drag here to fly") sits between the field and the cockpit, so your thumb doesn't cover the robots;
+  - menus spread out to fill the screen, with titles and buttons kept clear of the notch and the home bar;
+  - small words get bigger and buttons get bigger touch areas, so everything is readable and easy to tap.
+- **Phone turned sideways:** the game shows **"Turn me back!"** and pauses a level until it's standing up again.
+- **A computer browser** works too (arrow keys or WASD), in any window shape.
+
+While developing, add `?safe=47,34` to the address to pretend the screen has a notch (47 points) and a home bar (34 points), for example `http://localhost:5173/?safe=47,34`. Phone sizes to try in the browser's device mode: 390 × 844, 430 × 932 and 375 × 667.
+
 ## For grown-ups: save codes
 
 Hold the **Spark Runners logo** on the title screen for 3 seconds to open the **Grown-ups** area. For each pilot it shows:

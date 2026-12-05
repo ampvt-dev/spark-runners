@@ -9,7 +9,7 @@ import Phaser from 'phaser';
 import { GAME_W, GAME_H, setupCamera } from '../config/display';
 import { music } from '../game/music';
 import { musicToggle } from '../ui/musicToggle';
-import { addText, panel, textButton } from '../ui/widgets';
+import { addText, coverScreen, panel, textButton } from '../ui/widgets';
 import { coopHome } from './CoopScene';
 import type { LevelScene } from './LevelScene';
 
@@ -29,8 +29,8 @@ export class PauseScene extends Phaser.Scene {
     const cy = GAME_H / 2;
     const level = this.scene.get('Level') as LevelScene;
 
-    // Dim the game behind, and swallow taps so they don't reach the level
-    this.add.rectangle(cx, cy, GAME_W, GAME_H, 0x000000, 0.55).setInteractive();
+    // Dim the game behind (all of a phone's screen too), and swallow taps so they don't reach the level
+    coverScreen(this, 0x000000, 0.55).setInteractive();
     panel(this, cx, cy, 500, 660);
 
     if (data.partner || data.coop) {

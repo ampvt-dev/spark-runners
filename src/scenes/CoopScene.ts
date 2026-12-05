@@ -8,9 +8,13 @@
  *
  * Screens: menu → hosting (show the code) or joining (type the code) →
  * together (both pilots shown; the guest waits here between missions).
+ *
+ * On a tall phone the title goes to the top edge, the bottom buttons to the
+ * bottom edge, the rest spreads out, and the code keyboard gets bigger keys
+ * (src/systems/screenLayout.ts).
  */
 import Phaser from 'phaser';
-import { GAME_W, setupCamera } from '../config/display';
+import { GAME_W, currentMenuLayout, isSmallScreen, setupCamera } from '../config/display';
 import { DIFFICULTY } from '../data/difficulty';
 import { getLevel } from '../data/registry';
 import { hostCoop, joinCoop, joinProblem } from '../game/coop/connect';
@@ -20,6 +24,7 @@ import { music } from '../game/music';
 import { ShipModel } from '../game/ShipModel';
 import { shipPartsFor } from '../game/shipParts';
 import { ROOM_CODE_ALPHABET, cleanRoomCode, isRoomCode } from '../net/roomCode';
+import { pinBottom, pinTop, spread } from '../systems/screenLayout';
 import { addText, box, Button } from '../ui/widgets';
 import { loadBigArt } from '../game/art';
 import { drawMenuBackground, menuBackgroundArt } from './menuBackground';
@@ -99,7 +104,7 @@ export class CoopScene extends Phaser.Scene {
   private draw(): void {
     this.children.removeAll(true);
     drawMenuBackground(this, false);
-    addText(this, GAME_W / 2, 70, 'Play together', 54, '#FFD277');
+    addText(this, GAME_W / 2, pinTop(currentMenuLayout(), 70), 'Play together', 54, '#FFD277');
     if (this.view === 'menu') this.drawMenu();
     else if (this.view === 'joining') this.drawJoining();
     else this.drawTogether();
@@ -107,75 +112,84 @@ export class CoopScene extends Phaser.Scene {
 
   private drawMenu(): void {
     const cx = GAME_W / 2;
-    addText(this, cx, 130, 'Fly a mission with a co-pilot on another iPad.', 22, '#E8DCCB');
-    if (this.note) addText(this, cx, 200, this.note, 24, '#FF9F8F').setWordWrapWidth(660);
-    new Button(this, cx, 330, this.busy ? 'Starting...' : 'Host a game', () => this.host(), { width: 440, height: 100, size: 36, style: 'go' }).setEnabled(!this.busy);
-    addText(this, cx, 410, 'You get a code to tell your co-pilot.', 22, '#B9AECB');
-    new Button(this, cx, 540, 'Join a game', () => this.openJoin(), { width: 440, height: 100, size: 36 });
-    addText(this, cx, 620, 'Your co-pilot hosts and tells you the code.', 22, '#B9AECB');
-    addText(this, cx, 760, 'Both iPads need the internet.\nOnly someone with your code can join.', 22, '#7D7290');
-    new Button(this, cx, 930, 'Back', () => this.scene.start('Missions'), { width: 280, height: 80, size: 28, style: 'quiet' });
+    const m = currentMenuLayout();
+    addText(this, cx, pinTop(m, 130), 'Fly a mission with a co-pilot on another iPad.', 22, '#E8DCCB');
+    if (this.note) addText(this, cx, spread(m, 200), this.note, 24, '#FF9F8F').setWordWrapWidth(660);
+    new Button(this, cx, spread(m, 330), this.busy ? 'Starting...' : 'Host a game', () => this.host(), { width: 440, height: 100, size: 36, style: 'go' }).setEnabled(!this.busy);
+    addText(this, cx, spread(m, 410), 'You get a code to tell your co-pilot.', 22, '#B9AECB');
+    new Button(this, cx, spread(m, 540), 'Join a game', () => this.openJoin(), { width: 440, height: 100, size: 36 });
+    addText(this, cx, spread(m, 620), 'Your co-pilot hosts and tells you the code.', 22, '#B9AECB');
+    addText(this, cx, spread(m, 760), 'Both iPads need the internet.\nOnly someone with your code can join.', 22, '#7D7290');
+    new Button(this, cx, pinBottom(m, 930), 'Back', () => this.scene.start('Missions'), { width: 280, height: 80, size: 28, style: 'quiet' });
   }
 
   private drawJoining(): void {
     const cx = GAME_W / 2;
-    addText(this, cx, 130, "Type your co-pilot's code.", 24, '#E8DCCB');
-    box(this, cx, 230, 360, 110);
+    const m = currentMenuLayout();
+    addText(this, cx, pinTop(m, 130), "Type your co-pilot's code.", 24, '#E8DCCB');
+    const codeY = spread(m, 230);
+    box(this, cx, codeY, 360, 110);
     const shown = this.code.padEnd(4, '·').split('').join(' ');
-    addText(this, cx, 230, shown, 64, this.code ? '#FFFFFF' : '#5A4E72');
-    if (this.note) addText(this, cx, 318, this.note, 22, '#FF9F8F').setWordWrapWidth(680);
+    addText(this, cx, codeY, shown, 64, this.code ? '#FFFFFF' : '#5A4E72');
+    if (this.note) addText(this, cx, codeY + 88, this.note, 22, '#FF9F8F').setWordWrapWidth(680);
 
-    const perRow = 9;
-    const keyW = 72;
-    const keyH = 72;
+    // A phone gets fewer, bigger keys in a row, so fingers don't hit the key next door
+    const phone = isSmallScreen();
+    const perRow = phone ? 7 : 9;
+    const keyW = phone ? 90 : 72;
+    const keyH = phone ? 88 : 72;
+    const keysTop = spread(m, 420);
     [...ROOM_CODE_ALPHABET].forEach((ch, i) => {
       const row = Math.floor(i / perRow);
       const col = i % perRow;
       const x = cx + (col - (perRow - 1) / 2) * (keyW + 6);
-      const y = 420 + row * (keyH + 10);
+      const y = keysTop + row * (keyH + 10);
       new Button(this, x, y, ch, () => this.type(ch), { width: keyW, height: keyH, size: 30 });
     });
-    const y = 420 + Math.ceil(ROOM_CODE_ALPHABET.length / perRow) * (keyH + 10) + 10;
+    const y = keysTop + Math.ceil(ROOM_CODE_ALPHABET.length / perRow) * (keyH + 10) + 10;
     new Button(this, cx - 120, y, 'Erase', () => this.type(null), { width: 200, height: 70, size: 26, style: 'danger' });
     new Button(this, cx + 120, y, 'Clear', () => this.setCode(''), { width: 200, height: 70, size: 26, style: 'quiet' });
 
-    new Button(this, cx - 170, 930, 'Back', () => this.backToMenu(), { width: 280, height: 80, size: 28, style: 'quiet' });
-    new Button(this, cx + 170, 930, this.busy ? 'Joining...' : 'Join', () => this.join(), { width: 280, height: 80, size: 30, style: 'go' }).setEnabled(
+    new Button(this, cx - 170, pinBottom(m, 930), 'Back', () => this.backToMenu(), { width: 280, height: 80, size: 28, style: 'quiet' });
+    new Button(this, cx + 170, pinBottom(m, 930), this.busy ? 'Joining...' : 'Join', () => this.join(), { width: 280, height: 80, size: 30, style: 'go' }).setEnabled(
       isRoomCode(this.code) && !this.busy,
     );
   }
 
   private drawTogether(): void {
     const cx = GAME_W / 2;
+    const m = currentMenuLayout();
     const partner = coop.partner;
+    const dy = spread(m, 210) - 210; // the code box spreads down on a phone (0 on an iPad)
     if (coop.isHost) {
-      addText(this, cx, 140, 'Your code', 24, '#B9AECB');
-      box(this, cx, 210, 360, 100);
-      addText(this, cx, 210, coop.code.split('').join(' '), 62, '#FFFFFF');
-      addText(this, cx, 290, partner ? `${partner.name} joined!` : 'Tell your co-pilot this code.', 26, partner ? '#9BE27A' : '#E8DCCB');
+      addText(this, cx, dy + 140, 'Your code', 24, '#B9AECB');
+      box(this, cx, dy + 210, 360, 100);
+      addText(this, cx, dy + 210, coop.code.split('').join(' '), 62, '#FFFFFF');
+      addText(this, cx, dy + 290, partner ? `${partner.name} joined!` : 'Tell your co-pilot this code.', 26, partner ? '#9BE27A' : '#E8DCCB');
     } else {
-      addText(this, cx, 150, `Game ${coop.code.split('').join(' ')}`, 26, '#B9AECB');
+      addText(this, cx, dy + 150, `Game ${coop.code.split('').join(' ')}`, 26, '#B9AECB');
     }
 
-    this.pilotCard(cx - 175, 470, myPilotCard(), 'You');
-    if (partner) this.pilotCard(cx + 175, 470, partner, coop.isHost ? 'Co-pilot' : 'Host');
+    const cardY = spread(m, 470);
+    this.pilotCard(cx - 175, cardY, myPilotCard(), 'You');
+    if (partner) this.pilotCard(cx + 175, cardY, partner, coop.isHost ? 'Co-pilot' : 'Host');
     else {
-      box(this, cx + 175, 470, 320, 300);
-      addText(this, cx + 175, 470, coop.status === 'reconnecting' ? 'Reconnecting...' : 'Waiting for\nyour co-pilot...', 26, '#7D7290');
+      box(this, cx + 175, cardY, 320, 300);
+      addText(this, cx + 175, cardY, coop.status === 'reconnecting' ? 'Reconnecting...' : 'Waiting for\nyour co-pilot...', 26, '#7D7290');
     }
-    if (coop.versionClash) addText(this, cx, 660, 'Your games are different versions.\nUpdate both iPads first!', 24, '#FF9F8F');
+    if (coop.versionClash) addText(this, cx, spread(m, 660), 'Your games are different versions.\nUpdate both iPads first!', 24, '#FF9F8F');
 
     if (coop.isHost) {
-      new Button(this, cx, 760, 'Pick a mission', () => this.scene.start('Missions'), { width: 440, height: 96, size: 34, style: 'go' }).setEnabled(
+      new Button(this, cx, spread(m, 760), 'Pick a mission', () => this.scene.start('Missions'), { width: 440, height: 96, size: 34, style: 'go' }).setEnabled(
         !!partner && !coop.versionClash,
       );
     } else {
       const picking = coop.hostPicking ? `Looking at: ${getLevel(coop.hostPicking).name}` : '';
-      addText(this, cx, 720, partner ? `Waiting for ${partner.name} to pick a mission...` : '', 26, '#E8DCCB').setWordWrapWidth(680);
-      if (picking) addText(this, cx, 770, picking, 22, '#FFD277');
-      new Button(this, cx, 850, 'Hangar', () => this.scene.start('Hangar'), { width: 280, height: 70, size: 26 });
+      addText(this, cx, spread(m, 720), partner ? `Waiting for ${partner.name} to pick a mission...` : '', 26, '#E8DCCB').setWordWrapWidth(680);
+      if (picking) addText(this, cx, spread(m, 720) + 50, picking, 22, '#FFD277');
+      new Button(this, cx, spread(m, 850), 'Hangar', () => this.scene.start('Hangar'), { width: 280, height: 70, size: 26 });
     }
-    new Button(this, cx, 950, 'Leave', () => this.hangUp(), { width: 280, height: 70, size: 26, style: 'quiet' });
+    new Button(this, cx, pinBottom(m, 950), 'Leave', () => this.hangUp(), { width: 280, height: 70, size: 26, style: 'quiet' });
   }
 
   /** A pilot's name, difficulty and ship. */

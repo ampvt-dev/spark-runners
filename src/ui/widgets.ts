@@ -3,14 +3,19 @@
  *
  * Kid-friendly rules: big text (at least 20 points), big buttons
  * (at least 64 points), and every tap makes a sound.
+ *
+ * On a phone everything is drawn at about half size, so small text grows
+ * to stay readable and buttons get a bigger (invisible) touch area. iPads
+ * are unchanged. The sizes come from src/systems/screenLayout.ts.
  */
 import Phaser from 'phaser';
-import { FONT, RENDER_SCALE } from '../config/display';
+import { FONT, GAME_W, RENDER_SCALE, currentMenuLayout, currentView } from '../config/display';
+import { readableTextSize, tapSize } from '../systems/screenLayout';
 import { PALETTE, toHex } from '../data/palette';
 import { addArt, artScale, displaySize, hasRealArt, tex } from '../game/art';
 import { playSound } from '../game/audio';
 
-/** Big, bold, outlined text, centered on (x, y). */
+/** Big, bold, outlined text, centered on (x, y). Small text grows on a phone, so it stays readable. */
 export function addText(
   scene: Phaser.Scene,
   x: number,
@@ -19,14 +24,15 @@ export function addText(
   size = 32,
   color = '#FFFFFF',
 ): Phaser.GameObjects.Text {
+  const shown = readableTextSize(size, currentView());
   return scene.add
     .text(x, y, text, {
       fontFamily: FONT,
-      fontSize: `${size}px`,
+      fontSize: `${shown}px`,
       fontStyle: 'bold',
       color,
       stroke: toHex(PALETTE.outline),
-      strokeThickness: Math.max(4, Math.round(size / 6)),
+      strokeThickness: Math.max(4, Math.round(shown / 6)),
       align: 'center',
       resolution: RENDER_SCALE,
     })
@@ -157,7 +163,7 @@ export class Button {
     this.bg = scene.add.graphics();
     this.text = addText(scene, 0, -1, label, opts.size ?? 30);
     this.container = scene.add.container(x, y, [this.bg, this.text]).setSize(this.w, this.h).setDepth(opts.depth ?? 200);
-    this.container.setInteractive(new Phaser.Geom.Rectangle(0, 0, this.w, this.h), Phaser.Geom.Rectangle.Contains);
+    this.container.setInteractive(touchArea(this.w, this.h), Phaser.Geom.Rectangle.Contains);
     this.container.on('pointerdown', () => {
       if (!this.enabled) {
         playSound(scene, 'sfx-ui-error');
@@ -206,6 +212,26 @@ export class Button {
   destroy(): void {
     this.container.destroy();
   }
+}
+
+/**
+ * The touch area for a w × h button (its top-left corner is 0, 0). On a phone
+ * it reaches out past the picture to about 44 points, so fingers don't miss.
+ */
+export function touchArea(w: number, h: number): Phaser.Geom.Rectangle {
+  const view = currentView();
+  const tapW = tapSize(w, view);
+  const tapH = tapSize(h, view);
+  return new Phaser.Geom.Rectangle((w - tapW) / 2, (h - tapH) / 2, tapW, tapH);
+}
+
+/**
+ * A rectangle over the whole screen (all of a phone's extra height too), for
+ * dimming what's behind a window or covering it up. For menu cameras.
+ */
+export function coverScreen(scene: Phaser.Scene, color: number, alpha = 1): Phaser.GameObjects.Rectangle {
+  const m = currentMenuLayout();
+  return scene.add.rectangle(GAME_W / 2, (m.top + m.bottom) / 2, GAME_W, m.bottom - m.top, color, alpha);
 }
 
 /** A dark rounded box, centered on (x, y). Handy for cards and panels drawn by code. */

@@ -17,7 +17,7 @@
  * co-pilot's iPad.
  */
 import Phaser from 'phaser';
-import { GAME_W, GAME_H, GRAPHICS, setupCamera } from '../config/display';
+import { GAME_W, GAME_H, GRAPHICS, setupLevelCamera } from '../config/display';
 import * as T from '../config/tuning';
 import { DIFFICULTY, type Difficulty, type DifficultyId } from '../data/difficulty';
 import { getBoss, getEnemy, getLevel, getNoseCannon, getScenery, getTailGun, getWingbot } from '../data/registry';
@@ -50,8 +50,10 @@ import { MEMORY_CHIPS, chipsInLevel, type MemoryChip } from '../data/memoryChips
 import { circlesOverlap, dragTarget, type Bounds, type Point } from '../systems/motion';
 import { FIRST_LEVEL, type Profile } from '../systems/save';
 import { LevelTimeline } from '../systems/timeline';
+import type { LevelLayout } from '../systems/hudLayout';
 import { DroidTips, PART_TIPS, TIPS } from '../ui/DroidTips';
 import { Hud } from '../ui/Hud';
+import { SIDEWAYS } from '../ui/screenWatch';
 import { addText } from '../ui/widgets';
 
 /** What carries over when you retry from a checkpoint. */
@@ -111,6 +113,7 @@ export class LevelScene extends Phaser.Scene {
   private lagMeter = new LagMeter(GRAPHICS.fps);
   private lagClock = 0;
   private bounds!: Bounds;
+  private layout!: LevelLayout; // where the HUD goes on this screen (iPad or phone)
   private keys?: Record<'up' | 'down' | 'left' | 'right' | 'w' | 'a' | 's' | 'd', Phaser.Input.Keyboard.Key>;
 
   private dragPointerId: number | null = null;
@@ -145,7 +148,9 @@ export class LevelScene extends Phaser.Scene {
   }
 
   create(data: LevelStart = {}): void {
-    setupCamera(this);
+    // On a phone the camera also shows a band above the field and a taller dashboard
+    // below it. The field itself (and everything in it) is the same on every screen.
+    this.layout = setupLevelCamera(this);
     this.wasStalled = false;
     this.levelId = data.levelId ?? FIRST_LEVEL;
     this.level = getLevel(this.levelId);
@@ -188,7 +193,7 @@ export class LevelScene extends Phaser.Scene {
     this.createHud(); // first, because it decides how low the ship can fly
     this.createPlayer();
     this.createInput();
-    this.tips = new DroidTips(this, this.hud.dashTop - 70);
+    this.tips = new DroidTips(this, this.layout.tipsY); // on a phone: in the drag pad, not over the robots
     if (this.coopWorld) this.startCoop();
 
     // The droid's opening line, and first-time tips
@@ -203,10 +208,12 @@ export class LevelScene extends Phaser.Scene {
     music.duck(false);
     music.play(this, this.level.music);
 
-    // iPad rule: if the app goes to the background, pause the game.
+    // iPad rule: if the app goes to the background, pause the game. Same if a phone is turned sideways.
     this.game.events.on(Phaser.Core.Events.HIDDEN, this.pauseGame, this);
+    this.game.events.on(SIDEWAYS, this.pauseGame, this);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.game.events.off(Phaser.Core.Events.HIDDEN, this.pauseGame, this);
+      this.game.events.off(SIDEWAYS, this.pauseGame, this);
       this.boss?.destroy();
       this.boss = null;
       this.net?.stop();
@@ -246,7 +253,7 @@ export class LevelScene extends Phaser.Scene {
       onPause: () => this.pauseGame(),
       onSpark: () => this.sparkBurst(),
       onTail: () => this.switchTail(),
-    });
+    }, this.layout);
   }
 
   /** The first time a pilot flies with a new kind of weapon, the droid explains it. */

@@ -5,7 +5,7 @@
  * up with satisfying clinks.
  */
 import Phaser from 'phaser';
-import { GAME_W, GAME_H, setupCamera } from '../config/display';
+import { GAME_W, isSmallScreen, setupCamera } from '../config/display';
 import { ITEMS } from '../data/items';
 import { getLevel } from '../data/registry';
 import { WORLDS } from '../data/worlds';
@@ -14,7 +14,7 @@ import { playSound } from '../game/audio';
 import { activeProfile, commit } from '../game/session';
 import { payout } from '../systems/economy';
 import { isWorldFinale, nextLevel, unlockedBy, worldOf } from '../systems/unlocks';
-import { addText, Button, fitImage, panel } from '../ui/widgets';
+import { addText, Button, coverScreen, fitImage, panel } from '../ui/widgets';
 import { coopHome } from './CoopScene';
 import type { RunReport } from './LevelScene';
 import { playStories } from './StoryScene';
@@ -41,7 +41,7 @@ export class ResultsScene extends Phaser.Scene {
     commit();
 
     const cx = GAME_W / 2;
-    this.add.rectangle(cx, GAME_H / 2, GAME_W, GAME_H, 0x211a2b);
+    coverScreen(this, 0x211a2b);
     panel(this, cx, 500, 640, 880);
     addText(this, cx, 128, 'Level clear!', 64, '#FFD277');
     addText(this, cx, 190, report.partner ? `${level.name}, with ${report.partner}` : level.name, 30, '#E8DCCB');
@@ -94,7 +94,8 @@ export class ResultsScene extends Phaser.Scene {
       newParts.forEach((item, i) => {
         const x = cx + (i - (newParts.length - 1) / 2) * 150;
         fitImage(addArt(this, x, 726, item.icon), 64);
-        addText(this, x, 772, item.name, 18, '#E8DCCB');
+        const name = addText(this, x, 772, item.name, 18, '#E8DCCB');
+        if (isSmallScreen()) name.setWordWrapWidth(145).setOrigin(0.5, 0.3); // bigger text on a phone: two lines, so names don't bump
       });
     }
 

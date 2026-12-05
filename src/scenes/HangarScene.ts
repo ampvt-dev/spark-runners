@@ -10,9 +10,13 @@
  *  - "Fly!" goes to the mission list.
  *
  * The shop rules (prices, trade-ins, refunds) live in src/systems/hangar.ts.
+ *
+ * On a tall phone the top and bottom bars move to the screen's edges, the
+ * rest spreads out, and the shop's cards get taller to fit bigger text
+ * (pinTop, pinBottom and spread come from src/systems/screenLayout.ts).
  */
 import Phaser from 'phaser';
-import { GAME_W, GAME_H, setupCamera } from '../config/display';
+import { GAME_W, isSmallScreen, setupCamera } from '../config/display';
 import { DIFFICULTY } from '../data/difficulty';
 import { itemsFor } from '../data/items';
 import { avatarPortrait } from '../data/names';
@@ -46,8 +50,9 @@ import {
 import { isUnlocked } from '../systems/unlocks';
 import { wornDecal, wornPaint } from '../systems/cosmetics';
 import type { Profile } from '../systems/save';
+import { pinBottom, pinTop, spread, type MenuLayout } from '../systems/screenLayout';
 import { DroidTips, TIPS } from '../ui/DroidTips';
-import { addText, box, Button, fitImage } from '../ui/widgets';
+import { addText, box, Button, coverScreen, fitImage } from '../ui/widgets';
 import { drawMenuBackground, menuBackgroundArt } from './menuBackground';
 import { PaintShop, paintBlob } from './PaintShop';
 
@@ -69,11 +74,18 @@ const SLOT_ICONS: Record<HangarSlot, string> = {
   wingL: 'slot-wing-left',
   wingR: 'slot-wing-right',
 };
-/** Shop cards: how far apart they are, and the lowest a card may reach (above the Done button). */
-const CARD_H = 140;
-const CARD_STEP = 150;
-const CARD_HALF = CARD_H / 2;
+/** The lowest a shop card may reach (above the Done button). */
 const CARDS_BOTTOM = 905;
+/**
+ * Shop cards: how tall they are, how far apart, and where things sit inside
+ * (y from the card's middle). Phones get taller cards, because their text is bigger.
+ */
+const CARD_LOOKS = {
+  ipad: { h: 140, step: 150, nameY: -46, blurbY: -8, blurbFromTop: false, statY: 40, statStep: 180, pipsAt: 72, buttonY: 0, noteY: 50, wingNoteX: 316 },
+  phone: { h: 190, step: 202, nameY: -66, blurbY: -48, blurbFromTop: true, statY: 66, statStep: 200, pipsAt: 112, buttonY: -20, noteY: 46, wingNoteX: 336 },
+};
+/** Hangar slot tiles: taller on a phone, for the same reason. */
+const TILE_H = { ipad: 86, phone: 110 };
 const METER_COLORS: Record<MeterColor, number> = { green: 0x6fd36a, yellow: PALETTE.supernovaGold, red: PALETTE.heroPatch };
 const METER_WORDS: Record<MeterColor, string> = {
   green: 'Plenty of energy',
@@ -111,6 +123,9 @@ export class HangarScene extends Phaser.Scene {
   private ship: ShipModel | null = null;
   private paintShop: PaintShop | null = null; // the Paint Shop panel, when it's open
   private bob = 0;
+  private m!: MenuLayout; // where things go on this screen (see setupCamera)
+  private card = CARD_LOOKS.ipad;
+  private shipY = 240; // the ship on its workbench (lower or higher on a phone)
 
   constructor() {
     super('Hangar');
@@ -122,7 +137,9 @@ export class HangarScene extends Phaser.Scene {
   }
 
   create(): void {
-    setupCamera(this);
+    const m = (this.m = setupCamera(this));
+    this.card = isSmallScreen() ? CARD_LOOKS.phone : CARD_LOOKS.ipad;
+    this.shipY = spread(m, 240);
     this.profile = activeProfile();
     this.priceMult = DIFFICULTY[this.profile.difficulty].priceMult;
     this.main = [];
@@ -130,20 +147,21 @@ export class HangarScene extends Phaser.Scene {
     this.shopSlot = null;
     this.confirm = null;
     this.paintShop = null;
-    drawMenuBackground(this, true);
+    drawMenuBackground(this, true, undefined, this.shipY - 240); // the workbench follows the ship
     music.duck(false);
     music.play(this, 'hangar');
 
     // --- Top bar: back, pilot, scrap
-    new Button(this, 90, 52, '< Pilots', () => this.scene.start('Pilots'), { width: 150, height: 60, size: 22, style: 'quiet' });
-    fitImage(addArt(this, 210, 52, avatarPortrait(this.profile.avatar)), 64);
-    addText(this, 252, 52, this.profile.name, 30).setOrigin(0, 0.5);
-    addArt(this, GAME_W - 210, 52, 'hud-scrap');
-    this.scrapText = addText(this, GAME_W - 30, 52, '', 34, '#FFD277').setOrigin(1, 0.5);
+    const barY = pinTop(m, 52);
+    new Button(this, 90, barY, '< Pilots', () => this.scene.start('Pilots'), { width: 150, height: 60, size: 22, style: 'quiet' });
+    fitImage(addArt(this, 210, barY, avatarPortrait(this.profile.avatar)), 64);
+    addText(this, 252, barY, this.profile.name, 30).setOrigin(0, 0.5);
+    addArt(this, GAME_W - 210, barY, 'hud-scrap');
+    this.scrapText = addText(this, GAME_W - 30, barY, '', 34, '#FFD277').setOrigin(1, 0.5);
 
-    new Button(this, GAME_W / 2, 952, 'Fly!', () => this.scene.start('Missions'), { width: 420, height: 100, size: 46, style: 'go' });
+    new Button(this, GAME_W / 2, pinBottom(m, 952), 'Fly!', () => this.scene.start('Missions'), { width: 420, height: 100, size: 46, style: 'go' });
 
-    this.tips = new DroidTips(this, 150); // over the top of the workbench, clear of the slots
+    this.tips = new DroidTips(this, spread(m, 150)); // over the top of the workbench, clear of the slots
     this.lastMeter = this.energyUse().color;
     this.lastLook = shipLookOf(this.profile);
     this.drawMain();
@@ -161,7 +179,7 @@ export class HangarScene extends Phaser.Scene {
     const dt = delta / 1000;
     this.bob += dt;
     if (this.ship) {
-      this.ship.setPosition(GAME_W / 2, 234 + Math.sin(this.bob * 2.2) * 7);
+      this.ship.setPosition(GAME_W / 2, this.shipY - 6 + Math.sin(this.bob * 2.2) * 7);
       this.ship.update(dt);
     }
     this.paintShop?.update(dt);
@@ -181,12 +199,13 @@ export class HangarScene extends Phaser.Scene {
 
     // The ship on its workbench, with its guns, flame and glow (src/game/ShipModel.ts)
     const cx = GAME_W / 2;
-    keep(this.add.ellipse(cx, 352, 330, 70, 0x000000, 0.3));
+    const shipY = this.shipY;
+    keep(this.add.ellipse(cx, shipY + 112, 330, 70, 0x000000, 0.3));
     this.ship?.destroy();
     this.ship = new ShipModel(
       this,
       cx,
-      240,
+      shipY,
       {
         hull: getHull(p.loadout.hull),
         look: shipLookOf(p),
@@ -203,8 +222,8 @@ export class HangarScene extends Phaser.Scene {
     (['wingL', 'wingR'] as const).forEach((slot, i) => {
       const id = p.loadout[slot];
       if (!id) return;
-      const bot = keep(fitImage(addArt(this, cx + (i === 0 ? -150 : 150), 270, getWingbot(id).sprite), 90));
-      this.tweens.add({ targets: bot, y: 256, duration: 1100 + i * 200, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+      const bot = keep(fitImage(addArt(this, cx + (i === 0 ? -150 : 150), shipY + 30, getWingbot(id).sprite), 90));
+      this.tweens.add({ targets: bot, y: shipY + 16, duration: 1100 + i * 200, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
     });
 
     // Energy meter: the guns' part, then the shield's part on the end
@@ -212,25 +231,26 @@ export class HangarScene extends Phaser.Scene {
     const meterW = 420;
     const left = cx - meterW / 2;
     const width = (share: number) => meterW * Math.min(1, share / 1.5); // the bar's right end is 150%
-    keep(addText(this, cx, 395, 'Energy use', 22, '#E8DCCB'));
+    const my = spread(this.m, 420) - 420; // how far the meter moved on a phone (0 on an iPad)
+    keep(addText(this, cx, my + 395, 'Energy use', 22, '#E8DCCB'));
     const g = keep(this.add.graphics());
-    g.fillStyle(PALETTE.outline, 1).fillRoundedRect(left - 4, 414, meterW + 8, 30, 12);
-    g.fillStyle(0x3a2f4a, 1).fillRoundedRect(left, 418, meterW, 22, 9);
+    g.fillStyle(PALETTE.outline, 1).fillRoundedRect(left - 4, my + 414, meterW + 8, 30, 12);
+    g.fillStyle(0x3a2f4a, 1).fillRoundedRect(left, my + 418, meterW, 22, 9);
     const gunsW = Math.max(16, width(meter.guns));
     const totalW = Math.max(gunsW, width(meter.total));
-    if (totalW > gunsW) g.fillStyle(SHIELD_BLUE, 1).fillRoundedRect(left, 418, totalW, 22, 9);
-    g.fillStyle(METER_COLORS[meter.color], 1).fillRoundedRect(left, 418, gunsW, 22, 9);
+    if (totalW > gunsW) g.fillStyle(SHIELD_BLUE, 1).fillRoundedRect(left, my + 418, totalW, 22, 9);
+    g.fillStyle(METER_COLORS[meter.color], 1).fillRoundedRect(left, my + 418, gunsW, 22, 9);
     // A tick where 100% is
-    g.fillStyle(0xffffff, 1).fillRect(left + meterW / 1.5 - 1, 410, 3, 38);
+    g.fillStyle(0xffffff, 1).fillRect(left + meterW / 1.5 - 1, my + 410, 3, 38);
     const words = `${Math.round(meter.total * 100)}%  ${METER_WORDS[meter.color]}`;
-    keep(addText(this, cx, 466, words, 20, meter.color === 'red' ? '#FF9F8F' : '#E8DCCB'));
+    keep(addText(this, cx, my + 466, words, 20, meter.color === 'red' ? '#FF9F8F' : '#E8DCCB'));
 
     // The seven slots, in two columns
     SLOTS.forEach((slot, i) => {
       const col = i % 2;
       const row = Math.floor(i / 2);
       const x = slot === 'hull' ? cx : cx + (col === 0 ? -178 : 178);
-      const y = 540 + row * 96;
+      const y = spread(this.m, 540 + row * 96);
       this.slotTile(slot, x, y, keep);
     });
     this.paintTile(keep);
@@ -240,11 +260,15 @@ export class HangarScene extends Phaser.Scene {
   private paintTile(keep: <T extends Phaser.GameObjects.GameObject>(o: T) => T): void {
     // Same row as the Hull (y 828), lined up with the right-hand column's right edge
     const w = 164;
-    const h = 86;
-    const tile = keep(this.add.container(652, 828, [box(this, 0, 0, w, h, PALETTE.heroEnamel)]));
-    tile.add(paintBlob(this, -w / 2 + 36, 0, wornPaint(this.profile.loadout).color, 20));
-    tile.add(addText(this, -w / 2 + 66, -14, 'Paint', 26).setOrigin(0, 0.5));
-    tile.add(addText(this, -w / 2 + 66, 16, 'Stickers', 18, '#B9AECB').setOrigin(0, 0.5));
+    const phone = isSmallScreen();
+    const h = phone ? TILE_H.phone : TILE_H.ipad;
+    const tile = keep(this.add.container(652, spread(this.m, 828), [box(this, 0, 0, w, h, PALETTE.heroEnamel)]));
+    // On a phone the words are bigger, so the blob gets smaller and everything moves left to fit
+    const blobX = phone ? -w / 2 + 28 : -w / 2 + 36;
+    const wordsX = phone ? -w / 2 + 50 : -w / 2 + 66;
+    tile.add(paintBlob(this, blobX, 0, wornPaint(this.profile.loadout).color, phone ? 15 : 20));
+    tile.add(addText(this, wordsX, -14, 'Paint', 26).setOrigin(0, 0.5));
+    tile.add(addText(this, wordsX, 16, 'Stickers', 18, '#B9AECB').setOrigin(0, 0.5));
     tile.setSize(w, h).setInteractive(new Phaser.Geom.Rectangle(0, 0, w, h), Phaser.Geom.Rectangle.Contains);
     tile.on('pointerdown', () => tile.setScale(0.96));
     tile.on('pointerout', () => tile.setScale(1));
@@ -266,19 +290,27 @@ export class HangarScene extends Phaser.Scene {
   private slotTile(slot: HangarSlot, x: number, y: number, keep: <T extends Phaser.GameObjects.GameObject>(o: T) => T): void {
     const p = this.profile;
     const w = 344;
-    const h = 86;
+    const h = isSmallScreen() ? TILE_H.phone : TILE_H.ipad;
+    const top = 23 - h / 2; // the slot's name sits near the top (y -20 on an iPad)
     const id = p.loadout[slot];
     const tile = keep(this.add.container(x, y, [box(this, 0, 0, w, h, id ? PALETTE.heroEnamel : 0x5a4e72)]));
     tile.add(fitImage(addArt(this, -w / 2 + 44, 0, SLOT_ICONS[slot]), 58));
-    tile.add(addText(this, -w / 2 + 84, -20, SLOT_NAMES[slot], 18, '#B9AECB').setOrigin(0, 0.5));
-    tile.add(addText(this, -w / 2 + 84, 12, id ? getItem(id).name : 'Empty', 26, id ? '#FFFFFF' : '#7D7290').setOrigin(0, 0.5));
-    if (slot === 'nose' || slot === 'tail') {
-      if (id) tile.add(addText(this, w / 2 - 18, -20, `Power ${p.loadout[slot === 'nose' ? 'noseLevel' : 'tailLevel']}`, 18, '#8FF3FF').setOrigin(1, 0.5));
+    tile.add(addText(this, -w / 2 + 84, top, SLOT_NAMES[slot], 18, '#B9AECB').setOrigin(0, 0.5));
+    // A gun's power level: top right on an iPad. On a phone the bigger words
+    // don't fit beside "Nose Cannon", so it gets its own line under the part's name.
+    const hasPower = (slot === 'nose' || slot === 'tail') && !!id;
+    const powerBelow = hasPower && isSmallScreen();
+    const nameY = powerBelow ? top + 34 : top + 32 + (h - 86) / 2;
+    tile.add(addText(this, -w / 2 + 84, nameY, id ? getItem(id).name : 'Empty', 26, id ? '#FFFFFF' : '#7D7290').setOrigin(0, 0.5));
+    if (hasPower) {
+      const power = `Power ${p.loadout[slot === 'nose' ? 'noseLevel' : 'tailLevel']}`;
+      if (powerBelow) tile.add(addText(this, -w / 2 + 84, nameY + 34, power, 18, '#8FF3FF').setOrigin(0, 0.5));
+      else tile.add(addText(this, w / 2 - 18, top, power, 18, '#8FF3FF').setOrigin(1, 0.5));
     }
     if (this.hasNew(slot)) {
       const badgeBg = this.add.graphics().fillStyle(PALETTE.outline, 1).fillRoundedRect(-33, -15, 66, 30, 10);
       badgeBg.fillStyle(PALETTE.supernovaGold, 1).fillRoundedRect(-30, -12, 60, 24, 8);
-      const badge = this.add.container(w / 2 - 44, 20, [badgeBg, addText(this, 0, 0, 'NEW', 18)]);
+      const badge = this.add.container(w / 2 - 44, h / 2 - 23, [badgeBg, addText(this, 0, 0, 'NEW', 18)]);
       tile.add(badge);
       this.tweens.add({ targets: badge, scale: 1.15, duration: 500, yoyo: true, repeat: -1 });
     }
@@ -298,13 +330,18 @@ export class HangarScene extends Phaser.Scene {
     const value = shipValueOf(p);
     const look = shipLook(value);
     const next = nextLookAt(value);
-    const y = 112;
-    keep(addText(this, 40, y, 'Ship look', 20, '#E8DCCB').setOrigin(0, 0.5));
+    const y = pinTop(this.m, 112);
+    const label = keep(addText(this, 40, y, 'Ship look', 20, '#E8DCCB').setOrigin(0, 0.5));
+    // On a phone the words are bigger, so the stars start just after the label and the hint wraps
+    const phone = isSmallScreen();
+    const starsX = phone ? 40 + label.width + 26 : 150;
     for (let i = 0; i < 4; i++) {
-      keep(this.add.star(150 + i * 30, y, 5, 6, 13, i < look ? PALETTE.supernovaGold : 0x3a2f4a).setStrokeStyle(3, PALETTE.outline));
+      keep(this.add.star(starsX + i * 30, y, 5, 6, 13, i < look ? PALETTE.supernovaGold : 0x3a2f4a).setStrokeStyle(3, PALETTE.outline));
     }
     const words = next === null ? 'Top look! Maximum cool.' : `${Math.ceil(((next - value) * this.priceMult) / 5) * 5} more scrap of parts for a cooler look`;
-    keep(addText(this, 270, y, words, 18, next === null ? '#FFD277' : '#B9AECB').setOrigin(0, 0.5));
+    const wordsX = starsX + 120;
+    const hint = keep(addText(this, wordsX, y, words, 18, next === null ? '#FFD277' : '#B9AECB').setOrigin(0, 0.5));
+    if (phone) hint.setWordWrapWidth(GAME_W - wordsX - 16);
   }
 
   /** True if this slot's shop has a part the pilot hasn't looked at yet. */
@@ -360,12 +397,14 @@ export class HangarScene extends Phaser.Scene {
   /** Where the first card goes: lower when the power level panel is showing. */
   private cardsTop(slot: HangarSlot): number {
     const power = (slot === 'nose' || slot === 'tail') && this.profile.loadout[slot] !== null;
-    return power ? 365 : 215;
+    const taller = (this.card.h - CARD_LOOKS.ipad.h) / 2; // a phone's taller cards start a bit lower (0 on an iPad)
+    return pinTop(this.m, power ? 365 : 215) + taller;
   }
 
   /** How many cards fit on one page of this slot's shop. */
   private cardsPerPage(slot: HangarSlot): number {
-    return Math.floor((CARDS_BOTTOM - CARD_HALF - this.cardsTop(slot)) / CARD_STEP) + 1;
+    const lowest = pinBottom(this.m, CARDS_BOTTOM) - this.card.h / 2;
+    return Math.floor((lowest - this.cardsTop(slot)) / this.card.step) + 1;
   }
 
   private closeShop(): void {
@@ -389,17 +428,18 @@ export class HangarScene extends Phaser.Scene {
     const cx = GAME_W / 2;
 
     // Cover the Hangar behind, and swallow taps
-    keep(this.add.rectangle(cx, GAME_H / 2, GAME_W, GAME_H, 0x1a1424, 1).setInteractive().setDepth(300));
+    keep(coverScreen(this, 0x1a1424, 1).setInteractive().setDepth(300));
     const depth = 301;
-    keep(fitImage(addArt(this, 60, 60, SLOT_ICONS[slot]), 64).setDepth(depth));
-    keep(addText(this, 104, 60, SLOT_NAMES[slot], 42, '#FFD277').setOrigin(0, 0.5).setDepth(depth));
-    keep(addArt(this, GAME_W - 210, 60, 'hud-scrap').setDepth(depth));
-    keep(addText(this, GAME_W - 30, 60, p.scrap.toLocaleString('en-US'), 32, '#FFD277').setOrigin(1, 0.5).setDepth(depth));
+    const barY = pinTop(this.m, 60);
+    keep(fitImage(addArt(this, 60, barY, SLOT_ICONS[slot]), 64).setDepth(depth));
+    keep(addText(this, 104, barY, SLOT_NAMES[slot], 42, '#FFD277').setOrigin(0, 0.5).setDepth(depth));
+    keep(addArt(this, GAME_W - 210, barY, 'hud-scrap').setDepth(depth));
+    keep(addText(this, GAME_W - 30, barY, p.scrap.toLocaleString('en-US'), 32, '#FFD277').setOrigin(1, 0.5).setDepth(depth));
 
     // Power levels, for the Nose Cannon and Tail Gun
     if ((slot === 'nose' || slot === 'tail') && p.loadout[slot]) {
       const weapon = slot === 'nose' ? getNoseCannon(p.loadout.nose) : getTailGun(p.loadout.tail!);
-      this.powerSection(slot, weapon, 205, depth, keep);
+      this.powerSection(slot, weapon, pinTop(this.m, 205), depth, keep);
     }
 
     // One card per part, a page at a time
@@ -410,24 +450,25 @@ export class HangarScene extends Phaser.Scene {
     let y = this.cardsTop(slot);
     for (const item of items.slice(this.shopPage * perPage, (this.shopPage + 1) * perPage)) {
       this.itemCard(slot, item, y, depth, keep);
-      y += CARD_STEP;
+      y += this.card.step;
     }
 
-    keep(new Button(this, cx, 960, 'Done', () => this.closeShop(), { width: 300, height: 84, size: 34, depth }).container);
+    keep(new Button(this, cx, pinBottom(this.m, 960), 'Done', () => this.closeShop(), { width: 300, height: 84, size: 34, depth }).container);
     if (pages > 1) this.pageButtons(pages, depth, keep);
   }
 
   /** "Page 1 of 2" under the title, and < > buttons beside Done. */
   private pageButtons(pages: number, depth: number, keep: <T extends Phaser.GameObjects.GameObject>(o: T) => T): void {
-    keep(addText(this, 104, 102, `Page ${this.shopPage + 1} of ${pages}`, 20, '#B9AECB').setOrigin(0, 0.5).setDepth(depth));
+    keep(addText(this, 104, pinTop(this.m, 102), `Page ${this.shopPage + 1} of ${pages}`, 20, '#B9AECB').setOrigin(0, 0.5).setDepth(depth));
     const turn = (step: number) => {
       this.shopPage = Phaser.Math.Clamp(this.shopPage + step, 0, pages - 1);
       playSound(this, 'sfx-ui-tap');
       this.drawShop();
     };
     const opts = { width: 150, height: 84, size: 40, depth };
-    keep(new Button(this, 110, 960, '<', () => turn(-1), opts).setEnabled(this.shopPage > 0).container);
-    keep(new Button(this, GAME_W - 110, 960, '>', () => turn(1), opts).setEnabled(this.shopPage < pages - 1).container);
+    const y = pinBottom(this.m, 960);
+    keep(new Button(this, 110, y, '<', () => turn(-1), opts).setEnabled(this.shopPage > 0).container);
+    keep(new Button(this, GAME_W - 110, y, '>', () => turn(1), opts).setEnabled(this.shopPage < pages - 1).container);
   }
 
   private powerSection(
@@ -482,55 +523,58 @@ export class HangarScene extends Phaser.Scene {
     const p = this.profile;
     const cx = GAME_W / 2;
     const w = 700;
-    const h = CARD_H;
+    const look = this.card;
+    const h = look.h;
     const owned = p.loadout[slot] === item.id;
     const unlocked = isUnlocked(item.unlock, p.campaign);
 
     keep(box(this, cx, y, w, h, owned ? PALETTE.supernovaGold : unlocked ? PALETTE.heroEnamel : 0x4a4058).setDepth(depth));
     const icon = keep(fitImage(addArt(this, cx - w / 2 + 70, y, item.icon), 104).setDepth(depth));
     if (!unlocked) icon.setTint(0x333333);
-    keep(addText(this, cx - w / 2 + 136, y - 46, item.name, 28, unlocked ? '#FFFFFF' : '#7D7290').setOrigin(0, 0.5).setDepth(depth));
+    keep(addText(this, cx - w / 2 + 136, y + look.nameY, item.name, 28, unlocked ? '#FFFFFF' : '#7D7290').setOrigin(0, 0.5).setDepth(depth));
 
     if (!unlocked) {
       const level = item.unlock.kind === 'level' ? getLevel(item.unlock.level).name : '';
       keep(addText(this, cx - w / 2 + 136, y + 4, `Locked. Clear ${level} to unlock!`, 20, '#B9AECB').setOrigin(0, 0.5).setAlign('left').setWordWrapWidth(330).setDepth(depth));
     } else {
-      keep(addText(this, cx - w / 2 + 136, y - 8, item.blurb, 19, '#E8DCCB').setOrigin(0, 0.5).setAlign('left').setWordWrapWidth(330).setDepth(depth));
-      this.statPips(item, cx - w / 2 + 136, y + 40, depth, keep);
+      const blurb = addText(this, cx - w / 2 + 136, y + look.blurbY, item.blurb, 19, '#E8DCCB').setAlign('left').setWordWrapWidth(look.blurbFromTop ? 350 : 330);
+      keep(blurb.setOrigin(0, look.blurbFromTop ? 0 : 0.5).setDepth(depth));
+      this.statPips(item, cx - w / 2 + 136, y + look.statY, depth, keep);
       // Wingbots have their own little battery: say so, so nobody thinks they eat energy
-      if (item.slot === 'wing') keep(addText(this, cx - w / 2 + 316, y + 40, 'Uses no energy!', 16, '#9BE27A').setOrigin(0, 0.5).setDepth(depth));
+      if (item.slot === 'wing') keep(addText(this, cx - w / 2 + look.wingNoteX, y + look.statY, 'Uses no energy!', 16, '#9BE27A').setOrigin(0, 0.5).setDepth(depth));
     }
 
-    // The button on the right
+    // The button on the right (a little higher on a phone, so the stats fit underneath)
     const bx = cx + w / 2 - 105;
+    const by = y + look.buttonY;
     const opts = { width: 190, height: 64, size: 22, depth };
     if (!unlocked) {
-      keep(new Button(this, bx, y, 'Locked', () => {}, { ...opts, style: 'locked' }).setEnabled(false).container);
+      keep(new Button(this, bx, by, 'Locked', () => {}, { ...opts, style: 'locked' }).setEnabled(false).container);
       return;
     }
     if (owned) {
       if (REQUIRED.includes(slot)) {
-        keep(new Button(this, bx, y, 'Equipped', () => {}, { ...opts, style: 'quiet' }).container);
+        keep(new Button(this, bx, by, 'Equipped', () => {}, { ...opts, style: 'quiet' }).container);
       } else {
         const back = tradeInValue(p, slot);
-        const sell: Button = new Button(this, bx, y, `Sell +${back}`, () => this.confirmThen(sell, () => sellItem(p, slot), 'sell'), { ...opts, style: 'danger' });
+        const sell: Button = new Button(this, bx, by, `Sell +${back}`, () => this.confirmThen(sell, () => sellItem(p, slot), 'sell'), { ...opts, style: 'danger' });
         keep(sell.container);
-        keep(addText(this, bx, y - 50, 'Equipped', 18, '#FFD277').setDepth(depth));
+        keep(addText(this, bx, by - 50, 'Equipped', 18, '#FFD277').setDepth(depth));
       }
       return;
     }
-    if (this.shopNew.has(item.id)) keep(addText(this, bx, y - 52, 'NEW!', 20, '#FFD277').setDepth(depth));
+    if (this.shopNew.has(item.id)) keep(addText(this, bx, by - 52, 'NEW!', 20, '#FFD277').setDepth(depth));
     const cost = shopPrice(item.price, this.priceMult);
     const tradeIn = p.loadout[slot] ? tradeInValue(p, slot) : 0;
     const canAfford = p.scrap + tradeIn >= cost;
-    const buy: Button = new Button(this, bx, y, cost === 0 ? 'Swap (free)' : `Buy ${cost}`, () => this.confirmThen(buy, () => buyItem(p, slot, item, this.priceMult), 'buy'), {
+    const buy: Button = new Button(this, bx, by, cost === 0 ? 'Swap (free)' : `Buy ${cost}`, () => this.confirmThen(buy, () => buyItem(p, slot, item, this.priceMult), 'buy'), {
       ...opts,
       style: 'go',
     });
     buy.setEnabled(canAfford);
     keep(buy.container);
-    if (tradeIn > 0) keep(addText(this, bx, y + 50, `Trade-in +${tradeIn}`, 18, '#9BE27A').setDepth(depth));
-    else if (!canAfford) keep(addText(this, bx, y + 50, `Need ${cost - p.scrap} more`, 18, '#FF9F8F').setDepth(depth));
+    if (tradeIn > 0) keep(addText(this, bx, by + look.noteY, `Trade-in +${tradeIn}`, 18, '#9BE27A').setDepth(depth));
+    else if (!canAfford) keep(addText(this, bx, by + look.noteY, `Need ${cost - p.scrap} more`, 18, '#FF9F8F').setDepth(depth));
   }
 
   /** Two or three little stat bars, so kids can compare parts at a glance. */
@@ -538,10 +582,12 @@ export class HangarScene extends Phaser.Scene {
     const stats = statsFor(item);
     const g = keep(this.add.graphics().setDepth(depth));
     stats.forEach(([label, value, max], i) => {
-      const sx = x + i * 180;
-      keep(addText(this, sx, y, label, 16, '#B9AECB').setOrigin(0, 0.5).setDepth(depth));
+      const sx = x + i * this.card.statStep;
+      const words = keep(addText(this, sx, y, label, 16, '#B9AECB').setOrigin(0, 0.5).setDepth(depth));
+      // On a phone the words are bigger, so long ones like "Recharge" push their pips along
+      const pipsX = sx + (isSmallScreen() ? Math.max(this.card.pipsAt, words.width + 10) : this.card.pipsAt);
       const pips = Math.max(1, Math.round((value / max) * 5));
-      for (let k = 0; k < 5; k++) g.fillStyle(k < pips ? PALETTE.heroEnamel : 0x3a2f4a, 1).fillRoundedRect(sx + 72 + k * 18, y - 7, 14, 14, 3);
+      for (let k = 0; k < 5; k++) g.fillStyle(k < pips ? PALETTE.heroEnamel : 0x3a2f4a, 1).fillRoundedRect(pipsX + k * 18, y - 7, 14, 14, 3);
     });
   }
 

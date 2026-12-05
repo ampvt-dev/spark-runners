@@ -21,13 +21,23 @@ export class ScrollingLayer {
   /** How far the layer has slid down, from 0 up to one copy's height. */
   private offset = 0;
 
-  /** `width`: how wide the picture is shown (the height follows, keeping its shape). */
-  constructor(scene: Phaser.Scene, key: string, width: number) {
+  /**
+   * `width`: how wide the picture is shown (the height follows, keeping its shape).
+   * `top` and `bottom`: the part of the screen to cover, in game units. That's
+   * 0 to 1024 on an iPad; a phone's taller screen reaches above and below.
+   */
+  constructor(
+    scene: Phaser.Scene,
+    key: string,
+    width: number,
+    private readonly top = 0,
+    bottom = GAME_H,
+  ) {
     const source = scene.textures.get(key).getSourceImage();
     const scale = width / source.width;
     this.copyHeight = source.height * scale;
-    // Enough copies to always cover the whole screen, even mid-slide
-    const count = Math.ceil(GAME_H / this.copyHeight) + 1;
+    // Enough copies to always cover that part of the screen, even mid-slide
+    const count = Math.ceil((bottom - top) / this.copyHeight) + 1;
     for (let i = 0; i < count; i++) {
       this.copies.push(scene.add.image(GAME_W / 2, 0, key).setOrigin(0.5, 0).setScale(scale));
     }
@@ -51,8 +61,8 @@ export class ScrollingLayer {
     return this;
   }
 
-  /** The first copy starts just above the screen; the others stack below it. */
+  /** The first copy starts just above the covered part; the others stack below it. */
   private placeCopies(): void {
-    this.copies.forEach((copy, i) => copy.setY(this.offset - this.copyHeight + i * this.copyHeight));
+    this.copies.forEach((copy, i) => copy.setY(this.top + this.offset - this.copyHeight + i * this.copyHeight));
   }
 }

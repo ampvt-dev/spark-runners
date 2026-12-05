@@ -5,7 +5,7 @@
  * A scene is one screen of the game: the title, a level, the pause menu...
  */
 import Phaser from 'phaser';
-import { GAME_W, GAME_H, GRAPHICS, RENDER_SCALE } from './config/display';
+import { GRAPHICS, canvasSize } from './config/display';
 import { BootScene } from './scenes/BootScene';
 import { PreloadScene } from './scenes/PreloadScene';
 import { TitleScene } from './scenes/TitleScene';
@@ -27,6 +27,7 @@ import { GalaxyScene } from './scenes/GalaxyScene';
 import { getSave, initSession } from './game/session';
 import { music } from './game/music';
 import { initPwa } from './pwa';
+import { watchScreen } from './ui/screenWatch';
 
 // Load the save before anything else, so every screen can use it.
 initSession();
@@ -36,9 +37,9 @@ const game = new Phaser.Game({
   type: Phaser.AUTO,
   parent: 'game',
   backgroundColor: '#211A2B',
-  // Drawn at 2× for sharp Retina art (1× in Fast graphics); every scene's camera zooms to 768 × 1024.
-  width: GAME_W * RENDER_SCALE,
-  height: GAME_H * RENDER_SCALE,
+  // Drawn at 2× for sharp Retina art (1× in Fast graphics); every scene's camera zooms to the
+  // 768-unit-wide game. A phone's canvas is taller, to fill the screen (see src/config/display.ts).
+  ...canvasSize(),
   // Steady (in Settings) draws 30 frames a second instead of 60: half the work for older iPads
   fps: { target: GRAPHICS.fps, limit: GRAPHICS.fps === 30 ? 30 : 0 },
   scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
@@ -68,6 +69,7 @@ const game = new Phaser.Game({
 });
 
 initPwa();
+watchScreen(game); // phones turned sideways, iPad split screens, resized windows
 
 // Handy for poking at the game from the browser console while developing.
 if (import.meta.env.DEV) (window as unknown as { game: Phaser.Game }).game = game;

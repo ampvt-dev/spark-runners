@@ -7,12 +7,16 @@
  * The choices are saved on this iPad (see src/systems/graphics.ts).
  * The screen size can't change while the game runs, so saving a change
  * restarts the game. Opened from the title screen.
+ *
+ * On a tall phone the title and Done move to the screen's edges and the
+ * boxes spread out (src/systems/screenLayout.ts).
  */
 import Phaser from 'phaser';
-import { GAME_W, GAME_H, GRAPHICS, setupCamera } from '../config/display';
+import { GAME_W, GAME_H, GRAPHICS, currentMenuLayout, setupCamera } from '../config/display';
 import { GRAPHICS_KEY, type FrameRate, type GraphicsSettings, type Quality } from '../systems/graphics';
-import { addText, box, Button } from '../ui/widgets';
 import { loadBigArt } from '../game/art';
+import { pinBottom, pinTop, spread } from '../systems/screenLayout';
+import { addText, box, Button, coverScreen } from '../ui/widgets';
 import { drawMenuBackground, menuBackgroundArt } from './menuBackground';
 
 const QUALITY_INFO: Record<Quality, string> = {
@@ -46,29 +50,32 @@ export class SettingsScene extends Phaser.Scene {
   private draw(): void {
     this.children.removeAll(true);
     const cx = GAME_W / 2;
+    const m = currentMenuLayout();
     drawMenuBackground(this, false);
-    this.add.rectangle(cx, GAME_H / 2, GAME_W, GAME_H, 0x0c0912, 0.45);
-    addText(this, cx, 100, 'Settings', 56, '#FFD277');
+    coverScreen(this, 0x0c0912, 0.45);
+    addText(this, cx, pinTop(m, 100), 'Settings', 56, '#FFD277');
 
     // Graphics
-    box(this, cx, 330, 680, 250);
-    addText(this, cx, 240, 'Graphics', 34);
-    this.pick(cx - 150, 320, 'Pretty', this.choice.quality === 'pretty', () => (this.choice.quality = 'pretty'));
-    this.pick(cx + 150, 320, 'Fast', this.choice.quality === 'fast', () => (this.choice.quality = 'fast'));
-    addText(this, cx, 410, QUALITY_INFO[this.choice.quality], 22, '#B9AECB');
+    let dy = spread(m, 330) - 330; // how far this box moved on a phone (0 on an iPad)
+    box(this, cx, dy + 330, 680, 250);
+    addText(this, cx, dy + 240, 'Graphics', 34);
+    this.pick(cx - 150, dy + 320, 'Pretty', this.choice.quality === 'pretty', () => (this.choice.quality = 'pretty'));
+    this.pick(cx + 150, dy + 320, 'Fast', this.choice.quality === 'fast', () => (this.choice.quality = 'fast'));
+    addText(this, cx, dy + 410, QUALITY_INFO[this.choice.quality], 22, '#B9AECB').setWordWrapWidth(650);
 
     // Frame rate
-    box(this, cx, 610, 680, 250);
-    addText(this, cx, 520, 'Frame rate', 34);
-    this.pick(cx - 150, 600, 'Smooth (60)', this.choice.fps === 60, () => (this.choice.fps = 60));
-    this.pick(cx + 150, 600, 'Steady (30)', this.choice.fps === 30, () => (this.choice.fps = 30));
-    addText(this, cx, 690, FPS_INFO[this.choice.fps], 22, '#B9AECB');
+    dy = spread(m, 610) - 610;
+    box(this, cx, dy + 610, 680, 250);
+    addText(this, cx, dy + 520, 'Frame rate', 34);
+    this.pick(cx - 150, dy + 600, 'Smooth (60)', this.choice.fps === 60, () => (this.choice.fps = 60));
+    this.pick(cx + 150, dy + 600, 'Steady (30)', this.choice.fps === 30, () => (this.choice.fps = 30));
+    addText(this, cx, dy + 690, FPS_INFO[this.choice.fps], 22, '#B9AECB').setWordWrapWidth(650);
 
-    addText(this, cx, 790, 'Game freezing or stuttering?\nPick Fast and Steady.', 26, '#8FF3FF').setLineSpacing(6);
+    addText(this, cx, spread(m, 790), 'Game freezing or stuttering?\nPick Fast and Steady.', 26, '#8FF3FF').setLineSpacing(6);
 
     // Done: if something changed, save it and restart the game
     const changed = this.choice.quality !== GRAPHICS.quality || this.choice.fps !== GRAPHICS.fps;
-    new Button(this, cx, 920, changed ? 'Save and restart' : 'Done', () => (changed ? this.saveAndRestart() : this.scene.start('Title')), {
+    new Button(this, cx, pinBottom(m, 920), changed ? 'Save and restart' : 'Done', () => (changed ? this.saveAndRestart() : this.scene.start('Title')), {
       width: 400,
       height: 90,
       size: 32,

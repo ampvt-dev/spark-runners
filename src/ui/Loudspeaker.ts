@@ -4,6 +4,7 @@
  *
  *   speaker.update(levelTime)       → plays the level's announcements when their time comes
  *   speaker.pitch(robot, pitches)   → maybe shouts one of a robot's sales pitches
+ *   speaker.announce(text)          → says one line right now (Emperor Null's boss shouts)
  *
  * Announcements show in a neon box near the top of the screen, one at a time.
  * Pitches pop up as small cyan words where the robot flies in.
@@ -58,6 +59,11 @@ export class Loudspeaker {
         { y: y + 40, alpha: 0, delay: 900, duration: 500, onComplete: () => t.destroy() },
       ],
     });
+  }
+
+  /** Says one line right now, after any line already showing (a boss's shout as a new phase starts). */
+  announce(text: string): void {
+    this.say(text);
   }
 
   private say(text: string): void {

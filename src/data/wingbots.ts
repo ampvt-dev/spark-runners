@@ -125,4 +125,20 @@ export const WINGBOTS: Wingbot[] = [
     unlock: { kind: 'level', level: 'neon-bazaar-shop' },
     behavior: { kind: 'launcher', ammo: 16, fireEvery: 0.8, damage: 9, shotSpeed: 600, turn: 4.5, reload: 2 },
   },
+
+  // --- The Null Citadel's shop (World 6) ---
+
+  {
+    // The little bird from the Cuckoo Clock, rescued and on your side. A drone like the
+    // Buzz Drone, but its shots hit twice as hard: "cuckoo!" every third of a second.
+    id: 'wing.cuckoo',
+    slot: 'wing',
+    name: 'Cuckoo',
+    blurb: 'The clock bird joined your team! Cuckoo! Cuckoo!',
+    icon: 'wing-cuckoo',
+    sprite: 'wing-cuckoo',
+    price: 2000,
+    unlock: { kind: 'level', level: 'null-citadel-3' },
+    behavior: { kind: 'drone', fireRate: 3, damage: 4, shotSpeed: 1100 },
+  },
 ];

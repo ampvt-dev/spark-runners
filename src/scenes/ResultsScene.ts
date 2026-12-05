@@ -14,6 +14,7 @@ import { playSound } from '../game/audio';
 import { activeProfile, commit } from '../game/session';
 import { payout } from '../systems/economy';
 import { isWorldFinale, nextLevel, unlockedBy, worldOf } from '../systems/unlocks';
+import { updateCampaignBeaten } from '../systems/unlocks';
 import { addText, Button, coverScreen, fitImage, panel } from '../ui/widgets';
 import { coopHome } from './CoopScene';
 import type { RunReport } from './LevelScene';
@@ -37,6 +38,7 @@ export class ResultsScene extends Phaser.Scene {
     profile.stats.playSecs += Math.round(report.secs);
     const firstClear = !profile.campaign.levelsDone.includes(level.id);
     if (firstClear) profile.campaign.levelsDone.push(level.id);
+    const beatCampaign = updateCampaignBeaten(profile); // true only the very first time Emperor Null is beaten
     delete profile.campaign.checkpoint;
     commit();
 
@@ -111,7 +113,11 @@ export class ResultsScene extends Phaser.Scene {
     if (isWorldFinale(level.id, WORLDS)) {
       addText(this, cx, newParts.length ? 806 : 700, `You cleared all of ${worldOf(level.id, WORLDS)?.name}!`, 26, '#FFD277');
     }
-    if (report.partner) {
+    if (beatCampaign) {
+      // The campaign is beaten! The ending story plays, then the credits roll, then home.
+      const home = report.partner ? coopHome() : 'Hangar';
+      new Button(this, cx, y, 'The End...', () => playStories(this, [after], 'Credits', { next: home }), { width: 340, height: 88, size: 32, style: 'go' });
+    } else if (report.partner) {
       // Co-op: the host picks the next mission on the map; the guest waits in the lobby
       const home = coopHome();
       const label = home === 'Coop' ? 'Co-op lobby' : 'Next mission';

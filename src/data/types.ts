@@ -238,6 +238,8 @@ export interface BossPhase {
   /** A magnet: drags your ship sideways toward the boss, units per second. Negative pushes you away (a giant fan). */
   pull?: number;
   line: string; // what the droid says when this phase starts (12 words or fewer)
+  /** What the boss shouts over the loudspeaker when this phase starts, in CAPITALS (Emperor Null). */
+  shout?: string;
 }
 
 export interface Boss {
@@ -259,7 +261,8 @@ export type Formation = 'single' | 'line' | 'v' | 'arc' | 'column' | 'box' | 'pi
 /** How a robot moves. See src/systems/paths.ts. */
 export type PathName = 'straight' | 'sway' | 'swoop' | 'hover' | 'zigzag' | 'cross' | 'ground' | 'dive'
   | 'pulse' // swims in spurts, like a jellyfish (Coral Deep)
-  | 'rise'; // sneaks UP from below the screen, behind you (Coral Deep)
+  | 'rise' // sneaks UP from below the screen, behind you (Coral Deep)
+  | 'tick'; // moves in clockwork steps: a quick hop down, then stands still (Null Citadel)
 
 /** One group of robots arriving at a set time. */
 export interface Wave {
@@ -334,7 +337,8 @@ export interface SecretTrigger {
 // --- The story -------------------------------------------------------------------------
 
 /** Who's talking. Friends stand on the left of the screen, baddies on the right. */
-export type Speaker = 'pilot' | 'droid' | 'mentor' | 'null' | 'scrapjaw';
+export type Speaker = 'pilot' | 'droid' | 'mentor' | 'null' | 'scrapjaw'
+  | 'nul1'; // Emperor Null after his reboot: the friendly little NUL-1 (the Null Citadel ending)
 export type StoryMood = 'neutral' | 'happy' | 'worried' | 'panic';
 
 export interface StoryLine {
@@ -378,11 +382,14 @@ export interface Scenery {
   /** Changes the moving light's color (sunbeams, furnace glow or aurora), like a cyan furnace glow. */
   lightColor?: number;
   /** Floaty bits that drift past slowly, like weather: green leaves falling, or glowing spores rising (Verdance). */
-  drift?: 'leaves' | 'spores';
+  drift?: 'leaves' | 'spores'
+    | 'papers'; // sheets of paper fluttering down from the filing cabinets (Null Citadel)
   /** Rain streaking down, nearest of all: 0 = none, 0.4 = a light drizzle, 1 = a downpour. Mixes with any weather. */
   rain?: number;
   /** Neon signs: props with 'sign' in their name glow in these colors and flicker now and then. */
   neon?: number[];
+  /** Clockwork: props with 'cog' in their name turn slowly, this many degrees a second (Null Citadel). */
+  cogs?: number;
 }
 
 /**

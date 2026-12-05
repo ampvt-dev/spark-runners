@@ -44,6 +44,7 @@ const NAME_COLORS: Record<Speaker, string> = {
   mentor: '#FFD277',
   null: '#FF9FBD',
   scrapjaw: '#FF9F8F',
+  nul1: '#C9B6FF', // soft violet: Emperor Null after his reboot
 };
 const LETTERS_PER_SEC = 45;
 const PORTRAIT = 300;
@@ -260,6 +261,8 @@ export class StoryScene extends Phaser.Scene {
         return 'Emperor Null';
       case 'scrapjaw':
         return 'Scrapjaw';
+      case 'nul1':
+        return 'NUL-1';
     }
   }
 }

@@ -30,6 +30,7 @@ export function shouldPlay(storySeen: string[], sceneId: string | undefined): sc
 
 /** Friends stand on the left, baddies on the right. */
 export function sideOf(who: Speaker): 'left' | 'right' {
+  if (who === 'nul1') return 'right'; // after his reboot, NUL-1 stands right where Emperor Null stood
   return who === 'null' || who === 'scrapjaw' ? 'right' : 'left';
 }
 
@@ -39,5 +40,6 @@ export function portraitKey(who: Speaker, mood: StoryMood, avatar: string): stri
   if (who === 'mentor') return `portrait-kestrel-${mood === 'panic' ? 'worried' : mood}`;
   if (who === 'scrapjaw') return 'portrait-scrapjaw-neutral';
   if (who === 'null') return `portrait-null-${mood === 'panic' ? 'worried' : mood}`;
+  if (who === 'nul1') return `portrait-nul1-${mood === 'worried' || mood === 'panic' ? 'worried' : 'happy'}`;
   return `portrait-droid-${mood}`;
 }

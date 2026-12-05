@@ -8,6 +8,7 @@
  * the northern lights. The layers for each level are listed in each world's
  * scenery file, like src/data/worlds/frostline/scenery.ts.
  * Neon Bazaar added rain (it mixes with any weather) and neon signs that flicker.
+ * The Null Citadel added clockwork cogs that turn, and papers fluttering down.
  *
  * In Fast graphics (Settings), the cloud shadows, weather and moving light
  * are left out, so older iPads have less to draw.
@@ -115,6 +116,7 @@ export class SceneryLayers {
       this.props.add(light.setScale(0.9).setData('blink', true));
     }
     this.addNeonGlow(prop, x, y);
+    this.addCogSpin(prop);
   }
 
   private updateProps(dt: number): void {
@@ -127,6 +129,8 @@ export class SceneryLayers {
     }
     for (const prop of this.props.getChildren() as Phaser.GameObjects.Image[]) {
       prop.y += T.PROP_SCROLL_SPEED * dt;
+      const spin = prop.getData('spin') as number | undefined; // a clockwork cog (Null Citadel)
+      if (spin) prop.angle += spin * dt;
       if (prop.y > GAME_H + 140) prop.destroy();
     }
   }
@@ -366,6 +370,10 @@ export class SceneryLayers {
   private makeDrift(kind: NonNullable<Scenery['drift']>): void {
     const scene = this.scene;
     makeSpeckTextures(scene);
+    if (kind === 'papers') {
+      this.makePapers();
+      return;
+    }
     if (kind === 'leaves') {
       // A tiny leaf picture, made once: a pointy oval with a light middle vein
       if (!scene.textures.exists('px-leaf')) {
@@ -405,6 +413,46 @@ export class SceneryLayers {
         })
         .setDepth(DEPTH.weather);
     }
+  }
+
+  /**
+   * Papers: sheets of paper fluttering down from Emperor Null's filing cabinets
+   * (Null Citadel). Pale and see-through, and square, so they never look like bullets.
+   */
+  private makePapers(): void {
+    const scene = this.scene;
+    // A tiny sheet of paper, made once: a white rectangle with three grey lines of writing
+    if (!scene.textures.exists('px-paper')) {
+      const g = scene.make.graphics({}, false);
+      g.fillStyle(0xffffff).fillRect(0, 0, 14, 18);
+      g.fillStyle(0xbbbbcc);
+      for (const y of [4, 8, 12]) g.fillRect(2, y, 10, 1);
+      g.generateTexture('px-paper', 14, 18);
+      g.destroy();
+    }
+    scene.add
+      .particles(0, 0, 'px-paper', {
+        x: { min: -40, max: GAME_W + 40 },
+        y: -24,
+        speedY: { min: 60, max: 120 },
+        speedX: { min: -40, max: 40 },
+        rotate: { start: 0, end: 540 },
+        scale: { min: 0.7, max: 1.2 },
+        alpha: { min: 0.35, max: 0.6 },
+        lifespan: 14000,
+        frequency: 520,
+        tint: [0xffffff, 0xeee8ff, 0xf6f0e0],
+      })
+      .setDepth(DEPTH.weather);
+  }
+
+  // --- Clockwork cogs (Null Citadel) ----------------------------------------------------
+
+  /** A prop with 'cog' in its name slowly turns, when the level's scenery has `cogs` (degrees a second). */
+  private addCogSpin(prop: Phaser.GameObjects.Image): void {
+    if (!this.s.cogs || !prop.texture.key.includes('cog')) return;
+    const direction = Math.random() < 0.5 ? -1 : 1; // neighbouring cogs turn different ways
+    prop.setData('spin', this.s.cogs * direction);
   }
 
   // --- Underwater bubbles (Coral Deep) ------------------------------------------------

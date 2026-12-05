@@ -36,6 +36,7 @@ import { WINGBOTS } from '../data/wingbots';
 import { powerLevelCost, shopPrice } from './economy';
 import { SLOTS, equipped } from './hangar';
 import { FIRST_LEVEL, newProfile, type Loadout, type Profile } from './save';
+import { updateCampaignBeaten } from './unlocks';
 
 /**
  * Bump this (and keep reading the old one) if the layout of a code ever changes.
@@ -182,6 +183,7 @@ export function cleanCode(code: string): string {
  *  - the secret levels you've opened,
  *  - the story scenes you've seen (the ones for levels you've cleared),
  *  - the shop: everything already seen (no wall of NEW badges).
+ *  - whether the campaign is beaten (cleared the final level, so it isn't stored).
  */
 function fillInTheRest(p: Profile): void {
   p.paid = paidFor(p.loadout, p.difficulty);
@@ -190,6 +192,7 @@ function fillInTheRest(p: Profile): void {
   const done = LEVELS.filter((l) => p.campaign.levelsDone.includes(l.id));
   p.storySeen = ['prologue', ...done.flatMap((l) => [l.story?.before, l.story?.after]).filter((s): s is string => !!s)];
   p.shopSeen = ITEMS.map((i) => i.id);
+  updateCampaignBeaten(p);
 }
 
 /** What the parts on the ship would have cost. Parts every pilot starts with were free. */

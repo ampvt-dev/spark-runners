@@ -56,7 +56,9 @@ export function displaySize(key: string): [number, number] {
 /** The scale that makes texture `key` appear at its on-screen size. */
 export function artScale(scene: Phaser.Scene, key: string): number {
   const source = scene.textures.get(tex(scene, key)).getSourceImage();
-  return displaySize(key)[0] / source.width;
+  // Fit the longer side, so a square picture of a tall rocket fills the rocket's height
+  const [w, h] = displaySize(key);
+  return Math.max(w, h) / Math.max(source.width, source.height);
 }
 
 /** Adds an image of `key` at its proper on-screen size. */

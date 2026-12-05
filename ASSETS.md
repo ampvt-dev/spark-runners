@@ -219,9 +219,9 @@ Make the later images as edits of the first one.
 | ⬜ | `ships/wing-buzz-drone.png` | 256×256 | 48×48 | 11 px | top-down, faces UP | yes | Buzz Drone: a tiny escort fighter that always fires straight ahead. Same style as the hero ship, not a ball. Fits either side. |
 | ⬜ | `ships/wing-rocket-pod.png` | 256×256 | 48×48 | 11 px | top-down, faces UP | yes | Rocket Pod: a sleek little launcher drone with a rack of rockets showing. Fits either side. |
 | ⬜ | `ships/mount-nose-scatter-pipe.png` | 256×256 | 40×40 | 13 px | top-down, faces UP | yes | Scatter Pipe, bolted onto the ship's nose: a cluster of 3 short barrels fanned out. Sits over the nose tip (center of canvas = 10 units behind the tip). |
-| ⬜ | `ships/mount-nose-bolt-driver.png` | 256×256 | 40×40 | 13 px | top-down, faces UP | yes | Bolt Driver, bolted onto the nose: twin rail prongs with a glowing cyan core between them. Sits over the nose tip. |
+| ⬜ | `ships/mount-nose-bolt-driver.png` | 256×256 | 40×40 | 13 px | top-down, faces UP | yes | Bolt Driver, bolted onto the nose: one fat barrel on a coral block (like its shop icon), a glowing cyan ring at the muzzle. Sits over the nose tip. |
 | ⬜ | `ships/mount-tail-back-blaster.png` | 256×256 | 36×36 | 14 px | top-down, faces UP | yes | Back Blaster, bolted onto the back of the ship: a small round turret with a barrel pointing DOWN (backwards). |
-| ⬜ | `bullets/shot-rocket.png` | 128×128 | 14×32 | 18 px | top-down, faces UP | yes | Rocket from the Rocket Pod, nose up (the game rotates it as it homes). |
+| ⬜ | `bullets/shot-rocket.png` | 128×128 | 14×32 | 8 px | top-down, faces UP | yes | Rocket from the Rocket Pod, nose up (the game rotates it as it homes). |
 
 ### Shop icons: Rustfall items
 
@@ -377,9 +377,9 @@ Make the later images as edits of the first one.
 | ⬜ | `map/planet-null-citadel.png` | 512×512 | 140×140 | 7 px | 3/4 view | yes | Null Citadel: Emperor Null's clockwork space station. |
 | ⬜ | `map/planet-junk-dimension.png` | 512×512 | 140×140 | 7 px | 3/4 view | yes | Junk Dimension: a swirling pile of "deleted" things (hidden world). |
 | ⬜ | `map/planet-far-rift.png` | 512×512 | 140×140 | 7 px | 3/4 view | yes | The Far Rift: a crackling tear in space (Supernova only). |
-| ⬜ | `map/map-node-level.png` | 128×128 | 40×40 | 6 px | flat | yes | Level stop on a route. |
-| ⬜ | `map/map-node-secret.png` | 128×128 | 40×40 | 6 px | flat | yes | Secret level stop: shows "???" until found. |
-| ⬜ | `map/map-node-boss.png` | 128×128 | 48×48 | 5 px | flat | yes | Boss stop: a ring-eye badge. |
+| ⬜ | `map/map-node-level.png` | 256×256 | 112×112 | 5 px | flat | yes | Level stop on a world map. The game writes the number or LOCK on it. |
+| ⬜ | `map/map-node-secret.png` | 256×256 | 96×96 | 5 px | flat | yes | Secret level stop: the game writes "???" on it until found. |
+| ⬜ | `map/map-node-boss.png` | 256×256 | 148×148 | 3 px | flat | yes | Boss stop: a ring-eye badge. The game may write "!" on it. |
 
 ### Story pictures
 

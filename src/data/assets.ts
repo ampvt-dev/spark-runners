@@ -237,7 +237,7 @@ const priority2 = [
     wingbot('buzz-drone', 'Buzz Drone: a tiny escort fighter that always fires straight ahead. Same style as the hero ship, not a ball. Fits either side.'),
     wingbot('rocket-pod', 'Rocket Pod: a sleek little launcher drone with a rack of rockets showing. Fits either side.'),
     mount('nose-scatter-pipe', 40, 'Scatter Pipe, bolted onto the ship\'s nose: a cluster of 3 short barrels fanned out. Sits over the nose tip (center of canvas = 10 units behind the tip).'),
-    mount('nose-bolt-driver', 40, 'Bolt Driver, bolted onto the nose: twin rail prongs with a glowing cyan core between them. Sits over the nose tip.'),
+    mount('nose-bolt-driver', 40, 'Bolt Driver, bolted onto the nose: one fat barrel on a coral block (like its shop icon), a glowing cyan ring at the muzzle. Sits over the nose tip.'),
     mount('tail-back-blaster', 36, 'Back Blaster, bolted onto the back of the ship: a small round turret with a barrel pointing DOWN (backwards).'),
     shot('rocket', [14, 32], 'Rocket from the Rocket Pod, nose up (the game rotates it as it homes).', PALETTE.playerShot, 'designer'),
   ]),
@@ -381,9 +381,9 @@ const priority3 = [
     ...PLANETS.map(([id, desc]) =>
       img(`planet-${id}`, 'map', 512, [140, 140], 'three-quarter', desc, { shape: 'circle', color: WORLD_ACCENT[id as keyof typeof WORLD_ACCENT] }),
     ),
-    img('map-node-level', 'map', 128, [40, 40], 'flat', 'Level stop on a route.', { shape: 'circle', color: 0xffffff }),
-    img('map-node-secret', 'map', 128, [40, 40], 'flat', 'Secret level stop: shows "???" until found.', { shape: 'circle', color: PALETTE.supernovaGold }),
-    img('map-node-boss', 'map', 128, [48, 48], 'flat', 'Boss stop: a ring-eye badge.', { shape: 'circle', color: PALETTE.nullRingEye }),
+    img('map-node-level', 'map', 256, [112, 112], 'flat', 'Level stop on a world map. The game writes the number or LOCK on it.', { shape: 'circle', color: 0xffffff }),
+    img('map-node-secret', 'map', 256, [96, 96], 'flat', 'Secret level stop: the game writes "???" on it until found.', { shape: 'circle', color: PALETTE.supernovaGold }),
+    img('map-node-boss', 'map', 256, [148, 148], 'flat', 'Boss stop: a ring-eye badge. The game may write "!" on it.', { shape: 'circle', color: PALETTE.nullRingEye }),
   ]),
   ...section(3, 'Story pictures', [
     illustration('scene-intro-1', 'Intro 1: Null\'s drones swoop over the Rustfall junkyard at sunset.', LANE),

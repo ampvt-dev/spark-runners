@@ -36,7 +36,9 @@ const delivered = (file: string) => existsSync(join(ROOT, 'public', file));
 /** On-screen ink width (2 px, or 3 px for bosses) converted to pixels on the delivered picture. */
 function ink(a: ImageAsset): string {
   if (!Array.isArray(a.display) || !a.transparent || a.maker !== 'designer') return '—';
-  const px = Math.max(1, Math.round((a.size[0] / a.display[0]) * (a.big ? 3 : 2)));
+  // The game fits a picture's longer side to its longer on-screen side (src/game/art.ts)
+  const perUnit = Math.max(...a.size) / Math.max(...a.display);
+  const px = Math.max(1, Math.round(perUnit * (a.big ? 3 : 2)));
   return `${px} px`;
 }
 

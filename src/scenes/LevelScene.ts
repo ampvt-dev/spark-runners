@@ -27,6 +27,7 @@ import { playSound } from '../game/audio';
 import { Effects } from '../game/fx';
 import { music } from '../game/music';
 import { SceneryLayers } from '../game/SceneryLayers';
+import { SecretSpots } from '../game/SecretSpots';
 import { activeProfile, commit, shipLookOf } from '../game/session';
 import { CoopLevel, type Tick } from '../game/coop/CoopLevel';
 import { coop } from '../game/coop/coopSession';
@@ -42,7 +43,7 @@ import { SCRAP_BIG, SCRAP_SMALL, scrapAfterFail, scrapPickups } from '../systems
 import { formationSlots, mirrorX } from '../systems/formations';
 import { LagMeter, isLightest } from '../systems/graphics';
 import { REBOOT_SAFE_SECS, REBOOT_SECS, closestShip, flyerRobotId, reconcileBoss, summonRobotId, waveRobotId } from '../systems/coop';
-import { newlyFoundSecrets } from '../systems/secrets';
+import { clueText, newlyFoundSecrets, secretNews } from '../systems/secrets';
 import { blastHits } from '../systems/missiles';
 import { bladeTouches, type Blade } from '../systems/saw';
 import { splitCenter, splitPieces, splitRobotId } from '../systems/split';
@@ -55,6 +56,8 @@ import { DroidTips, PART_TIPS, TIPS } from '../ui/DroidTips';
 import { Hud } from '../ui/Hud';
 import { SIDEWAYS } from '../ui/screenWatch';
 import { Loudspeaker } from '../ui/Loudspeaker';
+import { LevelClock } from '../ui/LevelClock';
+import { WORLDS } from '../data/worlds';
 import { addText } from '../ui/widgets';
 import { fireRing } from '../game/attacks';
 
@@ -65,8 +68,8 @@ export interface RunCarry {
   seen: number; // robots that showed up
   armorLost: boolean;
   wiped: number; // formations wiped out
-  tagged: string[]; // tags of special robots scrapped (for secrets); checkpoint retries keep them
-  found: string[]; // names of secret levels found on this go
+  tagged: string[]; // clues for secrets: tags of special robots scrapped, keys grabbed, walls flown through; checkpoint retries keep them
+  found: string[]; // lines about secrets found on this go, for the results screen
 }
 
 /** How to start a level: from the beginning, or from a checkpoint. */
@@ -113,6 +116,8 @@ export class LevelScene extends Phaser.Scene {
   private hud!: Hud;
   private tips!: DroidTips;
   private speaker!: Loudspeaker; // the market loudspeaker and shop-robots' sales pitches (Neon Bazaar)
+  private spots!: SecretSpots; // spark keys and cracked walls (secrets that aren't robots)
+  private clock: LevelClock | null = null; // the countdown, in a level with a time limit
   private lagMeter = new LagMeter(GRAPHICS.fps);
   private lagClock = 0;
   private bounds!: Bounds;
@@ -198,6 +203,8 @@ export class LevelScene extends Phaser.Scene {
     this.createInput();
     this.tips = new DroidTips(this, this.layout.tipsY); // on a phone: in the drag pad, not over the robots
     this.speaker = new Loudspeaker(this, this.level.announcements, startAt, 150);
+    this.spots = new SecretSpots(this, this.level, startAt, this.run.tagged, this.fx, (tag) => this.clueHint(tag), (tag, x, y) => this.foundClue(tag, x, y));
+    this.clock = this.level.timeLimit ? new LevelClock(this, this.layout.stripY + 72) : null;
     if (this.coopWorld) this.startCoop();
 
     // The droid's opening line, and first-time tips
@@ -331,6 +338,8 @@ export class LevelScene extends Phaser.Scene {
     this.updateReboot(realDt);
 
     if (!this.downed && !this.ending) this.runTimeline(dt);
+    this.spots.update(dt, this.timeline.time, this.downed || this.player.destroyed ? null : this.player);
+    this.clock?.update(this.level.lengthSecs - this.timeline.time);
 
     this.playerBullets.step(dt);
     this.rockets.steer(targets, dt);
@@ -478,8 +487,7 @@ export class LevelScene extends Phaser.Scene {
     this.robotById.set(id, robot);
     this.run.seen++;
     // A special robot: Cadets get a hint from the droid (Aces have to notice on their own)
-    const hint = tag && this.level.tagHints?.[tag];
-    if (hint && this.profile.difficulty === 'cadet' && !this.run.tagged.includes(tag)) this.tips.say(hint);
+    if (tag) this.clueHint(tag);
     // Shop-robots shout a sales pitch now and then
     if (kind.pitches) this.speaker.pitch(robot, kind.pitches);
     // Co-op: the co-pilot may have hit it already (their iPad was a moment ahead)
@@ -785,17 +793,36 @@ export class LevelScene extends Phaser.Scene {
     fireRing(this.enemyBullets, r, ring.bulletSpeed * this.worldDiff.bulletSpeed, ring.count);
   }
 
+  /** A clue for a secret just showed up (a tagged robot, a spark key, a cracked wall): Cadets get a hint from the droid. */
+  private clueHint(tag: string): void {
+    const hint = this.level.tagHints?.[tag];
+    if (hint && this.profile.difficulty === 'cadet' && !this.run.tagged.includes(tag)) this.tips.say(hint);
+  }
+
+  /** Grabbed a spark key or flew through a cracked wall: one more clue toward a secret. */
+  private foundClue(tag: string, x: number, y: number): void {
+    if (this.run.tagged.includes(tag)) return;
+    this.run.tagged.push(tag);
+    // Keys and walls can sit near the edge: nudge the words in so they all fit on the screen
+    const middleX = Phaser.Math.Clamp(x, 200, GAME_W - 200);
+    this.hud.floatText(middleX, y - 50, clueText(this.level, tag, this.run.tagged), '#FFD277');
+    playSound(this, 'sfx-pickup-power');
+    this.checkSecrets();
+  }
+
   /** Did that complete a secret? Then its secret level opens on the map, saved straight away. */
   private checkSecrets(): void {
     const campaign = this.profile.campaign;
     for (const secret of newlyFoundSecrets(this.level.secrets, this.run.tagged, campaign.secretsFound)) {
       campaign.secretsFound.push(secret.id);
       if (!campaign.levelsOpen.includes(secret.destination)) campaign.levelsOpen.push(secret.destination);
-      this.run.found.push(getLevel(secret.destination).name);
+      // What to say depends on where it leads (maybe somewhere still hidden: see secretNews)
+      const news = secretNews(secret, campaign.secretsFound, WORLDS, getLevel(secret.destination).name);
+      this.run.found.push(...news.results);
       commit();
       this.hud.banner('Secret found!', '#FFD277');
       playSound(this, 'sfx-level-clear');
-      this.tips.say('Secret found! A hidden level opened on the map!');
+      this.tips.say(news.droid);
     }
   }
 
@@ -917,9 +944,11 @@ export class LevelScene extends Phaser.Scene {
     if (!this.ending) {
       // In co-op the host decides when the level is won, and tells the guest
       if (this.net && !this.net.isHost) return;
-      const won = this.level.boss
-        ? this.boss?.gone === true
-        : (this.timeline.allWavesSent && this.liveRobots().length === 0) || this.timeline.time >= this.level.lengthSecs;
+      // A boss level ends when the boss is beaten. A level with a time limit ends when the clock hits zero.
+      // Any other level ends once every wave is scrapped or gone (or the time is up).
+      let won = (this.timeline.allWavesSent && this.liveRobots().length === 0) || this.timeline.time >= this.level.lengthSecs;
+      if (this.level.timeLimit) won = this.timeline.time >= this.level.lengthSecs;
+      if (this.level.boss) won = this.boss?.gone === true;
       if (won) {
         this.net?.send({ type: 'clear' });
         this.winLevel();
@@ -940,7 +969,7 @@ export class LevelScene extends Phaser.Scene {
     this.ending = true;
     this.endIn = T.LEVEL_END_DELAY;
     this.enemyBullets.clear();
-    this.hud.banner('Level clear!', '#FFD277');
+    this.hud.banner(this.level.timeLimit ? "Time's up!" : 'Level clear!', '#FFD277');
     playSound(this, 'sfx-level-clear');
     music.play(this, 'victory');
   }

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { LEVELS } from '../src/data/levels';
 import { WORLDS } from '../src/data/worlds';
 import type { SecretTrigger } from '../src/data/types';
-import { isSecretLevel, newlyFoundSecrets, secretSource } from '../src/systems/secrets';
+import { isSecretLevel, levelClues, newlyFoundSecrets, secretSource } from '../src/systems/secrets';
 import { openLevels } from '../src/systems/unlocks';
 
 const glints: SecretTrigger = {
@@ -48,8 +48,8 @@ describe('the secrets in the game', () => {
     expect(new Set(ids).size).toBe(ids.length);
   });
 
-  it.each(secrets.map((s) => [s.secret.id, s] as const))('%s watches robots that really appear in its level', (_id, { level, secret }) => {
-    const tags = level.waves.map((w) => w.tag).filter(Boolean);
+  it.each(secrets.map((s) => [s.secret.id, s] as const))('%s watches robots (or keys, or walls) that really appear in its level', (_id, { level, secret }) => {
+    const tags = levelClues(level);
     for (const tag of secret.tags) expect(tags, tag).toContain(tag);
   });
 
@@ -67,7 +67,7 @@ describe('the secrets in the game', () => {
 
   it('keeps droid hints short, and only for tags that exist', () => {
     for (const level of LEVELS) {
-      const tags = level.waves.map((w) => w.tag);
+      const tags = levelClues(level);
       for (const [tag, line] of Object.entries(level.tagHints ?? {})) {
         expect(tags, tag).toContain(tag);
         expect(line.split(/\s+/).length, line).toBeLessThanOrEqual(12);

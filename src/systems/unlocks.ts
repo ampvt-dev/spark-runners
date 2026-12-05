@@ -8,6 +8,9 @@
  *    last level (its boss) opens the next world's first level.
  *  - Secret levels aren't on the trail: finding their secret opens them
  *    (they're kept in progress.levelsOpen).
+ *  - A HIDDEN world (the Junk Dimension) isn't on the trail either. It opens
+ *    once you've found enough secrets (hiddenWorldOpen, below), and then its
+ *    own levels open one after another.
  *  - Shop parts unlock when you clear the level named in their `unlock` rule.
  *
  * Open levels are worked out from levelsDone every time, so an old save
@@ -17,9 +20,9 @@
 import type { Item, UnlockRule, World } from '../data/types';
 import type { Progress } from './save';
 
-/** Every level on the trail, world after world (secret levels aren't on it). */
+/** Every level on the trail, world after world (secret levels and hidden worlds aren't on it). */
 export function trail(worlds: World[]): string[] {
-  return worlds.flatMap((world) => world.levels);
+  return worlds.filter((world) => !world.hidden).flatMap((world) => world.levels);
 }
 
 export function openLevels(progress: Progress, worlds: World[]): string[] {
@@ -28,7 +31,31 @@ export function openLevels(progress: Progress, worlds: World[]): string[] {
   path.forEach((id, i) => {
     if (i === 0 || progress.levelsDone.includes(path[i - 1])) open.add(id);
   });
+  // A hidden world has its own little trail, which starts once you've found enough secrets
+  for (const world of worlds) {
+    if (!world.hidden || !hiddenWorldOpen(progress, world)) continue;
+    world.levels.forEach((id, i) => {
+      if (i === 0 || progress.levelsDone.includes(world.levels[i - 1])) open.add(id);
+    });
+  }
   return [...open];
+}
+
+/**
+ * THE JUNK DIMENSION RULE: a hidden world opens once you've found
+ * `secretsNeeded` secrets (any secrets, in any world). Save codes keep the
+ * secrets you found, so a restored pilot gets the world back too.
+ * Worlds that aren't hidden always say yes (they open by the trail instead).
+ */
+export function hiddenWorldOpen(progress: Pick<Progress, 'secretsFound'>, world: World): boolean {
+  if (!world.hidden) return true;
+  return secretsToGo(progress, world) === 0;
+}
+
+/** How many more secrets you need to find before a hidden world opens (0 = it's open). */
+export function secretsToGo(progress: Pick<Progress, 'secretsFound'>, world: World): number {
+  const found = new Set(progress.secretsFound).size; // each secret counts once
+  return Math.max(0, (world.hidden?.secretsNeeded ?? 0) - found);
 }
 
 export function isLevelOpen(progress: Progress, worlds: World[], levelId: string): boolean {

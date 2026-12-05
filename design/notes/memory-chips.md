@@ -16,6 +16,7 @@ fewer a line, one joke per chip, robots in CAPITALS.
 | 10–11 | Neon Bazaar | Null buys a crown and a very loud speaker. EMPEROR NULL is born. |
 | 12 | Null Citadel | The note, still kept in a drawer. The reboot ending uses it: the pilot reads it to him. |
 | ? | Far Rift | (Supernova) The crackly signal was Static Prime all along. |
+| 13 | The Junk Dimension (secret) | "Log Thirteen: Away", in The Lost and Found. Null threw away everything that didn't match, into a place called AWAY. But he kept one odd sock: it was the mentor's. |
 
 **For designers:** the chip art (pickup-memory-chip, icon-memory-chip) is in
 ASSETS.md. The cards on the Chips screen show the icon faded until found.

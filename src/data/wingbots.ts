@@ -141,4 +141,20 @@ export const WINGBOTS: Wingbot[] = [
     unlock: { kind: 'level', level: 'null-citadel-3' },
     behavior: { kind: 'drone', fireRate: 3, damage: 4, shotSpeed: 1100 },
   },
+
+  // --- The Junk Dimension's shop (the secret world) ---
+
+  {
+    // Sir Lintsalot's little pup: a bigger, hungrier Saw Bot. It spins beside your
+    // ship and nibbles robots that touch it, 5 bites a second, 3 damage a bite.
+    id: 'wing.vac-pup',
+    slot: 'wing',
+    name: 'Vac Pup',
+    blurb: 'A happy little robot vacuum. It nibbles robots. Good pup!',
+    icon: 'wing-vac-pup',
+    sprite: 'wing-vac-pup',
+    price: 1700,
+    unlock: { kind: 'level', level: 'junk-dimension-1' },
+    behavior: { kind: 'saw', biteRate: 5, damage: 3, radius: 32 },
+  },
 ];

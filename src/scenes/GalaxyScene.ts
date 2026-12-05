@@ -4,6 +4,8 @@
  * Open worlds show their name and how far you've got (levels cleared,
  * secrets still hidden, Memory Chips found). Worlds you can't reach yet are
  * a dark "???" planet. Tap an open world to see its levels.
+ * A hidden world (the Junk Dimension) is off the flight path: a "???" planet
+ * that says how many more secrets you need, until you've found enough.
  *
  * On a tall phone the title bar goes to the top edge and the planets spread
  * out to fill the screen (src/systems/screenLayout.ts).
@@ -20,6 +22,7 @@ import { playSound } from '../game/audio';
 import { music } from '../game/music';
 import { activeProfile } from '../game/session';
 import { galaxySpots, isWorldOpen, worldStats } from '../systems/galaxy';
+import { secretsToGo } from '../systems/unlocks';
 import { pinBottom, pinTop, spread, type MenuLayout } from '../systems/screenLayout';
 import { fullScreenPicture } from '../ui/screenFill';
 import { addText, Button } from '../ui/widgets';
@@ -55,12 +58,16 @@ export class GalaxyScene extends Phaser.Scene {
 
     this.drawStars();
     const spots = galaxySpots(WORLDS.length, GAME_W, spread(m, 250), spread(m, 800));
-    // The flight path between the worlds
+    // The flight path between the worlds (hidden worlds are off the path)
     const g = this.add.graphics();
-    for (let i = 1; i < spots.length; i++) {
-      const a = spots[i - 1];
-      const b = spots[i];
-      g.fillStyle(isWorldOpen(activeProfile().campaign, WORLDS, WORLDS[i]) ? PALETTE.supernovaGold : 0x5a4e72, 1);
+    const onPath: number[] = []; // the places (in WORLDS) of the worlds on the path
+    WORLDS.forEach((world, i) => {
+      if (!world.hidden) onPath.push(i);
+    });
+    for (let k = 1; k < onPath.length; k++) {
+      const a = spots[onPath[k - 1]];
+      const b = spots[onPath[k]];
+      g.fillStyle(isWorldOpen(activeProfile().campaign, WORLDS, WORLDS[onPath[k]]) ? PALETTE.supernovaGold : 0x5a4e72, 1);
       for (let s = 1; s < 14; s++) {
         const x = a.x + ((b.x - a.x) * s) / 14;
         const y = a.y + ((b.y - a.y) * s) / 14;
@@ -106,7 +113,9 @@ export class GalaxyScene extends Phaser.Scene {
     if (finished) this.add.star(x + r * 0.75, y - r * 0.75, 5, 12, 28, 0xfff3b0).setStrokeStyle(4, PALETTE.outline);
 
     if (!open) {
-      addText(this, x, y, '???', 34, '#7D7290');
+      addText(this, x, y, '???', 34, world.hidden ? '#D8C4FF' : '#7D7290');
+      // A hidden world whispers how to find it
+      if (world.hidden) addText(this, x, y + r + 26, this.secretsHint(world), 20, '#B9AECB');
     } else {
       addText(this, x, y + r + 26, world.name, 28, '#FFFFFF');
       const bits = [`${stats.done}/${stats.total} levels`];
@@ -120,12 +129,22 @@ export class GalaxyScene extends Phaser.Scene {
     disc.setInteractive({ useHandCursor: true }).on('pointerup', () => {
       if (!open) {
         playSound(this, 'sfx-ui-error');
-        const before = WORLDS[index - 1];
+        if (world.hidden) {
+          this.note?.setText(`${this.secretsHint(world)} Something strange is out here...`);
+          return;
+        }
+        const before = WORLDS.slice(0, index).filter((w) => !w.hidden).pop(); // the world before it on the path
         this.note?.setText(before ? `Beat ${before.name} to fly here!` : 'Not yet!');
         return;
       }
       playSound(this, 'sfx-ui-tap');
       this.scene.start('Missions', { worldId: world.id });
     });
+  }
+
+  /** "Find 3 more secrets!": how far off a hidden world is. */
+  private secretsHint(world: World): string {
+    const n = secretsToGo(activeProfile().campaign, world);
+    return `Find ${n} more secret${n === 1 ? '' : 's'}!`;
   }
 }

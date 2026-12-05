@@ -1,5 +1,9 @@
 /**
  * RUSTFALL 1: Junk Run. The first level: every Rustfall robot says hello.
+ *
+ * SECRET: an Odd Drone (teal and gold) sneaks along beside one drone V
+ * (tag odd-drone). Scrap it before it escapes, and a door to the Junk Dimension
+ * opens: the Odd Sock Drawer.
  */
 import type { Level } from '../../../types';
 import { MID, w } from './helpers';
@@ -15,6 +19,21 @@ export const RUSTFALL_1: Level = {
   intro: 'Rustfall! Home of junk, rust, and very rude robots.',
   clearLine: 'We did it! And I only screamed twice.',
   story: { before: 'rustfall-1-before', after: 'rustfall-1-after' },
+  secrets: [
+    {
+      id: 'rustfall-1-odd-drone',
+      kind: 'destroyTagged',
+      tags: ['odd-drone'],
+      destination: 'junk-dimension-drawer',
+      hint: {
+        cadet: 'Scrap the odd teal drone in Junk Run before it escapes.',
+        ace: "One drone in Junk Run doesn't match. Like a lost sock.",
+      },
+    },
+  ],
+  tagHints: {
+    'odd-drone': 'A weird teal drone! Scrap it before it gets away!',
+  },
   flyers: { enemies: ['rustfall-swooper', 'rustfall-drone'], every: [3.5, 6], quietNear: 2 },
   waves: [
     // --- Warm-up: drones learn to fly in formation ---
@@ -54,5 +73,8 @@ export const RUSTFALL_1: Level = {
     w(160, 'drone', 7, 'v', 'sway', MID),
     w(161, 'swooper', 5, 'column', 'swoop', 90, { mirror: true, spacing: 80 }),
     w(164, 'hauler', 1, 'single', 'hover', 200, { mirror: true }),
+
+    // --- Secret: the Odd Drone, sneaking along beside the drone V at 80 s (far right, so you have to chase it) ---
+    w(80, 'junk-dimension-odd-drone', 1, 'single', 'sway', 610, { y: -200, tag: 'odd-drone' }),
   ],
 };

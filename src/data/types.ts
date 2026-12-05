@@ -309,6 +309,11 @@ export interface Level {
   tagHints?: Record<string, string>;
   /** A loudspeaker that announces things at set times, like silly sales (12 words or fewer each). */
   announcements?: Announcement[];
+  /**
+   * A TIME LIMIT (Junk Dimension): a clock counts down to lengthSecs at the top of
+   * the screen, and the level ends when it hits zero, even with robots still flying.
+   */
+  timeLimit?: boolean;
 }
 
 /** One loudspeaker line: at `at` seconds into the level, `text` pops up at the top of the screen. */
@@ -320,18 +325,35 @@ export interface Announcement {
 /**
  * A SECRET: do something special in a level, and a secret level opens on the map.
  *
- *   destroyTagged: scrap every robot carrying one of these tags (from waves with `tag`)
- *                  during one go at the level. Checkpoint retries keep what you got.
+ * Every secret is a list of `tags` (clues) to get during ONE go at the level.
+ * Checkpoint retries keep the clues you already got. The kind says how you get a clue:
  *
- * More kinds can be added later (fly through a spot, beat the boss fast...).
+ *   destroyTagged: scrap the robot carrying the tag (from waves with `tag`).
+ *   sparkKeys:     grab the glowing spark key with the tag. Each key floats in at
+ *                  its spot (see `spots`): grab them all in one go.
+ *   flyThrough:    fly your ship into the spot with the tag, like a cracked wall at
+ *                  the edge of the level. It scrolls past at its spot's time.
+ *
+ * More kinds can be added later (beat the boss fast...).
  */
 export interface SecretTrigger {
   id: string;
-  kind: 'destroyTagged';
+  kind: 'destroyTagged' | 'sparkKeys' | 'flyThrough';
   tags: string[];
+  /** sparkKeys and flyThrough: where each key (or wall) shows up, one spot per tag. */
+  spots?: SecretSpot[];
   destination: string; // the secret level it opens
   /** Shown on the Missions map: a clear hint for Cadets, a riddle for Aces. */
   hint: { cadet: string; ace: string };
+}
+
+/** Where a spark key floats in, or where a spot to fly through scrolls past. */
+export interface SecretSpot {
+  tag: string; // the clue you get there (one of its secret's tags)
+  at: number; // seconds into the level when it shows up at the top of the screen
+  x: number; // across the screen (0 = left edge, 768 = right edge)
+  /** flyThrough only: the picture of the thing to fly through, like 'prop-rustfall-cracked-wall'. */
+  art?: string;
 }
 
 // --- The story -------------------------------------------------------------------------
@@ -390,6 +412,8 @@ export interface Scenery {
   neon?: number[];
   /** Clockwork: props with 'cog' in their name turn slowly, this many degrees a second (Null Citadel). */
   cogs?: number;
+  /** Upside-down: the ground, props and clouds scroll UP the screen, so it feels like flying backwards (Junk Dimension). */
+  reverse?: boolean;
 }
 
 /**
@@ -406,6 +430,12 @@ export interface World {
   levels: string[];
   /** Secret levels: not on the trail. They open when you find their secret (see SecretTrigger). */
   secretLevels?: string[];
+  /**
+   * A HIDDEN world (the Junk Dimension) isn't on the trail. It's a "???" planet on
+   * the galaxy map until you've found `secretsNeeded` secrets, anywhere in the
+   * galaxy. Then its own levels open, one after another. See src/systems/unlocks.ts.
+   */
+  hidden?: { secretsNeeded: number };
 }
 
 /**

@@ -4,7 +4,8 @@
  *
  *  - A world is open once its first level is open (clear the last level of
  *    one world and the next world opens; see src/systems/unlocks.ts).
- *  - Worlds you can't reach yet show as "???".
+ *  - Worlds you can't reach yet show as "???". A hidden world (the Junk
+ *    Dimension) stays "???" until you've found enough secrets.
  *  - Each world shows its levels cleared, secrets left and Memory Chips found.
  */
 import type { Level, World } from '../data/types';
@@ -55,12 +56,14 @@ export function worldStats(progress: Progress, world: World, levels: Level[], ch
 /**
  * The world to show first: the one with your checkpoint, or else the newest
  * open world that still has a level to clear, or else the last open one.
+ * (A hidden world like the Junk Dimension is a side trip: it's only shown
+ * first if your checkpoint is there.)
  */
 export function currentWorld(progress: Progress, worlds: World[]): World {
   const checkpoint = progress.checkpoint?.level;
   const withCheckpoint = checkpoint ? worlds.find((w) => worldLevelIds(w).includes(checkpoint)) : undefined;
   if (withCheckpoint) return withCheckpoint;
-  const open = worlds.filter((w) => isWorldOpen(progress, worlds, w));
+  const open = worlds.filter((w) => !w.hidden && isWorldOpen(progress, worlds, w));
   const unfinished = open.filter((w) => w.levels.some((id) => !progress.levelsDone.includes(id)));
   return unfinished[unfinished.length - 1] ?? open[open.length - 1] ?? worlds[0];
 }

@@ -97,6 +97,23 @@ export const SHIELD_CORES: ShieldCore[] = [
     energyPerPoint: 3,
     rechargeDelay: 0.7,
   },
+  {
+    // The Junk Dimension's shop (the secret world): found down the back of the
+    // galaxy's sofa. Big and soft (you can reach it early, after Frostline), but
+    // slow to fluff back up: it waits longer after a hit and refills slowly
+    // (2.5 points × 3 energy = 7.5 energy a second, so it sips gently).
+    id: 'shield.couch-cushion',
+    slot: 'shield',
+    name: 'Couch Cushion',
+    blurb: 'Big and squishy. Slow to fluff back up after a hit.',
+    icon: 'icon-shield-couch-cushion',
+    price: 1600,
+    unlock: { kind: 'level', level: 'junk-dimension-lost-found' },
+    capacity: 20,
+    rechargePerSec: 2.5,
+    energyPerPoint: 3,
+    rechargeDelay: 1.8,
+  },
 ];
 
 export const POWER_CORES: PowerCore[] = [

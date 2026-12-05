@@ -16,6 +16,7 @@ import { VERDANCE_LOOKS } from './verdance/looks';
 import { CORAL_DEEP_LOOKS } from './coral-deep/looks';
 import { NEON_BAZAAR_LOOKS } from './neon-bazaar/looks';
 import { NULL_CITADEL_LOOKS } from './null-citadel/looks';
+import { JUNK_DIMENSION_LOOKS } from './junk-dimension/looks';
 
 export const WORLD_LOOKS: Record<string, Drawer> = {
   ...RUSTFALL_LOOKS,
@@ -24,4 +25,5 @@ export const WORLD_LOOKS: Record<string, Drawer> = {
   ...CORAL_DEEP_LOOKS,
   ...NEON_BAZAAR_LOOKS,
   ...NULL_CITADEL_LOOKS,
+  ...JUNK_DIMENSION_LOOKS,
 };

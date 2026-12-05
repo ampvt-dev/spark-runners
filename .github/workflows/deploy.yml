@@ -30,6 +30,8 @@ jobs:
       - run: npm run build
         env:
           BASE_PATH: /${{ github.event.repository.name }}/
+          # Where co-op games meet up online (the relay/ folder, on Cloudflare)
+          VITE_RELAY_URL: https://spark-runners-relay.hunter-a20.workers.dev
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:

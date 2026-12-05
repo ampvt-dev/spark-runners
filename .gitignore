@@ -9,3 +9,6 @@ public/pwa/icon-*.png
 # Raw art from the designer (processed copies go to public/assets/)
 art-inbox/*
 !art-inbox/.gitkeep
+# The co-op relay (relay/) has its own packages and wrangler's local data
+relay/node_modules/
+relay/.wrangler/

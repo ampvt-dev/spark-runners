@@ -24,7 +24,7 @@ code placeholders for everything, so you can compare against them in play.
 |---|---|---|---|---|
 | 1 Glow Reef | Shallow reefs | `bg-coral-deep-far`: teal shallows at the edges with orange, purple, teal and yellow reefs, sand ripples, deep blue lane | `bg-coral-deep-mid`: lumpy reef ledges hugging both edges | bubbles, pale teal light rays, a faint blue-green water tint |
 | 2 Kelp Forest | A kelp forest | `bg-coral-deep-kelp-far`: dark green-blue floor, kelp roots, mossy rocks | `bg-coral-deep-kelp-mid`: long wavy kelp fronds leaning in from the edges | bubbles, green light rays |
-| 3 Shipwreck Shoals | Sandy shallows with old wrecks | `bg-coral-deep-wreck-far`: pale sand, ripples, planks, coins, neat stone stacks | the reef ledges again | bubbles, light rays, props tinted a little grey |
+| 3 Shipwreck Shoals | Sandy shallows with old wrecks | `bg-coral-deep-wreck-far`: sand edges around a deep blue-grey water lane, ripples, planks, coins, neat stone stacks | the reef ledges again | bubbles, light rays, ground and ledges tinted a little grey (props keep their colors) |
 | 4 The Bubbling Vents | A deep trench | `bg-coral-deep-vents-far`: black rock, glowing teal cracks, vent holes, Null's dredge tracks | `bg-coral-deep-trench-mid`: steep trench walls with teal streaks | bubbles, a warm teal glow pulsing at the edges |
 | Secret: Pearl Grotto | A hidden cave | the level 1 ground, tinted pearly purple | none | bubbles, a soft shimmer |
 

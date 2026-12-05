@@ -38,6 +38,7 @@ import {
   wave,
   wrapY,
 } from '../../../game/drawKit';
+import { FROSTLINE_GROUND_LOOKS } from './groundTargetLooks';
 
 // Frostline colors
 const SNOW = 0xe8f0fa;
@@ -806,6 +807,7 @@ function drawSentinel(g: G, w: number, h: number, ink: number, pose: SentinelPos
 
 /** Every Frostline picture drawn by code, by its asset key. */
 export const FROSTLINE_LOOKS: Record<string, Drawer> = {
+  ...FROSTLINE_GROUND_LOOKS, // ground targets: a heap, a turret and its gun, and a little base
   'bg-frostline-far': drawPlainsGround,
   'bg-frostline-lake-far': drawLakeGround,
   'bg-frostline-storm-far': drawStormGround,

@@ -12,8 +12,16 @@
  * (More about waves in src/data/worlds/waves.ts.)
  */
 import { MID, waveMaker } from '../../waves';
+import { setPieceMaker } from '../../../setPieces';
+import { groundMaker } from '../../ground';
 
 export { MID };
 
 /** 'drone' becomes 'rustfall-drone'. */
 export const w = waveMaker('rustfall');
+
+/** Set pieces: whole situations, like sp.crossfire(30, 'drone', 4). See src/data/setPieces.ts. */
+export const sp = setPieceMaker('rustfall');
+
+/** Ground targets: g(20, 'junk-heap', 150) puts one on the ground. See src/data/worlds/ground.ts. */
+export const g = groundMaker('rustfall');

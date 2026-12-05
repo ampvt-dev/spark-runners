@@ -5,7 +5,7 @@
  * A bit tougher than Rustfall's robots, and one new trick: the Frost Mine,
  * which floats down slowly puffing rings of slow shots. Scrap it early!
  */
-import type { Enemy } from '../../types';
+import type { Enemy, GroundTarget } from '../../types';
 
 export const FROSTLINE_ENEMIES: Enemy[] = [
   {
@@ -95,5 +95,47 @@ export const FROSTLINE_ENEMIES: Enemy[] = [
     attack: { kind: 'none' },
     drops: [{ kind: 'spark-shard', chance: 1 }],
     ground: true,
+  },
+];
+
+/**
+ * GROUND TARGETS: things sitting ON Frostline's ice, to blow up as you fly over.
+ * They scroll past with the ground, and touching them never hurts.
+ * (How they work: src/systems/groundTargets.ts. Where they sit: each level's `ground` list.)
+ */
+export const FROSTLINE_GROUND_TARGETS: GroundTarget[] = [
+  {
+    // Old scrap frozen into a lump of ice. Blast it and it bursts into scrap!
+    id: 'frostline-ice-heap',
+    name: 'Frozen Junk',
+    kind: 'heap',
+    sprite: 'ground-frostline-ice-heap',
+    armor: 5,
+    scrap: 18,
+    hitRadius: 36,
+  },
+  {
+    // A gun turret with an icicle barrel. It turns to aim at you.
+    id: 'frostline-ice-turret',
+    name: 'Icicle Turret',
+    kind: 'turret',
+    sprite: 'ground-frostline-ice-turret',
+    gun: 'ground-frostline-ice-turret-gun',
+    armor: 10,
+    scrap: 14,
+    hitRadius: 34,
+    attack: { kind: 'aimed', every: [2.4, 3.4], bulletSpeed: 260 },
+  },
+  {
+    // A snow fort with a robot gun peeking over the wall. Tough! It fires a fan
+    // of three, and always drops a power-up.
+    id: 'frostline-snow-fort',
+    name: 'Snow Fort',
+    kind: 'base',
+    sprite: 'ground-frostline-snow-fort',
+    armor: 26,
+    scrap: 34,
+    hitRadius: 50,
+    attack: { kind: 'spread', every: [2.4, 3.2], bulletSpeed: 250, count: 3, angle: 16 },
   },
 ];

@@ -10,7 +10,7 @@
  * at the edges and flying out to get them.)
  */
 import type { Level } from '../../../types';
-import { LEFT_EDGE, MID, RIGHT_EDGE, w } from './helpers';
+import { LEFT_EDGE, MID, RIGHT_EDGE, g, sp, w } from './helpers';
 
 export const FROSTLINE_2: Level = {
   id: 'frostline-2',
@@ -42,18 +42,27 @@ export const FROSTLINE_2: Level = {
     'jammer-4': 'The last jammer tower! Get it!',
   },
   flyers: { enemies: ['frostline-skater', 'frostline-flurry'], every: [3, 5], quietNear: 2 },
+  // Things on the ground (a little way in from the jammers at the edges)
+  ground: [
+    g(6, 'ice-heap', 210),
+    g(26, 'ice-turret', 570),
+    g(45, 'ice-heap', 200),
+    g(76, 'ice-heap', 580),
+    g(88, 'snow-fort', 200),
+    g(118, 'ice-turret', 580),
+    g(140, 'ice-heap', 210),
+  ],
   waves: [
     // --- Out onto the ice ---
     w(2, 'skater', 5, 'v', 'swoop', 200, { mirror: true }),
     w(6, 'flurry', 5, 'v', 'sway', MID),
     w(10, 'plow', 1, 'single', 'ground', 140, { mirror: true }),
-    w(14, 'skater', 6, 'circle', 'straight', MID, { spacing: 70 }),
+    ...sp.crossfire(14, 'skater', 3), // SET PIECE: skaters criss-cross the screen
     w(16, 'jammer', 1, 'single', 'ground', LEFT_EDGE, { tag: 'jammer-1' }),
     w(19, 'mine', 2, 'line', 'straight', MID, { spacing: 260 }),
     w(23, 'flurry', 6, 'arc', 'sway', MID, { spacing: 85 }),
     w(28, 'skater', 4, 'column', 'swoop', 90, { mirror: true, spacing: 80 }),
-    w(33, 'icebreaker', 1, 'single', 'hover', MID),
-    w(34, 'flurry', 3, 'v', 'sway', 170, { mirror: true }),
+    ...sp.escort(33, 'icebreaker', 'flurry'), // SET PIECE: an Icebreaker inside a ring of Flurries
     w(40, 'plow', 2, 'column', 'ground', 130, { mirror: true, spacing: 200 }),
     w(44, 'skater', 7, 'v', 'swoop', 210, { mirror: true, spacing: 80 }),
     w(49, 'mine', 1, 'single', 'sway', 230, { mirror: true }),
@@ -62,7 +71,7 @@ export const FROSTLINE_2: Level = {
     w(58, 'jammer', 1, 'single', 'ground', RIGHT_EDGE, { tag: 'jammer-2' }),
 
     // --- Checkpoint 1 (60 s): the middle of the lake ---
-    w(63, 'flurry', 8, 'box', 'sway', MID, { spacing: 100 }),
+    ...sp.wall(63, 'flurry', 500, { places: 9 }), // SET PIECE: a wall of Flurries with one gap
     w(68, 'plow', 2, 'line', 'ground', MID, { spacing: 300 }),
     w(70, 'skater', 6, 'circle', 'straight', MID, { spacing: 70 }),
     w(75, 'flurry', 2, 'line', 'dive', 200, { mirror: true, spacing: 120 }),

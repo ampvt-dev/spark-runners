@@ -6,7 +6,7 @@
  * opens: the Odd Sock Drawer.
  */
 import type { Level } from '../../../types';
-import { MID, w } from './helpers';
+import { MID, g, sp, w } from './helpers';
 
 export const RUSTFALL_1: Level = {
   id: 'rustfall-1',
@@ -35,6 +35,8 @@ export const RUSTFALL_1: Level = {
     'odd-drone': 'A weird teal drone! Scrap it before it gets away!',
   },
   flyers: { enemies: ['rustfall-swooper', 'rustfall-drone'], every: [3.5, 6], quietNear: 2 },
+  // Things on the ground: just a few Junk Heaps to blast for scrap (they never shoot)
+  ground: [g(30, 'junk-heap', 170), g(72, 'junk-heap', 610), g(126, 'junk-heap', 190)],
   waves: [
     // --- Warm-up: drones learn to fly in formation ---
     w(2, 'drone', 3, 'line', 'sway', MID, { spacing: 120 }),
@@ -51,7 +53,7 @@ export const RUSTFALL_1: Level = {
 
     // --- Checkpoint 1 (60 s): the ground gets busy ---
     w(63, 'crawler', 2, 'column', 'ground', 120, { mirror: true, spacing: 200 }),
-    w(68, 'swooper', 6, 'circle', 'straight', MID, { spacing: 70 }),
+    ...sp.crossfire(68, 'swooper', 3), // SET PIECE: swoopers criss-cross the screen (they don't shoot)
     w(74, 'sawbot', 1, 'single', 'zigzag', 230, { mirror: true }),
     w(80, 'drone', 5, 'v', 'sway', MID),
     w(81, 'swooper', 4, 'column', 'swoop', 90, { mirror: true, spacing: 80 }),
@@ -67,7 +69,7 @@ export const RUSTFALL_1: Level = {
     w(128, 'swooper', 7, 'v', 'swoop', 210, { mirror: true, spacing: 80 }),
     w(136, 'hauler', 1, 'single', 'hover', MID),
     w(137, 'crawler', 1, 'single', 'ground', 110, { mirror: true }),
-    w(144, 'drone', 8, 'box', 'sway', MID, { spacing: 100 }),
+    ...sp.wall(144, 'drone', 520, { places: 9 }), // SET PIECE: a wall of drones with one gap
     w(146, 'sawbot', 1, 'single', 'zigzag', 160, { mirror: true }),
     w(153, 'swooper', 8, 'circle', 'straight', MID, { spacing: 75 }),
     w(160, 'drone', 7, 'v', 'sway', MID),

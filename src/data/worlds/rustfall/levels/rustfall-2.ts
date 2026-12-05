@@ -6,7 +6,7 @@
  * Scrap all three in one go and the Junk Vault opens on the map.
  */
 import type { Level } from '../../../types';
-import { MID, w } from './helpers';
+import { MID, g, sp, w } from './helpers';
 
 export const RUSTFALL_2: Level = {
   id: 'rustfall-2',
@@ -37,6 +37,16 @@ export const RUSTFALL_2: Level = {
     'glint-3': 'The last gold drone! Get it!',
   },
   flyers: { enemies: ['rustfall-swooper', 'rustfall-zapper', 'rustfall-drone'], every: [3, 5], quietNear: 2 },
+  // Things on the ground: Junk Heaps, Gun Posts and one Scrap Fort, out toward the canyon walls
+  ground: [
+    g(9, 'junk-heap', 210),
+    g(31, 'junk-heap', 580),
+    g(41, 'gun-post', 200),
+    g(66, 'junk-heap', 570),
+    g(108, 'scrap-fort', 580),
+    g(131, 'gun-post', 200),
+    g(150, 'junk-heap', 560),
+  ],
   waves: [
     // --- Into the canyon ---
     w(2, 'drone', 5, 'v', 'sway', MID),
@@ -50,13 +60,12 @@ export const RUSTFALL_2: Level = {
     w(33, 'sawbot', 1, 'single', 'zigzag', 230, { mirror: true }),
     w(38, 'bunker', 1, 'single', 'ground', MID),
     w(39, 'swooper', 4, 'column', 'swoop', 90, { mirror: true, spacing: 80 }),
-    w(45, 'hauler', 1, 'single', 'hover', MID),
-    w(46, 'drone', 3, 'v', 'sway', 170, { mirror: true }),
-    w(52, 'zapper', 5, 'v', 'dive', MID),
+    ...sp.escort(45, 'hauler', 'drone'), // SET PIECE: a Hauler inside a ring of drones
+    ...sp.bombingRun(52, 'zapper', 5), // SET PIECE: zappers drop in one by one, left to right
     w(56, 'crawler', 3, 'column', 'ground', 115, { mirror: true, spacing: 180 }),
 
     // --- Checkpoint 1 (60 s): deeper ---
-    w(63, 'swooper', 6, 'circle', 'straight', MID, { spacing: 70 }),
+    ...sp.crossfire(63, 'swooper', 3), // SET PIECE: swoopers criss-cross the screen
     w(68, 'bunker', 2, 'line', 'ground', MID, { spacing: 300 }),
     w(70, 'drone', 5, 'v', 'sway', MID),
     w(75, 'zapper', 3, 'line', 'dive', 190, { mirror: true, spacing: 110 }),

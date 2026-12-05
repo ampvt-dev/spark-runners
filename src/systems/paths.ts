@@ -12,6 +12,7 @@ export interface PathParams {
   speed: number; // units per second
   wobble: number; // sideways size of sways and zig-zags
   side: 1 | -1;
+  scroll?: 1 | -1; // which way the ground scrolls: 1 = down the screen (normal), -1 = up (an upside-down level)
 }
 
 /** Ground robots move with the ground, which scrolls at this speed. */
@@ -91,6 +92,22 @@ export function pathOffset(path: PathName, t: number, p: PathParams): Point {
       const x = tickX(n, p) + (tickX(n + 1, p) - tickX(n, p)) * hop;
       return { x, y: step * (n + hop) };
     }
+    case 'parked':
+      // Sits perfectly still ON the ground, so it scrolls past exactly as fast
+      // as the ground does (ground targets: heaps, turrets and little bases).
+      // In an upside-down level the ground scrolls UP, so it goes up too.
+      return { x: 0, y: GROUND_SPEED * t * (p.scroll ?? 1) };
+
+    case 'fork': {
+      // Comes straight down like a box on a conveyor belt. At the fork it turns
+      // off to its side (side 1 goes right, -1 left) and slides away at a slant,
+      // still at the same speed. A mirrored pair splits like a belt in two.
+      const travel = p.speed * t;
+      if (travel < FORK_AT) return { x: 0, y: travel };
+      const after = travel - FORK_AT;
+      return { x: after * 0.8 * p.side, y: FORK_AT + after * 0.6 };
+    }
+
     case 'glitch': {
       // Drifts down, and every so often SKIPS sideways in one jump, like a
       // glitchy video: middle, right, middle, left, middle...
@@ -120,6 +137,9 @@ function smooth(k: number): number {
 
 /** Seconds from one jellyfish spurt to the next (the 'pulse' path). */
 export const PULSE_SECS = 1.6;
+
+/** How far a 'fork' robot comes straight down before it turns off to its side. */
+export const FORK_AT = 380;
 
 /** Seconds between a glitchy robot's sideways skips (the 'glitch' path). */
 export const GLITCH_SECS = 1.2;

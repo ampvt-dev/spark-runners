@@ -291,7 +291,25 @@ export type PathName = 'straight' | 'sway' | 'swoop' | 'hover' | 'zigzag' | 'cro
   | 'pulse' // swims in spurts, like a jellyfish (Coral Deep)
   | 'rise' // sneaks UP from below the screen, behind you (Coral Deep)
   | 'tick' // moves in clockwork steps: a quick hop down, then stands still (Null Citadel)
+  | 'parked' // sits still ON the ground and scrolls with it, exactly as fast (ground targets: src/systems/groundTargets.ts)
+  | 'fork' // comes straight down, then turns off to its side at the fork, like a conveyor belt splitting
   | 'glitch'; // drifts down, then glitches: hops sideways in jumps (the Far Rift)
+
+/**
+ * The SET PIECES in src/data/setPieces.ts: situations a level throws at you,
+ * like a crossfire or a wall with one gap. Each wave a set piece makes keeps
+ * its name in `setPiece`, so the tests can count them.
+ */
+export type SetPieceName =
+  | 'crossfire' // two streams of robots criss-cross the top of the screen
+  | 'wall' // a row of robots right across the screen, with one gap
+  | 'snipers' // tough robots park at both edges while a swarm swoops down the middle
+  | 'rush' // robots sneak UP from behind you
+  | 'minefield' // slow floating robots in a checkerboard: weave through
+  | 'escort' // a big robot inside a ring of guards
+  | 'ambush' // robots jump out from both side edges at once
+  | 'conveyor' // a double line down the middle that splits left and right
+  | 'bombing-run'; // divers drop in one after another across the screen
 
 /** One group of robots arriving at a set time. */
 export interface Wave {
@@ -306,6 +324,7 @@ export interface Wave {
   mirror?: boolean; // also send a copy flipped left↔right
   tag?: string; // a name for these robots, so a secret can watch for them (see SecretTrigger)
   supernovaOnly?: boolean; // an extra wave that only comes in Supernova mode
+  setPiece?: SetPieceName; // made by a set piece (src/data/setPieces.ts): you don't write this yourself
 }
 
 /** Loose robots that cross the screen on their own between waves. */
@@ -344,6 +363,51 @@ export interface Level {
    * the screen, and the level ends when it hits zero, even with robots still flying.
    */
   timeLimit?: boolean;
+  /**
+   * GROUND TARGETS: scrap heaps, gun turrets and little bases sitting on the
+   * ground, and when each one scrolls in. See GroundSpot below, and
+   * src/systems/groundTargets.ts for how they work.
+   */
+  ground?: GroundSpot[];
+}
+
+// --- Ground targets -------------------------------------------------------------
+
+/**
+ * The three kinds of ground target:
+ *   heap:   a heap of scrap. It can't shoot. Blast it and it bursts into scrap!
+ *   turret: a gun on the ground. It turns to aim at you, and shoots.
+ *   base:   a little base or bunker. Tough! It shoots, and always drops a power-up.
+ */
+export type GroundTargetKind = 'heap' | 'turret' | 'base';
+
+/**
+ * A GROUND TARGET: something sitting ON the ground, like a heap of scrap, a gun
+ * turret or a little base. It scrolls past with the ground, exactly as fast.
+ * Your shots hit it, but robot bullets and ships fly right over it, so it can
+ * never hurt you by touching. Each world lists its own in its enemies.ts.
+ */
+export interface GroundTarget {
+  id: string; // 'rustfall-junk-heap'
+  name: string; // "Junk Heap"
+  kind: GroundTargetKind;
+  sprite: string; // its picture
+  gun?: string; // turrets: a separate gun picture on top, which turns to aim at you
+  armor: number; // hits it can take (a level-1 rivet does 1 damage)
+  scrap: number; // scrap it bursts into, before difficulty
+  hitRadius: number; // how big it is to hit
+  attack?: EnemyAttack; // turrets and bases: how it shoots (a heap never shoots)
+}
+
+/**
+ * Where a ground target sits in a level. At `at` seconds it scrolls in at the
+ * top of the screen, `x` across. Write them with your world's shortcut, like
+ * g(20, 'junk-heap', 150) (see src/data/worlds/ground.ts).
+ */
+export interface GroundSpot {
+  at: number; // seconds into the level
+  target: string; // a ground target id, like 'rustfall-junk-heap'
+  x: number; // across the screen (0 = left edge, 768 = right edge, 384 = the middle)
 }
 
 /** One loudspeaker line: at `at` seconds into the level, `text` pops up at the top of the screen. */
@@ -489,4 +553,6 @@ export interface WorldModule {
   songs?: Song[];
   /** Pictures and sounds for the designer's list (ASSETS.md). */
   assets?: Asset[];
+  /** Scrap heaps, gun turrets and little bases on this world's ground (see GroundTarget). */
+  groundTargets?: GroundTarget[];
 }

@@ -11,10 +11,10 @@ Every picture the game needs is listed here with its exact filename and size.
 | Priority | Designer files | Delivered |
 |---|---|---|
 | 1 | 40 | 40 |
-| 2 | 99 | 94 |
+| 2 | 103 | 94 |
 | 3 | 25 | 25 |
-| 4 | 214 | 0 |
-| 5 | 35 | 0 |
+| 4 | 238 | 0 |
+| 5 | 39 | 0 |
 | 4–5 | more planned (see the end) | — |
 
 ## Rules for every picture
@@ -374,6 +374,15 @@ Make the later images as edits of the first one.
 | ⬜ | `bullets/blade-wrench-saw.png` | 256×256 | 72×72 | 7 px | top-down, any angle | yes | Wrench Saw BLADE, seen from above: a round saw blade made of 8 wrenches arranged like spokes, their open jaws forming the teeth around the rim, with a bolt-head hub in the middle. Steel grey with pale gold #FFD277 trim and a few bright glints. The code spins it fast and makes it up to 96 units at full power, so keep it perfectly round and evenly lit. |
 | ⬜ | `bullets/shot-player-chevron.png` | 128×128 | 16×20 | — | top-down, faces UP | yes | *Code draws it; art optional:* Wishbone shot: a small cyan chevron (an arrowhead "^" shape) with a white core, pointing UP. |
 
+### Rustfall ground targets (things on the ground to blow up)
+
+| Done | File | Size | On screen | Ink | View | Alpha | Description |
+|---|---|---|---|---|---|---|---|
+| ⬜ | `ground/ground-rustfall-junk-heap.png` | 512×512 | 96×96 | 11 px | top-down | yes | Junk Heap: a low heap of rusty scrap on the sand (bent panels, a wheel, bolts, a spring), with bright bits that glint so it looks worth blasting. No eye: it is just junk. It sits flat ON the ground, seen from straight above, and scrolls past with it. No pink anywhere (pink round dots are only robot bullets). |
+| ⬜ | `ground/ground-rustfall-gun-post.png` | 512×512 | 96×96 | 11 px | top-down | yes | Gun Post body: a squat round metal post bolted onto a sandy slab, rust streaks and rivets, one ring eye on its front edge (the bottom). Body only: the gun is a separate picture on top, so leave the middle plain. It sits flat ON the ground, seen from straight above, and scrolls past with it. No pink anywhere (pink round dots are only robot bullets). |
+| ⬜ | `ground/ground-rustfall-gun-post-gun.png` | 256×256 | 64×64 | 8 px | top-down, any angle | yes | Gun Post gun: a small round dome with one short, stubby barrel. The code spins it to aim, so make it round and evenly lit, barrel pointing DOWN. |
+| ⬜ | `ground/ground-rustfall-scrap-fort.png` | 512×512 | 128×128 | 8 px | top-down | yes | Scrap Fort: a little square fort welded from mismatched scrap panels, a pole with a tattered orange flag, a gun slit at the front (the bottom) and one big ring eye on the roof. It sits flat ON the ground, seen from straight above, and scrolls past with it. No pink anywhere (pink round dots are only robot bullets). |
+
 ## Priority 3: story + galaxy map (M5)
 
 ### Galaxy map
@@ -466,6 +475,15 @@ Make the later images as edits of the first one.
 | ⬜ | `enemies/enemy-frostline-icebreaker.png` | 512×512 | 128×128 | 8 px | top-down, faces DOWN | yes | Icebreaker: a heavy hovering robot with a huge drill-shaped ice-breaker prow pointing down at you, frosted armor plates and side thrusters. Fires a wide fan of shots. |
 | ⬜ | `enemies/enemy-frostline-mine.png` | 512×512 | 96×96 | 11 px | top-down, any angle | yes | Frost Mine: a round floating mine with stubby icicle spikes all around and a ring eye in the middle. The code spins it while it drifts, then it pops out a ring of ice shots. Round and evenly lit. |
 
+### Frostline ground targets (things on the ground to blow up)
+
+| Done | File | Size | On screen | Ink | View | Alpha | Description |
+|---|---|---|---|---|---|---|---|
+| ⬜ | `ground/ground-frostline-ice-heap.png` | 512×512 | 96×96 | 11 px | top-down | yes | Frozen Junk: a lump of blue-white ice with old scrap frozen inside it (a wheel, a pipe, a panel) and frosty edges. No eye: it is just junk. It sits flat ON the ground, seen from straight above, and scrolls past with it. No pink anywhere (pink round dots are only robot bullets). |
+| ⬜ | `ground/ground-frostline-ice-turret.png` | 512×512 | 96×96 | 11 px | top-down | yes | Icicle Turret body: a round turret base sitting in a ring of packed snow, icicles hanging off its rim, one ring eye on its front edge (the bottom). Body only: the gun is a separate picture on top, so leave the middle plain. It sits flat ON the ground, seen from straight above, and scrolls past with it. No pink anywhere (pink round dots are only robot bullets). |
+| ⬜ | `ground/ground-frostline-ice-turret-gun.png` | 256×256 | 64×64 | 8 px | top-down, any angle | yes | Icicle Turret gun: a round frosty dome with one long icicle-shaped barrel. The code spins it to aim, so make it round and evenly lit, barrel pointing DOWN. |
+| ⬜ | `ground/ground-frostline-snow-fort.png` | 512×512 | 128×128 | 8 px | top-down | yes | Snow Fort: a little round fort of stacked snow blocks, a robot gun peeking over the front wall (the bottom), one big ring eye on the roof. It sits flat ON the ground, seen from straight above, and scrolls past with it. No pink anywhere (pink round dots are only robot bullets). |
+
 ### Frostline bosses
 
 | Done | File | Size | On screen | Ink | View | Alpha | Description |
@@ -517,6 +535,15 @@ Make the later images as edits of the first one.
 | ⬜ | `enemies/enemy-verdance-trimmer.png` | 512×512 | 128×128 | 8 px | top-down, faces DOWN | yes | Hedge Trimmer: a heavy hovering robot with a long toothy trimmer bar across its front (the bottom of the canvas), armored plates with little leaf clippings stuck on, and side thrusters. Fires a wide fan of shots. |
 | ⬜ | `enemies/enemy-verdance-cube.png` | 512×512 | 96×96 | 11 px | top-down, faces DOWN | yes | Cube Bot (Verdance's new trick): a hedge trimmed into a perfect cube, seen from above at a slight angle so two faces show, with a gunmetal robot face plate and ring eye peeking out of the leaves. When scrapped it pops into 4 Cubelets, so it should look like it could come apart (faint seams in a 2×2 grid). When it crosses the screen, the game turns it to face where it flies; no speed lines. |
 | ⬜ | `enemies/enemy-verdance-cubelet.png` | 256×256 | 64×64 | 8 px | top-down, faces DOWN | yes | Cubelet: one quarter of a Cube Bot, a tiny leafy cube with a little ring eye. It flies off sideways at a slant and the game turns it to face where it flies, so it shows tipped on its side: keep it a simple cube that looks right at any tilt; no speed lines. It never fires, and one hit scraps it. Should read as "a piece of the Cube Bot". |
+
+### Verdance ground targets (things on the ground to blow up)
+
+| Done | File | Size | On screen | Ink | View | Alpha | Description |
+|---|---|---|---|---|---|---|---|
+| ⬜ | `ground/ground-verdance-clippings-heap.png` | 512×512 | 96×96 | 11 px | top-down | yes | Clippings Heap: a heap of hedge clippings and leaves with robot scrap tangled in it (cogs, a bent trimmer blade). No eye: it is just junk. It sits flat ON the ground, seen from straight above, and scrolls past with it. No pink anywhere (pink round dots are only robot bullets). |
+| ⬜ | `ground/ground-verdance-stump-cannon.png` | 512×512 | 96×96 | 11 px | top-down | yes | Stump Cannon body: an old mossy tree stump with a metal ring bolted on top, one ring eye peeking out of the bark on its front edge (the bottom). Body only: the gun is a separate picture on top, so leave the middle plain. It sits flat ON the ground, seen from straight above, and scrolls past with it. No pink anywhere (pink round dots are only robot bullets). |
+| ⬜ | `ground/ground-verdance-stump-cannon-gun.png` | 256×256 | 64×64 | 8 px | top-down, any angle | yes | Stump Cannon gun: a round wood-and-brass dome with one short cannon barrel. The code spins it to aim, so make it round and evenly lit, barrel pointing DOWN. |
+| ⬜ | `ground/ground-verdance-hedge-bunker.png` | 512×512 | 128×128 | 8 px | top-down | yes | Hedge Bunker: a square bunker clipped out of a thick, neat hedge, a metal door and a gun window at the front (the bottom), one big ring eye on the roof. It sits flat ON the ground, seen from straight above, and scrolls past with it. No pink anywhere (pink round dots are only robot bullets). |
 
 ### Verdance bosses
 
@@ -582,6 +609,15 @@ Make the later images as edits of the first one.
 | ⬜ | `enemies/enemy-coral-deep-sub-turret.png` | 256×256 | 64×64 | 8 px | top-down, any angle | yes | Sweeper Sub turret: a round dome with a short twin barrel pointing down. The code spins it to aim at you, so make it round and evenly lit. No ring eye (the body has it). |
 | ⬜ | `enemies/enemy-coral-deep-crab.png` | 512×512 | 128×128 | 8 px | top-down, faces DOWN | yes | Stacker Crab: a big armored robot crab seen from above, two huge claws reaching down toward you, a little tower of neatly stacked pebbles on its back. One ring eye, at the front of the shell between the claws. Fires wide fans of shots from between the claws. |
 
+### Coral Deep ground targets (things on the ground to blow up)
+
+| Done | File | Size | On screen | Ink | View | Alpha | Description |
+|---|---|---|---|---|---|---|---|
+| ⬜ | `ground/ground-coral-deep-wreck-heap.png` | 512×512 | 96×96 | 11 px | top-down | yes | Wreck Heap: a pile of sunken scrap on the sand (an old anchor, a porthole, pipes) with a few bubbles. Robot junk only, no sea creatures. No eye. It sits flat ON the ground, seen from straight above, and scrolls past with it. No pink anywhere (pink round dots are only robot bullets). |
+| ⬜ | `ground/ground-coral-deep-reef-turret.png` | 512×512 | 96×96 | 11 px | top-down | yes | Rock Turret body: a robot gun mount bolted onto a smooth sea-floor rock, a little seaweed on its sides, one ring eye on its front edge (the bottom). No sea creatures. Body only: the gun is a separate picture on top, so leave the middle plain. It sits flat ON the ground, seen from straight above, and scrolls past with it. No pink anywhere (pink round dots are only robot bullets). |
+| ⬜ | `ground/ground-coral-deep-reef-turret-gun.png` | 256×256 | 64×64 | 8 px | top-down, any angle | yes | Rock Turret gun: a round brass diving-helmet dome with two short barrels side by side. The code spins it to aim, so make it round and evenly lit, barrel pointing DOWN. |
+| ⬜ | `ground/ground-coral-deep-reef-dome.png` | 512×512 | 128×128 | 8 px | top-down | yes | Sea Dome: a round glass dome on the sea floor with metal ribs and a little robot base inside, a hatch at the front (the bottom), one big ring eye on top. No sea creatures. It sits flat ON the ground, seen from straight above, and scrolls past with it. No pink anywhere (pink round dots are only robot bullets). |
+
 ### Coral Deep bosses
 
 | Done | File | Size | On screen | Ink | View | Alpha | Description |
@@ -644,6 +680,15 @@ Make the later images as edits of the first one.
 | ⬜ | `enemies/enemy-neon-bazaar-spinner.png` | 512×512 | 96×96 | 11 px | top-down, any angle | yes | Sign Spinner: a hovering drone holding a long arrow sign (like the ones people twirl on street corners) that it spins round and round. Ring eye in the hub. The code spins it, so it must look right at any angle. Draw the sign lying left to right across the canvas: its shots fly out along the sign, from both ends. Neon as tubes and lines only (cyan, violet, a little amber), never round pink lamps. |
 | ⬜ | `enemies/enemy-neon-bazaar-vendor.png` | 512×512 | 128×128 | 8 px | top-down, faces DOWN | yes | Vending Bot: a big boxy flying vending machine: a glass front with rows of little cans and snacks, a coin slot, a prize chute at the bottom, a ring eye in the top panel, cyan trim lines. Tough; scrapping it pays out prizes. |
 | ⬜ | `enemies/enemy-neon-bazaar-auctioneer.png` | 512×512 | 128×128 | 8 px | top-down, faces DOWN | yes | Auctioneer: a broad hovering robot behind a podium, banging a gavel, with a megaphone horn on each shoulder and a bow tie. Very loud. Fires quick fans of shots. The toughest shop-robot. |
+
+### Neon Bazaar ground targets (things on the ground to blow up)
+
+| Done | File | Size | On screen | Ink | View | Alpha | Description |
+|---|---|---|---|---|---|---|---|
+| ⬜ | `ground/ground-neon-bazaar-crate-stack.png` | 512×512 | 96×96 | 11 px | top-down | yes | Crate Stack: three or four shipping crates stacked up, lids popped and robot parts spilling out, a price tag in a cyan neon tube. No eye: it is just junk.Neon as tubes and lines only (cyan, violet, a little amber), never round pink lamps. It sits flat ON the ground, seen from straight above, and scrolls past with it. No pink anywhere (pink round dots are only robot bullets). |
+| ⬜ | `ground/ground-neon-bazaar-sign-turret.png` | 512×512 | 96×96 | 11 px | top-down | yes | Sign Turret body: a small rooftop sign (an arrow in cyan neon tubes) on a metal box, one ring eye on its front edge (the bottom).Neon as tubes and lines only (cyan, violet, a little amber), never round pink lamps. Body only: the gun is a separate picture on top, so leave the middle plain. It sits flat ON the ground, seen from straight above, and scrolls past with it. No pink anywhere (pink round dots are only robot bullets). |
+| ⬜ | `ground/ground-neon-bazaar-sign-turret-gun.png` | 256×256 | 64×64 | 8 px | top-down, any angle | yes | Sign Turret gun: a round violet dome with two short barrels side by side. The code spins it to aim, so make it round and evenly lit, barrel pointing DOWN. |
+| ⬜ | `ground/ground-neon-bazaar-robo-stall.png` | 512×512 | 128×128 | 8 px | top-down | yes | Robo Stall: a robot market stall seen from above, a striped cyan-and-violet awning over a counter, a gun poking out under the counter at the front (the bottom), one big ring eye on the awning.Neon as tubes and lines only (cyan, violet, a little amber), never round pink lamps. It sits flat ON the ground, seen from straight above, and scrolls past with it. No pink anywhere (pink round dots are only robot bullets). |
 
 ### Neon Bazaar bosses
 
@@ -712,6 +757,15 @@ Make the later images as edits of the first one.
 | ⬜ | `enemies/enemy-null-citadel-crawler.png` | 256×256 | 64×64 | 8 px | top-down, faces DOWN | yes | Belt Crawler: a little cardboard-box robot on tiny treads, a neat label and tape on top, a ring eye peeking out of the flaps. They ride the conveyor belts in perfect lines. |
 | ⬜ | `enemies/enemy-null-citadel-alarm.png` | 512×512 | 128×128 | 8 px | top-down, faces DOWN | yes | Alarm Clock: a big wind-up alarm clock robot: a round clock face (the ring eye is the middle of the hands), two brass bells on top with a striker between them, little feet. Tough; it moves in clockwork steps, and its bells RING out circles of shots. |
 
+### Null Citadel ground targets (things on the ground to blow up)
+
+| Done | File | Size | On screen | Ink | View | Alpha | Description |
+|---|---|---|---|---|---|---|---|
+| ⬜ | `ground/ground-null-citadel-cog-heap.png` | 512×512 | 96×96 | 11 px | top-down | yes | Cog Pile: spare brass cogs swept into a perfectly neat cone. No eye: it is just spare parts.Everything perfectly neat and lined up. Funny, never scary. It sits flat ON the ground, seen from straight above, and scrolls past with it. No pink anywhere (pink round dots are only robot bullets). |
+| ⬜ | `ground/ground-null-citadel-stamp-turret.png` | 512×512 | 96×96 | 11 px | top-down | yes | Stamp Turret body: a brass base shaped like the handle of a giant rubber stamp, one ring eye on its front edge (the bottom).Everything perfectly neat and lined up. Funny, never scary. Body only: the gun is a separate picture on top, so leave the middle plain. It sits flat ON the ground, seen from straight above, and scrolls past with it. No pink anywhere (pink round dots are only robot bullets). |
+| ⬜ | `ground/ground-null-citadel-stamp-turret-gun.png` | 256×256 | 64×64 | 8 px | top-down, any angle | yes | Stamp Turret gun: a round brass dome with three short barrels in a fan. The code spins it to aim, so make it round and evenly lit, barrel pointing DOWN. |
+| ⬜ | `ground/ground-null-citadel-pillbox.png` | 512×512 | 128×128 | 8 px | top-down | yes | Clockwork Pillbox: a round brass bunker with a clock face on its roof (a ring eye where the hands meet), little gun slits all the way round.Everything perfectly neat and lined up. Funny, never scary. It sits flat ON the ground, seen from straight above, and scrolls past with it. No pink anywhere (pink round dots are only robot bullets). |
+
 ### Null Citadel bosses (Emperor Null gets one picture per phase)
 
 | Done | File | Size | On screen | Ink | View | Alpha | Description |
@@ -775,6 +829,15 @@ Make the later images as edits of the first one.
 | ⬜ | `enemies/enemy-junk-dimension-windup.png` | 512×512 | 96×96 | 11 px | top-down, faces DOWN | yes | Wind-Up Bot: a boxy old tin toy robot with a big gold wind-up key in its back (top of the canvas), little claw hands out to the sides, an orange painted stripe and a ring eye. |
 | ⬜ | `enemies/enemy-junk-dimension-boot.png` | 512×512 | 128×128 | 8 px | top-down, faces DOWN | yes | Boot Tank: one lonely old brown boot rebuilt as a tank: tank treads down both sides, the toe pointing down at you, laces criss-crossing with the two ends sticking up like antennas, a gunmetal robot core in the opening and a ring eye on the toe. |
 
+### Junk Dimension ground targets (things on the ground to blow up)
+
+| Done | File | Size | On screen | Ink | View | Alpha | Description |
+|---|---|---|---|---|---|---|---|
+| ⬜ | `ground/ground-junk-dimension-toy-heap.png` | 512×512 | 96×96 | 11 px | top-down | yes | Lost Things Heap: a heap of lost odds and ends (buttons, keys, a spring, a sock, a marble) with purple and gold glints. No eye: it is just junk. It sits flat ON the ground, seen from straight above, and scrolls past with it. No pink anywhere (pink round dots are only robot bullets). |
+| ⬜ | `ground/ground-junk-dimension-toybox-turret.png` | 512×512 | 96×96 | 11 px | top-down | yes | Toy Box Turret body: a wind-up toy box with a key on its side and its lid open, one ring eye on its front edge (the bottom). Body only: the gun is a separate picture on top, so leave the middle plain. It sits flat ON the ground, seen from straight above, and scrolls past with it. No pink anywhere (pink round dots are only robot bullets). |
+| ⬜ | `ground/ground-junk-dimension-toybox-turret-gun.png` | 256×256 | 64×64 | 8 px | top-down, any angle | yes | Toy Box Turret gun: a round dome on a spring, popping out of the box, with one short barrel. A robot, not a clown: no face. The code spins it to aim, so make it round and evenly lit, barrel pointing DOWN. |
+| ⬜ | `ground/ground-junk-dimension-cushion-fort.png` | 512×512 | 128×128 | 8 px | top-down | yes | Cushion Fort: a little fort built from lost couch cushions leaning together, a gun in the doorway at the front (the bottom), one big ring eye on the top cushion. It sits flat ON the ground, seen from straight above, and scrolls past with it. No pink anywhere (pink round dots are only robot bullets). |
+
 ### Junk Dimension backgrounds: a purple-and-gold void of lost things
 
 | Done | File | Size | On screen | Ink | View | Alpha | Description |
@@ -810,6 +873,15 @@ Make the later images as edits of the first one.
 | ⬜ | `enemies/enemy-far-rift-echo.png` | 512×512 | 96×96 | 11 px | top-down, any angle | yes | Echo Bot: a round satellite-dish robot that spins, a ring eye in the middle of the dish, three little emitters on the rim (its shots come from them). The code spins the whole picture, so keep it round. |
 | ⬜ | `enemies/enemy-far-rift-hum.png` | 512×512 | 128×128 | 8 px | top-down, faces DOWN | yes | Big Hum: a big chunky old TV set on hover jets, screen full of fuzzy static with a ring eye peeking through, two knobs and a little antenna. Hums. Fires wide fans. |
 | ⬜ | `enemies/enemy-far-rift-spark-plug.png` | 256×256 | 64×64 | 8 px | top-down, faces DOWN | yes | Spark Plug: a small friendly-ish robot hugging a big glowing gold spark plug (it drops a Spark shard when scrapped). Ring eye, but rounder and less grumpy than the others. Never shoots. |
+
+### Far Rift ground targets (things on the ground to blow up)
+
+| Done | File | Size | On screen | Ink | View | Alpha | Description |
+|---|---|---|---|---|---|---|---|
+| ⬜ | `ground/ground-far-rift-pixel-heap.png` | 512×512 | 96×96 | 11 px | top-down | yes | Pixel Heap: a heap of big loose square pixels in rift blues and violets, a few slipping sideways like a glitch. No eye: it is just junk. It sits flat ON the ground, seen from straight above, and scrolls past with it. No pink anywhere (pink round dots are only robot bullets). |
+| ⬜ | `ground/ground-far-rift-glitch-tower.png` | 512×512 | 96×96 | 11 px | top-down | yes | Glitch Tower body: a crooked little antenna tower on a slab, bits of it slipping sideways like a glitch, one ring eye on its front edge (the bottom). Body only: the gun is a separate picture on top, so leave the middle plain. It sits flat ON the ground, seen from straight above, and scrolls past with it. No pink anywhere (pink round dots are only robot bullets). |
+| ⬜ | `ground/ground-far-rift-glitch-tower-gun.png` | 256×256 | 64×64 | 8 px | top-down, any angle | yes | Glitch Tower gun: a round dome with three short barrels in a fan, with faint scanlines across it. The code spins it to aim, so make it round and evenly lit, barrel pointing DOWN. |
+| ⬜ | `ground/ground-far-rift-static-bunker.png` | 512×512 | 128×128 | 8 px | top-down | yes | Static Bunker: a bunker built from old TV sets stacked together, every screen showing fuzzy grey static, one big ring eye on the middle screen. Spooky-silly, never scary. It sits flat ON the ground, seen from straight above, and scrolls past with it. No pink anywhere (pink round dots are only robot bullets). |
 
 ### Far Rift bosses
 

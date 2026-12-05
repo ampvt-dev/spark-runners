@@ -10,7 +10,7 @@
  * edges; this one is about checking behind you.)
  */
 import type { Level } from '../../../types';
-import { BELOW, LEFT_EDGE, MID, OFF_LEFT, RIGHT_EDGE, w } from './helpers';
+import { BELOW, LEFT_EDGE, MID, OFF_LEFT, RIGHT_EDGE, g, sp, w } from './helpers';
 
 export const CORAL_DEEP_2: Level = {
   id: 'coral-deep-2',
@@ -41,6 +41,17 @@ export const CORAL_DEEP_2: Level = {
     'peeker-3': 'The last Peeker! Get it before it swims off!',
   },
   flyers: { enemies: ['coral-deep-rowbot', 'coral-deep-buffer'], every: [2.6, 4.4], quietNear: 2 },
+  // Things on the sea floor (a little way in from where the Peekers climb)
+  ground: [
+    g(8, 'wreck-heap', 200),
+    g(24, 'reef-turret', 580),
+    g(46, 'wreck-heap', 580),
+    g(58, 'reef-dome', 200),
+    g(88, 'reef-turret', 200),
+    g(104, 'wreck-heap', 200),
+    g(124, 'reef-turret', 580),
+    g(140, 'wreck-heap', 580),
+  ],
   waves: [
     // --- Into the kelp ---
     w(2, 'buffer', 5, 'v', 'sway', MID),
@@ -60,13 +71,11 @@ export const CORAL_DEEP_2: Level = {
     w(56, 'puffer', 1, 'single', 'sway', 220, { mirror: true }),
 
     // --- Checkpoint 1 (60 s): the thickest kelp ---
-    w(62, 'buffer', 8, 'box', 'sway', MID, { spacing: 100 }),
+    ...sp.wall(62, 'buffer', 270, { places: 9 }), // SET PIECE: a wall of Buffer Fish with one gap
     w(66, 'rowbot', 6, 'line', 'cross', OFF_LEFT, { y: 180, mirror: true, spacing: 75 }),
     w(71, 'crab', 1, 'single', 'hover', 220, { mirror: true }),
-    w(72, 'buffer', 3, 'column', 'sway', MID, { spacing: 100 }),
-    w(78, 'jelly', 2, 'line', 'pulse', 190, { mirror: true, spacing: 150 }),
+    ...sp.snipers(78, 'jelly', 'buffer', { snipers: 2 }), // SET PIECE: Jelly Bots park at both edges while Buffer Fish swoop
     w(83, 'sub', 2, 'line', 'ground', MID, { spacing: 300 }),
-    w(84, 'puffer', 2, 'line', 'sway', MID, { spacing: 320 }),
     w(89, 'buffer', 6, 'pincer', 'dive', MID, { spacing: 90 }),
     w(94, 'rowbot', 7, 'line', 'cross', OFF_LEFT, { y: 130, mirror: true, spacing: 72 }),
     w(96, 'peeker', 1, 'single', 'rise', RIGHT_EDGE, { y: BELOW, tag: 'peeker-2' }),
@@ -79,7 +88,7 @@ export const CORAL_DEEP_2: Level = {
     // --- Checkpoint 2 (120 s): out the far side of the forest ---
     w(122, 'jelly', 3, 'line', 'pulse', MID, { spacing: 230 }),
     w(126, 'buffer', 7, 'v', 'dive', MID),
-    w(130, 'rowbot', 6, 'line', 'cross', OFF_LEFT, { y: 160, mirror: true, spacing: 75 }),
+    ...sp.crossfire(130, 'rowbot', 3, { rows: 2, y: 140 }), // SET PIECE: two crossfires of Row-Bots, one after the other
     w(135, 'crab', 1, 'single', 'hover', 220, { mirror: true }),
     w(136, 'puffer', 1, 'single', 'straight', MID),
     w(142, 'sub', 3, 'column', 'ground', 120, { mirror: true, spacing: 180 }),

@@ -8,7 +8,8 @@ import { TAIL_GUNS } from './tailGuns';
 import { POWER_CORES, SHIELD_CORES } from './cores';
 import { WINGBOTS } from './wingbots';
 import { ITEMS } from './items';
-import { BOSSES, ENEMIES, LEVELS, SCENERY, STORY, WORLDS } from './worlds';
+import { BOSSES, ENEMIES, GROUND_TARGETS, LEVELS, SCENERY, STORY, WORLDS } from './worlds';
+import { groundRobot } from '../systems/groundTargets';
 import { SONGS } from './music';
 import { MEMORY_CHIPS } from './memoryChips';
 
@@ -27,7 +28,9 @@ export const getShieldCore = finder(SHIELD_CORES, 'shield core');
 export const getPowerCore = finder(POWER_CORES, 'power core');
 export const getWingbot = finder(WINGBOTS, 'wingbot');
 export const getItem = finder(ITEMS, 'item');
-export const getEnemy = finder(ENEMIES, 'enemy');
+// Ground targets (heaps, turrets, bases) are robots that sit still on the ground, so getEnemy finds them too
+export const getEnemy = finder([...ENEMIES, ...GROUND_TARGETS.map(groundRobot)], 'enemy');
+export const getGroundTarget = finder(GROUND_TARGETS, 'ground target');
 export const getBoss = finder(BOSSES, 'boss');
 export const getLevel = finder(LEVELS, 'level');
 export const getWorld = finder(WORLDS, 'world');

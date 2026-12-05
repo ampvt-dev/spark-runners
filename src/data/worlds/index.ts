@@ -38,6 +38,9 @@ export const LEVELS = WORLD_MODULES.flatMap((m) => m.levels);
 /** Every robot in Emperor Null's army. */
 export const ENEMIES = WORLD_MODULES.flatMap((m) => m.enemies);
 
+/** Every scrap heap, gun turret and little base on the worlds' grounds (src/systems/groundTargets.ts). */
+export const GROUND_TARGETS = WORLD_MODULES.flatMap((m) => m.groundTargets ?? []);
+
 /** Every boss and mini-boss. */
 export const BOSSES = WORLD_MODULES.flatMap((m) => m.bosses);
 

@@ -5,7 +5,7 @@
  * comes alone, so you can learn its trick (its bells ring out circles of shots).
  */
 import type { Level } from '../../../types';
-import { CARPET_LEFT, MID, OFF_LEFT, w } from './helpers';
+import { CARPET_LEFT, MID, OFF_LEFT, g, sp, w } from './helpers';
 
 export const NULL_CITADEL_1: Level = {
   id: 'null-citadel-1',
@@ -28,6 +28,17 @@ export const NULL_CITADEL_1: Level = {
     { at: 100, text: 'THESE FLOORS WERE POLISHED TODAY. PLEASE DO NOT SCUFF.' },
     { at: 160, text: 'LOST PROPERTY: ONE LONELY SOCK. IT HAS BEEN FOLDED.' },
   ],
+  // Things on the floor: Cog Piles, Stamp Turrets and a Clockwork Pillbox, neatly off the carpet
+  ground: [
+    g(8, 'cog-heap', 590),
+    g(26, 'stamp-turret', 200),
+    g(44, 'cog-heap', 580),
+    g(66, 'pillbox', 200),
+    g(92, 'stamp-turret', 580),
+    g(116, 'cog-heap', 200),
+    g(138, 'stamp-turret', 580),
+    g(158, 'cog-heap', 200),
+  ],
   waves: [
     // --- Arrival: Tidy-Bots dust the halls in neat formations ---
     w(2, 'tidy', 4, 'line', 'sway', MID, { spacing: 120 }),
@@ -48,18 +59,17 @@ export const NULL_CITADEL_1: Level = {
     // --- Checkpoint 1 (60 s): the long hall of filing cabinets ---
     w(62, 'alarm', 1, 'single', 'tick', MID),
     w(63, 'tidy', 3, 'v', 'sway', 170, { mirror: true }),
-    w(68, 'stapler', 5, 'circle', 'straight', MID, { spacing: 70 }),
+    ...sp.crossfire(68, 'stapler', 3), // SET PIECE: Staplers criss-cross the screen
     w(73, 'cog', 1, 'single', 'sway', 230, { mirror: true }),
     w(78, 'tidy', 5, 'v', 'sway', MID),
     w(79, 'stapler', 4, 'column', 'swoop', 90, { mirror: true, spacing: 80 }),
-    w(85, 'crawler', 6, 'line', 'cross', OFF_LEFT, { y: 170, mirror: true, spacing: 75 }),
+    ...sp.ambush(85, 'crawler', 6), // SET PIECE: Crawlers jump out from both sides at once
     w(90, 'tidy', 6, 'pincer', 'sway', MID, { spacing: 90 }),
     w(96, 'cabinet', 1, 'single', 'ground', CARPET_LEFT, { mirror: true }),
     w(97, 'stapler', 5, 'v', 'swoop', 200, { mirror: true }),
     w(103, 'tidy', 5, 'arc', 'sway', MID, { spacing: 95 }),
-    w(108, 'cog', 2, 'line', 'straight', MID, { spacing: 320 }),
+    ...sp.minefield(108, 'cog', { rows: 2, every: 3 }), // SET PIECE: a neat field of Cog Spinners to weave through
     w(112, 'alarm', 1, 'single', 'tick', MID),
-    w(116, 'tidy', 4, 'line', 'dive', MID, { spacing: 140 }),
 
     // --- Checkpoint 2 (120 s): the shiniest hall of all ---
     w(122, 'crawler', 6, 'line', 'cross', OFF_LEFT, { y: 150, mirror: true, spacing: 75 }),

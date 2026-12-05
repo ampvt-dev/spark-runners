@@ -7,7 +7,7 @@
  * opens: Topsy-Turvy Night.
  */
 import type { Level } from '../../../types';
-import { MID, w } from './helpers';
+import { MID, g, sp, w } from './helpers';
 
 export const RUSTFALL_4: Level = {
   id: 'rustfall-4',
@@ -38,21 +38,28 @@ export const RUSTFALL_4: Level = {
     'cracked-wall': 'That wall has a crack... Could we fly through it?',
   },
   flyers: { enemies: ['rustfall-swooper', 'rustfall-zapper'], every: [3, 5], quietNear: 2 },
+  // Things on the ground (on the right while the cracked wall goes by on the left)
+  ground: [
+    g(5, 'junk-heap', 180),
+    g(18, 'gun-post', 600),
+    g(33, 'junk-heap', 200),
+    g(58, 'scrap-fort', 590),
+    g(70, 'gun-post', 190),
+  ],
   waves: [
     // --- The guards ---
     w(2, 'drone', 5, 'v', 'sway', MID),
     w(6, 'swooper', 5, 'v', 'swoop', 200, { mirror: true }),
     w(11, 'bunker', 1, 'single', 'ground', 110, { mirror: true }),
-    w(14, 'zapper', 5, 'v', 'dive', MID),
+    ...sp.bombingRun(14, 'zapper', 5), // SET PIECE: zappers drop in one by one, left to right
     w(19, 'sawbot', 2, 'line', 'zigzag', MID, { spacing: 280 }),
-    w(24, 'hauler', 1, 'single', 'hover', MID),
-    w(25, 'swooper', 4, 'column', 'swoop', 90, { mirror: true, spacing: 80 }),
+    ...sp.escort(24, 'hauler', 'drone'), // SET PIECE: a Hauler inside a ring of drones
     w(31, 'drone', 8, 'box', 'sway', MID, { spacing: 100 }),
     w(36, 'crawler', 2, 'column', 'ground', 120, { mirror: true, spacing: 200 }),
     w(38, 'zapper', 3, 'line', 'dive', 190, { mirror: true, spacing: 110 }),
 
     // --- Checkpoint 1 (42 s): the den's door ---
-    w(45, 'swooper', 8, 'circle', 'straight', MID, { spacing: 75 }),
+    ...sp.ambush(45, 'swooper', 4), // SET PIECE: swoopers jump out from both sides
     w(50, 'hauler', 1, 'single', 'hover', 210, { mirror: true }),
     w(52, 'drone', 6, 'pincer', 'sway', MID),
     w(58, 'sawbot', 1, 'single', 'zigzag', 200, { mirror: true }),

@@ -3,7 +3,7 @@
  * This is the Rustfall gang. Numbers are for Ace; Cadet softens them
  * (src/data/difficulty.ts).
  */
-import type { Enemy } from '../../types';
+import type { Enemy, GroundTarget } from '../../types';
 
 export const RUSTFALL_ENEMIES: Enemy[] = [
   {
@@ -111,5 +111,47 @@ export const RUSTFALL_ENEMIES: Enemy[] = [
     wobble: 90,
     attack: { kind: 'none' },
     drops: [{ kind: 'spark-shard', chance: 1 }],
+  },
+];
+
+/**
+ * GROUND TARGETS: things sitting ON Rustfall's sand, to blow up as you fly over.
+ * They scroll past with the ground, and touching them never hurts.
+ * (How they work: src/systems/groundTargets.ts. Where they sit: each level's `ground` list.)
+ */
+export const RUSTFALL_GROUND_TARGETS: GroundTarget[] = [
+  {
+    // A heap of old scrap. It can't shoot: blast it and it bursts into scrap!
+    id: 'rustfall-junk-heap',
+    name: 'Junk Heap',
+    kind: 'heap',
+    sprite: 'ground-rustfall-junk-heap',
+    armor: 4,
+    scrap: 16,
+    hitRadius: 36,
+  },
+  {
+    // A little gun on a post. It turns to aim at you, and fires slow single shots.
+    id: 'rustfall-gun-post',
+    name: 'Gun Post',
+    kind: 'turret',
+    sprite: 'ground-rustfall-gun-post',
+    gun: 'ground-rustfall-gun-post-gun',
+    armor: 8,
+    scrap: 12,
+    hitRadius: 34,
+    attack: { kind: 'aimed', every: [2.6, 3.6], bulletSpeed: 240 },
+  },
+  {
+    // A tough little fort of welded scrap panels. It fires a fan of three, and
+    // always drops a power-up when you scrap it.
+    id: 'rustfall-scrap-fort',
+    name: 'Scrap Fort',
+    kind: 'base',
+    sprite: 'ground-rustfall-scrap-fort',
+    armor: 22,
+    scrap: 30,
+    hitRadius: 50,
+    attack: { kind: 'spread', every: [2.6, 3.4], bulletSpeed: 240, count: 3, angle: 16 },
   },
 ];

@@ -14,7 +14,7 @@
 import type { WorldModule } from '../../types';
 import { FROSTLINE_ASSETS } from './assets';
 import { FROSTLINE_BOSSES } from './bosses';
-import { FROSTLINE_ENEMIES } from './enemies';
+import { FROSTLINE_ENEMIES, FROSTLINE_GROUND_TARGETS } from './enemies';
 import { FROSTLINE_1 } from './levels/frostline-1';
 import { FROSTLINE_2 } from './levels/frostline-2';
 import { FROSTLINE_3 } from './levels/frostline-3';
@@ -36,6 +36,7 @@ export const FROSTLINE: WorldModule = {
   // Only ever add to the END of this list: save codes number levels by their place in it.
   levels: [FROSTLINE_1, FROSTLINE_2, FROSTLINE_3, FROSTLINE_4, FROSTLINE_CAVE],
   enemies: FROSTLINE_ENEMIES,
+  groundTargets: FROSTLINE_GROUND_TARGETS, // heaps, turrets and little bases on the ground
   bosses: FROSTLINE_BOSSES,
   story: FROSTLINE_STORY,
   scenery: FROSTLINE_SCENERY,

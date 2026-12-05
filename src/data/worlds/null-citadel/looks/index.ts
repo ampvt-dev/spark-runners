@@ -17,11 +17,13 @@ import { drawClockGround, drawClockMid, drawConveyorGround, drawHallsGround, dra
 import { drawBrassBellIcon, drawCogCannonIcon, drawCogMount, drawCogShot, drawCuckooWing, drawNul1 } from './items';
 import { NULL_CITADEL_PROPS } from './props';
 import { drawAlarm, drawCabinetTank, drawCabinetTurret, drawCogSpinner, drawCrawler, drawStapler, drawTidy } from './robots';
+import { NULL_CITADEL_GROUND_LOOKS } from './groundTargets';
 
 /** Each prop's asset key is "prop-null-citadel-" plus its name. */
 const propLooks = Object.fromEntries(Object.entries(NULL_CITADEL_PROPS).map(([name, draw]) => [`prop-null-citadel-${name}`, draw]));
 
 export const NULL_CITADEL_LOOKS: Record<string, Drawer> = {
+  ...NULL_CITADEL_GROUND_LOOKS, // ground targets: a heap, a turret and its gun, and a little base
   // Grounds (far) and middle layers
   'bg-null-citadel-far': drawHallsGround,
   'bg-null-citadel-conveyor-far': drawConveyorGround,

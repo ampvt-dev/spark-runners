@@ -11,7 +11,7 @@
  * the edges; this one is about spotting a fast flier and being quick.)
  */
 import type { Level } from '../../../types';
-import { LETTER_X, LETTER_Y, MID, STREET_LEFT, w } from './helpers';
+import { LETTER_X, LETTER_Y, MID, STREET_LEFT, g, sp, w } from './helpers';
 
 export const NEON_BAZAAR_2: Level = {
   id: 'neon-bazaar-2',
@@ -49,6 +49,17 @@ export const NEON_BAZAAR_2: Level = {
     { at: 110, text: 'WARNING: PRICES ARE FALLING. PLEASE STAND BACK.' },
     { at: 165, text: 'THE MARKET CLOSES NEVER. THANK YOU FOR SHOPPING!' },
   ],
+  // Things on the market floor, away from the street (set pieces stay clear of the flying letters)
+  ground: [
+    g(8, 'crate-stack', 200),
+    g(24, 'sign-turret', 580),
+    g(46, 'crate-stack', 580),
+    g(66, 'robo-stall', 200),
+    g(88, 'sign-turret', 580),
+    g(108, 'crate-stack', 200),
+    g(136, 'sign-turret', 200),
+    g(158, 'crate-stack', 580),
+  ],
   waves: [
     // --- Into the lanes ---
     w(2, 'courier', 5, 'v', 'swoop', 200, { mirror: true }),
@@ -59,8 +70,7 @@ export const NEON_BAZAAR_2: Level = {
     w(19, 'spinner', 2, 'line', 'straight', MID, { spacing: 260 }),
     w(23, 'tag', 7, 'arc', 'sway', MID, { spacing: 85 }),
     w(28, 'courier', 4, 'column', 'swoop', 90, { mirror: true, spacing: 80 }),
-    w(33, 'vendor', 1, 'single', 'hover', MID),
-    w(34, 'tag', 3, 'v', 'sway', 170, { mirror: true }),
+    ...sp.snipers(33, 'spinner', 'courier', { snipers: 2, swoopers: 4 }), // SET PIECE: Sign Spinners park at both edges while Couriers swoop
     w(40, 'cart', 1, 'single', 'ground', STREET_LEFT, { mirror: true }),
     w(44, 'courier', 7, 'v', 'swoop', 210, { mirror: true, spacing: 80 }),
     w(49, 'spinner', 1, 'single', 'sway', 230, { mirror: true }),
@@ -71,7 +81,7 @@ export const NEON_BAZAAR_2: Level = {
     // --- Checkpoint 1 (60 s): the busiest lane in the market ---
     w(63, 'tag', 8, 'box', 'sway', MID, { spacing: 100 }),
     w(68, 'cart', 2, 'line', 'ground', MID, { spacing: 170 }),
-    w(70, 'courier', 6, 'circle', 'straight', MID, { spacing: 70 }),
+    ...sp.crossfire(70, 'courier', 3), // SET PIECE: Couriers criss-cross the screen
     w(75, 'tag', 2, 'line', 'dive', 200, { mirror: true, spacing: 120 }),
     w(80, 'spinner', 3, 'line', 'straight', MID, { spacing: 230 }),
     w(86, 'courier', 7, 'v', 'swoop', 210, { mirror: true, spacing: 80 }),
@@ -93,7 +103,7 @@ export const NEON_BAZAAR_2: Level = {
     w(140, 'spinner', 2, 'line', 'sway', MID, { spacing: 300 }),
     w(144, 'courier', 7, 'v', 'swoop', 210, { mirror: true, spacing: 80 }),
     w(147, 'letter-n', 1, 'single', 'cross', LETTER_X, { y: LETTER_Y + 20, tag: 'letter-n' }),
-    w(151, 'tag', 8, 'arc', 'sway', MID, { spacing: 80 }),
+    ...sp.wall(151, 'tag', 260, { places: 9 }), // SET PIECE: a wall of Price Tags with one gap
     w(156, 'cart', 2, 'column', 'ground', STREET_LEFT, { mirror: true, spacing: 200 }),
     w(160, 'courier', 3, 'v', 'zigzag', 170, { mirror: true }),
     w(164, 'spinner', 2, 'line', 'straight', MID, { spacing: 280 }),

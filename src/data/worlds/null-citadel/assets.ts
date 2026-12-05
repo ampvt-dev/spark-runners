@@ -12,6 +12,7 @@
  * robot shots stand out. No round pink lamps or dots anywhere.
  */
 import { edgeLayer, farLayer, img, music, prop, robot, section } from '../../assetKit';
+import { groundArt } from '../groundArt';
 import { PALETTE } from '../../palette';
 import { BRASS, CARPET, FLOOR, STEEL, VIOLET } from './colors';
 
@@ -55,6 +56,15 @@ export const NULL_CITADEL_ASSETS = [
     robot('enemy-null-citadel-alarm', 'large',
       'Alarm Clock: a big wind-up alarm clock robot: a round clock face (the ring eye is the middle of the hands), two brass bells on top with a striker between them, little feet. Tough; it moves in clockwork steps, and its bells RING out circles of shots.'),
   ]),
+  ...section(4, 'Null Citadel ground targets (things on the ground to blow up)', groundArt('null-citadel', BRASS, {
+    heap: ['cog-heap', 'Cog Pile: spare brass cogs swept into a perfectly neat cone. No eye: it is just spare parts.' + TIDY],
+    turret: [
+      'stamp-turret',
+      'Stamp Turret body: a brass base shaped like the handle of a giant rubber stamp, one ring eye on its front edge (the bottom).' + TIDY,
+      'Stamp Turret gun: a round brass dome with three short barrels in a fan.',
+    ],
+    base: ['pillbox', 'Clockwork Pillbox: a round brass bunker with a clock face on its roof (a ring eye where the hands meet), little gun slits all the way round.' + TIDY],
+  })),
   ...section(4, 'Null Citadel bosses (Emperor Null gets one picture per phase)', [
     robot('miniboss-null-citadel-cuckoo-clock', 'mini',
       'Cuckoo Clock mini-boss: a giant carved clock seen from above: a pointy roof at the top, a big clock face with a ring eye in the middle, a little closed door above the face, and a brass pendulum hanging below (bottom middle, where its shots come from).'),

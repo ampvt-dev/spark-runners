@@ -36,6 +36,7 @@ export const TIPS = {
   powerStall: 'Out of juice! Guns and shield stop till it refills.',
   checkpoint: 'Checkpoint! If we crash, we start again from here.',
   laggy: 'Laggy? Try Fast graphics in Settings, on the title screen.',
+  ground: 'Things on the ground! Blast them for scrap. You fly over them.',
   // The first flight with each new kind of weapon (see PART_TIPS below)
   wrenchSaw: 'Wrench Saw! Fly close and let it chew. Nom nom.',
   boomTube: 'Boom Tube missiles start slow. Aim where robots are going!',

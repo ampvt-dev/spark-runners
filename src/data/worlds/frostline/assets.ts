@@ -7,6 +7,7 @@
  * Rules for every picture (canvas, ink, light, facing) are in ASSETS.md.
  */
 import { farLayer, edgeLayer, music, prop, robot, section } from '../../assetKit';
+import { groundArt } from '../groundArt';
 import { PALETTE, WORLD_ACCENT } from '../../palette';
 
 const FL = WORLD_ACCENT.frostline;
@@ -30,6 +31,15 @@ export const FROSTLINE_ASSETS = [
       "Frost Mine: a round floating mine with stubby icicle spikes all around and a ring eye in the middle. The code spins it while it drifts, then it pops out a ring of ice shots. Round and evenly lit.",
       'top-down-round'),
   ]),
+  ...section(4, 'Frostline ground targets (things on the ground to blow up)', groundArt('frostline', FL, {
+    heap: ['ice-heap', 'Frozen Junk: a lump of blue-white ice with old scrap frozen inside it (a wheel, a pipe, a panel) and frosty edges. No eye: it is just junk.'],
+    turret: [
+      'ice-turret',
+      'Icicle Turret body: a round turret base sitting in a ring of packed snow, icicles hanging off its rim, one ring eye on its front edge (the bottom).',
+      'Icicle Turret gun: a round frosty dome with one long icicle-shaped barrel.',
+    ],
+    base: ['snow-fort', 'Snow Fort: a little round fort of stacked snow blocks, a robot gun peeking over the front wall (the bottom), one big ring eye on the roof.'],
+  })),
   ...section(4, 'Frostline bosses', [
     robot('miniboss-frostline-blizzard-blower', 'mini',
       "Blizzard Blower mini-boss: a hovering robot built around ONE giant fan facing you (big round blades in a cage), with snow-cannon nozzles on both sides. Its wind pushes the player away. The code can't spin the blades, so draw them mid-spin with motion lines."),

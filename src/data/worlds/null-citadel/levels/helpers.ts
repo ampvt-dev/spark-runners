@@ -12,10 +12,18 @@
  * Alarm Clocks use the 'tick' path: clockwork steps, hop, stand still, hop...
  */
 import { MID, waveMaker } from '../../waves';
+import { setPieceMaker } from '../../../setPieces';
+import { groundMaker } from '../../ground';
 
 export { MID };
 
 export const w = waveMaker('null-citadel');
+
+/** Set pieces: whole situations, like sp.crossfire(30, 'drone', 4). See src/data/setPieces.ts. */
+export const sp = setPieceMaker('null-citadel');
+
+/** Ground targets: g(20, 'junk-heap', 150) puts one on the ground. See src/data/worlds/ground.ts. */
+export const g = groundMaker('null-citadel');
 
 /** Where Cabinet Tanks roll: down the carpet, a little left and right of the middle. */
 export const CARPET_LEFT = 300;

@@ -10,10 +10,18 @@
  * whole id, like 'rustfall-glint'. (More about waves in src/data/worlds/waves.ts.)
  */
 import { MID, waveMaker } from '../../waves';
+import { setPieceMaker } from '../../../setPieces';
+import { groundMaker } from '../../ground';
 
 export { MID };
 
 export const w = waveMaker('coral-deep');
+
+/** Set pieces: whole situations, like sp.crossfire(30, 'drone', 4). See src/data/setPieces.ts. */
+export const sp = setPieceMaker('coral-deep');
+
+/** Ground targets: g(20, 'junk-heap', 150) puts one on the ground. See src/data/worlds/ground.ts. */
+export const g = groundMaker('coral-deep');
 
 /** Near the left and right edges: where the Periscope Peekers sneak up. */
 export const LEFT_EDGE = 80;

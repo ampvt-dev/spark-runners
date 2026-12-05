@@ -4,7 +4,7 @@
  * the Tide Dredger, vacuuming the sea floor.
  */
 import type { Level } from '../../../types';
-import { MID, OFF_LEFT, w } from './helpers';
+import { MID, OFF_LEFT, g, sp, w } from './helpers';
 
 export const CORAL_DEEP_4: Level = {
   id: 'coral-deep-4',
@@ -19,6 +19,15 @@ export const CORAL_DEEP_4: Level = {
   clearLine: 'The Dredger is scrap! Coral Deep can be messy again!',
   story: { before: 'coral-deep-4-before', after: 'coral-deep-4-after' },
   flyers: { enemies: ['coral-deep-rowbot', 'coral-deep-buffer'], every: [2.4, 4.0], quietNear: 2 },
+  // Things on the sea floor, out toward the edges
+  ground: [
+    g(4, 'wreck-heap', 590),
+    g(16, 'reef-turret', 200),
+    g(30, 'wreck-heap', 580),
+    g(40, 'reef-dome', 580),
+    g(58, 'reef-turret', 600),
+    g(68, 'wreck-heap', 200),
+  ],
   waves: [
     // --- Down into the trench ---
     w(2, 'buffer', 7, 'v', 'sway', MID),
@@ -26,9 +35,8 @@ export const CORAL_DEEP_4: Level = {
     w(10, 'sub', 1, 'single', 'ground', 115, { mirror: true }),
     w(13, 'jelly', 3, 'line', 'pulse', MID, { spacing: 230 }),
     w(17, 'puffer', 2, 'line', 'sway', MID, { spacing: 300 }),
-    w(21, 'crab', 1, 'single', 'hover', MID),
-    w(22, 'buffer', 4, 'column', 'swoop', 90, { mirror: true, spacing: 80 }),
-    w(28, 'buffer', 8, 'box', 'sway', MID, { spacing: 100 }),
+    ...sp.escort(21, 'crab', 'buffer', { guards: 8 }), // SET PIECE: a Crab Claw inside a ring of Buffer Fish
+    ...sp.conveyor(28, 'buffer', 4), // SET PIECE: Buffer Fish roll down the middle in pairs, then split
     w(32, 'sub', 2, 'column', 'ground', 120, { mirror: true, spacing: 200 }),
     w(35, 'rowbot', 7, 'line', 'cross', OFF_LEFT, { y: 120, mirror: true, spacing: 72 }),
     w(40, 'puffer', 1, 'single', 'sway', 220, { mirror: true }),
@@ -41,7 +49,7 @@ export const CORAL_DEEP_4: Level = {
     w(59, 'buffer', 6, 'pincer', 'dive', MID, { spacing: 90 }),
     w(64, 'sub', 2, 'line', 'ground', MID, { spacing: 300 }),
     w(65, 'rowbot', 7, 'line', 'cross', OFF_LEFT, { y: 160, mirror: true, spacing: 72 }),
-    w(71, 'buffer', 7, 'arc', 'sway', MID, { spacing: 85 }),
+    ...sp.ambush(71, 'rowbot', 4), // SET PIECE: Row-Bots jump out from both sides at once
     w(75, 'crab', 1, 'single', 'hover', MID),
     w(77, 'jelly', 1, 'single', 'pulse', 160, { mirror: true }),
 

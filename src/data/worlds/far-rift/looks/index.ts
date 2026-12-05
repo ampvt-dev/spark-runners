@@ -17,11 +17,13 @@ import { drawHaloIcon, drawStarShot, drawStarShowerIcon, drawStarShowerMount, dr
 import { drawBufferGround, drawRiftMid, drawSignalGround, drawSnowGround, drawTearGround } from './grounds';
 import { FAR_RIFT_PROPS } from './props';
 import { drawBlip, drawEcho, drawHum, drawRabbitEars, drawRabbitEarsTurret, drawScrambler, drawSparkPlug } from './robots';
+import { FAR_RIFT_GROUND_LOOKS } from './groundTargets';
 
 /** Each prop's asset key is "prop-far-rift-" plus its name. */
 const propLooks = Object.fromEntries(Object.entries(FAR_RIFT_PROPS).map(([name, draw]) => [`prop-far-rift-${name}`, draw]));
 
 export const FAR_RIFT_LOOKS: Record<string, Drawer> = {
+  ...FAR_RIFT_GROUND_LOOKS, // ground targets: a heap, a turret and its gun, and a little base
   // Grounds (far) and the middle layer
   'bg-far-rift-far': drawTearGround,
   'bg-far-rift-snow-far': drawSnowGround,

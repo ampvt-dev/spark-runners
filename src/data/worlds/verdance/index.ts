@@ -19,7 +19,7 @@
 import type { WorldModule } from '../../types';
 import { VERDANCE_ASSETS } from './assets';
 import { VERDANCE_BOSSES } from './bosses';
-import { VERDANCE_ENEMIES } from './enemies';
+import { VERDANCE_ENEMIES, VERDANCE_GROUND_TARGETS } from './enemies';
 import { VERDANCE_1 } from './levels/verdance-1';
 import { VERDANCE_2 } from './levels/verdance-2';
 import { VERDANCE_3 } from './levels/verdance-3';
@@ -41,6 +41,7 @@ export const VERDANCE: WorldModule = {
   // Only ever add to the END of this list: save codes number levels by their place in it.
   levels: [VERDANCE_1, VERDANCE_2, VERDANCE_3, VERDANCE_4, VERDANCE_GROTTO],
   enemies: VERDANCE_ENEMIES,
+  groundTargets: VERDANCE_GROUND_TARGETS, // heaps, turrets and little bases on the ground
   bosses: VERDANCE_BOSSES,
   story: VERDANCE_STORY,
   scenery: VERDANCE_SCENERY,

@@ -6,6 +6,10 @@
  *
  * SUPERNOVA: an ELITE robot (src/systems/elites.ts) glows gold: a gold
  * outline (its own picture, a bit bigger, filled gold) pulses behind it.
+ *
+ * GROUND TARGETS (scrap heaps, gun turrets, little bases) are robots too:
+ * ones that sit still on the ground and scroll with it (the 'parked' path).
+ * See src/systems/groundTargets.ts.
  */
 import Phaser from 'phaser';
 import type { Enemy, PathName } from '../../data/types';
@@ -52,6 +56,12 @@ const FACES_MOTION: PathName[] = ['swoop', 'cross'];
 let groundTint = 0xffffff;
 export function setGroundTint(tint: number): void {
   groundTint = tint;
+}
+
+/** Which way the ground scrolls: 1 = down the screen, -1 = up (an upside-down level). Parked ground targets go with it. */
+let groundScroll: 1 | -1 = 1;
+export function setGroundScroll(dir: 1 | -1): void {
+  groundScroll = dir;
 }
 
 export class Robot extends Phaser.GameObjects.Image {
@@ -123,7 +133,7 @@ export class Robot extends Phaser.GameObjects.Image {
   step(dt: number, player: Point, bullets: BulletPool, bulletSpeedScale: number, fireRate = 1): boolean {
     this.t += dt;
     const before = { x: this.x, y: this.y };
-    const off = pathOffset(this.path, this.t, { speed: this.kind.speed, wobble: this.kind.wobble, side: this.side });
+    const off = pathOffset(this.path, this.t, { speed: this.kind.speed, wobble: this.kind.wobble, side: this.side, scroll: groundScroll });
     this.setPosition(this.origin.x + off.x, this.origin.y + off.y);
 
     if (this.kind.spin) this.angle += this.kind.spin * dt;

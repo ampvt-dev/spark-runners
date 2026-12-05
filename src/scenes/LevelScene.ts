@@ -3,6 +3,8 @@
  *
  * The level's timeline (src/data/levels/) sends formation waves at set
  * times, with random flyers in between. Robots drop scrap and power-ups.
+ * Ground targets (scrap heaps, gun turrets, little bases) scroll in with the
+ * ground at their own times too (src/systems/groundTargets.ts).
  * Pass a checkpoint and you'll restart there if your ship goes down.
  * In a boss level, the boss arrives when the waves are done, and beating
  * it ends the level.
@@ -72,6 +74,8 @@ import { difficultyFor, isPlaying, progressOf } from '../systems/supernova';
 import { bossFor, eliteOf, isEliteFlyer, isEliteSlot, levelFor } from '../systems/elites';
 import { SparkShieldHelper } from '../systems/sparkShield';
 import { MENTOR_NAME } from '../data/names';
+import { setGroundScroll } from '../game/objects/Robot';
+import { GroundPlan, canBeHit, type GroundArrival } from '../systems/groundTargets';
 
 /** What carries over when you retry from a checkpoint. */
 export interface RunCarry {
@@ -117,6 +121,7 @@ export class LevelScene extends Phaser.Scene {
   private chipsLeft: MemoryChip[] = []; // Memory Chips still to float in on this go
   private supernova = false; // playing in Supernova mode (see the top of this file)
   private shieldHelp: SparkShieldHelper | null = null; // while a boss's Spark shield is up
+  private groundPlan!: GroundPlan; // scrap heaps, gun turrets and little bases on the ground
 
   private scenery!: SceneryLayers;
   private player!: Player;
@@ -206,6 +211,8 @@ export class LevelScene extends Phaser.Scene {
     const scenery = getScenery(this.level.scenery);
     this.scenery = new SceneryLayers(this, scenery);
     setGroundTint(scenery.tint ?? 0xffffff);
+    setGroundScroll(scenery.reverse ? -1 : 1);
+    this.groundPlan = new GroundPlan(this.level, startAt, scenery.reverse ? -1 : 1);
     this.playerBullets = new BulletPool(this, 'shot-player-dash', 6, 260, 15);
     this.rockets = new BulletPool(this, 'shot-rocket', 9, 40, 15); // homing rockets and Boom Tube missiles
     this.enemyBullets = new BulletPool(this, 'shot-enemy-disc', 8, 420, 50);
@@ -475,6 +482,7 @@ export class LevelScene extends Phaser.Scene {
     for (const sent of events.waves) this.spawnWave(sent.wave, (copy, slot) => waveRobotId(sent.index, copy, slot), this.supernova);
     // In co-op, only the host rolls the dice for flyers (and tells the guest)
     if (events.flyer && (!this.net || this.net.isHost)) this.spawnFlyer();
+    for (const arrival of this.groundPlan.due(this.timeline.time)) this.spawnGround(arrival);
     if (events.checkpoint !== null) this.reachCheckpoint(events.checkpoint);
     if (events.boss) this.spawnBoss();
     this.dropChips();
@@ -507,6 +515,16 @@ export class LevelScene extends Phaser.Scene {
         this.spawnRobot(kind.id, copy.x + slot.x * copy.side, y, wave.path, copy.side, group, name(c, i), wave.tag, elite);
       });
     });
+  }
+
+  /**
+   * A ground target scrolls in: a scrap heap, gun turret or little base that
+   * sits still on the ground (src/systems/groundTargets.ts). Both co-op iPads
+   * send it at the same moment with the same name, like a wave.
+   */
+  private spawnGround(arrival: GroundArrival): void {
+    this.spawnRobot(arrival.target, arrival.x, arrival.y, 'parked', 1, null, arrival.id);
+    this.tips.once(this.profile, 'ground');
   }
 
   /** A loose robot that crosses the screen from one side. */
@@ -659,7 +677,7 @@ export class LevelScene extends Phaser.Scene {
     for (const pool of [this.playerBullets, this.rockets]) {
       for (const b of pool.live()) {
         for (const r of robots) {
-          if (!r.active || b.hits.includes(r) || !circlesOverlap(b.x, b.y, b.radius, r.x, r.y, r.kind.hitRadius)) continue;
+          if (!r.active || !canBeHit(r) || b.hits.includes(r) || !circlesOverlap(b.x, b.y, b.radius, r.x, r.y, r.kind.hitRadius)) continue;
           this.fx.hitSpark(b.x, b.y - 6);
           if (!this.hitRobot(r, b.damage)) playSound(this, 'sfx-hit');
           b.hits.push(r);
@@ -714,6 +732,7 @@ export class LevelScene extends Phaser.Scene {
 
   /** We hit a robot: it takes the damage here, and (in co-op) on the co-pilot's iPad too. Returns true if it burst. */
   private hitRobot(r: Robot, damage: number): boolean {
+    if (!canBeHit(r)) return false; // a ground target still off the screen
     this.net?.hits.add(r.id, damage);
     const burst = r.hit(damage);
     if (burst) this.scrapRobot(r);
@@ -733,7 +752,7 @@ export class LevelScene extends Phaser.Scene {
     for (const pool of [this.remoteShots, this.remoteRockets]) {
       for (const b of pool.live()) {
         for (const r of robots) {
-          if (!r.active || b.hits.includes(r) || !circlesOverlap(b.x, b.y, b.radius, r.x, r.y, r.kind.hitRadius)) continue;
+          if (!r.active || !canBeHit(r) || b.hits.includes(r) || !circlesOverlap(b.x, b.y, b.radius, r.x, r.y, r.kind.hitRadius)) continue;
           this.fx.hitSpark(b.x, b.y - 6);
           b.hits.push(r);
           if (--b.pierce <= 0) {

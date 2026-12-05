@@ -11,7 +11,7 @@
  * the edges; this one is about watching your tail.)
  */
 import type { Level } from '../../../types';
-import { BEHIND, MID, w } from './helpers';
+import { BEHIND, MID, g, sp, w } from './helpers';
 
 export const VERDANCE_2: Level = {
   id: 'verdance-2',
@@ -42,12 +42,22 @@ export const VERDANCE_2: Level = {
     'seed-3': 'The last seed thief! Catch it before it gets away!',
   },
   flyers: { enemies: ['verdance-blower', 'verdance-snipper'], every: [3, 5], quietNear: 2 },
+  // Things on the ground (kept clear of the Seed Snatchers' lanes)
+  ground: [
+    g(8, 'clippings-heap', 590),
+    g(22, 'stump-cannon', 570),
+    g(46, 'clippings-heap', 200),
+    g(72, 'hedge-bunker', 200),
+    g(96, 'stump-cannon', 570),
+    g(120, 'clippings-heap', 590),
+    g(150, 'stump-cannon', 580),
+  ],
   waves: [
     // --- Into the gorge ---
     w(2, 'blower', 5, 'v', 'swoop', 200, { mirror: true }),
     w(6, 'snipper', 5, 'v', 'sway', MID),
     w(10, 'mower', 1, 'single', 'ground', 140, { mirror: true }),
-    w(14, 'blower', 6, 'circle', 'straight', MID, { spacing: 70 }),
+    ...sp.crossfire(14, 'blower', 3), // SET PIECE: Leaf Blowers criss-cross the screen
     w(19, 'cube', 2, 'line', 'straight', MID, { spacing: 260 }),
     w(23, 'snipper', 6, 'arc', 'sway', MID, { spacing: 85 }),
     w(28, 'blower', 4, 'column', 'swoop', 90, { mirror: true, spacing: 80 }),
@@ -61,11 +71,11 @@ export const VERDANCE_2: Level = {
     w(58, 'blower', 3, 'v', 'zigzag', 200, { mirror: true }),
 
     // --- Checkpoint 1 (60 s): under the big falls ---
-    w(63, 'snipper', 8, 'box', 'sway', MID, { spacing: 100 }),
+    ...sp.conveyor(63, 'snipper', 4), // SET PIECE: Snippers roll down the middle in pairs, then split
     w(68, 'mower', 2, 'line', 'ground', MID, { spacing: 300 }),
     w(70, 'blower', 6, 'circle', 'straight', MID, { spacing: 70 }),
     w(75, 'snipper', 2, 'line', 'dive', 200, { mirror: true, spacing: 120 }),
-    w(80, 'cube', 3, 'line', 'straight', MID, { spacing: 230 }),
+    ...sp.minefield(80, 'cube', { rows: 2, every: 3 }), // SET PIECE: a field of Cube Bots (each one pops into four!)
     w(86, 'blower', 7, 'v', 'swoop', 210, { mirror: true, spacing: 80 }),
     w(88, 'snatcher', 1, 'single', 'ground', 600, { y: BEHIND, tag: 'seed-2' }),
     w(92, 'trimmer', 1, 'single', 'hover', 220, { mirror: true }),
@@ -73,7 +83,6 @@ export const VERDANCE_2: Level = {
     w(100, 'mower', 2, 'column', 'ground', 135, { mirror: true, spacing: 200 }),
     w(104, 'blower', 5, 'arc', 'swoop', 230, { mirror: true, spacing: 70 }),
     w(109, 'snipper', 6, 'pincer', 'sway', MID, { spacing: 90 }),
-    w(113, 'cube', 1, 'single', 'sway', 200, { mirror: true }),
     w(116, 'blower', 4, 'column', 'swoop', 90, { mirror: true, spacing: 80 }),
 
     // --- Checkpoint 2 (120 s): racing for the top of the falls ---

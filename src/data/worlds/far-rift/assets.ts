@@ -8,6 +8,7 @@
  * The big ideas are in design/notes/far-rift.md and design/notes/supernova.md.
  */
 import { edgeLayer, farLayer, img, music, prop, robot, section } from '../../assetKit';
+import { groundArt } from '../groundArt';
 import { PALETTE, WORLD_ACCENT } from '../../palette';
 
 const FR = WORLD_ACCENT['far-rift'];
@@ -45,6 +46,15 @@ export const FAR_RIFT_ASSETS = [
     robot('enemy-far-rift-spark-plug', 'small',
       'Spark Plug: a small friendly-ish robot hugging a big glowing gold spark plug (it drops a Spark shard when scrapped). Ring eye, but rounder and less grumpy than the others. Never shoots.'),
   ]),
+  ...section(5, 'Far Rift ground targets (things on the ground to blow up)', groundArt('far-rift', FR, {
+    heap: ['pixel-heap', 'Pixel Heap: a heap of big loose square pixels in rift blues and violets, a few slipping sideways like a glitch. No eye: it is just junk.'],
+    turret: [
+      'glitch-tower',
+      'Glitch Tower body: a crooked little antenna tower on a slab, bits of it slipping sideways like a glitch, one ring eye on its front edge (the bottom).',
+      'Glitch Tower gun: a round dome with three short barrels in a fan, with faint scanlines across it.',
+    ],
+    base: ['static-bunker', 'Static Bunker: a bunker built from old TV sets stacked together, every screen showing fuzzy grey static, one big ring eye on the middle screen. Spooky-silly, never scary.'],
+  })),
   ...section(5, 'Far Rift bosses', [
     robot('miniboss-far-rift-loading-wheel', 'mini',
       'Loading Wheel mini-boss: a big round "please wait" wheel: a ring of 8 glowing dots getting brighter round the circle, on a gunmetal hub with one big ring eye. Two gun ports low on the hub (about 27% out, below center). Silly, not scary.'),

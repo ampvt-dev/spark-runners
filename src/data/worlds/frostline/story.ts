@@ -123,7 +123,7 @@ export const FROSTLINE_STORY: StoryScene[] = [
       { who: 'droid', mood: 'worried', text: "Lots of planets? I'm going to need more scarves." },
       { who: 'mentor', text: "Then keep upgrading that ship. The galaxy's counting on us." },
     ],
-    ending: 'End of Chapter 2\nMore planets coming soon!',
+    ending: 'End of Chapter 2\nNext stop: Verdance!',
   },
 
   // --- Secret: the Crystal Cave ---------------------------------------------------------

@@ -8,6 +8,7 @@
  * The feel of the world is in design/notes/verdance.md.
  */
 import { edgeLayer, farLayer, img, music, prop, robot, section } from '../../assetKit';
+import { groundArt } from '../groundArt';
 import { PALETTE, WORLD_ACCENT } from '../../palette';
 
 const VD = WORLD_ACCENT.verdance;
@@ -37,6 +38,15 @@ export const VERDANCE_ASSETS = [
     robot('enemy-verdance-cubelet', 'small',
       'Cubelet: one quarter of a Cube Bot, a tiny leafy cube with a little ring eye. It flies off sideways at a slant and the game turns it to face where it flies, so it shows tipped on its side: keep it a simple cube that looks right at any tilt; no speed lines. It never fires, and one hit scraps it. Should read as "a piece of the Cube Bot".'),
   ]),
+  ...section(4, 'Verdance ground targets (things on the ground to blow up)', groundArt('verdance', VD, {
+    heap: ['clippings-heap', 'Clippings Heap: a heap of hedge clippings and leaves with robot scrap tangled in it (cogs, a bent trimmer blade). No eye: it is just junk.'],
+    turret: [
+      'stump-cannon',
+      'Stump Cannon body: an old mossy tree stump with a metal ring bolted on top, one ring eye peeking out of the bark on its front edge (the bottom).',
+      'Stump Cannon gun: a round wood-and-brass dome with one short cannon barrel.',
+    ],
+    base: ['hedge-bunker', 'Hedge Bunker: a square bunker clipped out of a thick, neat hedge, a metal door and a gun window at the front (the bottom), one big ring eye on the roof.'],
+  })),
   ...section(4, 'Verdance bosses', [
     robot('miniboss-verdance-big-snip', 'mini',
       'Big Snip mini-boss: a giant pair of garden shears on a hovering robot body, seen from above: two huge blades pointing down at you (slightly open, tips about 18% out from the middle), a round hinge hub with one big ring eye, handles curling back at the top like arms. Shots come from the blade tips. Two phases, same picture.'),

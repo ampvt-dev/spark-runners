@@ -12,6 +12,7 @@
  * a dark street, so bullets stand out.
  */
 import { farLayer, edgeLayer, img, music, prop, robot, section } from '../../assetKit';
+import { groundArt } from '../groundArt';
 import { PALETTE } from '../../palette';
 import { NEON_CYAN, NEON_VIOLET, NIGHT, ROOF } from './colors';
 
@@ -55,6 +56,15 @@ export const NEON_BAZAAR_ASSETS = [
     robot('enemy-neon-bazaar-auctioneer', 'large',
       'Auctioneer: a broad hovering robot behind a podium, banging a gavel, with a megaphone horn on each shoulder and a bow tie. Very loud. Fires quick fans of shots. The toughest shop-robot.'),
   ]),
+  ...section(4, 'Neon Bazaar ground targets (things on the ground to blow up)', groundArt('neon-bazaar', NEON_CYAN, {
+    heap: ['crate-stack', 'Crate Stack: three or four shipping crates stacked up, lids popped and robot parts spilling out, a price tag in a cyan neon tube. No eye: it is just junk.' + NEON_RULE],
+    turret: [
+      'sign-turret',
+      'Sign Turret body: a small rooftop sign (an arrow in cyan neon tubes) on a metal box, one ring eye on its front edge (the bottom).' + NEON_RULE,
+      'Sign Turret gun: a round violet dome with two short barrels side by side.',
+    ],
+    base: ['robo-stall', 'Robo Stall: a robot market stall seen from above, a striped cyan-and-violet awning over a counter, a gun poking out under the counter at the front (the bottom), one big ring eye on the awning.' + NEON_RULE],
+  })),
   ...section(4, 'Neon Bazaar bosses', [
     robot('miniboss-neon-bazaar-mega-register', 'mini',
       'Mega Register mini-boss: a giant flying cash register seen from above: a big number display along the top (showing "999": numbers are fine here), rows of chunky keys, a cash drawer sliding out at the bottom (the coin cannon, at the bottom middle) and a coin chute on each side lower down. A ring eye in the display.'),

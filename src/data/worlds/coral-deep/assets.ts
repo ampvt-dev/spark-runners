@@ -7,6 +7,7 @@
  * Rules for every picture (canvas, ink, light, facing) are in ASSETS.md.
  */
 import { edgeLayer, farLayer, img, music, prop, robot, section } from '../../assetKit';
+import { groundArt } from '../groundArt';
 import { PALETTE, WORLD_ACCENT } from '../../palette';
 
 const CD = WORLD_ACCENT['coral-deep'];
@@ -38,6 +39,15 @@ export const CORAL_DEEP_ASSETS = [
     robot('enemy-coral-deep-crab', 'large',
       'Stacker Crab: a big armored robot crab seen from above, two huge claws reaching down toward you, a little tower of neatly stacked pebbles on its back. One ring eye, at the front of the shell between the claws. Fires wide fans of shots from between the claws.'),
   ]),
+  ...section(4, 'Coral Deep ground targets (things on the ground to blow up)', groundArt('coral-deep', CD, {
+    heap: ['wreck-heap', 'Wreck Heap: a pile of sunken scrap on the sand (an old anchor, a porthole, pipes) with a few bubbles. Robot junk only, no sea creatures. No eye.'],
+    turret: [
+      'reef-turret',
+      'Rock Turret body: a robot gun mount bolted onto a smooth sea-floor rock, a little seaweed on its sides, one ring eye on its front edge (the bottom). No sea creatures.',
+      'Rock Turret gun: a round brass diving-helmet dome with two short barrels side by side.',
+    ],
+    base: ['reef-dome', 'Sea Dome: a round glass dome on the sea floor with metal ribs and a little robot base inside, a hatch at the front (the bottom), one big ring eye on top. No sea creatures.'],
+  })),
   ...section(4, 'Coral Deep bosses', [
     robot('miniboss-coral-deep-octo-mop', 'mini',
       'Octo-Mop mini-boss: a round robot head (one big ring eye) with eight long arms swirling out like a whirlpool: six end in fluffy mop heads, and the two lower arms end in squirt nozzles (its aimed shots come from their tips, about 31% out from the middle, near the bottom). A small spray nozzle just under the head fires its phase 2 spread. Silly, not scary: a keen cleaner, not an octopus monster.'),

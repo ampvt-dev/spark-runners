@@ -3,7 +3,7 @@
  * long canyon cracks. Every Frostline robot says hello, gently at first.
  */
 import type { Level } from '../../../types';
-import { MID, w } from './helpers';
+import { MID, g, sp, w } from './helpers';
 
 export const FROSTLINE_1: Level = {
   id: 'frostline-1',
@@ -17,6 +17,16 @@ export const FROSTLINE_1: Level = {
   clearLine: 'We did it! Can we go somewhere warm now?',
   story: { before: 'frostline-1-before', after: 'frostline-1-after' },
   flyers: { enemies: ['frostline-flurry', 'frostline-skater'], every: [3.2, 5.5], quietNear: 2 },
+  // Things on the ground: Frozen Junk, Icicle Turrets and a Snow Fort, out toward the edges
+  ground: [
+    g(9, 'ice-heap', 590),
+    g(30, 'ice-turret', 200),
+    g(47, 'ice-heap', 570),
+    g(70, 'snow-fort', 590),
+    g(98, 'ice-heap', 600),
+    g(128, 'ice-turret', 190),
+    g(150, 'ice-heap', 580),
+  ],
   waves: [
     // --- Touchdown: Flurries learn to fly in formation ---
     w(2, 'flurry', 3, 'line', 'sway', MID, { spacing: 120 }),
@@ -34,25 +44,21 @@ export const FROSTLINE_1: Level = {
 
     // --- Checkpoint 1 (60 s): down into the cracks ---
     w(62, 'plow', 2, 'column', 'ground', 120, { mirror: true, spacing: 200 }),
-    w(67, 'skater', 6, 'circle', 'straight', MID, { spacing: 70 }),
+    ...sp.crossfire(67, 'skater', 3), // SET PIECE: skaters criss-cross the screen
     w(73, 'mine', 1, 'single', 'sway', 230, { mirror: true }),
     w(79, 'flurry', 5, 'v', 'sway', MID),
     w(80, 'skater', 4, 'column', 'swoop', 90, { mirror: true, spacing: 80 }),
-    w(87, 'flurry', 6, 'pincer', 'sway', MID, { spacing: 90 }),
-    w(94, 'icebreaker', 1, 'single', 'hover', 220, { mirror: true }),
+    ...sp.snipers(87, 'icebreaker', 'skater'), // SET PIECE: Icebreakers park at both edges while skaters swoop
     w(102, 'skater', 5, 'v', 'swoop', 200, { mirror: true }),
     w(108, 'plow', 3, 'column', 'ground', 115, { mirror: true, spacing: 180 }),
     w(113, 'flurry', 7, 'arc', 'sway', MID, { spacing: 85 }),
-    w(117, 'mine', 2, 'line', 'straight', MID, { spacing: 320 }),
+    ...sp.minefield(117, 'mine', { rows: 3, every: 2.5 }), // SET PIECE: a field of Frost Mines to weave through
 
     // --- Checkpoint 2 (120 s): the big finish ---
-    w(122, 'flurry', 4, 'line', 'sway', MID, { spacing: 150 }),
-    w(123, 'mine', 1, 'single', 'straight', MID),
     w(128, 'skater', 7, 'v', 'swoop', 210, { mirror: true, spacing: 80 }),
     w(135, 'icebreaker', 1, 'single', 'hover', MID),
     w(136, 'plow', 1, 'single', 'ground', 110, { mirror: true }),
     w(143, 'flurry', 8, 'box', 'sway', MID, { spacing: 100 }),
-    w(146, 'mine', 1, 'single', 'sway', 170, { mirror: true }),
     w(152, 'skater', 8, 'circle', 'straight', MID, { spacing: 75 }),
     w(159, 'flurry', 7, 'v', 'sway', MID),
     w(160, 'skater', 5, 'column', 'swoop', 90, { mirror: true, spacing: 80 }),

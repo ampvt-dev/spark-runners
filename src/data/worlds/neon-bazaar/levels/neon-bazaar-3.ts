@@ -4,7 +4,7 @@
  * come thick and fast, and the Mega Register is waiting at the end.
  */
 import type { Level } from '../../../types';
-import { MID, STREET_LEFT, w } from './helpers';
+import { MID, STREET_LEFT, g, sp, w } from './helpers';
 
 export const NEON_BAZAAR_3: Level = {
   id: 'neon-bazaar-3',
@@ -26,6 +26,17 @@ export const NEON_BAZAAR_3: Level = {
     { at: 130, text: "CUSTOMER SERVICE IS CLOSED. ALSO OPEN. WE'RE NOT SURE." },
     { at: 155, text: 'ATTENTION: THE MEGA REGISTER IS NOW OPEN. RUN!' },
   ],
+  // Things in the plaza, away from the street
+  ground: [
+    g(6, 'crate-stack', 590),
+    g(26, 'sign-turret', 200),
+    g(44, 'crate-stack', 580),
+    g(62, 'robo-stall', 200),
+    g(84, 'sign-turret', 580),
+    g(108, 'crate-stack', 200),
+    g(128, 'sign-turret', 580),
+    g(144, 'crate-stack', 200),
+  ],
   waves: [
     // --- The doors open: the shoppers rush in ---
     w(2, 'courier', 5, 'v', 'swoop', 200, { mirror: true }),
@@ -33,14 +44,13 @@ export const NEON_BAZAAR_3: Level = {
     w(11, 'tag', 3, 'line', 'dive', 190, { mirror: true, spacing: 110 }),
     w(15, 'spinner', 2, 'line', 'straight', MID, { spacing: 280 }),
     w(19, 'cart', 1, 'single', 'ground', STREET_LEFT, { mirror: true }),
-    w(22, 'courier', 6, 'circle', 'straight', MID, { spacing: 70 }),
+    ...sp.crossfire(22, 'courier', 3), // SET PIECE: Couriers criss-cross the screen
     w(27, 'vendor', 1, 'single', 'hover', MID),
     w(28, 'tag', 3, 'column', 'sway', MID, { spacing: 100 }),
     w(34, 'tag', 6, 'pincer', 'dive', MID, { spacing: 90 }),
     w(38, 'cart', 2, 'column', 'ground', STREET_LEFT, { mirror: true, spacing: 200 }),
     w(42, 'courier', 7, 'v', 'swoop', 210, { mirror: true, spacing: 80 }),
-    w(47, 'auctioneer', 1, 'single', 'hover', MID),
-    w(48, 'tag', 4, 'column', 'swoop', 90, { mirror: true, spacing: 80 }),
+    ...sp.escort(47, 'auctioneer', 'tag', { guards: 8 }), // SET PIECE: an Auctioneer inside a ring of Price Tags
     w(51, 'spinner', 1, 'single', 'sway', 200, { mirror: true }),
 
     // --- Checkpoint 1 (55 s): the middle of the plaza ---
@@ -55,7 +65,7 @@ export const NEON_BAZAAR_3: Level = {
     w(86, 'courier', 8, 'circle', 'straight', MID, { spacing: 75 }),
     w(91, 'auctioneer', 1, 'single', 'hover', 220, { mirror: true }),
     w(92, 'tag', 5, 'v', 'sway', MID),
-    w(98, 'tag', 7, 'v', 'dive', MID),
+    ...sp.bombingRun(98, 'courier', 7, { from: 'right', every: 0.6 }), // SET PIECE: Couriers drop in one by one, right to left
     w(102, 'spinner', 2, 'line', 'sway', MID, { spacing: 300 }),
     w(104, 'courier', 4, 'column', 'swoop', 90, { mirror: true, spacing: 80 }),
 

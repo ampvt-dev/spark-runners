@@ -8,7 +8,7 @@
  * the winter, so there's lots of shiny scrap to chase.
  */
 import type { Level } from '../../../types';
-import { MID, w } from './helpers';
+import { MID, g, sp, w } from './helpers';
 
 export const FROSTLINE_CAVE: Level = {
   id: 'frostline-cave',
@@ -23,19 +23,27 @@ export const FROSTLINE_CAVE: Level = {
   story: { before: 'frostline-cave-before', after: 'frostline-cave-after' },
   scrapBonus: 2,
   flyers: { enemies: ['rustfall-glint', 'frostline-skater'], every: [2, 3.5], quietNear: 1 },
+  // Things on the ground: lots of Frozen Junk to blast for double scrap
+  ground: [
+    g(4, 'ice-heap', 180),
+    g(14, 'ice-heap', 600),
+    g(24, 'snow-fort', 190),
+    g(38, 'ice-heap', 590),
+    g(48, 'ice-turret', 190),
+    g(58, 'ice-heap', 600),
+  ],
   waves: [
     w(2, 'skater', 5, 'v', 'swoop', MID),
     w(6, 'rustfall-glint', 3, 'line', 'zigzag', MID, { spacing: 200 }),
-    w(11, 'flurry', 6, 'circle', 'sway', MID, { spacing: 70 }),
+    ...sp.conveyor(11, 'flurry', 3), // SET PIECE: Flurries roll down the middle in pairs, then split
     w(16, 'icebreaker', 1, 'single', 'hover', 200, { mirror: true }),
     w(23, 'rustfall-glint', 4, 'box', 'zigzag', MID, { spacing: 140 }),
     w(29, 'skater', 7, 'v', 'swoop', 210, { mirror: true, spacing: 80 }),
-    w(35, 'mine', 2, 'line', 'straight', MID, { spacing: 300 }),
+    ...sp.minefield(35, 'mine', { rows: 2, every: 2.5 }), // SET PIECE: a little field of Frost Mines
     w(41, 'rustfall-glint', 5, 'v', 'zigzag', MID, { spacing: 110 }),
-    w(47, 'flurry', 7, 'arc', 'sway', MID, { spacing: 85 }),
     w(53, 'icebreaker', 1, 'single', 'hover', MID),
     w(58, 'rustfall-glint', 6, 'pincer', 'zigzag', MID, { spacing: 90 }),
-    w(64, 'skater', 8, 'circle', 'straight', MID, { spacing: 75 }),
+    ...sp.crossfire(64, 'skater', 4), // SET PIECE: skaters criss-cross the screen
     w(70, 'rustfall-glint', 4, 'column', 'zigzag', 140, { mirror: true, spacing: 90 }),
   ],
 };

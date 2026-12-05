@@ -4,7 +4,7 @@
  * wrong. Cube Bots everywhere, and Big Snip waiting at the end.
  */
 import type { Level } from '../../../types';
-import { MID, w } from './helpers';
+import { MID, g, sp, w } from './helpers';
 
 export const VERDANCE_3: Level = {
   id: 'verdance-3',
@@ -19,6 +19,16 @@ export const VERDANCE_3: Level = {
   clearLine: 'Big Snip got snipped! Snip snap, now it is scrap!',
   story: { before: 'verdance-3-before', after: 'verdance-3-after' },
   flyers: { enemies: ['verdance-snipper', 'verdance-blower', 'verdance-cube'], every: [2.8, 4.5], quietNear: 2 },
+  // Things on the ground, out toward the edges
+  ground: [
+    g(6, 'clippings-heap', 200),
+    g(30, 'stump-cannon', 580),
+    g(48, 'clippings-heap', 200),
+    g(66, 'hedge-bunker', 200),
+    g(96, 'stump-cannon', 580),
+    g(118, 'clippings-heap', 200),
+    g(138, 'stump-cannon', 590),
+  ],
   waves: [
     // --- Rows and rows of cubes ---
     w(2, 'blower', 5, 'v', 'swoop', 200, { mirror: true }),
@@ -26,7 +36,7 @@ export const VERDANCE_3: Level = {
     w(11, 'cube', 2, 'line', 'straight', MID, { spacing: 280 }),
     w(15, 'snipper', 3, 'line', 'dive', 190, { mirror: true, spacing: 110 }),
     w(19, 'mower', 1, 'single', 'ground', 115, { mirror: true }),
-    w(22, 'blower', 6, 'circle', 'straight', MID, { spacing: 70 }),
+    ...sp.crossfire(22, 'blower', 3), // SET PIECE: Leaf Blowers criss-cross the screen
     w(27, 'trimmer', 1, 'single', 'hover', 220, { mirror: true }),
     w(28, 'snipper', 3, 'column', 'sway', MID, { spacing: 100 }),
     w(34, 'cube', 3, 'line', 'sway', MID, { spacing: 230 }),
@@ -36,8 +46,7 @@ export const VERDANCE_3: Level = {
     w(51, 'cube', 1, 'single', 'sway', 200, { mirror: true }),
 
     // --- Checkpoint 1 (55 s): the middle of the maze ---
-    w(58, 'trimmer', 1, 'single', 'hover', MID),
-    w(59, 'blower', 3, 'v', 'zigzag', 160, { mirror: true }),
+    ...sp.escort(58, 'trimmer', 'snipper'), // SET PIECE: a Hedge Trimmer inside a ring of Snippers
     w(64, 'mower', 2, 'line', 'ground', MID, { spacing: 300 }),
     w(65, 'blower', 5, 'arc', 'swoop', 230, { mirror: true, spacing: 70 }),
     w(70, 'snipper', 6, 'pincer', 'sway', MID),
@@ -48,7 +57,7 @@ export const VERDANCE_3: Level = {
     w(91, 'trimmer', 1, 'single', 'hover', 200, { mirror: true }),
     w(92, 'snipper', 5, 'v', 'sway', MID),
     w(98, 'cube', 2, 'line', 'sway', MID, { spacing: 300 }),
-    w(102, 'snipper', 7, 'v', 'dive', MID),
+    ...sp.bombingRun(102, 'blower', 7, { from: 'right', every: 0.6 }), // SET PIECE: Leaf Blowers drop in one by one, right to left
     w(104, 'blower', 4, 'column', 'swoop', 90, { mirror: true, spacing: 80 }),
 
     // --- Checkpoint 2 (110 s): the last hedges ---

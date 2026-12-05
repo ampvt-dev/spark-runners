@@ -21,7 +21,7 @@
 import type { WorldModule } from '../../types';
 import { NULL_CITADEL_ASSETS } from './assets';
 import { NULL_CITADEL_BOSSES } from './bosses';
-import { NULL_CITADEL_ENEMIES } from './enemies';
+import { NULL_CITADEL_ENEMIES, NULL_CITADEL_GROUND_TARGETS } from './enemies';
 import { NULL_CITADEL_1 } from './levels/null-citadel-1';
 import { NULL_CITADEL_2 } from './levels/null-citadel-2';
 import { NULL_CITADEL_3 } from './levels/null-citadel-3';
@@ -41,6 +41,7 @@ export const NULL_CITADEL: WorldModule = {
   // Only ever add to the END of this list: save codes number levels by their place in it.
   levels: [NULL_CITADEL_1, NULL_CITADEL_2, NULL_CITADEL_3, NULL_CITADEL_4],
   enemies: NULL_CITADEL_ENEMIES,
+  groundTargets: NULL_CITADEL_GROUND_TARGETS, // heaps, turrets and little bases on the ground
   bosses: NULL_CITADEL_BOSSES,
   story: NULL_CITADEL_STORY,
   scenery: NULL_CITADEL_SCENERY,

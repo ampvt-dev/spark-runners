@@ -13,10 +13,18 @@
  * wave: no need to mark any of them `supernovaOnly`.
  */
 import { MID, waveMaker } from '../../waves';
+import { setPieceMaker } from '../../../setPieces';
+import { groundMaker } from '../../ground';
 
 export { MID };
 
 export const w = waveMaker('far-rift');
+
+/** Set pieces: whole situations, like sp.crossfire(30, 'drone', 4). See src/data/setPieces.ts. */
+export const sp = setPieceMaker('far-rift');
+
+/** Ground targets: g(20, 'junk-heap', 150) puts one on the ground. See src/data/worlds/ground.ts. */
+export const g = groundMaker('far-rift');
 
 /** Where Rabbit Ears tanks crawl: along the crystal floor, a little left and right of the middle. */
 export const FLOOR_LEFT = 290;

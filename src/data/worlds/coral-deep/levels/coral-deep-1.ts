@@ -4,7 +4,7 @@
  * hello, and the first Puffer Bot comes alone, so you can learn its trick.
  */
 import type { Level } from '../../../types';
-import { MID, OFF_LEFT, w } from './helpers';
+import { MID, OFF_LEFT, g, sp, w } from './helpers';
 
 export const CORAL_DEEP_1: Level = {
   id: 'coral-deep-1',
@@ -20,6 +20,17 @@ export const CORAL_DEEP_1: Level = {
   // Not a secret: just a tip from the droid (Cadets only) when the first Puffer Bot arrives
   tagHints: { 'puffer-hint': "A Puffer Bot! It pops when scrapped. Shoot from far!" },
   flyers: { enemies: ['coral-deep-buffer', 'coral-deep-rowbot'], every: [2.8, 4.8], quietNear: 2 },
+  // Things on the sea floor: Wreck Heaps, Rock Turrets and a Sea Dome, out toward the edges
+  ground: [
+    g(8, 'wreck-heap', 590),
+    g(28, 'reef-turret', 200),
+    g(44, 'wreck-heap', 580),
+    g(70, 'reef-dome', 200),
+    g(95, 'reef-turret', 580),
+    g(120, 'wreck-heap', 200),
+    g(140, 'reef-turret', 580),
+    g(160, 'wreck-heap', 200),
+  ],
   waves: [
     // --- Splashdown: Buffer Fish learn to swim in formation ---
     w(2, 'buffer', 3, 'line', 'sway', MID, { spacing: 120 }),
@@ -32,8 +43,7 @@ export const CORAL_DEEP_1: Level = {
     w(34, 'jelly', 2, 'line', 'pulse', MID, { spacing: 300 }),
     w(38, 'rowbot', 6, 'line', 'cross', OFF_LEFT, { y: 120, spacing: 75 }),
     w(42, 'buffer', 6, 'box', 'sway', MID, { spacing: 105 }),
-    w(47, 'crab', 1, 'single', 'hover', MID),
-    w(48, 'buffer', 2, 'column', 'sway', 150, { mirror: true, spacing: 110 }),
+    ...sp.escort(47, 'crab', 'buffer', { guards: 4 }), // SET PIECE: a Crab Claw inside a ring of Buffer Fish
     w(53, 'puffer', 2, 'line', 'sway', MID, { spacing: 320 }),
     w(57, 'rowbot', 5, 'line', 'cross', OFF_LEFT, { y: 200, mirror: true, spacing: 80 }),
 
@@ -46,10 +56,9 @@ export const CORAL_DEEP_1: Level = {
     w(85, 'buffer', 6, 'pincer', 'sway', MID, { spacing: 90 }),
     w(91, 'crab', 1, 'single', 'hover', 230, { mirror: true }),
     w(98, 'buffer', 5, 'v', 'dive', MID),
-    w(102, 'jelly', 3, 'line', 'pulse', MID, { spacing: 230 }),
+    ...sp.minefield(102, 'jelly', { rows: 2, every: 2.5 }), // SET PIECE: a field of Jelly Bots to weave through
     w(107, 'sub', 2, 'column', 'ground', 115, { mirror: true, spacing: 200 }),
     w(112, 'buffer', 8, 'circle', 'sway', MID, { spacing: 75 }),
-    w(117, 'puffer', 2, 'line', 'sway', MID, { spacing: 320 }),
 
     // --- Checkpoint 2 (120 s): the bright heart of the reef ---
     w(122, 'rowbot', 7, 'line', 'cross', OFF_LEFT, { y: 160, mirror: true, spacing: 72 }),
@@ -58,7 +67,7 @@ export const CORAL_DEEP_1: Level = {
     w(133, 'crab', 1, 'single', 'hover', MID),
     w(134, 'sub', 1, 'single', 'ground', 110, { mirror: true }),
     w(141, 'jelly', 2, 'line', 'pulse', 200, { mirror: true, spacing: 140 }),
-    w(146, 'buffer', 8, 'box', 'sway', MID, { spacing: 100 }),
+    ...sp.wall(146, 'buffer', 500, { places: 9 }), // SET PIECE: a wall of Buffer Fish with one gap
     w(151, 'rowbot', 6, 'line', 'cross', OFF_LEFT, { y: 120, mirror: true, spacing: 75 }),
     w(157, 'buffer', 7, 'v', 'dive', MID),
     w(158, 'puffer', 1, 'single', 'sway', 170, { mirror: true }),

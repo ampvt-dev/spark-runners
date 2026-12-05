@@ -7,7 +7,7 @@
  * Dimension opens: the Lost and Found.
  */
 import type { Level } from '../../../types';
-import { MID, w } from './helpers';
+import { MID, g, sp, w } from './helpers';
 
 export const RUSTFALL_3: Level = {
   id: 'rustfall-3',
@@ -44,6 +44,15 @@ export const RUSTFALL_3: Level = {
     'spark-key-3': 'The last spark key! Get it!',
   },
   flyers: { enemies: ['rustfall-drone', 'rustfall-zapper', 'rustfall-swooper'], every: [2.8, 4.5], quietNear: 2 },
+  // Things on the ground (kept away from the Spark keys)
+  ground: [
+    g(8, 'junk-heap', 590),
+    g(40, 'gun-post', 610),
+    g(60, 'junk-heap', 170),
+    g(96, 'scrap-fort', 190),
+    g(118, 'gun-post', 600),
+    g(140, 'junk-heap', 590),
+  ],
   waves: [
     // --- The storm rolls in ---
     w(2, 'swooper', 5, 'v', 'swoop', 200, { mirror: true }),
@@ -51,7 +60,7 @@ export const RUSTFALL_3: Level = {
     w(11, 'zapper', 3, 'line', 'dive', 190, { mirror: true, spacing: 110 }),
     w(15, 'sawbot', 2, 'line', 'zigzag', MID, { spacing: 280 }),
     w(19, 'bunker', 1, 'single', 'ground', 110, { mirror: true }),
-    w(22, 'swooper', 6, 'circle', 'straight', MID, { spacing: 70 }),
+    ...sp.crossfire(22, 'swooper', 3), // SET PIECE: swoopers criss-cross the screen
     w(27, 'hauler', 1, 'single', 'hover', 220, { mirror: true }),
     w(28, 'drone', 3, 'column', 'sway', MID, { spacing: 100 }),
     w(34, 'zapper', 6, 'pincer', 'dive', MID, { spacing: 90 }),
@@ -67,7 +76,7 @@ export const RUSTFALL_3: Level = {
     w(65, 'swooper', 5, 'arc', 'swoop', 230, { mirror: true, spacing: 70 }),
     w(70, 'drone', 6, 'pincer', 'sway', MID),
     w(75, 'sawbot', 3, 'line', 'zigzag', MID, { spacing: 230 }),
-    w(80, 'zapper', 5, 'v', 'dive', MID),
+    ...sp.bombingRun(80, 'zapper', 5, { from: 'right' }), // SET PIECE: zappers drop in one by one, right to left
     w(81, 'crawler', 1, 'single', 'ground', 110, { mirror: true }),
     w(86, 'swooper', 8, 'circle', 'straight', MID, { spacing: 75 }),
     w(91, 'hauler', 1, 'single', 'hover', 200, { mirror: true }),
@@ -77,7 +86,7 @@ export const RUSTFALL_3: Level = {
     w(103, 'swooper', 4, 'column', 'swoop', 90, { mirror: true, spacing: 80 }),
 
     // --- Checkpoint 2 (108 s): the storm's last gust ---
-    w(111, 'drone', 8, 'arc', 'sway', MID, { spacing: 80 }),
+    ...sp.wall(111, 'drone', 250, { places: 9 }), // SET PIECE: a wall of drones with one gap
     w(116, 'sawbot', 2, 'line', 'zigzag', MID, { spacing: 280 }),
     w(117, 'zapper', 3, 'line', 'dive', 200, { mirror: true, spacing: 110 }),
     w(122, 'crawler', 3, 'column', 'ground', 115, { mirror: true, spacing: 180 }),

@@ -4,7 +4,7 @@
  * below. Every Neon Bazaar robot says hello (and tries to sell you something).
  */
 import type { Level } from '../../../types';
-import { MID, STREET_LEFT, w } from './helpers';
+import { MID, STREET_LEFT, g, sp, w } from './helpers';
 
 export const NEON_BAZAAR_1: Level = {
   id: 'neon-bazaar-1',
@@ -25,6 +25,17 @@ export const NEON_BAZAAR_1: Level = {
     { at: 100, text: 'REMINDER: PLEASE DO NOT FEED THE VENDING BOTS.' },
     { at: 160, text: 'LOST AND FOUND: ONE LEFT SOCK. VERY LONELY.' },
   ],
+  // Things on the rooftops: Crate Stacks, Sign Turrets and a Robo Stall, away from the street
+  ground: [
+    g(8, 'crate-stack', 590),
+    g(26, 'sign-turret', 200),
+    g(44, 'crate-stack', 580),
+    g(72, 'robo-stall', 590),
+    g(94, 'sign-turret', 200),
+    g(118, 'crate-stack', 580),
+    g(138, 'sign-turret', 580),
+    g(158, 'crate-stack', 200),
+  ],
   waves: [
     // --- Touchdown: Price Tags learn to fly in formation ---
     w(2, 'tag', 4, 'line', 'sway', MID, { spacing: 120 }),
@@ -43,9 +54,8 @@ export const NEON_BAZAAR_1: Level = {
     w(55, 'cart', 2, 'column', 'ground', STREET_LEFT, { mirror: true, spacing: 200 }),
 
     // --- Checkpoint 1 (60 s): over the busy rooftops ---
-    w(62, 'auctioneer', 1, 'single', 'hover', MID),
-    w(63, 'tag', 3, 'v', 'sway', 170, { mirror: true }),
-    w(68, 'courier', 6, 'circle', 'straight', MID, { spacing: 70 }),
+    ...sp.escort(62, 'auctioneer', 'tag'), // SET PIECE: an Auctioneer inside a ring of Price Tags
+    ...sp.crossfire(68, 'courier', 3), // SET PIECE: Couriers criss-cross the screen
     w(73, 'spinner', 1, 'single', 'sway', 230, { mirror: true }),
     w(78, 'tag', 5, 'v', 'sway', MID),
     w(79, 'courier', 4, 'column', 'swoop', 90, { mirror: true, spacing: 80 }),
@@ -54,8 +64,7 @@ export const NEON_BAZAAR_1: Level = {
     w(96, 'cart', 1, 'single', 'ground', STREET_LEFT, { mirror: true }),
     w(97, 'courier', 5, 'v', 'swoop', 200, { mirror: true }),
     w(103, 'tag', 7, 'arc', 'sway', MID, { spacing: 85 }),
-    w(108, 'spinner', 2, 'line', 'straight', MID, { spacing: 320 }),
-    w(112, 'spinner', 2, 'line', 'sway', MID, { spacing: 300 }),
+    ...sp.minefield(108, 'spinner', { rows: 2, every: 3 }), // SET PIECE: a field of Sign Spinners to weave through
     w(116, 'tag', 4, 'line', 'dive', MID, { spacing: 140 }),
 
     // --- Checkpoint 2 (120 s): the big finish, under the brightest signs ---

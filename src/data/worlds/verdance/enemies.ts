@@ -14,7 +14,7 @@
  * Want to invent a robot? Copy one, give it a new id (start it with
  * 'verdance-'), change the numbers, and add its picture to assets.ts and looks.ts.
  */
-import type { Enemy } from '../../types';
+import type { Enemy, GroundTarget } from '../../types';
 
 export const VERDANCE_ENEMIES: Enemy[] = [
   {
@@ -122,5 +122,47 @@ export const VERDANCE_ENEMIES: Enemy[] = [
     attack: { kind: 'none' },
     drops: [{ kind: 'spark-shard', chance: 1 }],
     ground: true,
+  },
+];
+
+/**
+ * GROUND TARGETS: things sitting ON Verdance's lawns, to blow up as you fly over.
+ * They scroll past with the ground, and touching them never hurts.
+ * (How they work: src/systems/groundTargets.ts. Where they sit: each level's `ground` list.)
+ */
+export const VERDANCE_GROUND_TARGETS: GroundTarget[] = [
+  {
+    // A heap of hedge clippings with scrap tangled in it. Blast it for the scrap!
+    id: 'verdance-clippings-heap',
+    name: 'Clippings Heap',
+    kind: 'heap',
+    sprite: 'ground-verdance-clippings-heap',
+    armor: 6,
+    scrap: 20,
+    hitRadius: 36,
+  },
+  {
+    // An old mossy tree stump that Null's gardeners hid a cannon in. It turns to aim at you.
+    id: 'verdance-stump-cannon',
+    name: 'Stump Cannon',
+    kind: 'turret',
+    sprite: 'ground-verdance-stump-cannon',
+    gun: 'ground-verdance-stump-cannon-gun',
+    armor: 11,
+    scrap: 16,
+    hitRadius: 34,
+    attack: { kind: 'aimed', every: [2.3, 3.2], bulletSpeed: 270 },
+  },
+  {
+    // A bunker clipped out of a thick hedge, with a gun in its window. Tough!
+    // It fires a fan of three, and always drops a power-up.
+    id: 'verdance-hedge-bunker',
+    name: 'Hedge Bunker',
+    kind: 'base',
+    sprite: 'ground-verdance-hedge-bunker',
+    armor: 30,
+    scrap: 38,
+    hitRadius: 50,
+    attack: { kind: 'spread', every: [2.4, 3.2], bulletSpeed: 255, count: 3, angle: 15 },
   },
 ];

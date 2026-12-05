@@ -17,6 +17,10 @@
  * Paths: straight, sway, swoop, hover, zigzag, cross, ground, dive.
  *        Also pulse (jellyfish spurts) and rise (sneaks up from below: give it a big y).
  *        And tick (clockwork steps: hop, stand still, hop...).
+ *        And fork (straight down, then off to its side) and parked (sits on the ground).
+ *
+ * SET PIECES (src/data/setPieces.ts) make several waves at once for a whole
+ * situation, like a crossfire. Each world's helpers.ts has a shortcut for them too.
  */
 import { WORLD_ACCENT } from '../palette';
 import type { Formation, PathName, Wave } from '../types';
@@ -29,6 +33,9 @@ const WORLD_NAMES = Object.keys(WORLD_ACCENT);
 
 /** True if `enemy` already starts with a world's name, like 'rustfall-glint'. */
 const hasWorld = (enemy: string) => WORLD_NAMES.some((world) => enemy.startsWith(`${world}-`));
+
+/** A robot's whole id: 'drone' in Rustfall is 'rustfall-drone'. A whole id like 'rustfall-glint' stays as it is. */
+export const robotIn = (world: string, enemy: string) => (hasWorld(enemy) ? enemy : `${world}-${enemy}`);
 
 export function waveMaker(world: string) {
   return (

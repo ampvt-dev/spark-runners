@@ -16,7 +16,7 @@
 import type { WorldModule } from '../../types';
 import { FAR_RIFT_ASSETS } from './assets';
 import { FAR_RIFT_BOSSES } from './bosses';
-import { FAR_RIFT_ENEMIES } from './enemies';
+import { FAR_RIFT_ENEMIES, FAR_RIFT_GROUND_TARGETS } from './enemies';
 import { FAR_RIFT_1 } from './levels/far-rift-1';
 import { FAR_RIFT_2 } from './levels/far-rift-2';
 import { FAR_RIFT_3 } from './levels/far-rift-3';
@@ -37,6 +37,7 @@ export const FAR_RIFT: WorldModule = {
   // Only ever add to the END of this list: save codes number levels by their place in it.
   levels: [FAR_RIFT_1, FAR_RIFT_2, FAR_RIFT_3, FAR_RIFT_4],
   enemies: FAR_RIFT_ENEMIES,
+  groundTargets: FAR_RIFT_GROUND_TARGETS, // heaps, turrets and little bases on the ground
   bosses: FAR_RIFT_BOSSES,
   story: FAR_RIFT_STORY,
   scenery: FAR_RIFT_SCENERY,

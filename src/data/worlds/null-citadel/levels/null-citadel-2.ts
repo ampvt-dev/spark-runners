@@ -5,7 +5,7 @@
  * lines, so this level is all about watching the sides.
  */
 import type { Level } from '../../../types';
-import { CARPET_LEFT, MID, OFF_LEFT, w } from './helpers';
+import { CARPET_LEFT, MID, OFF_LEFT, g, sp, w } from './helpers';
 
 export const NULL_CITADEL_2: Level = {
   id: 'null-citadel-2',
@@ -24,6 +24,17 @@ export const NULL_CITADEL_2: Level = {
     { at: 50, text: 'TODAY WE SORTED NINE MILLION BOLTS. AND ONE SURPRISED CAT.' },
     { at: 110, text: 'PLEASE DO NOT RIDE THE CONVEYOR BELTS. THAT MEANS YOU, DROID.' },
     { at: 165, text: 'A BOX HAS GONE MISSING. IT WAS LABELLED: BOX.' },
+  ],
+  // Things on the sorting floor, neatly off the carpet
+  ground: [
+    g(8, 'cog-heap', 590),
+    g(22, 'stamp-turret', 200),
+    g(40, 'cog-heap', 580),
+    g(58, 'pillbox', 200),
+    g(88, 'stamp-turret', 580),
+    g(110, 'cog-heap', 200),
+    g(130, 'stamp-turret', 580),
+    g(156, 'cog-heap', 200),
   ],
   waves: [
     // --- Onto the sorting floor: crawlers ride in from both sides ---
@@ -44,11 +55,11 @@ export const NULL_CITADEL_2: Level = {
     w(55, 'alarm', 1, 'single', 'tick', MID),
 
     // --- Checkpoint 1 (60 s): the robot arms' stacking room ---
-    w(62, 'tidy', 7, 'arc', 'sway', MID, { spacing: 85 }),
+    ...sp.conveyor(62, 'tidy', 3, { every: 0.8 }), // SET PIECE: Tidy-Bots ride the conveyor in pairs, then it splits
     w(63, 'crawler', 6, 'line', 'cross', OFF_LEFT, { y: 160, mirror: true, spacing: 75 }),
     w(68, 'cog', 2, 'line', 'straight', MID, { spacing: 300 }),
     w(72, 'cabinet', 1, 'single', 'ground', CARPET_LEFT, { mirror: true }),
-    w(73, 'stapler', 6, 'circle', 'straight', MID, { spacing: 70 }),
+    ...sp.crossfire(73, 'stapler', 3), // SET PIECE: Staplers criss-cross the screen
     w(78, 'alarm', 1, 'single', 'tick', MID),
     w(79, 'tidy', 3, 'v', 'sway', 170, { mirror: true }),
     w(84, 'crawler', 6, 'line', 'cross', OFF_LEFT, { y: 130, mirror: true, spacing: 75 }),
@@ -58,7 +69,7 @@ export const NULL_CITADEL_2: Level = {
     w(99, 'cabinet', 1, 'single', 'ground', CARPET_LEFT, { mirror: true }),
     w(104, 'alarm', 1, 'single', 'tick', MID),
     w(109, 'crawler', 6, 'line', 'cross', OFF_LEFT, { y: 150, mirror: true, spacing: 75 }),
-    w(114, 'tidy', 6, 'box', 'sway', MID, { spacing: 110 }),
+    ...sp.wall(114, 'tidy', 500, { places: 7 }), // SET PIECE: a neat wall of Tidy-Bots with one gap
 
     // --- Checkpoint 2 (120 s): the big sorting machine, cogs turning everywhere ---
     w(122, 'stapler', 5, 'v', 'swoop', 200, { mirror: true }),

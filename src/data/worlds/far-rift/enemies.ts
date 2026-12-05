@@ -13,7 +13,7 @@
  * Want to invent a robot? Copy one, give it a new id (starting with
  * 'far-rift-'), and play with the numbers. Its picture goes in looks/robots.ts.
  */
-import type { Enemy } from '../../types';
+import type { Enemy, GroundTarget } from '../../types';
 
 export const FAR_RIFT_ENEMIES: Enemy[] = [
   {
@@ -107,5 +107,48 @@ export const FAR_RIFT_ENEMIES: Enemy[] = [
     drops: [{ kind: 'spark-shard', chance: 1 }],
     // Its elite (Supernova's gold leader) stays easy to scrap: it's here to help
     elite: { armor: 6 },
+  },
+];
+
+/**
+ * GROUND TARGETS: things sitting ON the Far Rift's glitchy ground, to blow up as you fly over.
+ * They scroll past with the ground, and touching them never hurts.
+ * (How they work: src/systems/groundTargets.ts. Where they sit: each level's `ground` list.)
+ */
+export const FAR_RIFT_GROUND_TARGETS: GroundTarget[] = [
+  {
+    // A heap of loose pixels that fell out of the picture. Blast it for the scrap!
+    id: 'far-rift-pixel-heap',
+    name: 'Pixel Heap',
+    kind: 'heap',
+    sprite: 'ground-far-rift-pixel-heap',
+    armor: 10,
+    scrap: 36,
+    hitRadius: 36,
+  },
+  {
+    // A crooked little antenna tower with a gun on top. It turns to aim at you,
+    // and fires a fan of three.
+    id: 'far-rift-glitch-tower',
+    name: 'Glitch Tower',
+    kind: 'turret',
+    sprite: 'ground-far-rift-glitch-tower',
+    gun: 'ground-far-rift-glitch-tower-gun',
+    armor: 22,
+    scrap: 30,
+    hitRadius: 34,
+    attack: { kind: 'spread', every: [2.0, 2.7], bulletSpeed: 310, count: 3, angle: 12 },
+  },
+  {
+    // A bunker made of old TV sets, all showing static. Tough! It puffs a ring
+    // of shots, and always drops a power-up.
+    id: 'far-rift-static-bunker',
+    name: 'Static Bunker',
+    kind: 'base',
+    sprite: 'ground-far-rift-static-bunker',
+    armor: 60,
+    scrap: 76,
+    hitRadius: 50,
+    attack: { kind: 'ring', every: [2.6, 3.4], bulletSpeed: 210, count: 12 },
   },
 ];

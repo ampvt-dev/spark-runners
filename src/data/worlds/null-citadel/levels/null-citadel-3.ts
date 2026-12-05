@@ -4,7 +4,7 @@
  * tick forward one step at a time, and the Cuckoo Clock waits at the end.
  */
 import type { Level } from '../../../types';
-import { CARPET_LEFT, MID, OFF_LEFT, w } from './helpers';
+import { CARPET_LEFT, MID, OFF_LEFT, g, sp, w } from './helpers';
 
 export const NULL_CITADEL_3: Level = {
   id: 'null-citadel-3',
@@ -25,6 +25,17 @@ export const NULL_CITADEL_3: Level = {
     { at: 95, text: 'THE CUCKOO BIRD HAS BEEN ASKED TO BE QUIETER. IT REFUSED.' },
     { at: 150, text: "ATTENTION: IT IS CUCKOO O'CLOCK. PLEASE PANIC NEATLY." },
   ],
+  // Things on the clockwork floor, neatly off the carpet
+  ground: [
+    g(6, 'cog-heap', 590),
+    g(22, 'stamp-turret', 200),
+    g(40, 'cog-heap', 580),
+    g(60, 'pillbox', 200),
+    g(86, 'stamp-turret', 580),
+    g(108, 'cog-heap', 200),
+    g(126, 'stamp-turret', 580),
+    g(142, 'cog-heap', 200),
+  ],
   waves: [
     // --- Up into the clockwork: steady ticking ---
     w(2, 'tidy', 5, 'v', 'sway', MID),
@@ -37,21 +48,20 @@ export const NULL_CITADEL_3: Level = {
     w(26, 'stapler', 4, 'column', 'swoop', 90, { mirror: true, spacing: 80 }),
     w(31, 'tidy', 8, 'box', 'sway', MID, { spacing: 100 }),
     w(36, 'alarm', 1, 'single', 'tick', 230, { mirror: true }),
-    w(41, 'cog', 3, 'line', 'straight', MID, { spacing: 230 }),
+    ...sp.minefield(41, 'cog', { rows: 2, every: 3 }), // SET PIECE: a neat field of Cog Spinners to weave through
     w(46, 'stapler', 7, 'v', 'swoop', 210, { mirror: true, spacing: 80 }),
     w(51, 'tidy', 6, 'pincer', 'sway', MID, { spacing: 90 }),
 
     // --- Checkpoint 1 (55 s): among the biggest gears ---
     w(57, 'alarm', 1, 'single', 'tick', MID),
     w(58, 'crawler', 7, 'line', 'cross', OFF_LEFT, { y: 170, mirror: true, spacing: 72 }),
-    w(63, 'cog', 1, 'single', 'sway', 220, { mirror: true }),
-    w(67, 'stapler', 6, 'circle', 'straight', MID, { spacing: 70 }),
+    ...sp.crossfire(67, 'stapler', 3), // SET PIECE: Staplers criss-cross the screen
     w(72, 'cabinet', 1, 'single', 'ground', CARPET_LEFT, { mirror: true }),
     w(73, 'tidy', 7, 'arc', 'sway', MID, { spacing: 85 }),
     w(79, 'alarm', 1, 'single', 'tick', MID),
     w(84, 'stapler', 5, 'v', 'zigzag', 190, { mirror: true }),
     w(89, 'cog', 2, 'line', 'sway', MID, { spacing: 300 }),
-    w(93, 'tidy', 6, 'pincer', 'dive', MID, { spacing: 90 }),
+    ...sp.bombingRun(93, 'stapler', 6, { every: 0.6 }), // SET PIECE: Staplers drop in one by one, left to right
     w(98, 'crawler', 6, 'line', 'cross', OFF_LEFT, { y: 130, mirror: true, spacing: 75 }),
     w(103, 'alarm', 1, 'single', 'tick', MID),
     w(104, 'stapler', 4, 'column', 'swoop', 90, { mirror: true, spacing: 80 }),

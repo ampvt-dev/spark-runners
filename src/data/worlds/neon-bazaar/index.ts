@@ -19,7 +19,7 @@
 import type { WorldModule } from '../../types';
 import { NEON_BAZAAR_ASSETS } from './assets';
 import { NEON_BAZAAR_BOSSES } from './bosses';
-import { NEON_BAZAAR_ENEMIES } from './enemies';
+import { NEON_BAZAAR_ENEMIES, NEON_BAZAAR_GROUND_TARGETS } from './enemies';
 import { NEON_BAZAAR_1 } from './levels/neon-bazaar-1';
 import { NEON_BAZAAR_2 } from './levels/neon-bazaar-2';
 import { NEON_BAZAAR_3 } from './levels/neon-bazaar-3';
@@ -41,6 +41,7 @@ export const NEON_BAZAAR: WorldModule = {
   // Only ever add to the END of this list: save codes number levels by their place in it.
   levels: [NEON_BAZAAR_1, NEON_BAZAAR_2, NEON_BAZAAR_3, NEON_BAZAAR_4, NEON_BAZAAR_SHOP],
   enemies: NEON_BAZAAR_ENEMIES,
+  groundTargets: NEON_BAZAAR_GROUND_TARGETS, // heaps, turrets and little bases on the ground
   bosses: NEON_BAZAAR_BOSSES,
   story: NEON_BAZAAR_STORY,
   scenery: NEON_BAZAAR_SCENERY,

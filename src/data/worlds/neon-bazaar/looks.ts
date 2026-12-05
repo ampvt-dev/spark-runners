@@ -25,6 +25,7 @@
 import { PALETTE } from '../../palette';
 import { type Drawer, type G, type Point, INK, darken, hazard, lighten, seeded, turnedRect, v, wrapY } from '../../../game/drawKit';
 import { NEON_AMBER, NEON_CYAN, NEON_VIOLET, NIGHT, ROOF, STREET } from './colors';
+import { NEON_BAZAAR_GROUND_LOOKS } from './groundTargetLooks';
 
 // More Neon Bazaar colors
 const SIDEWALK = 0x231e36; // the market's paving
@@ -1047,6 +1048,7 @@ function drawFireworkPod(g: G, w: number, h: number, ink: number, color: number)
 
 /** Every Neon Bazaar picture drawn by code, by its asset key. */
 export const NEON_BAZAAR_LOOKS: Record<string, Drawer> = {
+  ...NEON_BAZAAR_GROUND_LOOKS, // ground targets: a heap, a turret and its gun, and a little base
   'bg-neon-bazaar-far': drawRooftopGround,
   'bg-neon-bazaar-lanes-far': drawLanesGround,
   'bg-neon-bazaar-plaza-far': drawPlazaGround,

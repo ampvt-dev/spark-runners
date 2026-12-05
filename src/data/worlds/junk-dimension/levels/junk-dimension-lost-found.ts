@@ -11,7 +11,7 @@
  * double until you clear it once.
  */
 import type { Level } from '../../../types';
-import { MID, OFF_LEFT, w } from './helpers';
+import { MID, OFF_LEFT, g, sp, w } from './helpers';
 
 export const JUNK_DIMENSION_LOST_FOUND: Level = {
   id: 'junk-dimension-lost-found',
@@ -35,16 +35,23 @@ export const JUNK_DIMENSION_LOST_FOUND: Level = {
     { at: 42, text: 'FOUND: ONE RUBBER DUCK. IT SEEMS VERY HAPPY HERE.' },
     { at: 50, text: 'TEN SECONDS LEFT! PLEASE TAKE YOUR JUNK WITH YOU.' },
   ],
+  // Things on the Lost and Found floor (the left side stays clear while the Memory Chip floats by)
+  ground: [
+    g(3, 'toy-heap', 590),
+    g(12, 'toybox-turret', 200),
+    g(22, 'toy-heap', 580),
+    g(36, 'cushion-fort', 580),
+    g(44, 'toy-heap', 190),
+  ],
   waves: [
     w(2, 'sock', 5, 'v', 'sway', MID),
     w(5, 'dust-bunny', 6, 'line', 'cross', OFF_LEFT, { y: 170, mirror: true, spacing: 70 }),
     w(9, 'windup', 2, 'line', 'zigzag', MID, { spacing: 280 }),
     w(12, 'dust-bunny', 8, 'circle', 'sway', MID, { spacing: 72 }),
     w(16, 'sock', 5, 'line', 'cross', OFF_LEFT, { y: 120, mirror: true, spacing: 75 }),
-    w(20, 'boot', 1, 'single', 'hover', MID),
-    w(24, 'dust-bunny', 7, 'v', 'sway', 200, { mirror: true }),
+    ...sp.escort(20, 'boot', 'sock', { guards: 8 }), // SET PIECE: a Boot Bot inside a ring of Odd Socks
     w(28, 'windup', 3, 'v', 'zigzag', MID, { spacing: 120 }),
-    w(32, 'sock', 6, 'arc', 'sway', MID, { spacing: 85 }),
+    ...sp.wall(32, 'sock', 150, { places: 7 }), // SET PIECE: a wall of Odd Socks, with the gap on the Memory Chip's side
     w(36, 'dust-bunny', 8, 'box', 'sway', MID, { spacing: 90 }),
     w(40, 'boot', 1, 'single', 'hover', MID),
     w(44, 'sock', 5, 'line', 'cross', OFF_LEFT, { y: 180, mirror: true, spacing: 75 }),

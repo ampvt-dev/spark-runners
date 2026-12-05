@@ -11,7 +11,7 @@
  * Want to invent a robot? Copy one, give it a new id (starting with
  * 'neon-bazaar-'), and play with the numbers. Its picture goes in looks.ts.
  */
-import type { Enemy } from '../../types';
+import type { Enemy, GroundTarget } from '../../types';
 
 /** One of the four secret flying letters. They spell a word... (see levels/neon-bazaar-2.ts) */
 function letter(ch: 'o' | 'p' | 'e' | 'n'): Enemy {
@@ -138,4 +138,46 @@ export const NEON_BAZAAR_ENEMIES: Enemy[] = [
   letter('p'),
   letter('e'),
   letter('n'),
+];
+
+/**
+ * GROUND TARGETS: things sitting ON the Neon Bazaar's market streets, to blow up as you fly over.
+ * They scroll past with the ground, and touching them never hurts.
+ * (How they work: src/systems/groundTargets.ts. Where they sit: each level's `ground` list.)
+ */
+export const NEON_BAZAAR_GROUND_TARGETS: GroundTarget[] = [
+  {
+    // A stack of shipping crates full of robot parts. Blast it and it bursts into scrap!
+    id: 'neon-bazaar-crate-stack',
+    name: 'Crate Stack',
+    kind: 'heap',
+    sprite: 'ground-neon-bazaar-crate-stack',
+    armor: 8,
+    scrap: 28,
+    hitRadius: 36,
+  },
+  {
+    // A flashing neon sign with a gun on top. It turns to aim at you, and fires two shots at once.
+    id: 'neon-bazaar-sign-turret',
+    name: 'Sign Turret',
+    kind: 'turret',
+    sprite: 'ground-neon-bazaar-sign-turret',
+    gun: 'ground-neon-bazaar-sign-turret-gun',
+    armor: 16,
+    scrap: 22,
+    hitRadius: 34,
+    attack: { kind: 'spread', every: [2.1, 2.9], bulletSpeed: 290, count: 2, angle: 8 },
+  },
+  {
+    // A robot market stall with a striped awning and a gun under the counter.
+    // Tough! It fires a fan of four, and always drops a power-up.
+    id: 'neon-bazaar-robo-stall',
+    name: 'Robo Stall',
+    kind: 'base',
+    sprite: 'ground-neon-bazaar-robo-stall',
+    armor: 44,
+    scrap: 56,
+    hitRadius: 50,
+    attack: { kind: 'spread', every: [2.2, 3.0], bulletSpeed: 260, count: 4, angle: 15 },
+  },
 ];

@@ -11,6 +11,7 @@
  * Rules for every picture (canvas, ink, light, facing) are in ASSETS.md.
  */
 import { edgeLayer, farLayer, img, music, prop, robot, section } from '../../assetKit';
+import { groundArt } from '../groundArt';
 import { PALETTE, WORLD_ACCENT } from '../../palette';
 
 const JD = WORLD_ACCENT['junk-dimension'];
@@ -32,6 +33,15 @@ export const JUNK_DIMENSION_ASSETS = [
     robot('enemy-junk-dimension-boot', 'large',
       'Boot Tank: one lonely old brown boot rebuilt as a tank: tank treads down both sides, the toe pointing down at you, laces criss-crossing with the two ends sticking up like antennas, a gunmetal robot core in the opening and a ring eye on the toe.'),
   ]),
+  ...section(4, 'Junk Dimension ground targets (things on the ground to blow up)', groundArt('junk-dimension', JD, {
+    heap: ['toy-heap', 'Lost Things Heap: a heap of lost odds and ends (buttons, keys, a spring, a sock, a marble) with purple and gold glints. No eye: it is just junk.'],
+    turret: [
+      'toybox-turret',
+      'Toy Box Turret body: a wind-up toy box with a key on its side and its lid open, one ring eye on its front edge (the bottom).',
+      'Toy Box Turret gun: a round dome on a spring, popping out of the box, with one short barrel. A robot, not a clown: no face.',
+    ],
+    base: ['cushion-fort', 'Cushion Fort: a little fort built from lost couch cushions leaning together, a gun in the doorway at the front (the bottom), one big ring eye on the top cushion.'],
+  })),
   ...section(4, 'Junk Dimension backgrounds: a purple-and-gold void of lost things', [
     farLayer('bg-junk-dimension-far',
       'THE VOID ground (The Lost Sock Nebula and the Lost and Found, also behind the Junk Dimension story scenes). Deep purple space with slow purple and gold swirls and tiny gold sparkles at the edges, faint floating junk shapes (socks, bolts), and a very dark, calm purple lane down the middle. Must tile top-to-bottom.',

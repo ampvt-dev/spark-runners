@@ -8,7 +8,7 @@
  * swarm, and scrap counts triple until you clear it once (scrapBonus).
  */
 import type { Level } from '../../../types';
-import { MID, OFF_LEFT, w } from './helpers';
+import { MID, OFF_LEFT, g, sp, w } from './helpers';
 
 export const JUNK_DIMENSION_DRAWER: Level = {
   id: 'junk-dimension-drawer',
@@ -23,10 +23,19 @@ export const JUNK_DIMENSION_DRAWER: Level = {
   story: { before: 'junk-dimension-drawer-before', after: 'junk-dimension-drawer-after' },
   scrapBonus: 3,
   flyers: { enemies: ['junk-dimension-dust-bunny'], every: [1.5, 3], quietNear: 1 },
+  // Things on the drawer floor: heaps of lost things to blast for triple scrap
+  ground: [
+    g(3, 'toy-heap', 170),
+    g(12, 'toy-heap', 600),
+    g(22, 'cushion-fort', 190),
+    g(32, 'toy-heap', 600),
+    g(44, 'toybox-turret', 180),
+    g(56, 'toy-heap', 600),
+  ],
   waves: [
     w(2, 'dust-bunny', 6, 'v', 'sway', MID),
     w(5, 'dust-bunny', 5, 'line', 'cross', OFF_LEFT, { y: 150, mirror: true, spacing: 70 }),
-    w(9, 'dust-bunny', 8, 'circle', 'sway', MID, { spacing: 70 }),
+    ...sp.conveyor(9, 'dust-bunny', 4), // SET PIECE: Dust Bunnies roll down the middle in pairs, then split
     w(13, 'dust-bunny', 6, 'column', 'sway', 150, { mirror: true, spacing: 80 }),
     w(17, 'sock', 5, 'v', 'sway', MID),
     w(21, 'dust-bunny', 8, 'box', 'sway', MID, { spacing: 90 }),
@@ -35,10 +44,10 @@ export const JUNK_DIMENSION_DRAWER: Level = {
     w(33, 'dust-bunny', 8, 'pincer', 'sway', MID, { spacing: 85 }),
     w(37, 'dust-bunny', 7, 'arc', 'sway', MID, { spacing: 80 }),
     w(41, 'sock', 4, 'column', 'sway', 200, { mirror: true, spacing: 90 }),
-    w(45, 'dust-bunny', 8, 'circle', 'sway', MID, { spacing: 72 }),
+    ...sp.crossfire(45, 'dust-bunny', 4), // SET PIECE: Dust Bunnies criss-cross the screen
     w(49, 'dust-bunny', 6, 'line', 'cross', OFF_LEFT, { y: 130, mirror: true, spacing: 70 }),
     w(53, 'boot', 1, 'single', 'hover', MID),
-    w(57, 'dust-bunny', 8, 'box', 'sway', MID, { spacing: 90 }),
+    ...sp.rush(57, 'dust-bunny', 4), // SET PIECE: Dust Bunnies sneak up from behind you!
     w(61, 'dust-bunny', 7, 'v', 'sway', 200, { mirror: true }),
     w(66, 'sock', 6, 'arc', 'sway', MID, { spacing: 85 }),
     w(70, 'dust-bunny', 8, 'circle', 'sway', MID, { spacing: 72 }),

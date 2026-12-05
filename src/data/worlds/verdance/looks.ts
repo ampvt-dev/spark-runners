@@ -27,6 +27,7 @@ import {
 import { VERDANCE_PROPS } from './draw/props';
 import { drawBlower, drawCube, drawCubelet, drawMower, drawMowerTurret, drawSnatcher, drawSnipper, drawTrimmer } from './draw/robots';
 import { drawBarkShieldIcon, drawBumbleBot, drawSeedSpitterIcon, drawSeedSpitterMount } from './draw/shop';
+import { VERDANCE_GROUND_LOOKS } from './draw/groundTargets';
 
 /** The props, under their full asset keys (like 'prop-verdance-fern'). */
 const props: Record<string, Drawer> = {};
@@ -36,6 +37,7 @@ for (const [name, draw] of Object.entries(VERDANCE_PROPS)) {
 
 /** Every Verdance picture drawn by code, by its asset key. */
 export const VERDANCE_LOOKS: Record<string, Drawer> = {
+  ...VERDANCE_GROUND_LOOKS, // ground targets: a heap, a turret and its gun, and a little base
   // Grounds and middle layers
   'bg-verdance-far': drawCanopyGround,
   'bg-verdance-falls-far': drawFallsGround,

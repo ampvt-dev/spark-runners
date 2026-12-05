@@ -11,7 +11,7 @@
  * numbers. Then draw it in looks/robots.ts and list its picture in assets.ts.
  * (Sea creatures are never robots' targets, and never enemies: only robot fish!)
  */
-import type { Enemy } from '../../types';
+import type { Enemy, GroundTarget } from '../../types';
 
 export const CORAL_DEEP_ENEMIES: Enemy[] = [
   {
@@ -118,5 +118,48 @@ export const CORAL_DEEP_ENEMIES: Enemy[] = [
     wobble: 22,
     attack: { kind: 'none' },
     drops: [{ kind: 'spark-shard', chance: 1 }],
+  },
+];
+
+/**
+ * GROUND TARGETS: things sitting ON Coral Deep's sea floor, to blow up as you swim over.
+ * They scroll past with the ground, and touching them never hurts.
+ * They're all robot-made: no sea creature is ever a target.
+ * (How they work: src/systems/groundTargets.ts. Where they sit: each level's `ground` list.)
+ */
+export const CORAL_DEEP_GROUND_TARGETS: GroundTarget[] = [
+  {
+    // A pile of sunken scrap from old wrecks. Blast it and it bursts into scrap!
+    id: 'coral-deep-wreck-heap',
+    name: 'Wreck Heap',
+    kind: 'heap',
+    sprite: 'ground-coral-deep-wreck-heap',
+    armor: 7,
+    scrap: 24,
+    hitRadius: 36,
+  },
+  {
+    // A robot gun bolted to a rock. It turns to aim at you, and fires two shots at once.
+    id: 'coral-deep-reef-turret',
+    name: 'Rock Turret',
+    kind: 'turret',
+    sprite: 'ground-coral-deep-reef-turret',
+    gun: 'ground-coral-deep-reef-turret-gun',
+    armor: 14,
+    scrap: 20,
+    hitRadius: 34,
+    attack: { kind: 'spread', every: [2.2, 3.0], bulletSpeed: 280, count: 2, angle: 8 },
+  },
+  {
+    // A round glass dome on the sea floor: Null's little undersea base. Tough!
+    // It fires a fan of four, and always drops a power-up.
+    id: 'coral-deep-reef-dome',
+    name: 'Sea Dome',
+    kind: 'base',
+    sprite: 'ground-coral-deep-reef-dome',
+    armor: 38,
+    scrap: 46,
+    hitRadius: 50,
+    attack: { kind: 'spread', every: [2.4, 3.2], bulletSpeed: 250, count: 4, angle: 15 },
   },
 ];

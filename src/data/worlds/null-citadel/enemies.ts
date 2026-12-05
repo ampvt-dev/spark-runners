@@ -11,7 +11,7 @@
  * Want to invent a robot? Copy one, give it a new id (starting with
  * 'null-citadel-'), and play with the numbers. Its picture goes in looks/robots.ts.
  */
-import type { Enemy } from '../../types';
+import type { Enemy, GroundTarget } from '../../types';
 
 export const NULL_CITADEL_ENEMIES: Enemy[] = [
   {
@@ -102,5 +102,48 @@ export const NULL_CITADEL_ENEMIES: Enemy[] = [
       { kind: 'power', chance: 0.4 },
       { kind: 'spark-shard', chance: 0.35 },
     ],
+  },
+];
+
+/**
+ * GROUND TARGETS: things sitting ON the Null Citadel's tidy floors, to blow up as you fly over.
+ * They scroll past with the ground, and touching them never hurts.
+ * (How they work: src/systems/groundTargets.ts. Where they sit: each level's `ground` list.)
+ */
+export const NULL_CITADEL_GROUND_TARGETS: GroundTarget[] = [
+  {
+    // A neat pile of spare cogs, swept into a perfect cone. Blast it and it bursts into scrap!
+    id: 'null-citadel-cog-heap',
+    name: 'Cog Pile',
+    kind: 'heap',
+    sprite: 'ground-null-citadel-cog-heap',
+    armor: 9,
+    scrap: 32,
+    hitRadius: 36,
+  },
+  {
+    // A brass turret shaped like a giant rubber stamp. It turns to aim at you,
+    // and fires a fan of three.
+    id: 'null-citadel-stamp-turret',
+    name: 'Stamp Turret',
+    kind: 'turret',
+    sprite: 'ground-null-citadel-stamp-turret',
+    gun: 'ground-null-citadel-stamp-turret-gun',
+    armor: 19,
+    scrap: 26,
+    hitRadius: 34,
+    attack: { kind: 'spread', every: [2.2, 3.0], bulletSpeed: 290, count: 3, angle: 12 },
+  },
+  {
+    // A clockwork pillbox: a round brass bunker with a clock face on top. Tough!
+    // When its clock strikes, it puffs a ring of shots. It always drops a power-up.
+    id: 'null-citadel-pillbox',
+    name: 'Clockwork Pillbox',
+    kind: 'base',
+    sprite: 'ground-null-citadel-pillbox',
+    armor: 50,
+    scrap: 64,
+    hitRadius: 50,
+    attack: { kind: 'ring', every: [2.8, 3.6], bulletSpeed: 200, count: 10 },
   },
 ];

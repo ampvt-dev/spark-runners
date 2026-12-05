@@ -8,7 +8,7 @@
  * from Rustfall followed the shiny seeds in here, so there's lots to chase.
  */
 import type { Level } from '../../../types';
-import { MID, w } from './helpers';
+import { MID, g, sp, w } from './helpers';
 
 export const VERDANCE_GROTTO: Level = {
   id: 'verdance-grotto',
@@ -23,6 +23,15 @@ export const VERDANCE_GROTTO: Level = {
   story: { before: 'verdance-grotto-before', after: 'verdance-grotto-after' },
   scrapBonus: 2,
   flyers: { enemies: ['rustfall-glint', 'verdance-blower'], every: [2, 3.5], quietNear: 1 },
+  // Things on the ground: lots of Clippings Heaps to blast for double scrap
+  ground: [
+    g(4, 'clippings-heap', 180),
+    g(14, 'clippings-heap', 600),
+    g(26, 'hedge-bunker', 600),
+    g(40, 'clippings-heap', 600),
+    g(56, 'stump-cannon', 190),
+    g(62, 'clippings-heap', 600),
+  ],
   waves: [
     w(2, 'blower', 5, 'v', 'swoop', MID),
     w(6, 'rustfall-glint', 3, 'line', 'zigzag', MID, { spacing: 200 }),
@@ -30,12 +39,12 @@ export const VERDANCE_GROTTO: Level = {
     w(16, 'trimmer', 1, 'single', 'hover', 200, { mirror: true }),
     w(23, 'rustfall-glint', 4, 'box', 'zigzag', MID, { spacing: 140 }),
     w(29, 'blower', 7, 'v', 'swoop', 210, { mirror: true, spacing: 80 }),
-    w(35, 'snipper', 6, 'circle', 'sway', MID, { spacing: 70 }),
+    ...sp.conveyor(35, 'snipper', 3), // SET PIECE: Snippers roll down the middle in pairs, then split
     w(41, 'rustfall-glint', 5, 'v', 'zigzag', MID, { spacing: 110 }),
     w(47, 'cube', 3, 'line', 'straight', MID, { spacing: 230 }),
     w(53, 'trimmer', 1, 'single', 'hover', MID),
     w(58, 'rustfall-glint', 6, 'pincer', 'zigzag', MID, { spacing: 90 }),
-    w(64, 'blower', 8, 'circle', 'straight', MID, { spacing: 75 }),
+    ...sp.crossfire(64, 'blower', 4), // SET PIECE: Leaf Blowers criss-cross the screen
     w(70, 'rustfall-glint', 4, 'column', 'zigzag', 140, { mirror: true, spacing: 90 }),
   ],
 };

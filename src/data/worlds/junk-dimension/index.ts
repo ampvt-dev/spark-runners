@@ -20,7 +20,7 @@
 import type { WorldModule } from '../../types';
 import { JUNK_DIMENSION_ASSETS } from './assets';
 import { JUNK_DIMENSION_BOSSES } from './bosses';
-import { JUNK_DIMENSION_ENEMIES } from './enemies';
+import { JUNK_DIMENSION_ENEMIES, JUNK_DIMENSION_GROUND_TARGETS } from './enemies';
 import { JUNK_DIMENSION_1 } from './levels/junk-dimension-1';
 import { JUNK_DIMENSION_DRAWER } from './levels/junk-dimension-drawer';
 import { JUNK_DIMENSION_LOST_FOUND } from './levels/junk-dimension-lost-found';
@@ -49,6 +49,7 @@ export const JUNK_DIMENSION: WorldModule = {
   // Only ever add to the END of this list: save codes number levels by their place in it.
   levels: [JUNK_DIMENSION_1, JUNK_DIMENSION_DRAWER, JUNK_DIMENSION_LOST_FOUND, JUNK_DIMENSION_NIGHT],
   enemies: JUNK_DIMENSION_ENEMIES,
+  groundTargets: JUNK_DIMENSION_GROUND_TARGETS, // heaps, turrets and little bases on the ground
   bosses: JUNK_DIMENSION_BOSSES,
   story: JUNK_DIMENSION_STORY,
   scenery: JUNK_DIMENSION_SCENERY,

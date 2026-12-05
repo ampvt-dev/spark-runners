@@ -11,7 +11,7 @@
  * Want to invent a robot? Copy one, give it a new id and name, and change the
  * numbers. Then draw it in looks/robots.ts and list its picture in assets.ts.
  */
-import type { Enemy } from '../../types';
+import type { Enemy, GroundTarget } from '../../types';
 
 export const JUNK_DIMENSION_ENEMIES: Enemy[] = [
   {
@@ -87,5 +87,48 @@ export const JUNK_DIMENSION_ENEMIES: Enemy[] = [
     wobble: 120,
     attack: { kind: 'none' },
     drops: [{ kind: 'spark-shard', chance: 1 }],
+  },
+];
+
+/**
+ * GROUND TARGETS: things floating ON the Junk Dimension's floor of lost things,
+ * to blow up as you fly over. They scroll past with the ground, and touching
+ * them never hurts. (This is the gentle secret world, so they're softer.)
+ * (How they work: src/systems/groundTargets.ts. Where they sit: each level's `ground` list.)
+ */
+export const JUNK_DIMENSION_GROUND_TARGETS: GroundTarget[] = [
+  {
+    // A heap of lost odds and ends: buttons, keys, a spring. Blast it for the scrap!
+    id: 'junk-dimension-toy-heap',
+    name: 'Lost Things Heap',
+    kind: 'heap',
+    sprite: 'ground-junk-dimension-toy-heap',
+    armor: 4,
+    scrap: 18,
+    hitRadius: 36,
+  },
+  {
+    // A wind-up toy box with a little cannon that pops out of the lid. It turns to aim at you.
+    id: 'junk-dimension-toybox-turret',
+    name: 'Toy Box Turret',
+    kind: 'turret',
+    sprite: 'ground-junk-dimension-toybox-turret',
+    gun: 'ground-junk-dimension-toybox-turret-gun',
+    armor: 9,
+    scrap: 14,
+    hitRadius: 34,
+    attack: { kind: 'aimed', every: [2.4, 3.4], bulletSpeed: 260 },
+  },
+  {
+    // A fort built out of lost couch cushions, with a robot gun in the doorway.
+    // Tough! It fires a fan of three, and always drops a power-up.
+    id: 'junk-dimension-cushion-fort',
+    name: 'Cushion Fort',
+    kind: 'base',
+    sprite: 'ground-junk-dimension-cushion-fort',
+    armor: 26,
+    scrap: 34,
+    hitRadius: 50,
+    attack: { kind: 'spread', every: [2.4, 3.2], bulletSpeed: 250, count: 3, angle: 16 },
   },
 ];

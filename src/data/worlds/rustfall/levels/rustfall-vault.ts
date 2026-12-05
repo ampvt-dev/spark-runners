@@ -7,7 +7,7 @@
  * A treasure run! (Replays pay normal scrap, so it can't be farmed forever.)
  */
 import type { Level } from '../../../types';
-import { MID, w } from './helpers';
+import { MID, g, sp, w } from './helpers';
 
 export const RUSTFALL_VAULT: Level = {
   id: 'rustfall-vault',
@@ -22,17 +22,27 @@ export const RUSTFALL_VAULT: Level = {
   story: { before: 'rustfall-vault-before', after: 'rustfall-vault-after' },
   scrapBonus: 2,
   flyers: { enemies: ['rustfall-glint', 'rustfall-swooper'], every: [2, 3.5], quietNear: 1 },
+  // Things on the ground: heaps and heaps of scrap (it's a vault!), and one Scrap Fort
+  ground: [
+    g(4, 'junk-heap', 160),
+    g(13, 'junk-heap', 610),
+    g(22, 'junk-heap', 180),
+    g(30, 'scrap-fort', 600),
+    g(42, 'junk-heap', 170),
+    g(50, 'junk-heap', 620),
+    g(58, 'junk-heap', 150),
+  ],
   waves: [
     w(2, 'swooper', 5, 'v', 'swoop', MID),
     w(6, 'glint', 3, 'line', 'zigzag', MID, { spacing: 200 }),
-    w(11, 'swooper', 6, 'circle', 'straight', MID, { spacing: 70 }),
+    ...sp.crossfire(11, 'swooper', 3), // SET PIECE: swoopers criss-cross the screen
     w(16, 'hauler', 1, 'single', 'hover', 200, { mirror: true }),
     w(23, 'glint', 4, 'box', 'zigzag', MID, { spacing: 140 }),
     w(29, 'swooper', 7, 'v', 'swoop', 210, { mirror: true, spacing: 80 }),
     w(35, 'drone', 6, 'arc', 'sway', MID, { spacing: 85 }),
     w(41, 'glint', 5, 'v', 'zigzag', MID, { spacing: 110 }),
     w(47, 'hauler', 1, 'single', 'hover', MID),
-    w(52, 'swooper', 8, 'circle', 'straight', MID, { spacing: 75 }),
+    ...sp.conveyor(52, 'swooper', 4), // SET PIECE: swoopers roll down the middle in pairs, then split
     w(58, 'glint', 6, 'pincer', 'zigzag', MID, { spacing: 90 }),
     w(64, 'swooper', 6, 'column', 'swoop', 120, { mirror: true, spacing: 80 }),
   ],

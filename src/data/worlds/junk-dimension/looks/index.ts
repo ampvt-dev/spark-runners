@@ -17,11 +17,13 @@ import { drawDrawerGround, drawJunkMid, drawVoidGround } from './grounds';
 import { JUNK_DIMENSION_PROPS } from './props';
 import { drawBoot, drawDustBunny, drawSock, drawWindup } from './robots';
 import { drawCouchCushionIcon, drawVacPup } from './shop';
+import { JUNK_DIMENSION_GROUND_LOOKS } from './groundTargets';
 
 /** Each prop's asset key is "prop-junk-dimension-" plus its name. */
 const propLooks = Object.fromEntries(Object.entries(JUNK_DIMENSION_PROPS).map(([name, draw]) => [`prop-junk-dimension-${name}`, draw]));
 
 export const JUNK_DIMENSION_LOOKS: Record<string, Drawer> = {
+  ...JUNK_DIMENSION_GROUND_LOOKS, // ground targets: a heap, a turret and its gun, and a little base
   // Grounds (far) and the middle layer
   'bg-junk-dimension-far': drawVoidGround,
   'bg-junk-dimension-drawer-far': drawDrawerGround,

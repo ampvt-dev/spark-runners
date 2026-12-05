@@ -4,7 +4,7 @@
  * about, Scramblers swoop, and the first Spark Plugs show what they're for.
  */
 import type { Level } from '../../../types';
-import { FLOOR_LEFT, MID, w } from './helpers';
+import { FLOOR_LEFT, MID, g, sp, w } from './helpers';
 
 export const FAR_RIFT_1: Level = {
   id: 'far-rift-1',
@@ -20,6 +20,17 @@ export const FAR_RIFT_1: Level = {
   flyers: { enemies: ['far-rift-blip', 'far-rift-scrambler'], every: [2.8, 4.4], quietNear: 2 },
   // The droid explains Spark Plugs the first time they show up (Cadets only)
   tagHints: { plugs: 'Spark Plugs! Scrap them for Spark shards!' },
+  // Things on the glitchy ground: Pixel Heaps, Glitch Towers and a Static Bunker, out toward the edges
+  ground: [
+    g(8, 'pixel-heap', 590),
+    g(26, 'glitch-tower', 190),
+    g(46, 'pixel-heap', 580),
+    g(70, 'static-bunker', 190),
+    g(92, 'glitch-tower', 580),
+    g(114, 'pixel-heap', 190),
+    g(138, 'glitch-tower', 580),
+    g(160, 'pixel-heap', 190),
+  ],
   waves: [
     // --- Through the tear: Blips learn to skip ---
     w(2, 'blip', 4, 'line', 'glitch', MID, { spacing: 130 }),
@@ -32,15 +43,14 @@ export const FAR_RIFT_1: Level = {
     w(31, 'echo', 1, 'single', 'straight', MID),
     w(35, 'blip', 6, 'box', 'glitch', MID, { spacing: 110 }),
     w(40, 'scrambler', 3, 'v', 'zigzag', 160, { mirror: true }),
-    w(44, 'hum', 1, 'single', 'hover', MID),
-    w(45, 'blip', 2, 'column', 'glitch', 150, { mirror: true, spacing: 110 }),
+    ...sp.escort(44, 'hum', 'blip', { guards: 4 }), // SET PIECE: a Hum inside a ring of Blips
     w(50, 'echo', 2, 'line', 'straight', MID, { spacing: 300 }),
     w(54, 'blip', 7, 'arc', 'glitch', MID, { spacing: 85 }),
 
     // --- Checkpoint 1 (60 s): deeper in, the static gets thicker ---
     w(62, 'rabbit-ears', 2, 'column', 'ground', FLOOR_LEFT, { mirror: true, spacing: 200 }),
     w(63, 'scrambler', 5, 'v', 'swoop', 200, { mirror: true }),
-    w(68, 'blip', 6, 'circle', 'straight', MID, { spacing: 70 }),
+    ...sp.crossfire(68, 'blip', 3), // SET PIECE: Blips criss-cross the screen
     w(73, 'echo', 1, 'single', 'sway', 230, { mirror: true }),
     w(78, 'blip', 5, 'v', 'glitch', MID),
     w(79, 'scrambler', 4, 'column', 'swoop', 90, { mirror: true, spacing: 80 }),
@@ -59,7 +69,7 @@ export const FAR_RIFT_1: Level = {
     w(128, 'scrambler', 7, 'v', 'swoop', 210, { mirror: true, spacing: 80 }),
     w(134, 'hum', 1, 'single', 'hover', MID),
     w(135, 'rabbit-ears', 1, 'single', 'ground', FLOOR_LEFT, { mirror: true }),
-    w(141, 'blip', 8, 'box', 'glitch', MID, { spacing: 100 }),
+    ...sp.wall(141, 'blip', 500, { places: 9 }), // SET PIECE: a wall of Blips with one gap
     w(145, 'echo', 1, 'single', 'sway', 170, { mirror: true }),
     w(150, 'scrambler', 8, 'circle', 'straight', MID, { spacing: 75 }),
     w(156, 'hum', 1, 'single', 'hover', 210, { mirror: true }),

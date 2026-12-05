@@ -15,11 +15,13 @@ import { drawDredger, drawOctoMop } from './bosses';
 import { drawKelpGround, drawKelpMid, drawReefGround, drawReefMid, drawTrenchMid, drawVentsGround, drawWreckGround } from './grounds';
 import { CORAL_DEEP_PROPS } from './props';
 import { drawBuffer, drawCrab, drawJelly, drawPeeker, drawPuffer, drawRowBot, drawSub, drawSubTurret } from './robots';
+import { CORAL_DEEP_GROUND_LOOKS } from './groundTargets';
 
 /** Each prop's asset key is "prop-coral-deep-" plus its name. */
 const propLooks = Object.fromEntries(Object.entries(CORAL_DEEP_PROPS).map(([name, draw]) => [`prop-coral-deep-${name}`, draw]));
 
 export const CORAL_DEEP_LOOKS: Record<string, Drawer> = {
+  ...CORAL_DEEP_GROUND_LOOKS, // ground targets: a heap, a turret and its gun, and a little base
   // Grounds (far) and middle layers
   'bg-coral-deep-far': drawReefGround,
   'bg-coral-deep-kelp-far': drawKelpGround,

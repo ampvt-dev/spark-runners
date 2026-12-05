@@ -15,7 +15,7 @@
 import type { WorldModule } from '../../types';
 import { CORAL_DEEP_ASSETS } from './assets';
 import { CORAL_DEEP_BOSSES } from './bosses';
-import { CORAL_DEEP_ENEMIES } from './enemies';
+import { CORAL_DEEP_ENEMIES, CORAL_DEEP_GROUND_TARGETS } from './enemies';
 import { CORAL_DEEP_1 } from './levels/coral-deep-1';
 import { CORAL_DEEP_2 } from './levels/coral-deep-2';
 import { CORAL_DEEP_3 } from './levels/coral-deep-3';
@@ -37,6 +37,7 @@ export const CORAL_DEEP: WorldModule = {
   // Only ever add to the END of this list: save codes number levels by their place in it.
   levels: [CORAL_DEEP_1, CORAL_DEEP_2, CORAL_DEEP_3, CORAL_DEEP_4, CORAL_DEEP_GROTTO],
   enemies: CORAL_DEEP_ENEMIES,
+  groundTargets: CORAL_DEEP_GROUND_TARGETS, // heaps, turrets and little bases on the ground
   bosses: CORAL_DEEP_BOSSES,
   story: CORAL_DEEP_STORY,
   scenery: CORAL_DEEP_SCENERY,

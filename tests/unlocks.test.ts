@@ -67,8 +67,8 @@ describe('shop unlocks', () => {
     expect(names).toContain('tail.back-blaster');
   });
 
-  it('every unlock rule points at a real level', () => {
-    const levels = WORLDS.flatMap((w) => w.levels);
+  it('every unlock rule points at a real level (on the trail, or a secret level)', () => {
+    const levels = WORLDS.flatMap((w) => [...w.levels, ...(w.secretLevels ?? [])]);
     for (const item of ITEMS) if (item.unlock.kind === 'level') expect(levels, item.id).toContain(item.unlock.level);
   });
 });

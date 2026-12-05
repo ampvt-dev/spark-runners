@@ -8,10 +8,14 @@
  * Some bullets are special:
  *  - pierce: goes through several robots before it stops (Bolt Driver)
  *  - homing: steers toward the nearest robot (Rocket Pod rockets)
+ *  - missile: creeps out slowly, then rockets off, and goes boom when it
+ *    hits (Boom Tube). The level scene does the boom.
  */
 import Phaser from 'phaser';
 import { GAME_W, GAME_H } from '../../config/display';
+import type { MissileStats } from '../../data/types';
 import { artScale, tex } from '../art';
+import { missileSpeed } from '../../systems/missiles';
 import type { Point } from '../../systems/motion';
 
 export interface ShotOptions {
@@ -19,6 +23,9 @@ export interface ShotOptions {
   texture?: string; // a different picture than the pool's usual one
   pierce?: number; // robots it can go through (1 = stops at the first)
   homing?: number; // how fast it turns toward robots, radians per second (0 = flies straight)
+  /** A missile: it starts slow and speeds up to (vx, vy), see src/systems/missiles.ts. */
+  missile?: MissileStats;
+  scale?: number; // drawn this much bigger or smaller than usual (1 = normal size)
 }
 
 export class Bullet extends Phaser.GameObjects.Image {
@@ -30,9 +37,15 @@ export class Bullet extends Phaser.GameObjects.Image {
   homing = 0;
   /** Robots this bullet already went through, so it can't hit the same one twice. */
   hits: object[] = [];
+  /** Missiles only: how it flies and how big its boom is (null for ordinary bullets). */
+  missile: MissileStats | null = null;
+  topSpeed = 0; // a missile's full speed, once its rocket kicks in
+  age = 0; // seconds since it was fired
 
   /** Moves the bullet. Switches it off once it leaves the screen. */
   step(dt: number): void {
+    this.age += dt;
+    if (this.missile) this.missileThrust();
     this.x += this.vx * dt;
     this.y += this.vy * dt;
     const margin = 40;
@@ -51,6 +64,14 @@ export class Bullet extends Phaser.GameObjects.Image {
     this.vx = Math.cos(now + step) * speed;
     this.vy = Math.sin(now + step) * speed;
     this.setRotation(Math.atan2(this.vx, -this.vy));
+  }
+
+  /** A missile keeps its direction but changes speed: slow out of the tube, then WHOOSH. */
+  private missileThrust(): void {
+    const speed = missileSpeed(this.age, this.topSpeed, this.missile!);
+    const now = Math.hypot(this.vx, this.vy) || 1;
+    this.vx = (this.vx / now) * speed;
+    this.vy = (this.vy / now) * speed;
   }
 
   kill(): void {
@@ -77,7 +98,7 @@ export class BulletPool {
     const key = opts.texture ?? this.textureKey;
     const b = this.group.get(x, y, tex(this.scene, key)) as Bullet | null;
     if (!b) return null;
-    b.setTexture(tex(this.scene, key)).setActive(true).setVisible(true).setScale(artScale(this.scene, key));
+    b.setTexture(tex(this.scene, key)).setActive(true).setVisible(true).setScale(artScale(this.scene, key) * (opts.scale ?? 1));
     b.setPosition(x, y);
     b.vx = vx;
     b.vy = vy;
@@ -85,6 +106,15 @@ export class BulletPool {
     b.pierce = opts.pierce ?? 1;
     b.homing = opts.homing ?? 0;
     b.hits.length = 0;
+    b.age = 0;
+    b.missile = opts.missile ?? null;
+    b.topSpeed = Math.hypot(vx, vy);
+    if (b.missile) {
+      // A missile starts by creeping out of its tube
+      const k = b.missile.launchSpeed / (b.topSpeed || 1);
+      b.vx *= k;
+      b.vy *= k;
+    }
     b.radius = this.radius;
     // Point long bullets the way they're flying (0 rad = up the screen)
     b.setRotation(Math.atan2(vx, -vy));

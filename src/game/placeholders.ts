@@ -11,7 +11,7 @@ import Phaser from 'phaser';
 import type { ImageAsset } from '../data/assets';
 import { PALETTE } from '../data/palette';
 import { RENDER_SCALE, GAME_W, GAME_H } from '../config/display';
-import { type Drawer, type G, INK, darken, lighten, seeded } from './drawKit';
+import { type Drawer, type G, INK, darken, hazard, lighten, seeded, v } from './drawKit';
 import { WORLD_LOOKS } from '../data/worlds/looks';
 import { drawDecal } from './placeholderDecals';
 
@@ -243,6 +243,68 @@ const SPECIAL: Record<string, Drawer> = {
         g.fillCircle(w * (0.25 + rand() * 0.5), h * (0.3 + rand() * 0.4), r);
       }
     }
+  },
+  // --- New weapons -----------------------------------------------------------
+  // Wrench Saw blade: wrenches arranged like spokes, their jaws make the teeth (the game spins it)
+  'blade-wrench-saw': (g, w, h, ink) => drawWrenchBlade(g, w / 2, h / 2, w * 0.48, ink),
+  // Boom Tube missile, nose up: white body, red nose, little fins, cyan flame
+  'shot-player-missile': (g, w, h, ink) => {
+    g.fillStyle(PALETTE.playerShot).fillTriangle(w * 0.3, h * 0.8, w * 0.7, h * 0.8, w / 2, h);
+    g.fillStyle(0xffffff).fillTriangle(w * 0.4, h * 0.8, w * 0.6, h * 0.8, w / 2, h * 0.93);
+    g.lineStyle(ink, INK);
+    g.fillStyle(PALETTE.heroPatch).fillTriangle(w * 0.08, h * 0.82, w * 0.3, h * 0.55, w * 0.3, h * 0.78).strokeTriangle(w * 0.08, h * 0.82, w * 0.3, h * 0.55, w * 0.3, h * 0.78);
+    g.fillTriangle(w * 0.92, h * 0.82, w * 0.7, h * 0.55, w * 0.7, h * 0.78).strokeTriangle(w * 0.92, h * 0.82, w * 0.7, h * 0.55, w * 0.7, h * 0.78);
+    g.fillStyle(0xf2ece0).fillRoundedRect(w * 0.27, h * 0.18, w * 0.46, h * 0.62, w * 0.12).strokeRoundedRect(w * 0.27, h * 0.18, w * 0.46, h * 0.62, w * 0.12);
+    g.fillStyle(PALETTE.heroPatch).fillTriangle(w * 0.27, h * 0.24, w * 0.73, h * 0.24, w / 2, h * 0.02).strokeTriangle(w * 0.27, h * 0.24, w * 0.73, h * 0.24, w / 2, h * 0.02);
+    g.fillStyle(PALETTE.heroPatch).fillRect(w * 0.27, h * 0.46, w * 0.46, h * 0.07);
+  },
+  // Wishbone shot: a cyan chevron pointing up
+  'shot-player-chevron': (g, w, h, ink) => {
+    const shape = [v(w * 0.5, h * 0.04), v(w * 0.96, h * 0.72), v(w * 0.74, h * 0.96), v(w * 0.5, h * 0.58), v(w * 0.26, h * 0.96), v(w * 0.04, h * 0.72)];
+    g.fillStyle(PALETTE.playerShot).fillPoints(shape, true);
+    g.lineStyle(ink, INK).strokePoints(shape, true);
+    g.lineStyle(Math.max(1, ink), 0xffffff).strokePoints([v(w * 0.2, h * 0.72), v(w * 0.5, h * 0.26), v(w * 0.8, h * 0.72)], false);
+  },
+  // Nail Gun nail, point up: silver shaft, flat head at the bottom, cyan glow
+  'shot-player-nail': (g, w, h) => {
+    g.fillStyle(PALETTE.playerShot, 0.55).fillRoundedRect(0, 0, w, h, w / 2);
+    g.fillStyle(0xdfe6ee).fillTriangle(w * 0.3, h * 0.2, w * 0.7, h * 0.2, w / 2, h * 0.02);
+    g.fillRect(w * 0.3, h * 0.2, w * 0.4, h * 0.66);
+    g.fillStyle(0xffffff).fillRect(w * 0.12, h * 0.84, w * 0.76, h * 0.1);
+  },
+  'icon-nose-wrench-saw': (g, w, h, ink) => {
+    g.lineStyle(ink, INK).fillStyle(PALETTE.nullGunmetal).fillRoundedRect(w * 0.42, h * 0.5, w * 0.16, h * 0.42, w * 0.04).strokeRoundedRect(w * 0.42, h * 0.5, w * 0.16, h * 0.42, w * 0.04);
+    drawWrenchBlade(g, w / 2, h * 0.42, w * 0.36, ink);
+  },
+  'icon-nose-boom-tube': (g, w, h, ink) => {
+    g.lineStyle(ink, INK);
+    // The missile peeking out of the top, then the tube in front of it
+    g.fillStyle(0xf2ece0).fillRoundedRect(w * 0.38, h * 0.16, w * 0.24, h * 0.3, w * 0.06).strokeRoundedRect(w * 0.38, h * 0.16, w * 0.24, h * 0.3, w * 0.06);
+    g.fillStyle(PALETTE.heroPatch).fillTriangle(w * 0.38, h * 0.2, w * 0.62, h * 0.2, w / 2, h * 0.06).strokeTriangle(w * 0.38, h * 0.2, w * 0.62, h * 0.2, w / 2, h * 0.06);
+    g.fillStyle(0x7a8a99).fillRoundedRect(w * 0.26, h * 0.34, w * 0.48, h * 0.56, w * 0.08).strokeRoundedRect(w * 0.26, h * 0.34, w * 0.48, h * 0.56, w * 0.08);
+    hazard(g, w * 0.26 + ink, h * 0.38, w * 0.48 - ink * 2, h * 0.08);
+    g.lineStyle(ink, INK).strokeRect(w * 0.26 + ink, h * 0.38, w * 0.48 - ink * 2, h * 0.08);
+  },
+  'icon-nose-wishbone': (g, w, h, ink) => {
+    // A Y: two barrels angled apart, joined at a base block
+    for (const side of [-1, 1]) {
+      const tip = v(w / 2 + side * w * 0.26, h * 0.12);
+      g.lineStyle(w * 0.16, INK).lineBetween(w / 2, h * 0.62, tip.x, tip.y);
+      g.lineStyle(w * 0.1, 0x9be27a).lineBetween(w / 2, h * 0.62, tip.x, tip.y);
+      g.fillStyle(PALETTE.playerShot).fillCircle(tip.x, tip.y, w * 0.05);
+    }
+    g.fillStyle(darken(0x9be27a, 30)).fillRoundedRect(w * 0.3, h * 0.58, w * 0.4, h * 0.3, w * 0.08);
+    g.lineStyle(ink, INK).strokeRoundedRect(w * 0.3, h * 0.58, w * 0.4, h * 0.3, w * 0.08);
+  },
+  'icon-nose-nail-gun': (g, w, h, ink) => {
+    g.lineStyle(ink, INK);
+    g.fillStyle(0xb48cff).fillRoundedRect(w * 0.42, h * 0.1, w * 0.16, h * 0.5, w * 0.03).strokeRoundedRect(w * 0.42, h * 0.1, w * 0.16, h * 0.5, w * 0.03);
+    g.fillStyle(darken(0xb48cff, 30)).fillRoundedRect(w * 0.28, h * 0.5, w * 0.44, h * 0.36, w * 0.08).strokeRoundedRect(w * 0.28, h * 0.5, w * 0.44, h * 0.36, w * 0.08);
+    // The nail strip along the side
+    g.fillStyle(0xdfe6ee).fillRect(w * 0.62, h * 0.2, w * 0.12, h * 0.42).strokeRect(w * 0.62, h * 0.2, w * 0.12, h * 0.42);
+    g.lineStyle(Math.max(1, ink / 2), INK);
+    for (let i = 1; i < 6; i++) g.lineBetween(w * 0.62, h * (0.2 + i * 0.07), w * 0.74, h * (0.2 + i * 0.07));
+    g.fillStyle(PALETTE.playerShot).fillCircle(w / 2, h * 0.11, w * 0.05);
   },
   'bg-rustfall-mid': (g, w, h, ink, color, key) => drawEdgeLayer(g, w, h, ink, color, key, 0.2, 'dunes'),
   'bg-rustfall-canyon': (g, w, h, ink, color, key) => drawEdgeLayer(g, w, h, ink, color, key, 0.22, 'cliffs'),
@@ -730,6 +792,36 @@ function drawFighter(g: G, w: number, h: number, ink: number, color: number, hul
 function drawWingbot(g: G, w: number, h: number, ink: number, color: number, key: string): void {
   const V = (x: number, y: number) => new Phaser.Math.Vector2(x * w, y * h);
   g.lineStyle(ink, INK, 1);
+  if (key.includes('saw-bot')) {
+    // A little saw blade around a round body with one eye (the game spins it)
+    drawWrenchBlade(g, w / 2, h / 2, w * 0.47, ink);
+    g.fillStyle(color, 1).fillCircle(w / 2, h / 2, w * 0.2);
+    g.lineStyle(ink, INK, 1).strokeCircle(w / 2, h / 2, w * 0.2);
+    g.fillStyle(PALETTE.outline, 1).fillCircle(w / 2, h / 2, w * 0.09);
+    g.fillStyle(PALETTE.playerShot, 1).fillCircle(w / 2, h / 2, w * 0.055);
+    return;
+  }
+  if (key.includes('mini-boom')) {
+    // A stubby pod with one fat missile on top
+    g.fillStyle(0xf2ece0, 1).fillRoundedRect(0.4 * w, 0.08 * h, 0.2 * w, 0.42 * h, 0.08 * w).strokeRoundedRect(0.4 * w, 0.08 * h, 0.2 * w, 0.42 * h, 0.08 * w);
+    g.fillStyle(PALETTE.heroPatch, 1).fillTriangle(0.4 * w, 0.16 * h, 0.6 * w, 0.16 * h, 0.5 * w, 0.02 * h);
+    g.fillStyle(color, 1).fillRoundedRect(0.22 * w, 0.4 * h, 0.56 * w, 0.42 * h, 0.14 * w).strokeRoundedRect(0.22 * w, 0.4 * h, 0.56 * w, 0.42 * h, 0.14 * w);
+    hazard(g, 0.26 * w, 0.62 * h, 0.48 * w, 0.08 * h);
+    g.fillStyle(PALETTE.playerShot, 1).fillCircle(0.5 * w, 0.52 * h, 0.06 * w);
+    return;
+  }
+  if (key.includes('wishbone')) {
+    // A tiny drone with a Y-shaped twin barrel at the front
+    for (const side of [-1, 1]) {
+      g.lineStyle(0.1 * w, INK, 1).lineBetween(0.5 * w, 0.45 * h, (0.5 + side * 0.18) * w, 0.08 * h);
+      g.lineStyle(0.06 * w, 0x9be27a, 1).lineBetween(0.5 * w, 0.45 * h, (0.5 + side * 0.18) * w, 0.08 * h);
+    }
+    const body = [V(0.5, 0.3), V(0.68, 0.56), V(0.9, 0.76), V(0.5, 0.92), V(0.1, 0.76), V(0.32, 0.56)];
+    g.fillStyle(color, 1).fillPoints(body, true);
+    g.lineStyle(ink, INK, 1).strokePoints(body, true);
+    g.fillStyle(PALETTE.playerShot, 1).fillCircle(0.5 * w, 0.62 * h, 0.07 * w);
+    return;
+  }
   if (key.includes('rocket')) {
     // A pod with two rockets showing
     for (const x of [0.36, 0.64]) {
@@ -755,6 +847,46 @@ function drawWingbot(g: G, w: number, h: number, ink: number, color: number, key
 function drawMount(g: G, w: number, h: number, ink: number, _color: number, key: string): void {
   const metal = PALETTE.nullGunmetalLight;
   g.lineStyle(ink, INK, 1);
+  if (key.includes('wrench-saw')) {
+    // A stubby arm pointing up, with the axle hub the blade spins on
+    g.fillStyle(PALETTE.nullGunmetal, 1).fillRoundedRect(w * 0.4, h * 0.12, w * 0.2, h * 0.7, w * 0.05);
+    g.lineStyle(ink, INK, 1).strokeRoundedRect(w * 0.4, h * 0.12, w * 0.2, h * 0.7, w * 0.05);
+    g.fillStyle(metal, 1).fillCircle(w / 2, h * 0.14, w * 0.13).strokeCircle(w / 2, h * 0.14, w * 0.13);
+    return;
+  }
+  if (key.includes('boom-tube')) {
+    // One wide launch tube pointing up, with a dark opening and a hazard stripe
+    g.fillStyle(0x7a8a99, 1).fillRoundedRect(w * 0.27, h * 0.08, w * 0.46, h * 0.74, w * 0.08);
+    g.lineStyle(ink, INK, 1).strokeRoundedRect(w * 0.27, h * 0.08, w * 0.46, h * 0.74, w * 0.08);
+    g.fillStyle(INK, 1).fillEllipse(w / 2, h * 0.14, w * 0.34, h * 0.1);
+    hazard(g, w * 0.27 + ink, h * 0.24, w * 0.46 - ink * 2, h * 0.08);
+    return;
+  }
+  if (key.includes('wishbone')) {
+    // A Y-shaped fork: two short barrels angled out
+    for (const side of [-1, 1]) {
+      const a = Phaser.Math.DegToRad(side * 14);
+      const bx = w / 2 + Math.sin(a) * w * 0.48;
+      const by = h * 0.62 - Math.cos(a) * h * 0.5;
+      g.lineStyle(w * 0.14, INK, 1).lineBetween(w / 2, h * 0.62, bx, by);
+      g.lineStyle(w * 0.08, metal, 1).lineBetween(w / 2, h * 0.62, bx, by);
+      g.fillStyle(PALETTE.playerShot, 1).fillCircle(bx, by, w * 0.045);
+    }
+    g.fillStyle(PALETTE.nullGunmetal, 1).fillRoundedRect(w * 0.32, h * 0.56, w * 0.36, h * 0.2, w * 0.06);
+    g.lineStyle(ink, INK, 1).strokeRoundedRect(w * 0.32, h * 0.56, w * 0.36, h * 0.2, w * 0.06);
+    return;
+  }
+  if (key.includes('nail-gun')) {
+    // A short square barrel pointing up, with a strip of nails along one side
+    g.fillStyle(metal, 1).fillRect(w * 0.41, h * 0.06, w * 0.18, h * 0.66);
+    g.lineStyle(ink, INK, 1).strokeRect(w * 0.41, h * 0.06, w * 0.18, h * 0.66);
+    g.fillStyle(0xdfe6ee, 1).fillRect(w * 0.6, h * 0.24, w * 0.1, h * 0.44);
+    g.lineStyle(Math.max(1, ink / 2), INK, 1).strokeRect(w * 0.6, h * 0.24, w * 0.1, h * 0.44);
+    g.fillStyle(PALETTE.playerShot, 1).fillCircle(w / 2, h * 0.08, w * 0.05);
+    g.fillStyle(PALETTE.nullGunmetal, 1).fillRoundedRect(w * 0.3, h * 0.62, w * 0.4, h * 0.18, w * 0.05);
+    g.lineStyle(ink, INK, 1).strokeRoundedRect(w * 0.3, h * 0.62, w * 0.4, h * 0.18, w * 0.05);
+    return;
+  }
   if (key.includes('scatter')) {
     // Three short barrels fanned out, on a base block
     for (const angle of [-22, 0, 22]) {
@@ -787,4 +919,34 @@ function drawMount(g: G, w: number, h: number, ink: number, _color: number, key:
   g.fillStyle(PALETTE.nullGunmetal, 1).fillCircle(w / 2, h * 0.42, w * 0.28);
   g.strokeCircle(w / 2, h * 0.42, w * 0.28);
   g.fillStyle(PALETTE.playerShot, 1).fillCircle(w / 2, h * 0.42, w * 0.1);
+}
+
+/**
+ * A Wrench Saw blade, seen from above: wrenches arranged like spokes, with
+ * their open jaws making the teeth around the rim, and a bolt-head hub.
+ * Used by the blade itself, its shop icon and the Saw Bot.
+ */
+function drawWrenchBlade(g: G, cx: number, cy: number, r: number, ink: number): void {
+  const steel = PALETTE.nullGunmetalLight;
+  g.fillStyle(PALETTE.nullGunmetal, 1).fillCircle(cx, cy, r * 0.72);
+  g.lineStyle(ink, INK, 1).strokeCircle(cx, cy, r * 0.72);
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * Math.PI * 2;
+    const at = (d: number) => v(cx + Math.cos(a) * d, cy + Math.sin(a) * d);
+    const from = at(r * 0.2);
+    const to = at(r * 0.78);
+    // The handle, then the open jaw at the rim (a round head with a dark notch)
+    g.lineStyle(r * 0.2, INK, 1).lineBetween(from.x, from.y, to.x, to.y);
+    g.lineStyle(r * 0.12, steel, 1).lineBetween(from.x, from.y, to.x, to.y);
+    const jaw = at(r * 0.83);
+    g.fillStyle(steel, 1).fillCircle(jaw.x, jaw.y, r * 0.17);
+    g.lineStyle(ink, INK, 1).strokeCircle(jaw.x, jaw.y, r * 0.17);
+    const notch = at(r * 0.95);
+    g.fillStyle(INK, 1).fillCircle(notch.x, notch.y, r * 0.08);
+  }
+  // A hex bolt head in the middle, and a glint (light comes from the top-left)
+  const hex = Array.from({ length: 6 }, (_, i) => v(cx + Math.cos((i / 6) * Math.PI * 2) * r * 0.22, cy + Math.sin((i / 6) * Math.PI * 2) * r * 0.22));
+  g.fillStyle(PALETTE.heroEnamel, 1).fillPoints(hex, true);
+  g.lineStyle(ink, INK, 1).strokePoints(hex, true);
+  g.fillStyle(0xffffff, 0.8).fillCircle(cx - r * 0.35, cy - r * 0.35, r * 0.06);
 }

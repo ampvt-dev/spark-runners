@@ -2,6 +2,8 @@
  * WINGBOTS: little helper bots that fly next to your ship.
  * You have a left and a right wing slot, and each takes any Wingbot.
  * They run on their own batteries, so they never use the Power Core.
+ *
+ * New Wingbots go at the END of the list (save codes number them by their place).
  */
 import type { Wingbot } from './types';
 
@@ -27,5 +29,50 @@ export const WINGBOTS: Wingbot[] = [
     price: 700,
     unlock: { kind: 'level', level: 'rustfall-2' },
     behavior: { kind: 'launcher', ammo: 10, fireEvery: 1.1, damage: 5, shotSpeed: 560, turn: 4 },
+  },
+
+  // --- Little helpers that copy the new Nose Cannons (weaker, but on their own battery) ---
+
+  {
+    // A small spinning saw that hovers beside the ship. Brush past robots to chew them.
+    id: 'wing.saw-bot',
+    slot: 'wing',
+    name: 'Saw Bot',
+    blurb: 'A buzzing mini saw. Brush robots with it!',
+    icon: 'wing-saw-bot',
+    sprite: 'wing-saw-bot',
+    price: 800,
+    unlock: { kind: 'level', level: 'frostline-1' },
+    behavior: { kind: 'saw', biteRate: 4, damage: 2, radius: 26 },
+  },
+  {
+    // A tiny Boom Tube: a slow-start missile every so often, with a small boom.
+    id: 'wing.mini-boom',
+    slot: 'wing',
+    name: 'Mini Boom',
+    blurb: 'A pocket-sized Boom Tube. Small boom, big grin.',
+    icon: 'wing-mini-boom',
+    sprite: 'wing-mini-boom',
+    price: 1200,
+    unlock: { kind: 'level', level: 'frostline-cave' },
+    behavior: {
+      kind: 'boom',
+      fireEvery: 1.4,
+      damage: 7,
+      shotSpeed: 900,
+      missile: { launchSpeed: 120, kickAfter: 0.3, blastRadius: 44, blastDamage: 3 },
+    },
+  },
+  {
+    // A little Wishbone: fires a small V of two shots.
+    id: 'wing.wishbone-jr',
+    slot: 'wing',
+    name: 'Wishbone Jr',
+    blurb: 'Fires a tiny V. Two of them make a W!',
+    icon: 'wing-wishbone-jr',
+    sprite: 'wing-wishbone-jr',
+    price: 900,
+    unlock: { kind: 'level', level: 'frostline-3' },
+    behavior: { kind: 'vee', fireRate: 4.5, damage: 1, shotSpeed: 1100, angle: 9 },
   },
 ];

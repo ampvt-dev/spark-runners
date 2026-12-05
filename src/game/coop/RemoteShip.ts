@@ -49,6 +49,7 @@ export class RemoteShip {
   apply(tick: Tick): void {
     this.ship.target = { x: tick.x, y: tick.y };
     this.ship.noseLevel = Math.min(this.ship.parts.nose.levels.length, Math.max(1, tick.nose));
+    this.ship.model.setNoseLevel(this.ship.noseLevel); // a Wrench Saw's blade grows with power-ups
     this.ship.tailMode = tick.tail === 1 ? 1 : 0;
     if (tick.armor < this.armor && this.alive) this.ship.showHit();
     this.armor = tick.armor;

@@ -2,6 +2,7 @@
  * THE HANGAR: your ship on the workbench, its seven slots, and the shop.
  *
  *  - Tap a slot to open its shop: buy parts, sell parts, buy power levels.
+ *    If a slot has more parts than fit, the shop has pages (the < and > buttons).
  *  - Tap Paint (beside the Hull) for the Paint Shop: paint jobs and stickers
  *    (src/scenes/PaintShop.ts).
  *  - The energy meter shows if your Power Core can keep up with your guns
@@ -17,7 +18,7 @@ import { itemsFor } from '../data/items';
 import { avatarPortrait } from '../data/names';
 import { PALETTE } from '../data/palette';
 import { getHull, getItem, getLevel, getNoseCannon, getPowerCore, getShieldCore, getTailGun, getWingbot } from '../data/registry';
-import type { Item, PoweredWeapon, WeaponStats } from '../data/types';
+import type { Item, PoweredWeapon, WeaponStats, WingBehavior } from '../data/types';
 import { addArt } from '../game/art';
 import { playSound } from '../game/audio';
 import { music } from '../game/music';
@@ -68,6 +69,11 @@ const SLOT_ICONS: Record<HangarSlot, string> = {
   wingL: 'slot-wing-left',
   wingR: 'slot-wing-right',
 };
+/** Shop cards: how far apart they are, and the lowest a card may reach (above the Done button). */
+const CARD_H = 140;
+const CARD_STEP = 150;
+const CARD_HALF = CARD_H / 2;
+const CARDS_BOTTOM = 905;
 const METER_COLORS: Record<MeterColor, number> = { green: 0x6fd36a, yellow: PALETTE.supernovaGold, red: PALETTE.heroPatch };
 const METER_WORDS: Record<MeterColor, string> = {
   green: 'Plenty of energy',
@@ -95,6 +101,8 @@ export class HangarScene extends Phaser.Scene {
   private main: Phaser.GameObjects.GameObject[] = []; // everything redrawn after a purchase
   private shop: Phaser.GameObjects.GameObject[] = []; // the shop panel, when it's open
   private shopSlot: HangarSlot | null = null;
+  private shopPage = 0; // which page of the shop's cards is showing
+  private shopNew = new Set<string>(); // parts that were NEW when the shop opened
   private tips!: DroidTips;
   private scrapText!: Phaser.GameObjects.Text;
   private lastMeter: MeterColor = 'green';
@@ -178,6 +186,7 @@ export class HangarScene extends Phaser.Scene {
         hull: getHull(p.loadout.hull),
         look: shipLookOf(p),
         nose: getNoseCannon(p.loadout.nose),
+        noseLevel: p.loadout.noseLevel,
         tail: p.loadout.tail ? getTailGun(p.loadout.tail) : null,
         power: getPowerCore(p.loadout.power),
         paint: wornPaint(p.loadout),
@@ -321,12 +330,33 @@ export class HangarScene extends Phaser.Scene {
 
   private openShop(slot: HangarSlot): void {
     this.shopSlot = slot;
-    // Everything unlocked in this slot has now been seen: no more NEW badge
-    for (const item of itemsFor(itemSlotFor(slot))) {
+    const items = itemsFor(itemSlotFor(slot));
+    // Remember what's NEW (for a tag on its card), then mark it all as seen: no more NEW badge on the slot
+    this.shopNew = new Set(
+      items.filter((item) => item.price > 0 && isUnlocked(item.unlock, this.profile.campaign) && !this.profile.shopSeen.includes(item.id)).map((item) => item.id),
+    );
+    for (const item of items) {
       if (isUnlocked(item.unlock, this.profile.campaign) && !this.profile.shopSeen.includes(item.id)) this.profile.shopSeen.push(item.id);
     }
     commit();
+    // Open on the page with something NEW, or else the page with the part you have now
+    const perPage = this.cardsPerPage(slot);
+    const firstNew = items.findIndex((item) => this.shopNew.has(item.id));
+    const equipped = items.findIndex((item) => item.id === this.profile.loadout[slot]);
+    const show = firstNew >= 0 ? firstNew : Math.max(0, equipped);
+    this.shopPage = Math.floor(show / perPage);
     this.drawShop();
+  }
+
+  /** Where the first card goes: lower when the power level panel is showing. */
+  private cardsTop(slot: HangarSlot): number {
+    const power = (slot === 'nose' || slot === 'tail') && this.profile.loadout[slot] !== null;
+    return power ? 365 : 215;
+  }
+
+  /** How many cards fit on one page of this slot's shop. */
+  private cardsPerPage(slot: HangarSlot): number {
+    return Math.floor((CARDS_BOTTOM - CARD_HALF - this.cardsTop(slot)) / CARD_STEP) + 1;
   }
 
   private closeShop(): void {
@@ -357,23 +387,38 @@ export class HangarScene extends Phaser.Scene {
     keep(addArt(this, GAME_W - 210, 60, 'hud-scrap').setDepth(depth));
     keep(addText(this, GAME_W - 30, 60, p.scrap.toLocaleString('en-US'), 32, '#FFD277').setOrigin(1, 0.5).setDepth(depth));
 
-    let y = 130;
-
     // Power levels, for the Nose Cannon and Tail Gun
     if ((slot === 'nose' || slot === 'tail') && p.loadout[slot]) {
       const weapon = slot === 'nose' ? getNoseCannon(p.loadout.nose) : getTailGun(p.loadout.tail!);
-      y = this.powerSection(slot, weapon, y + 75, depth, keep) + 90;
-    } else {
-      y += 85;
+      this.powerSection(slot, weapon, 205, depth, keep);
     }
 
-    // One card per part
-    for (const item of itemsFor(itemSlotFor(slot))) {
+    // One card per part, a page at a time
+    const items = itemsFor(itemSlotFor(slot));
+    const perPage = this.cardsPerPage(slot);
+    const pages = Math.ceil(items.length / perPage);
+    this.shopPage = Math.min(this.shopPage, pages - 1);
+    let y = this.cardsTop(slot);
+    for (const item of items.slice(this.shopPage * perPage, (this.shopPage + 1) * perPage)) {
       this.itemCard(slot, item, y, depth, keep);
-      y += 168;
+      y += CARD_STEP;
     }
 
     keep(new Button(this, cx, 960, 'Done', () => this.closeShop(), { width: 300, height: 84, size: 34, depth }).container);
+    if (pages > 1) this.pageButtons(pages, depth, keep);
+  }
+
+  /** "Page 1 of 2" under the title, and < > buttons beside Done. */
+  private pageButtons(pages: number, depth: number, keep: <T extends Phaser.GameObjects.GameObject>(o: T) => T): void {
+    keep(addText(this, 104, 102, `Page ${this.shopPage + 1} of ${pages}`, 20, '#B9AECB').setOrigin(0, 0.5).setDepth(depth));
+    const turn = (step: number) => {
+      this.shopPage = Phaser.Math.Clamp(this.shopPage + step, 0, pages - 1);
+      playSound(this, 'sfx-ui-tap');
+      this.drawShop();
+    };
+    const opts = { width: 150, height: 84, size: 40, depth };
+    keep(new Button(this, 110, 960, '<', () => turn(-1), opts).setEnabled(this.shopPage > 0).container);
+    keep(new Button(this, GAME_W - 110, 960, '>', () => turn(1), opts).setEnabled(this.shopPage < pages - 1).container);
   }
 
   private powerSection(
@@ -419,7 +464,7 @@ export class HangarScene extends Phaser.Scene {
     const p = this.profile;
     const cx = GAME_W / 2;
     const w = 700;
-    const h = 152;
+    const h = CARD_H;
     const owned = p.loadout[slot] === item.id;
     const unlocked = isUnlocked(item.unlock, p.campaign);
 
@@ -454,6 +499,7 @@ export class HangarScene extends Phaser.Scene {
       }
       return;
     }
+    if (this.shopNew.has(item.id)) keep(addText(this, bx, y - 52, 'NEW!', 20, '#FFD277').setDepth(depth));
     const cost = shopPrice(item.price, this.priceMult);
     const tradeIn = p.loadout[slot] ? tradeInValue(p, slot) : 0;
     const canAfford = p.scrap + tradeIn >= cost;
@@ -531,7 +577,6 @@ export class HangarScene extends Phaser.Scene {
 
 /** [label, value, biggest value in the shop] for each stat shown on a card. */
 function statsFor(item: Item): [string, number, number][] {
-  const dps = (w: WeaponStats) => w.fireRate * w.shots.length * w.damage * (w.pierce ?? 1) ** 0.5;
   const drain = (w: WeaponStats) => w.fireRate * w.energyPerShot;
   switch (item.slot) {
     case 'hull':
@@ -544,10 +589,30 @@ function statsFor(item: Item): [string, number, number][] {
       return [['Size', item.capacity, 12], ['Recharge', item.rechargePerSec, 2]];
     case 'power':
       return [['Energy', item.outputPerSec, 40], ['Battery', item.capacity, 80]];
-    case 'wing': {
-      const b = item.behavior;
-      const power = b.kind === 'drone' ? b.fireRate * b.damage : b.damage / b.fireEvery;
-      return [['Power', power, 5]];
-    }
+    case 'wing':
+      return [['Power', wingPower(item.behavior), 10]];
+  }
+}
+
+/** Roughly how much damage a gun does in a second, if everything hits. For the shop's Power pips. */
+function dps(w: WeaponStats): number {
+  if (w.saw) return w.fireRate * w.damage; // a saw: bites per second × damage per bite
+  const blast = w.missile?.blastDamage ?? 0; // a missile's boom adds a bit more
+  return w.fireRate * w.shots.length * (w.damage + blast) * (w.pierce ?? 1) ** 0.5;
+}
+
+/** The same for a Wingbot. */
+function wingPower(b: WingBehavior): number {
+  switch (b.kind) {
+    case 'drone':
+      return b.fireRate * b.damage;
+    case 'launcher':
+      return b.damage / b.fireEvery;
+    case 'saw':
+      return b.biteRate * b.damage;
+    case 'boom':
+      return (b.damage + b.missile.blastDamage) / b.fireEvery;
+    case 'vee':
+      return b.fireRate * b.damage * 2; // two shots in each V
   }
 }

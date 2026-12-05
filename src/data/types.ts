@@ -58,6 +58,33 @@ export interface WeaponStats {
   damage: number; // per projectile
   shots: Shot[];
   pierce?: number; // how many robots one shot can go through (1 if not set)
+  /**
+   * A SAW instead of a gun (the Wrench Saw). It has no shots: a blade spins in
+   * front of the nose and bites every robot touching it. For a saw,
+   * fireRate = bites per second, energyPerShot = energy per bite (only spent
+   * when it bites something), damage = per bite. See src/systems/saw.ts.
+   */
+  saw?: SawStats;
+  /**
+   * The shots are MISSILES (the Boom Tube): they creep out slowly, then rocket
+   * off at the shot's speed, and go boom. See src/systems/missiles.ts.
+   */
+  missile?: MissileStats;
+}
+
+/** A saw blade at one power level. */
+export interface SawStats {
+  reach: number; // how far in front of the nose the middle of the blade is
+  radius: number; // how big the blade is: it bites anything touching this circle
+  eatsShots?: boolean; // it also chews up robot bullets that touch it
+}
+
+/** How a missile flies and how big its bang is. */
+export interface MissileStats {
+  launchSpeed: number; // how fast it creeps out of the tube, units per second
+  kickAfter: number; // seconds of creeping before its rocket kicks in
+  blastRadius: number; // robots this close to the bang get hit too
+  blastDamage: number; // what the blast does to each of them
 }
 
 /** Weapons you can power up in the Hangar, from level 1 to 11. */
@@ -112,7 +139,13 @@ export type WingBehavior =
   /** Always shooting straight ahead. */
   | { kind: 'drone'; fireRate: number; damage: number; shotSpeed: number }
   /** Launches homing rockets at robots, until it runs out for this level. */
-  | { kind: 'launcher'; ammo: number; fireEvery: number; damage: number; shotSpeed: number; turn: number };
+  | { kind: 'launcher'; ammo: number; fireEvery: number; damage: number; shotSpeed: number; turn: number }
+  /** Spins a little saw next to your ship. It bites robots that touch it, `biteRate` times a second. */
+  | { kind: 'saw'; biteRate: number; damage: number; radius: number }
+  /** Fires a slow-start missile straight ahead every `fireEvery` seconds. It goes boom, too. */
+  | { kind: 'boom'; fireEvery: number; damage: number; shotSpeed: number; missile: MissileStats }
+  /** Fires a little V: two shots angled `angle` degrees out to each side. */
+  | { kind: 'vee'; fireRate: number; damage: number; shotSpeed: number; angle: number };
 
 export interface Wingbot extends BaseItem {
   slot: 'wing';

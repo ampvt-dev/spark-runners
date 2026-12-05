@@ -67,4 +67,34 @@ export class Effects {
   hitSpark(x: number, y: number): void {
     this.sparks.explode(2, x, y);
   }
+
+  /**
+   * A missile goes BOOM: a flash and a ring that grows to the blast's size,
+   * so you can see which robots it reached. No fire, no smoke.
+   */
+  blast(x: number, y: number, radius: number): void {
+    this.sparks.explode(8, x, y);
+    const ring = this.scene.add.circle(x, y, radius, 0xffd277, 0.25).setStrokeStyle(5, 0xffffff, 0.9).setDepth(42);
+    ring.setScale(0.3);
+    this.scene.tweens.add({
+      targets: ring,
+      scale: 1,
+      alpha: 0,
+      duration: 240,
+      ease: 'Quad.easeOut',
+      onComplete: () => ring.destroy(),
+    });
+    const pop = this.pops.get(x, y, tex(this.scene, 'fx-pop')) as Phaser.GameObjects.Image | null;
+    if (!pop) return;
+    const s = artScale(this.scene, 'fx-pop') * ((radius * 1.4) / 96);
+    pop.setActive(true).setVisible(true).setDepth(42).setAlpha(1).setScale(s * 0.4).setAngle(Math.random() * 360);
+    this.scene.tweens.add({
+      targets: pop,
+      scale: s,
+      alpha: 0,
+      duration: 220,
+      ease: 'Quad.easeOut',
+      onComplete: () => pop.setActive(false).setVisible(false),
+    });
+  }
 }

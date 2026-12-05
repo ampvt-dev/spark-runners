@@ -14,10 +14,16 @@
  *  - paint is a see-through layer over the hull's enamel (src/game/paintLayer.ts),
  *  - the sticker goes on both wings, at the hull's decal spot.
  *
+ * A Wrench Saw's blade spins in front of the nose. The blade is one still
+ * picture: the code turns it round and round, and makes it a little bigger
+ * at higher power levels. On a big preview ship (the Hangar, the Paint Shop,
+ * the co-op lobby) the blade sits snug on the nose tip instead, so it
+ * doesn't poke into the writing above the ship.
+ *
  * Used in levels (src/game/objects/Player.ts) and in the Hangar preview.
  */
 import Phaser from 'phaser';
-import type { Decal, Hull, NoseCannon, Paint, PowerCore, TailGun } from '../data/types';
+import type { Decal, Hull, NoseCannon, Paint, PowerCore, SawStats, TailGun } from '../data/types';
 import { wornDecal, wornPaint } from '../systems/cosmetics';
 import { lookSprite, type ShipLook } from '../systems/shipLook';
 import { FANCY_FX } from '../config/display';
@@ -30,6 +36,7 @@ export interface ShipModelParts {
   hull: Hull;
   look: ShipLook;
   nose: NoseCannon;
+  noseLevel?: number; // 1–11 (only changes how big a Wrench Saw's blade is; 1 if left out)
   tail: TailGun | null;
   power: PowerCore;
   /**
@@ -47,6 +54,12 @@ const NOSE_MOUNT_BACK = 10; // this far behind the muzzle
 const TAIL_MOUNT_Y = 22;
 /** How far a shimmering paint fades toward white, at its brightest (0–1). */
 const SHIMMER = 0.55;
+/** A Wrench Saw's blade spins this many degrees a second. */
+const BLADE_SPIN = 720;
+/** The blade picture's teeth stick out past the biting circle: picture size ÷ (radius × 2). */
+const BLADE_ART_PER_SIZE = 1.2;
+/** On a big preview ship the blade sits on the nose tip, this big compared to in a level. */
+const PREVIEW_BLADE = 0.85;
 
 export class ShipModel {
   readonly hull: Phaser.GameObjects.Image;
@@ -55,6 +68,10 @@ export class ShipModel {
   private glow: Phaser.GameObjects.Image | null = null;
   private noseMount: Phaser.GameObjects.Image | null = null;
   private tailMount: Phaser.GameObjects.Image | null = null;
+  private blade: Phaser.GameObjects.Image | null = null; // a Wrench Saw's spinning blade
+  private saw: SawStats | null = null; // its size and reach at the current power level
+  private size: number; // 1 in levels, 2 in the Hangar
+  private preview: boolean; // a big ship to look at (Hangar, Paint Shop), not one that flies
   private paint: Phaser.GameObjects.Image | null = null;
   private decals: Phaser.GameObjects.Image[] = [];
   private shimmer: number | null = null; // the paint color, if it shimmers
@@ -71,6 +88,8 @@ export class ShipModel {
   ) {
     const d = opts.depth;
     const size = opts.scale ?? 1;
+    this.size = size;
+    this.preview = size > 1;
     const key = lookSprite(parts.hull.sprites, parts.look);
     makeGlowTexture(scene);
 
@@ -120,6 +139,12 @@ export class ShipModel {
     if (parts.tail?.mount) this.tailMount = addArt(scene, x, y, parts.tail.mount).setDepth(d + 0.5);
     for (const m of [this.noseMount, this.tailMount]) m?.setScale(m.scale * size);
 
+    // A Wrench Saw: its blade spins in front of the nose (shotSprite is the blade picture)
+    if (parts.nose.levels.some((level) => level.saw)) {
+      this.blade = addArt(scene, x, y, parts.nose.shotSprite).setDepth(d + 0.6);
+      this.setNoseLevel(parts.noseLevel ?? 1);
+    }
+
     // Looks 3 and 4: sparkles streaming from the engine
     if (parts.look >= 3 && FANCY_FX) {
       this.trail = scene.add.particles(0, 0, 'px-glow', {
@@ -152,6 +177,10 @@ export class ShipModel {
     this.glow?.setPosition(x, y);
     this.flame.setPosition(x + thruster.x * s, y + thruster.y * s);
     this.noseMount?.setPosition(x + muzzle.x * s, y + (muzzle.y + NOSE_MOUNT_BACK) * s);
+    if (this.blade && this.saw) {
+      const reach = this.preview ? 0 : this.saw.reach; // a preview's blade sits on the nose tip
+      this.blade.setPosition(x + muzzle.x * s, y + (muzzle.y - reach) * s);
+    }
     this.tailMount?.setPosition(x, y + TAIL_MOUNT_Y * s);
     this.paint?.setPosition(x, y);
     const spot = this.parts.hull.decalSpot;
@@ -159,9 +188,26 @@ export class ShipModel {
     this.trail?.setPosition(x + thruster.x * s, y + (thruster.y + 14) * s);
   }
 
-  /** Flame flicker and glow pulse. Call every frame. */
+  /**
+   * The Nose Cannon's power level changed (a power-up). A Wrench Saw's blade
+   * grows to the new size and reach. Other cannons look the same at every level.
+   */
+  setNoseLevel(level: number): void {
+    if (!this.blade) return;
+    const saw = this.parts.nose.levels[level - 1]?.saw ?? null;
+    if (saw === this.saw) return;
+    this.saw = saw;
+    this.blade.setVisible(saw !== null);
+    if (!saw) return;
+    const across = saw.radius * 2 * BLADE_ART_PER_SIZE * (this.preview ? PREVIEW_BLADE : this.size);
+    this.blade.setScale(across / this.blade.width);
+    this.setPosition(this.x, this.y);
+  }
+
+  /** Flame flicker and glow pulse (and the saw spinning). Call every frame. */
   update(dt: number): void {
     this.time += dt;
+    this.blade?.setAngle(this.blade.angle + BLADE_SPIN * dt);
     this.flame.setScale(this.flameScale, this.flameScale * (0.75 + Math.random() * 0.5));
     if (this.glow) this.glow.setAlpha(0.28 + Math.sin(this.time * 4) * 0.1);
     const base = this.shimmer;
@@ -179,7 +225,7 @@ export class ShipModel {
 
   /** See-through while flashing after a hit. */
   setAlpha(a: number): void {
-    for (const part of [this.hull, this.paint, ...this.decals, this.noseMount, this.tailMount]) part?.setAlpha(a);
+    for (const part of [this.hull, this.paint, ...this.decals, this.noseMount, this.tailMount, this.blade]) part?.setAlpha(a);
   }
 
   /** A quick bright flash, for power-ups. */
@@ -194,11 +240,12 @@ export class ShipModel {
 
   setVisible(on: boolean): void {
     for (const part of [this.hull, this.paint, ...this.decals, this.shadow, this.flame, this.glow, this.noseMount, this.tailMount]) part?.setVisible(on);
+    this.blade?.setVisible(on && this.saw !== null);
     if (this.trail) this.trail.emitting = on;
   }
 
   destroy(): void {
-    for (const part of [this.hull, this.paint, ...this.decals, this.shadow, this.flame, this.glow, this.noseMount, this.tailMount, this.trail]) part?.destroy();
+    for (const part of [this.hull, this.paint, ...this.decals, this.shadow, this.flame, this.glow, this.noseMount, this.tailMount, this.blade, this.trail]) part?.destroy();
   }
 
   /** How much bigger than normal this model is drawn (the Hangar shows it big). */

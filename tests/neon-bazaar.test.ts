@@ -19,6 +19,8 @@ import { NEON_AMBER, NEON_CYAN, NEON_VIOLET } from '../src/data/worlds/neon-baza
 import { gunDrain, readMeter } from '../src/systems/energy';
 import { GAME_W } from '../src/config/display';
 import { DIFFICULTY } from '../src/data/difficulty';
+import { tierOf } from '../src/systems/power';
+import { toughnessOf } from '../src/systems/toughness';
 import { PITCH_CHANCE, PITCH_GAP, PitchTimer, announcementSecs, announcementsDue } from '../src/systems/loudspeaker';
 import { newProfile, type Progress } from '../src/systems/save';
 import { CATALOG, makeSaveCode, readSaveCode } from '../src/systems/saveCode';
@@ -179,31 +181,42 @@ describe('the Neon Bazaar secret: the flying letters', () => {
     // A letter is over one stream of shots for just a moment. In that moment,
     // each stream can land at most this many shots on it:
     const moment = (2 * (letterO.hitRadius + BIGGEST_PLAYER_SHOT)) / letterO.speed;
-    const cadetArmor = letterO.armor * DIFFICULTY.cadet.enemyArmor;
+    // In a level, every Neon Bazaar robot is as tough as the world's toughness says (src/systems/toughness.ts)
+    const cadetArmor = letterO.armor * toughnessOf('neon-bazaar') * DIFFICULTY.cadet.enemyArmor;
     for (const cannon of NOSE_CANNONS) {
       cannon.levels.forEach((stats, i) => {
         const power = i + 1;
         if (stats.saw) return; // a saw only bites up close
-        // Any cannon a pilot is likely to have by now, and this world's own Neon Noodle at full power.
-        // (A ship maxed out on another cannon may get lucky on a replay. That's fine.)
-        if (power > 8 && cannon.id !== 'nose.neon-noodle') return;
+        // Any cannon a pilot is likely to have by now (from this world's shop or before), up to power 8.
+        // (A ship maxed out on a cannon, or carrying later gear, may get lucky on a replay. That's fine.
+        // Since the depth pass that includes this world's own Neon Noodle at power 9 to 11: it's a tier 5
+        // cannon now, and it only unlocks AFTER this level, so a first visit never has it. See below.)
+        if (tierOf(cannon) > 5) return;
+        if (power > 8) return;
         const shotsPerStream = Math.floor(moment * stats.fireRate) + 1;
         const most = stats.shots.length * shotsPerStream * stats.damage;
         expect(most, `${cannon.id} power ${power}`).toBeLessThan(cadetArmor);
       });
     }
+    // The Neon Noodle unlocks after the letters' level, so you always chase them the first time
+    const noodle = NOSE_CANNONS.find((n) => n.id === 'nose.neon-noodle')!;
+    expect(noodle.unlock).toEqual({ kind: 'level', level: 'neon-bazaar-3' });
+    expect(lanes.id).toBe('neon-bazaar-2');
   });
 
-  it('can be scrapped by chasing it with the starter cannon, a bit powered up', () => {
-    // Chase a letter for 2.5 seconds of its 3-second trip with every shot landing
+  it('can be scrapped by chasing it with a cannon from two worlds back, a bit powered up', () => {
+    // Chase a letter for 2.5 seconds of its 3-second trip with every shot landing.
+    // The Neon Bazaar's robots are tougher than Rustfall's (its toughness), so the
+    // starter cannon isn't enough any more: Verdance's Thistle Blaster is.
     expect(tripSecs).toBeGreaterThan(2.5);
-    const rivet = NOSE_CANNONS.find((c) => c.id === 'nose.rivet-blaster')!;
-    const dps = (power: number) => {
-      const stats = rivet.levels[power - 1];
+    const armor = letterO.armor * toughnessOf('neon-bazaar');
+    const dps = (id: string, power: number) => {
+      const stats = NOSE_CANNONS.find((c) => c.id === id)!.levels[power - 1];
       return stats.fireRate * stats.shots.length * stats.damage;
     };
-    expect(dps(5) * 2.5).toBeGreaterThanOrEqual(letterO.armor * DIFFICULTY.cadet.enemyArmor);
-    expect(dps(6) * 2.5).toBeGreaterThanOrEqual(letterO.armor * DIFFICULTY.ace.enemyArmor);
+    expect(dps('nose.thistle-blaster', 5) * 2.5).toBeGreaterThanOrEqual(armor * DIFFICULTY.cadet.enemyArmor);
+    expect(dps('nose.thistle-blaster', 6) * 2.5).toBeGreaterThanOrEqual(armor * DIFFICULTY.ace.enemyArmor);
+    expect(dps('nose.rivet-blaster', 5) * 2.5).toBeLessThan(armor * DIFFICULTY.cadet.enemyArmor);
   });
 
   it('keeps the loudspeaker quiet while a letter flies, so its box never hides one', () => {
@@ -360,8 +373,9 @@ describe('the Neon Bazaar shop', () => {
   const noodle = NOSE_CANNONS.find((n) => n.id === 'nose.neon-noodle')!;
   const umbrella = SHIELD_CORES.find((s) => s.id === 'shield.umbrella')!;
   const pod = WINGBOTS.find((w) => w.id === 'wing.firework-pod')!;
-  const best = Math.max(...POWER_CORES.map((c) => c.outputPerSec));
-  const toaster = POWER_CORES.find((c) => c.outputPerSec === best)!;
+  // The best Power Core you can have by the Neon Bazaar (its own shop's Arcade Reactor)
+  const bazaarBest = Math.max(...POWER_CORES.filter((c) => tierOf(c) <= 5).map((c) => c.outputPerSec));
+  const reactor = POWER_CORES.find((c) => c.outputPerSec === bazaarBest)!;
 
   it('adds three items at the END of their lists (save codes number them by place)', () => {
     expect(CATALOG.noses.indexOf(noodle.id)).toBeGreaterThan(CATALOG.noses.indexOf('nose.nail-gun'));
@@ -369,18 +383,19 @@ describe('the Neon Bazaar shop', () => {
     expect(CATALOG.wings.indexOf(pod.id)).toBeGreaterThan(CATALOG.wings.indexOf('wing.wishbone-jr'));
   });
 
-  it('unlocks them by clearing Neon Bazaar levels, and adds no new hulls', () => {
+  it('unlocks them by clearing Neon Bazaar levels, and adds one hull (the Neon Moth, from the depth pass)', () => {
     const bazaarLevels = [...BAZAAR, 'neon-bazaar-shop'];
     for (const item of [noodle, umbrella, pod]) {
       expect(item.unlock.kind, item.id).toBe('level');
       if (item.unlock.kind === 'level') expect(bazaarLevels, item.id).toContain(item.unlock.level);
     }
-    for (const hull of HULLS) if (hull.unlock.kind === 'level') expect(hull.unlock.level.startsWith('neon-bazaar'), hull.id).toBe(false);
+    const bazaarHulls = HULLS.filter((h) => h.unlock.kind === 'level' && h.unlock.level.startsWith('neon-bazaar'));
+    expect(bazaarHulls.map((h) => h.id)).toEqual(['hull.neon-moth']);
   });
 
-  it('gives the Neon Noodle 11 power levels the best Power Core can always run', () => {
+  it('gives the Neon Noodle 11 power levels its own world\'s best Power Core can always run', () => {
     expect(noodle.levels).toHaveLength(11);
-    noodle.levels.forEach((w, i) => expect(gunDrain(w.fireRate, w.energyPerShot), `power ${i + 1}`).toBeLessThanOrEqual(best));
+    noodle.levels.forEach((w, i) => expect(gunDrain(w.fireRate, w.energyPerShot), `power ${i + 1}`).toBeLessThanOrEqual(bazaarBest));
     // Like the other new cannons: about a Bolt Driver of energy at power 1, much more at power 11
     expect(gunDrain(noodle.levels[0].fireRate, noodle.levels[0].energyPerShot)).toBeLessThanOrEqual(13.5);
     expect(gunDrain(noodle.levels[10].fireRate, noodle.levels[10].energyPerShot)).toBeGreaterThan(40);
@@ -405,7 +420,7 @@ describe('the Neon Bazaar shop', () => {
     expect(umbrella.capacity).toBeGreaterThan(hubcap.capacity);
     for (const older of SHIELD_CORES) if (older !== umbrella) expect(umbrella.capacity, older.id).toBeGreaterThan(older.capacity);
     expect(umbrella.energyPerPoint).toBeGreaterThan(0);
-    const meter = readMeter({ nose: noodle.levels[10], tail: null, shield: umbrella, power: toaster });
+    const meter = readMeter({ nose: noodle.levels[10], tail: null, shield: umbrella, power: reactor });
     expect(meter.color).toBe('yellow'); // the guns fit, the shield refills slower while shooting
   });
 

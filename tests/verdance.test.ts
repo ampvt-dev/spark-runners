@@ -316,8 +316,10 @@ describe('the Verdance shop parts', () => {
 
   it('come after every older part in their lists (save codes number parts by place)', () => {
     // An older part is one you can buy without visiting Verdance or any later world
-    const older = (p: { unlock?: { kind: string; level?: string } }) =>
-      !p.unlock || p.unlock.kind === 'start' || /^(rustfall|frostline)-/.test(p.unlock.level ?? ''); // (Supernova parts come later)
+    // (Supernova parts come later, and so does the Snow Globe: the depth pass added it to Frostline's shop)
+    const ADDED_LATER = ['shield.snow-globe'];
+    const older = (p: { id?: string; unlock?: { kind: string; level?: string } }) =>
+      !ADDED_LATER.includes(p.id ?? '') && (!p.unlock || p.unlock.kind === 'start' || /^(rustfall|frostline)-/.test(p.unlock.level ?? ''));
     for (const [list, part] of [[TAIL_GUNS, spitter], [SHIELD_CORES, bark], [WINGBOTS, bumble]] as const) {
       const at = (list as { id: string }[]).indexOf(part);
       (list as Parameters<typeof older>[0][]).forEach((p, i) => {

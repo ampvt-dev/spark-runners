@@ -183,7 +183,10 @@ describe('the story and the true ending', () => {
 
   it('rewards a legendary hull (the toughest, zippiest ship) and a gold paint, at the END of their lists', () => {
     const hull = HULLS.find((h) => h.id === LEGEND_HULL)!;
-    expect(HULLS.at(-1)).toBe(hull);
+    // It went on the end of the list when it was added (right after the Tin Turtle), and keeps that
+    // place in save codes. The depth pass's world hulls came later, so they go after it.
+    expect(HULLS.indexOf(hull)).toBe(HULLS.findIndex((h) => h.id === 'hull.tin-turtle') + 1);
+    for (const later of HULLS.slice(HULLS.indexOf(hull) + 1)) expect(later.unlock.kind, later.id).toBe('level');
     expect(hull.unlock).toEqual({ kind: 'trueEnding' });
     for (const h of HULLS) {
       expect(hull.armor).toBeGreaterThanOrEqual(h.armor);

@@ -423,13 +423,14 @@ describe('the Null Citadel shop', () => {
     expect(CATALOG.wings.indexOf(cuckoo.id)).toBe(CATALOG.wings.indexOf('wing.firework-pod') + 1);
   });
 
-  it('unlocks them by clearing Citadel levels, and adds no new hulls (or power cores)', () => {
+  it('unlocks them by clearing Citadel levels, plus one hull and one power core (from the depth pass)', () => {
     for (const item of [bell, cogCannon, cuckoo]) {
       expect(item.unlock.kind, item.id).toBe('level');
       if (item.unlock.kind === 'level') expect(CITADEL, item.id).toContain(item.unlock.level);
     }
-    for (const hull of HULLS) if (hull.unlock.kind === 'level') expect(hull.unlock.level.startsWith('null-citadel'), hull.id).toBe(false);
-    for (const core of POWER_CORES) if (core.unlock.kind === 'level') expect(core.unlock.level.startsWith('null-citadel'), core.id).toBe(false);
+    const fromCitadel = (item: { unlock: { kind: string; level?: string } }) => item.unlock.kind === 'level' && CITADEL.includes(item.unlock.level ?? '');
+    expect(HULLS.filter(fromCitadel).map((h) => h.id)).toEqual(['hull.brass-beetle']);
+    expect(POWER_CORES.filter(fromCitadel).map((c) => c.id)).toEqual(['power.mighty-mainspring']);
   });
 
   it('makes the Brass Bell the quickest campaign shield to refill (but not the biggest)', () => {

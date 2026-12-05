@@ -416,6 +416,35 @@ const newWeapons = [
     sfx('missile-launch', '0.3', 'Boom Tube fires: a soft "thunk" then a rising whoosh.'),
     sfx('boom', '0.3', 'A missile goes boom: a punchy pop, smaller than a robot bursting.'),
   ]),
+
+  // --- The depth pass: every world's shop gets a hull, a Shield Core and a Power Core,
+  // and Verdance and Coral Deep get a Nose Cannon (src/data/hulls.ts, cores.ts, noseCannons.ts)
+  ...section(4, 'Depth pass: Frostline shop (Snow Owl hull, Snow Globe shield)', [
+    ...hullLooks('snow-owl', 'Snow Owl (Frostline shop, tough and steady)', 'a round, fluffy-looking fighter with broad rounded wings like a snowy owl, two big round "eye" lights on the nose, icy white-blue plates, one engine.', 0xdfe9f5),
+    icon('icon-shield-snow-globe', 'Shield Core "Snow Globe": a glass snow globe on a little wooden base, with a tiny ship and swirling snow inside.'),
+  ]),
+  ...section(4, 'Depth pass: Verdance shop (Tree Frog hull, Thistle Blaster, Firefly Jar)', [
+    ...hullLooks('tree-frog', 'Tree Frog (Verdance shop, springy and tough)', 'a stubby, bright green fighter shaped a bit like a frog seen from above: wide head-shaped nose, round sticky toe-pads on its wingtips, two engines.', 0x6fcf5a),
+    icon('icon-nose-thistle-blaster', 'Nose Cannon "Thistle Blaster": a green gun with a spiky purple thistle flower at the front and two thorny barrels leaning toward each other.'),
+    mount('nose-thistle-blaster', 40, 'Thistle Blaster, bolted onto the nose: a leafy green base with two thorny barrels that lean IN toward each other (their shots cross in front of the ship), cyan tips. Sits over the nose tip.'),
+    pointedShot('player-thorn', [10, 24], 'Thistle Blaster thorn, point UP: a slim green thorn with a pale tip and a thin cyan glow around it.'),
+    icon('icon-power-firefly-jar', 'Power Core "Firefly Jar": a glass jar with a cork lid, full of happy glowing green fireflies.'),
+  ]),
+  ...section(4, 'Depth pass: Coral Deep shop (Reef Ray hull, Bubble Popper, Tide Turbine)', [
+    ...hullLooks('reef-ray', 'Reef Ray (Coral Deep shop, smooth and swift)', 'a flat fighter with very wide, smooth wings like a stingray gliding, a long thin tail fin at the back, sea-teal plates, one engine.', 0x3fb6c8),
+    icon('icon-nose-bubble-popper', 'Nose Cannon "Bubble Popper": a round brass bubble-blower gun with a cyan band, a cluster of shiny bubbles floating out of its mouth.'),
+    mount('nose-bubble-popper', 40, 'Bubble Popper, bolted onto the nose: a short round blower pointing UP with a cyan band, a see-through bubble just coming out of the top. Sits over the nose tip.'),
+    shot('player-bubble', [20, 20], 'Bubble Popper bubble: a see-through cyan bubble with a white shiny spot. It bobs out, zooms off and pops on a robot.', 0x7fe8ff),
+    icon('icon-power-tide-turbine', 'Power Core "Tide Turbine": a little underwater turbine with sea-green blades spinning in a swirl of water and bubbles.'),
+  ]),
+  ...section(4, 'Depth pass: Neon Bazaar shop (Neon Moth hull, Arcade Reactor)', [
+    ...hullLooks('neon-moth', 'Neon Moth (Neon Bazaar shop, dazzling)', 'a slim fighter with big swept moth wings edged in glowing pink and cyan neon tubes, two feathery antennae on the nose, two engines.', 0xd06bff),
+    icon('icon-power-arcade-reactor', 'Power Core "Arcade Reactor": the glowing heart of an arcade machine: a chunky box with a joystick, two round buttons and a bright pink energy screen.'),
+  ]),
+  ...section(4, 'Depth pass: Null Citadel shop (Brass Beetle hull, Mighty Mainspring)', [
+    ...hullLooks('brass-beetle', 'Brass Beetle (Null Citadel shop, the toughest shop hull)', 'a round clockwork beetle fighter with a polished brass shell split down the middle, a wind-up key on its back, little rivets, two engines.', 0xd9a441),
+    icon('icon-power-mighty-mainspring', 'Power Core "Mighty Mainspring": a big coiled brass clock spring with a wind-up key, gold sparks of energy around it.'),
+  ]),
 ];
 
 // ---------------------------------------------------------------------------

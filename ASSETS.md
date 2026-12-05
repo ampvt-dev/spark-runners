@@ -13,8 +13,8 @@ Every picture the game needs is listed here with its exact filename and size.
 | 1 | 40 | 40 |
 | 2 | 106 | 99 |
 | 3 | 25 | 25 |
-| 4 | 251 | 198 |
-| 5 | 41 | 0 |
+| 4 | 280 | 214 |
+| 5 | 41 | 4 |
 | 4–5 | more planned (see the end) | — |
 
 ## Rules for every picture
@@ -472,6 +472,62 @@ Make the later images as edits of the first one.
 | ✅ | `ships/wing-mini-boom.png` | 256×256 | 48×48 | 11 px | top-down, faces UP | yes | Mini Boom (Wingbot): a stubby little launcher drone with one fat missile on top, nose up. Same style as the hero ship. Fits either side. Also its own shop icon (about 104 units). |
 | ✅ | `ships/wing-wishbone-jr.png` | 256×256 | 48×48 | 11 px | top-down, faces UP | yes | Wishbone Jr (Wingbot): a tiny drone with a Y-shaped twin barrel at its front. Same style as the hero ship. Fits either side. Also its own shop icon (about 104 units). |
 
+### Depth pass: Frostline shop (Snow Owl hull, Snow Globe shield)
+
+| Done | File | Size | On screen | Ink | View | Alpha | Description |
+|---|---|---|---|---|---|---|---|
+| ⬜ | `ships/hull-snow-owl-1.png` | 512×512 | 96×96 | 11 px | top-down, faces UP | yes | Snow Owl (Frostline shop, tough and steady), LOOK 1 "Junk": a round, fluffy-looking fighter with broad rounded wings like a snowy owl, two big round "eye" lights on the nose, icy white-blue plates, one engine. |
+| ⬜ | `ships/hull-snow-owl-2.png` | 512×512 | 96×96 | 11 px | top-down, faces UP | yes | Snow Owl (Frostline shop, tough and steady), LOOK 2 "Fixed up": clean armor plates over the patches, small wingtip cannons, a second engine. The outline gets a little wider. |
+| ⬜ | `ships/hull-snow-owl-3.png` | 512×512 | 96×96 | 11 px | top-down, faces UP | yes | Snow Owl (Frostline shop, tough and steady), LOOK 3 "High-tech": sleek new panels, glowing cyan energy lines, swept fins, bigger twin engines. The outline gets longer and sharper. |
+| ⬜ | `ships/hull-snow-owl-4.png` | 512×512 | 96×96 | 11 px | top-down, faces UP | yes | Snow Owl (Frostline shop, tough and steady), LOOK 4 "Hero": polished white-and-amber armor, glowing power cores, longer wings with tip lights, three engines. The coolest ship on the planet. |
+| ⬜ | `icons/icon-shield-snow-globe.png` | 256×256 | 96×96 | 5 px | 3/4 view | yes | Shield Core "Snow Globe": a glass snow globe on a little wooden base, with a tiny ship and swirling snow inside. Shown about 104 units wide on shop cards and 64 on the results screen; while locked, the game tints it dark grey. |
+
+### Depth pass: Verdance shop (Tree Frog hull, Thistle Blaster, Firefly Jar)
+
+| Done | File | Size | On screen | Ink | View | Alpha | Description |
+|---|---|---|---|---|---|---|---|
+| ⬜ | `ships/hull-tree-frog-1.png` | 512×512 | 96×96 | 11 px | top-down, faces UP | yes | Tree Frog (Verdance shop, springy and tough), LOOK 1 "Junk": a stubby, bright green fighter shaped a bit like a frog seen from above: wide head-shaped nose, round sticky toe-pads on its wingtips, two engines. |
+| ⬜ | `ships/hull-tree-frog-2.png` | 512×512 | 96×96 | 11 px | top-down, faces UP | yes | Tree Frog (Verdance shop, springy and tough), LOOK 2 "Fixed up": clean armor plates over the patches, small wingtip cannons, a second engine. The outline gets a little wider. |
+| ⬜ | `ships/hull-tree-frog-3.png` | 512×512 | 96×96 | 11 px | top-down, faces UP | yes | Tree Frog (Verdance shop, springy and tough), LOOK 3 "High-tech": sleek new panels, glowing cyan energy lines, swept fins, bigger twin engines. The outline gets longer and sharper. |
+| ⬜ | `ships/hull-tree-frog-4.png` | 512×512 | 96×96 | 11 px | top-down, faces UP | yes | Tree Frog (Verdance shop, springy and tough), LOOK 4 "Hero": polished white-and-amber armor, glowing power cores, longer wings with tip lights, three engines. The coolest ship on the planet. |
+| ⬜ | `icons/icon-nose-thistle-blaster.png` | 256×256 | 96×96 | 5 px | 3/4 view | yes | Nose Cannon "Thistle Blaster": a green gun with a spiky purple thistle flower at the front and two thorny barrels leaning toward each other. Shown about 104 units wide on shop cards and 64 on the results screen; while locked, the game tints it dark grey. |
+| ⬜ | `ships/mount-nose-thistle-blaster.png` | 256×256 | 40×40 | 13 px | top-down, faces UP | yes | Thistle Blaster, bolted onto the nose: a leafy green base with two thorny barrels that lean IN toward each other (their shots cross in front of the ship), cyan tips. Sits over the nose tip. |
+| ⬜ | `bullets/shot-player-thorn.png` | 128×128 | 10×24 | — | top-down, faces UP | yes | *Code draws it; art optional:* Thistle Blaster thorn, point UP: a slim green thorn with a pale tip and a thin cyan glow around it. |
+| ⬜ | `icons/icon-power-firefly-jar.png` | 256×256 | 96×96 | 5 px | 3/4 view | yes | Power Core "Firefly Jar": a glass jar with a cork lid, full of happy glowing green fireflies. Shown about 104 units wide on shop cards and 64 on the results screen; while locked, the game tints it dark grey. |
+
+### Depth pass: Coral Deep shop (Reef Ray hull, Bubble Popper, Tide Turbine)
+
+| Done | File | Size | On screen | Ink | View | Alpha | Description |
+|---|---|---|---|---|---|---|---|
+| ⬜ | `ships/hull-reef-ray-1.png` | 512×512 | 96×96 | 11 px | top-down, faces UP | yes | Reef Ray (Coral Deep shop, smooth and swift), LOOK 1 "Junk": a flat fighter with very wide, smooth wings like a stingray gliding, a long thin tail fin at the back, sea-teal plates, one engine. |
+| ⬜ | `ships/hull-reef-ray-2.png` | 512×512 | 96×96 | 11 px | top-down, faces UP | yes | Reef Ray (Coral Deep shop, smooth and swift), LOOK 2 "Fixed up": clean armor plates over the patches, small wingtip cannons, a second engine. The outline gets a little wider. |
+| ⬜ | `ships/hull-reef-ray-3.png` | 512×512 | 96×96 | 11 px | top-down, faces UP | yes | Reef Ray (Coral Deep shop, smooth and swift), LOOK 3 "High-tech": sleek new panels, glowing cyan energy lines, swept fins, bigger twin engines. The outline gets longer and sharper. |
+| ⬜ | `ships/hull-reef-ray-4.png` | 512×512 | 96×96 | 11 px | top-down, faces UP | yes | Reef Ray (Coral Deep shop, smooth and swift), LOOK 4 "Hero": polished white-and-amber armor, glowing power cores, longer wings with tip lights, three engines. The coolest ship on the planet. |
+| ⬜ | `icons/icon-nose-bubble-popper.png` | 256×256 | 96×96 | 5 px | 3/4 view | yes | Nose Cannon "Bubble Popper": a round brass bubble-blower gun with a cyan band, a cluster of shiny bubbles floating out of its mouth. Shown about 104 units wide on shop cards and 64 on the results screen; while locked, the game tints it dark grey. |
+| ⬜ | `ships/mount-nose-bubble-popper.png` | 256×256 | 40×40 | 13 px | top-down, faces UP | yes | Bubble Popper, bolted onto the nose: a short round blower pointing UP with a cyan band, a see-through bubble just coming out of the top. Sits over the nose tip. |
+| ⬜ | `bullets/shot-player-bubble.png` | 128×128 | 20×20 | — | top-down, any angle | yes | *Code draws it; art optional:* Bubble Popper bubble: a see-through cyan bubble with a white shiny spot. It bobs out, zooms off and pops on a robot. |
+| ⬜ | `icons/icon-power-tide-turbine.png` | 256×256 | 96×96 | 5 px | 3/4 view | yes | Power Core "Tide Turbine": a little underwater turbine with sea-green blades spinning in a swirl of water and bubbles. Shown about 104 units wide on shop cards and 64 on the results screen; while locked, the game tints it dark grey. |
+
+### Depth pass: Neon Bazaar shop (Neon Moth hull, Arcade Reactor)
+
+| Done | File | Size | On screen | Ink | View | Alpha | Description |
+|---|---|---|---|---|---|---|---|
+| ⬜ | `ships/hull-neon-moth-1.png` | 512×512 | 96×96 | 11 px | top-down, faces UP | yes | Neon Moth (Neon Bazaar shop, dazzling), LOOK 1 "Junk": a slim fighter with big swept moth wings edged in glowing pink and cyan neon tubes, two feathery antennae on the nose, two engines. |
+| ⬜ | `ships/hull-neon-moth-2.png` | 512×512 | 96×96 | 11 px | top-down, faces UP | yes | Neon Moth (Neon Bazaar shop, dazzling), LOOK 2 "Fixed up": clean armor plates over the patches, small wingtip cannons, a second engine. The outline gets a little wider. |
+| ⬜ | `ships/hull-neon-moth-3.png` | 512×512 | 96×96 | 11 px | top-down, faces UP | yes | Neon Moth (Neon Bazaar shop, dazzling), LOOK 3 "High-tech": sleek new panels, glowing cyan energy lines, swept fins, bigger twin engines. The outline gets longer and sharper. |
+| ⬜ | `ships/hull-neon-moth-4.png` | 512×512 | 96×96 | 11 px | top-down, faces UP | yes | Neon Moth (Neon Bazaar shop, dazzling), LOOK 4 "Hero": polished white-and-amber armor, glowing power cores, longer wings with tip lights, three engines. The coolest ship on the planet. |
+| ⬜ | `icons/icon-power-arcade-reactor.png` | 256×256 | 96×96 | 5 px | 3/4 view | yes | Power Core "Arcade Reactor": the glowing heart of an arcade machine: a chunky box with a joystick, two round buttons and a bright pink energy screen. Shown about 104 units wide on shop cards and 64 on the results screen; while locked, the game tints it dark grey. |
+
+### Depth pass: Null Citadel shop (Brass Beetle hull, Mighty Mainspring)
+
+| Done | File | Size | On screen | Ink | View | Alpha | Description |
+|---|---|---|---|---|---|---|---|
+| ⬜ | `ships/hull-brass-beetle-1.png` | 512×512 | 96×96 | 11 px | top-down, faces UP | yes | Brass Beetle (Null Citadel shop, the toughest shop hull), LOOK 1 "Junk": a round clockwork beetle fighter with a polished brass shell split down the middle, a wind-up key on its back, little rivets, two engines. |
+| ⬜ | `ships/hull-brass-beetle-2.png` | 512×512 | 96×96 | 11 px | top-down, faces UP | yes | Brass Beetle (Null Citadel shop, the toughest shop hull), LOOK 2 "Fixed up": clean armor plates over the patches, small wingtip cannons, a second engine. The outline gets a little wider. |
+| ⬜ | `ships/hull-brass-beetle-3.png` | 512×512 | 96×96 | 11 px | top-down, faces UP | yes | Brass Beetle (Null Citadel shop, the toughest shop hull), LOOK 3 "High-tech": sleek new panels, glowing cyan energy lines, swept fins, bigger twin engines. The outline gets longer and sharper. |
+| ⬜ | `ships/hull-brass-beetle-4.png` | 512×512 | 96×96 | 11 px | top-down, faces UP | yes | Brass Beetle (Null Citadel shop, the toughest shop hull), LOOK 4 "Hero": polished white-and-amber armor, glowing power cores, longer wings with tip lights, three engines. The coolest ship on the planet. |
+| ⬜ | `icons/icon-power-mighty-mainspring.png` | 256×256 | 96×96 | 5 px | 3/4 view | yes | Power Core "Mighty Mainspring": a big coiled brass clock spring with a wind-up key, gold sparks of energy around it. Shown about 104 units wide on shop cards and 64 on the results screen; while locked, the game tints it dark grey. |
+
 ### Frostline robots
 
 | Done | File | Size | On screen | Ink | View | Alpha | Description |
@@ -868,10 +924,10 @@ Make the later images as edits of the first one.
 
 | Done | File | Size | On screen | Ink | View | Alpha | Description |
 |---|---|---|---|---|---|---|---|
-| ⬜ | `enemies/enemy-junk-dimension-sock.png` | 256×256 | 64×64 | 8 px | top-down, faces DOWN | yes | Sock Bot: a little gunmetal robot snug inside a striped odd sock (teal with orange and gold stripes, never pink), its round face and ring eye peeking out of the toe at the bottom. Two stubby thruster arms. Silly, not scary. |
-| ⬜ | `enemies/enemy-junk-dimension-dust-bunny.png` | 256×256 | 64×64 | 8 px | top-down, any angle | yes | Dust Bunny Bot: a fluffy grey ball of lint with two antenna "ears" tipped with gold balls, and a ring eye in the middle. A robot, not an animal. Comes in big swarms; never shoots. |
-| ⬜ | `enemies/enemy-junk-dimension-windup.png` | 512×512 | 96×96 | 11 px | top-down, faces DOWN | yes | Wind-Up Bot: a boxy old tin toy robot with a big gold wind-up key in its back (top of the canvas), little claw hands out to the sides, an orange painted stripe and a ring eye. |
-| ⬜ | `enemies/enemy-junk-dimension-boot.png` | 512×512 | 128×128 | 8 px | top-down, faces DOWN | yes | Boot Tank: one lonely old brown boot rebuilt as a tank: tank treads down both sides, the toe pointing down at you, laces criss-crossing with the two ends sticking up like antennas, a gunmetal robot core in the opening and a ring eye on the toe. |
+| ✅ | `enemies/enemy-junk-dimension-sock.png` | 256×256 | 64×64 | 8 px | top-down, faces DOWN | yes | Sock Bot: a little gunmetal robot snug inside a striped odd sock (teal with orange and gold stripes, never pink), its round face and ring eye peeking out of the toe at the bottom. Two stubby thruster arms. Silly, not scary. |
+| ✅ | `enemies/enemy-junk-dimension-dust-bunny.png` | 256×256 | 64×64 | 8 px | top-down, any angle | yes | Dust Bunny Bot: a fluffy grey ball of lint with two antenna "ears" tipped with gold balls, and a ring eye in the middle. A robot, not an animal. Comes in big swarms; never shoots. |
+| ✅ | `enemies/enemy-junk-dimension-windup.png` | 512×512 | 96×96 | 11 px | top-down, faces DOWN | yes | Wind-Up Bot: a boxy old tin toy robot with a big gold wind-up key in its back (top of the canvas), little claw hands out to the sides, an orange painted stripe and a ring eye. |
+| ✅ | `enemies/enemy-junk-dimension-boot.png` | 512×512 | 128×128 | 8 px | top-down, faces DOWN | yes | Boot Tank: one lonely old brown boot rebuilt as a tank: tank treads down both sides, the toe pointing down at you, laces criss-crossing with the two ends sticking up like antennas, a gunmetal robot core in the opening and a ring eye on the toe. |
 
 ### Junk Dimension ground targets (things on the ground to blow up)
 
@@ -886,23 +942,23 @@ Make the later images as edits of the first one.
 
 | Done | File | Size | On screen | Ink | View | Alpha | Description |
 |---|---|---|---|---|---|---|---|
-| ⬜ | `backgrounds/bg-junk-dimension-far.png` | 1024×1536 | 768×1152 | — | top-down | **solid** | THE VOID ground (The Lost Sock Nebula and the Lost and Found, also behind the Junk Dimension story scenes). Deep purple space with slow purple and gold swirls and tiny gold sparkles at the edges, faint floating junk shapes (socks, bolts), and a very dark, calm purple lane down the middle. Must tile top-to-bottom. |
-| ⬜ | `backgrounds/bg-junk-dimension-drawer-far.png` | 1024×1536 | 768×1152 | — | top-down | **solid** | THE ODD SOCK DRAWER ground. Looking down into a giant wooden drawer: long wooden boards with grain and knots along both edges, dark side walls, and a dark purple felt lining down the middle (calm, for bullets). A few soft fluff specks. Tiles top-to-bottom. |
-| ⬜ | `backgrounds/bg-junk-dimension-mid.png` | 1024×1536 | 768×1152 | 3 px | top-down | yes | Junk Dimension MIDDLE layer, transparent: dim heaps of lost things hugging both edges (outer 18% each side): crates, balls, books, hats, broken toys, with a thin gold rim of light on their inner side. Middle fully see-through. Tiles top-to-bottom. |
-| ⬜ | `props/prop-junk-dimension-sock.png` | 512×512 | 192×192 | 5 px | top-down | yes | An odd sock: teal with orange and gold stripes, a pale cuff, and a little hole in the toe. |
-| ⬜ | `props/prop-junk-dimension-shoe.png` | 512×512 | 192×192 | 5 px | top-down | yes | A single old brown shoe seen from above, laces undone and flopping out. |
-| ⬜ | `props/prop-junk-dimension-teapot.png` | 512×512 | 192×192 | 5 px | top-down | yes | A teal teapot with no lid (you can see it is empty), a gold band, a spout and a handle. |
-| ⬜ | `props/prop-junk-dimension-duck.png` | 512×512 | 192×192 | 5 px | top-down | yes | A bright yellow rubber duck toy with an orange beak and a simple dot eye (a toy, never a ring eye). Floating along, happy as ever. |
-| ⬜ | `props/prop-junk-dimension-bolt.png` | 512×512 | 192×192 | 5 px | top-down | yes | A big steel bolt that fits nothing: a six-sided head and a threaded shaft, lying at an angle. |
-| ⬜ | `props/prop-junk-dimension-blocks.png` | 512×512 | 192×192 | 5 px | top-down | yes | Three toy blocks in a little heap: red-orange, sky blue and gold, each with a chunky letter. |
-| ⬜ | `props/prop-junk-dimension-cushion.png` | 512×512 | 192×192 | 5 px | top-down | yes | A squashed purple couch cushion with gold piping and four button dimples. |
+| ✅ | `backgrounds/bg-junk-dimension-far.png` | 1024×1536 | 768×1152 | — | top-down | **solid** | THE VOID ground (The Lost Sock Nebula and the Lost and Found, also behind the Junk Dimension story scenes). Deep purple space with slow purple and gold swirls and tiny gold sparkles at the edges, faint floating junk shapes (socks, bolts), and a very dark, calm purple lane down the middle. Must tile top-to-bottom. |
+| ✅ | `backgrounds/bg-junk-dimension-drawer-far.png` | 1024×1536 | 768×1152 | — | top-down | **solid** | THE ODD SOCK DRAWER ground. Looking down into a giant wooden drawer: long wooden boards with grain and knots along both edges, dark side walls, and a dark purple felt lining down the middle (calm, for bullets). A few soft fluff specks. Tiles top-to-bottom. |
+| ✅ | `backgrounds/bg-junk-dimension-mid.png` | 1024×1536 | 768×1152 | 3 px | top-down | yes | Junk Dimension MIDDLE layer, transparent: dim heaps of lost things hugging both edges (outer 18% each side): crates, balls, books, hats, broken toys, with a thin gold rim of light on their inner side. Middle fully see-through. Tiles top-to-bottom. |
+| ✅ | `props/prop-junk-dimension-sock.png` | 512×512 | 192×192 | 5 px | top-down | yes | An odd sock: teal with orange and gold stripes, a pale cuff, and a little hole in the toe. |
+| ✅ | `props/prop-junk-dimension-shoe.png` | 512×512 | 192×192 | 5 px | top-down | yes | A single old brown shoe seen from above, laces undone and flopping out. |
+| ✅ | `props/prop-junk-dimension-teapot.png` | 512×512 | 192×192 | 5 px | top-down | yes | A teal teapot with no lid (you can see it is empty), a gold band, a spout and a handle. |
+| ✅ | `props/prop-junk-dimension-duck.png` | 512×512 | 192×192 | 5 px | top-down | yes | A bright yellow rubber duck toy with an orange beak and a simple dot eye (a toy, never a ring eye). Floating along, happy as ever. |
+| ✅ | `props/prop-junk-dimension-bolt.png` | 512×512 | 192×192 | 5 px | top-down | yes | A big steel bolt that fits nothing: a six-sided head and a threaded shaft, lying at an angle. |
+| ✅ | `props/prop-junk-dimension-blocks.png` | 512×512 | 192×192 | 5 px | top-down | yes | Three toy blocks in a little heap: red-orange, sky blue and gold, each with a chunky letter. |
+| ✅ | `props/prop-junk-dimension-cushion.png` | 512×512 | 192×192 | 5 px | top-down | yes | A squashed purple couch cushion with gold piping and four button dimples. |
 
 ### Junk Dimension shop (Vac Pup, Couch Cushion)
 
 | Done | File | Size | On screen | Ink | View | Alpha | Description |
 |---|---|---|---|---|---|---|---|
-| ⬜ | `icons/icon-shield-couch-cushion.png` | 256×256 | 96×96 | 5 px | 3/4 view | yes | Shield Core "Couch Cushion": a big puffy purple couch cushion with gold piping and button dimples, with a soft gold shield glow around it. |
-| ⬜ | `ships/wing-vac-pup.png` | 256×256 | 48×48 | 11 px | top-down, faces UP | yes | Vac Pup (Wingbot): a little round robot-vacuum puppy in the hero's amber paint, floppy ears, a cockpit-glass face (no ring eye: it's on your side), and a gold sweeping brush at its front, nose up. Same style as the hero ship. It spins as it nibbles robots. |
+| ✅ | `icons/icon-shield-couch-cushion.png` | 256×256 | 96×96 | 5 px | 3/4 view | yes | Shield Core "Couch Cushion": a big puffy purple couch cushion with gold piping and button dimples, with a soft gold shield glow around it. |
+| ✅ | `ships/wing-vac-pup.png` | 256×256 | 48×48 | 11 px | top-down, faces UP | yes | Vac Pup (Wingbot): a little round robot-vacuum puppy in the hero's amber paint, floppy ears, a cockpit-glass face (no ring eye: it's on your side), and a gold sweeping brush at its front, nose up. Same style as the hero ship. It spins as it nibbles robots. |
 
 ### Junk Dimension boss parts
 
@@ -973,11 +1029,11 @@ Make the later images as edits of the first one.
 
 | Done | File | Size | On screen | Ink | View | Alpha | Description |
 |---|---|---|---|---|---|---|---|
-| ⬜ | `icons/icon-nose-star-shower.png` | 256×256 | 96×96 | 5 px | 3/4 view | yes | Nose Cannon "Star Shower": a gold gun with a wide fan-shaped muzzle, little gold stars spilling out of it. Clearly better than normal gear. |
-| ⬜ | `ships/mount-nose-star-shower.png` | 256×256 | 40×40 | 13 px | top-down, faces UP | yes | Star Shower, bolted onto the nose: a short gold barrel pointing UP with a wide fan-shaped muzzle and a star on top. Sits over the nose tip (center of canvas = 10 units behind the tip). |
+| ✅ | `icons/icon-nose-star-shower.png` | 256×256 | 96×96 | 5 px | 3/4 view | yes | Nose Cannon "Star Shower": a gold gun with a wide fan-shaped muzzle, little gold stars spilling out of it. Clearly better than normal gear. |
+| ✅ | `ships/mount-nose-star-shower.png` | 256×256 | 40×40 | 13 px | top-down, faces UP | yes | Star Shower, bolted onto the nose: a short gold barrel pointing UP with a wide fan-shaped muzzle and a star on top. Sits over the nose tip (center of canvas = 10 units behind the tip). |
 | ⬜ | `bullets/shot-player-star.png` | 128×128 | 22×22 | — | top-down, any angle | yes | *Code draws it; art optional:* Star Shower shot: a small 5-point gold star with a white core and a soft gold glow. Never pink, never a plain round disc (round discs are robot bullets). |
-| ⬜ | `icons/icon-shield-halo.png` | 256×256 | 96×96 | 5 px | 3/4 view | yes | Shield Core "Star Halo": a glowing gold ring of light floating over a small shield generator, little stars around it. |
-| ⬜ | `ships/wing-twinkle.png` | 256×256 | 48×48 | 11 px | top-down, faces UP | yes | Twinkle (Wingbot): a tiny five-point gold star robot with two little cyan eyes and a small twin barrel at its top point. Same style as the hero ship. Fits either side. Also its own shop icon (about 104 units). |
+| ✅ | `icons/icon-shield-halo.png` | 256×256 | 96×96 | 5 px | 3/4 view | yes | Shield Core "Star Halo": a glowing gold ring of light floating over a small shield generator, little stars around it. |
+| ✅ | `ships/wing-twinkle.png` | 256×256 | 48×48 | 11 px | top-down, faces UP | yes | Twinkle (Wingbot): a tiny five-point gold star robot with two little cyan eyes and a small twin barrel at its top point. Same style as the hero ship. Fits either side. Also its own shop icon (about 104 units). |
 
 ### True ending: the Rift Runner (legendary hull)
 

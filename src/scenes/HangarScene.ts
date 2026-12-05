@@ -7,6 +7,8 @@
  *    (src/scenes/PaintShop.ts).
  *  - The energy meter shows if your Power Core can keep up with your guns
  *    and shield (green = plenty, yellow = just enough, red = guns slow down).
+ *  - Ship Power (right of the ship) adds the whole ship up into one number
+ *    (src/systems/power.ts). The galaxy map compares it with each planet.
  *  - "Fly!" goes to the mission list.
  *
  * The shop rules (prices, trade-ins, refunds) live in src/systems/hangar.ts.
@@ -22,7 +24,12 @@ import { itemsFor } from '../data/items';
 import { avatarPortrait } from '../data/names';
 import { PALETTE } from '../data/palette';
 import { getHull, getItem, getLevel, getNoseCannon, getPowerCore, getShieldCore, getTailGun, getWingbot } from '../data/registry';
-import type { Item, PoweredWeapon, WeaponStats, WingBehavior } from '../data/types';
+import type { Item, PoweredWeapon, WeaponStats } from '../data/types';
+import { HULLS } from '../data/hulls';
+import { NOSE_CANNONS } from '../data/noseCannons';
+import { TAIL_GUNS } from '../data/tailGuns';
+import { POWER_CORES, SHIELD_CORES } from '../data/cores';
+import { WINGBOTS } from '../data/wingbots';
 import { addArt, loadBigArt } from '../game/art';
 import { playSound } from '../game/audio';
 import { music } from '../game/music';
@@ -48,6 +55,7 @@ import {
   type WeaponSlot,
 } from '../systems/hangar';
 import { isUnlocked } from '../systems/unlocks';
+import { gunDamage, shipPowerOf, tailDamage, wingDamage } from '../systems/power';
 import { isSupernovaPart, shownInShop } from '../systems/supernova';
 import { wornDecal, wornPaint } from '../systems/cosmetics';
 import type { Profile } from '../systems/save';
@@ -120,6 +128,7 @@ export class HangarScene extends Phaser.Scene {
   private scrapText!: Phaser.GameObjects.Text;
   private lastMeter: MeterColor = 'green';
   private lastLook = 1;
+  private lastPower = 0; // Ship Power when the main view was last drawn, to show "+12" after an upgrade
   private confirm: { button: Button; label: string; timer?: Phaser.Time.TimerEvent } | null = null;
   private ship: ShipModel | null = null;
   private paintShop: PaintShop | null = null; // the Paint Shop panel, when it's open
@@ -165,6 +174,7 @@ export class HangarScene extends Phaser.Scene {
     this.tips = new DroidTips(this, spread(m, 150)); // over the top of the workbench, clear of the slots
     this.lastMeter = this.energyUse().color;
     this.lastLook = shipLookOf(this.profile);
+    this.lastPower = shipPowerOf(this.profile.loadout).total;
     this.drawMain();
     this.tips.once(this.profile, 'hangar');
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
@@ -220,6 +230,7 @@ export class HangarScene extends Phaser.Scene {
       { depth: 5, scale: 2, shadow: false },
     );
     this.lookMeter(keep);
+    this.powerPanel(keep);
     (['wingL', 'wingR'] as const).forEach((slot, i) => {
       const id = p.loadout[slot];
       if (!id) return;
@@ -343,6 +354,29 @@ export class HangarScene extends Phaser.Scene {
     const wordsX = starsX + 120;
     const hint = keep(addText(this, wordsX, y, words, 18, next === null ? '#FFD277' : '#B9AECB').setOrigin(0, 0.5));
     if (phone) hint.setWordWrapWidth(GAME_W - wordsX - 16);
+  }
+
+  /**
+   * "Ship Power 117": the whole ship added up into one number (src/systems/power.ts),
+   * in a small panel on the workbench, right of the ship. When an upgrade
+   * raises it, a green "+12" floats up from it.
+   */
+  private powerPanel(keep: <T extends Phaser.GameObjects.GameObject>(o: T) => T): void {
+    const power = shipPowerOf(this.profile.loadout).total;
+    // Right of the right wingbot, and low enough to stay clear of the "Ship look" line.
+    // On a phone the words are bigger, so the panel is a little wider.
+    const w = isSmallScreen() ? 172 : 150;
+    const x = GAME_W - 14 - w / 2;
+    const y = this.shipY - 30;
+    keep(box(this, x, y, w, 88, PALETTE.supernovaGold));
+    keep(addText(this, x, y - 22, 'Ship Power', 18, '#E8DCCB'));
+    keep(addText(this, x, y + 14, power.toLocaleString('en-US'), 38, '#FFD277'));
+    const gain = power - this.lastPower;
+    this.lastPower = power;
+    if (gain <= 0) return;
+    // Just under the panel, rising a little as it fades
+    const up = keep(addText(this, x, y + 76, `+${gain}`, 28, '#9BE27A'));
+    this.tweens.add({ targets: up, y: y + 60, alpha: 0, delay: 600, duration: 1400, ease: 'Quad.easeOut' });
   }
 
   /** True if this slot's shop has a part the pilot hasn't looked at yet. */
@@ -660,44 +694,36 @@ export class HangarScene extends Phaser.Scene {
   }
 }
 
-/** [label, value, biggest value in the shop] for each stat shown on a card. */
+/**
+ * [label, value, biggest value in the shop] for each stat shown on a card.
+ * The biggest values are worked out from the part lists, so new parts fit in.
+ *
+ * Power climbs a LOT from Rustfall to the Far Rift (each world's gear is about
+ * half again as strong), so Power pips count the square root: otherwise every
+ * early part would show just one pip. Energy shows what a gun needs at power 11,
+ * where later worlds' guns need bigger Power Cores.
+ */
 function statsFor(item: Item): [string, number, number][] {
   const drain = (w: WeaponStats) => w.fireRate * w.energyPerShot;
+  const most = (values: number[]) => Math.max(...values);
   switch (item.slot) {
     case 'hull':
-      return [['Armor', item.armor, 16], ['Speed', item.speed, 1150]];
+      return [['Armor', item.armor, most(HULLS.map((h) => h.armor))], ['Speed', item.speed, most(HULLS.map((h) => h.speed))]];
     case 'nose':
-      return [['Power', dps(item.levels[0]), 22], ['Energy', drain(item.levels[0]), 20]];
+      return [
+        ['Power', Math.sqrt(gunDamage(item.levels[0])), Math.sqrt(most(NOSE_CANNONS.map((n) => gunDamage(n.levels[0]))))],
+        ['Energy', drain(item.levels[10]), most(NOSE_CANNONS.map((n) => drain(n.levels[10])))],
+      ];
     case 'tail':
-      return [['Power', dps(item.modes[0].levels[0]), 10], ['Energy', drain(item.modes[0].levels[0]), 10]];
+      return [
+        ['Power', Math.sqrt(tailDamage(item, 1)), Math.sqrt(most(TAIL_GUNS.map((t) => tailDamage(t, 1))))],
+        ['Energy', drain(item.modes[0].levels[10]), most(TAIL_GUNS.map((t) => drain(t.modes[0].levels[10])))],
+      ];
     case 'shield':
-      return [['Size', item.capacity, 22], ['Recharge', item.rechargePerSec, 4.5]]; // the Umbrella, the biggest shield, gets full pips
+      return [['Size', item.capacity, most(SHIELD_CORES.map((c) => c.capacity))], ['Recharge', item.rechargePerSec, most(SHIELD_CORES.map((c) => c.rechargePerSec))]];
     case 'power':
-      return [['Energy', item.outputPerSec, 56], ['Battery', item.capacity, 100]];
+      return [['Energy', item.outputPerSec, most(POWER_CORES.map((c) => c.outputPerSec))], ['Battery', item.capacity, most(POWER_CORES.map((c) => c.capacity))]];
     case 'wing':
-      return [['Power', wingPower(item.behavior), 10]];
-  }
-}
-
-/** Roughly how much damage a gun does in a second, if everything hits. For the shop's Power pips. */
-function dps(w: WeaponStats): number {
-  if (w.saw) return w.fireRate * w.damage; // a saw: bites per second × damage per bite
-  const blast = w.missile?.blastDamage ?? 0; // a missile's boom adds a bit more
-  return w.fireRate * w.shots.length * (w.damage + blast) * (w.pierce ?? 1) ** 0.5;
-}
-
-/** The same for a Wingbot. */
-function wingPower(b: WingBehavior): number {
-  switch (b.kind) {
-    case 'drone':
-      return b.fireRate * b.damage;
-    case 'launcher':
-      return b.damage / b.fireEvery;
-    case 'saw':
-      return b.biteRate * b.damage;
-    case 'boom':
-      return (b.damage + b.missile.blastDamage) / b.fireEvery;
-    case 'vee':
-      return b.fireRate * b.damage * 2; // two shots in each V
+      return [['Power', Math.sqrt(wingDamage(item.behavior)), Math.sqrt(most(WINGBOTS.map((w) => wingDamage(w.behavior))))]];
   }
 }

@@ -77,6 +77,7 @@ import { SparkShieldHelper } from '../systems/sparkShield';
 import { MENTOR_NAME } from '../data/names';
 import { setGroundScroll } from '../game/objects/Robot';
 import { GroundPlan, canBeHit, type GroundArrival } from '../systems/groundTargets';
+import { toughnessFor } from '../systems/toughness';
 
 /** What carries over when you retry from a checkpoint. */
 export interface RunCarry {
@@ -550,7 +551,7 @@ export class LevelScene extends Phaser.Scene {
       if (group) group.escaped++; // the pool was full: this one never came
       return;
     }
-    robot.spawn({ kind, x, y, path, side, armorMult: this.worldDiff.enemyArmor, group, tag: tag ?? null, id, elite });
+    robot.spawn({ kind, x, y, path, side, armorMult: this.worldDiff.enemyArmor * toughnessFor(this.level.world, this.supernova), group, tag: tag ?? null, id, elite });
     this.robotById.set(id, robot);
     this.run.seen++;
     // A special robot: Cadets get a hint from the droid (Aces have to notice on their own)
@@ -582,7 +583,7 @@ export class LevelScene extends Phaser.Scene {
     this.tips.say(data.intro, { mood: 'panic' });
     this.hud.showBoss(data.name, data.phases.length);
     music.play(this, data.music ?? 'boss'); // some bosses have their own song
-    this.boss = new BossRobot(this, data, this.worldDiff.enemyArmor, {
+    this.boss = new BossRobot(this, data, this.worldDiff.enemyArmor * toughnessFor(this.level.world, this.supernova), {
       summon: (attack, x) => this.bossSummon(attack, x),
       phaseStart: (phase, index) => {
         if (index > 0) {

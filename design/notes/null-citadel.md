@@ -120,9 +120,11 @@ finding the old note, and keeping it under four hundred sorted bolts.
 |---|---|---|---|
 | Brass Bell | Shield Core | The quickest shield to refill by far, but not the biggest (unlocks after level 1) | `icon-shield-brass-bell` |
 | Cog Cannon | Nose Cannon | A fan of spinning cogs that go through two or three robots each (unlocks after level 2) | `icon-nose-cog-cannon`, `mount-nose-cog-cannon`, shot `shot-player-cog` (code-drawn is fine; cyan like every player shot) |
-| Cuckoo | Wingbot | The Cuckoo Clock's bird, rescued: a drone with twice the punch of the Buzz Drone (unlocks after level 3) | `wing-cuckoo` |
+| Cuckoo | Wingbot | The Cuckoo Clock's bird, rescued: the strongest campaign Wingbot (unlocks after level 3) | `wing-cuckoo` |
+| Mighty Mainspring | Power Core | Depth pass: a big coiled brass clock spring, enough energy for the Cog Cannon at full power (unlocks after level 1) | `icon-power-mighty-mainspring` |
+| Brass Beetle | Hull | Depth pass: a round clockwork beetle with a polished brass shell, the toughest shop hull (unlocks after level 3) | `hull-brass-beetle-1` to `-4` |
 
-No new hull this world.
+*Depth pass: every world's shop is one **tier** stronger than the last, and its robots are tougher to match. Numbers: [new-weapons.md](new-weapons.md#the-power-curve-depth-pass).*
 
 ## Open questions
 

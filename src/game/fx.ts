@@ -8,10 +8,32 @@ import { artScale, tex } from './art';
 
 const DEBRIS = ['fx-debris-bolt', 'fx-debris-nut', 'fx-debris-gear', 'fx-debris-plate', 'fx-debris-spring'];
 
+/** The boom ring's picture, and how big its circle is in that picture. */
+const BOOM_RING = 'px-boom-ring';
+const BOOM_RING_RADIUS = 96;
+
+/**
+ * Draws the boom ring once: a thick white circle with a soft see-through
+ * middle. It's white so it can be tinted any color.
+ */
+function makeBoomRing(scene: Phaser.Scene): void {
+  if (scene.textures.exists(BOOM_RING)) return;
+  const size = BOOM_RING_RADIUS * 2 + 12;
+  const middle = size / 2;
+  const g = scene.make.graphics({}, false);
+  g.fillStyle(0xffffff, 0.22).fillCircle(middle, middle, BOOM_RING_RADIUS);
+  g.lineStyle(12, 0xffffff, 0.55).strokeCircle(middle, middle, BOOM_RING_RADIUS - 2);
+  g.lineStyle(5, 0xffffff, 1).strokeCircle(middle, middle, BOOM_RING_RADIUS - 2);
+  g.generateTexture(BOOM_RING, size, size);
+  g.destroy();
+}
+
 export class Effects {
   private debris: Phaser.GameObjects.Particles.ParticleEmitter[];
   private sparks: Phaser.GameObjects.Particles.ParticleEmitter;
   private pops: Phaser.GameObjects.Group;
+  /** Boom rings, used again and again (making a new shape for every boom is slow on old iPads). */
+  private rings: Phaser.GameObjects.Group;
 
   constructor(private scene: Phaser.Scene) {
     this.debris = DEBRIS.map((key) => {
@@ -41,6 +63,8 @@ export class Effects {
       .setDepth(41);
 
     this.pops = scene.add.group({ classType: Phaser.GameObjects.Image, maxSize: 24 });
+    makeBoomRing(scene);
+    this.rings = scene.add.group({ classType: Phaser.GameObjects.Image, maxSize: 16 });
   }
 
   /** A robot bursts into scrap. `size` is roughly how big it was on screen. */
@@ -69,21 +93,25 @@ export class Effects {
   }
 
   /**
-   * A missile goes BOOM: a flash and a ring that grows to the blast's size,
-   * so you can see which robots it reached. No fire, no smoke.
+   * A missile goes BOOM: a flash and a gold ring that grows to exactly the
+   * blast's size, so you can see which robots it reached. No fire, no smoke.
+   * The ring is one picture drawn once by code (makeBoomRing), reused from a pool.
    */
   blast(x: number, y: number, radius: number): void {
     this.sparks.explode(8, x, y);
-    const ring = this.scene.add.circle(x, y, radius, 0xffd277, 0.25).setStrokeStyle(5, 0xffffff, 0.9).setDepth(42);
-    ring.setScale(0.3);
-    this.scene.tweens.add({
-      targets: ring,
-      scale: 1,
-      alpha: 0,
-      duration: 240,
-      ease: 'Quad.easeOut',
-      onComplete: () => ring.destroy(),
-    });
+    const ring = this.rings.get(x, y, BOOM_RING) as Phaser.GameObjects.Image | null;
+    if (ring) {
+      const full = radius / BOOM_RING_RADIUS; // the scale that makes the ring as big as the blast
+      ring.setActive(true).setVisible(true).setDepth(42).setTint(0xffd277).setAlpha(1).setScale(full * 0.3);
+      this.scene.tweens.add({
+        targets: ring,
+        scale: full,
+        alpha: 0,
+        duration: 300,
+        ease: 'Quad.easeOut',
+        onComplete: () => ring.setActive(false).setVisible(false),
+      });
+    }
     const pop = this.pops.get(x, y, tex(this.scene, 'fx-pop')) as Phaser.GameObjects.Image | null;
     if (!pop) return;
     const s = artScale(this.scene, 'fx-pop') * ((radius * 1.4) / 96);

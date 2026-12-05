@@ -108,8 +108,12 @@ speaker, paid for by NUL-1. Memory Chip 11 is hidden there too.
 | Item | Slot | What it does | Art |
 |---|---|---|---|
 | Umbrella | Shield Core | The biggest shield so far, and the quickest to refill (unlocks after level 1) | `icon-shield-umbrella` |
-| Neon Noodle | Nose Cannon | Long neon tubes that pierce rows of robots; the hungriest cannon (unlocks after level 3) | `icon-nose-neon-noodle`, `mount-nose-neon-noodle`, shot `shot-player-noodle` (code-drawn is fine) |
+| Neon Noodle | Nose Cannon | Long neon tubes that pierce rows of robots; the hungriest cannon so far (unlocks after level 3) | `icon-nose-neon-noodle`, `mount-nose-neon-noodle`, shot `shot-player-noodle` (code-drawn is fine) |
 | Firework Pod | Wingbot | A stronger Rocket Pod: 16 homing fireworks, and it builds more (unlocks after the Secret Shop) | `wing-firework-pod` |
+| Arcade Reactor | Power Core | Depth pass: enough energy for the Neon Noodle at full power (unlocks after level 2) | `icon-power-arcade-reactor` |
+| Neon Moth | Hull | Depth pass: big swept moth wings edged in pink and cyan neon (unlocks after level 4) | `hull-neon-moth-1` to `-4` |
+
+*Depth pass: every world's shop is one **tier** stronger than the last, and its robots are tougher to match. Numbers: [new-weapons.md](new-weapons.md#the-power-curve-depth-pass).*
 
 ## Open questions
 

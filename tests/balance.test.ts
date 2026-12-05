@@ -23,7 +23,17 @@ describe('balance', () => {
   });
 
   it('adds the Thunder Toaster at the END of the Power Core list (save codes number them by place)', () => {
-    expect(CATALOG.powers).toEqual(['power.battery-can', 'power.dynamo', 'power.turbo-kettle', 'power.thunder-toaster']);
+    // ...and the depth pass's cores after it, one for each later world
+    expect(CATALOG.powers).toEqual([
+      'power.battery-can',
+      'power.dynamo',
+      'power.turbo-kettle',
+      'power.thunder-toaster',
+      'power.firefly-jar',
+      'power.tide-turbine',
+      'power.arcade-reactor',
+      'power.mighty-mainspring',
+    ]);
   });
 
   it('the old Wingbots hit hard enough to notice (about half a free Rivet Blaster each)', () => {

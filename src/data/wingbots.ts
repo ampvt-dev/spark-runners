@@ -94,4 +94,20 @@ export const WINGBOTS: Wingbot[] = [
     unlock: { kind: 'level', level: 'verdance-grotto' },
     behavior: { kind: 'launcher', ammo: 24, fireEvery: 0.45, damage: 3, shotSpeed: 600, turn: 6, reload: 1 },
   },
+
+  // --- Coral Deep ---
+
+  {
+    // A big brother for the Rocket Pod: fewer, slower torpedoes that hit much harder,
+    // and it builds a new one every 2.5 seconds
+    id: 'wing.torpedo-pup',
+    slot: 'wing',
+    name: 'Torpedo Pup',
+    blurb: 'Fetches robots with homing torpedoes. Good pup!',
+    icon: 'wing-torpedo-pup',
+    sprite: 'wing-torpedo-pup',
+    price: 1500,
+    unlock: { kind: 'level', level: 'coral-deep-2' },
+    behavior: { kind: 'launcher', ammo: 8, fireEvery: 1.5, damage: 12, shotSpeed: 420, turn: 2.5, reload: 2.5 },
+  },
 ];

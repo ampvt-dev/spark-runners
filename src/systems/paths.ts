@@ -66,5 +66,21 @@ export function pathOffset(path: PathName, t: number, p: PathParams): Point {
     case 'ground':
       // Drives along with the ground.
       return { x: 0, y: (GROUND_SPEED + p.speed) * t };
+
+    case 'pulse': {
+      // Swims in spurts, like a jellyfish: a push down, a pause, another push.
+      // (Its speed goes from 0 up to twice `speed` and back, so on average it's `speed`.)
+      const k = (Math.PI * 2) / PULSE_SECS;
+      const y = p.speed * (t - Math.sin(t * k) / k);
+      return { x: Math.sin(t * 0.9) * p.wobble * p.side, y };
+    }
+
+    case 'rise':
+      // Sneaks UP the screen from behind the player. Start it below the screen
+      // (give its wave a big `y`, like 1110), and it wiggles a little as it climbs.
+      return { x: Math.sin(t * 1.5) * p.wobble * p.side, y: -p.speed * t };
   }
 }
+
+/** Seconds from one jellyfish spurt to the next (the 'pulse' path). */
+export const PULSE_SECS = 1.6;

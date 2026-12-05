@@ -309,29 +309,36 @@ describe('Chapter 3: Verdance', () => {
 });
 
 describe('the Verdance shop parts', () => {
-  const last = <T,>(list: T[]) => list[list.length - 1];
+  const find = <T extends { id: string }>(list: T[], id: string) => list.find((p) => p.id === id)!;
+  const spitter = find(TAIL_GUNS, 'tail.seed-spitter');
+  const bark = find(SHIELD_CORES, 'shield.bark-shield');
+  const bumble = find(WINGBOTS, 'wing.bumble-bot');
 
-  it('go at the END of their lists (save codes number parts by place)', () => {
-    expect(last(TAIL_GUNS).id).toBe('tail.seed-spitter');
-    expect(last(SHIELD_CORES).id).toBe('shield.bark-shield');
-    expect(last(WINGBOTS).id).toBe('wing.bumble-bot');
+  it('come after every older part in their lists (save codes number parts by place)', () => {
+    // An older part is one you can buy without visiting Verdance or any later world
+    const older = (p: { unlock?: { kind: string; level?: string } }) =>
+      !p.unlock || p.unlock.kind !== 'level' || /^(rustfall|frostline)-/.test(p.unlock.level ?? '');
+    for (const [list, part] of [[TAIL_GUNS, spitter], [SHIELD_CORES, bark], [WINGBOTS, bumble]] as const) {
+      const at = (list as { id: string }[]).indexOf(part);
+      (list as Parameters<typeof older>[0][]).forEach((p, i) => {
+        if (older(p)) expect(i, (p as { id: string }).id).toBeLessThan(at);
+      });
+    }
   });
 
   it('are unlocked by clearing Verdance levels (the Bumble Bot by the secret)', () => {
-    expect(last(TAIL_GUNS).unlock).toEqual({ kind: 'level', level: 'verdance-1' });
-    expect(last(SHIELD_CORES).unlock).toEqual({ kind: 'level', level: 'verdance-3' });
-    expect(last(WINGBOTS).unlock).toEqual({ kind: 'level', level: 'verdance-grotto' });
+    expect(spitter.unlock).toEqual({ kind: 'level', level: 'verdance-1' });
+    expect(bark.unlock).toEqual({ kind: 'level', level: 'verdance-3' });
+    expect(bumble.unlock).toEqual({ kind: 'level', level: 'verdance-grotto' });
   });
 
   it('gives the Seed Spitter 11 power levels in both modes', () => {
-    const spitter = last(TAIL_GUNS);
     expect(spitter.modes.map((m) => m.label)).toEqual(['Back', 'Sides']);
     for (const mode of spitter.modes) expect(mode.levels, mode.label).toHaveLength(11);
   });
 
   it('makes the Bark Shield tougher than the Hubcap, for the same energy a second', () => {
-    const hubcap = SHIELD_CORES.find((s) => s.id === 'shield.hubcap')!;
-    const bark = last(SHIELD_CORES);
+    const hubcap = find(SHIELD_CORES, 'shield.hubcap');
     expect(bark.capacity).toBeGreaterThan(hubcap.capacity);
     expect(bark.price).toBeGreaterThan(hubcap.price);
     expect(bark.rechargePerSec * bark.energyPerPoint).toBe(hubcap.rechargePerSec * hubcap.energyPerPoint);

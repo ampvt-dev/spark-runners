@@ -15,6 +15,7 @@
  * The screen is 768 wide, so x = 384 is the middle. Mirror copies go to 768 − x.
  * Formations: single, line, v, arc, column, box, pincer, circle.
  * Paths: straight, sway, swoop, hover, zigzag, cross, ground, dive.
+ *        Also pulse (jellyfish spurts) and rise (sneaks up from below: give it a big y).
  */
 import { WORLD_ACCENT } from '../palette';
 import type { Formation, PathName, Wave } from '../types';

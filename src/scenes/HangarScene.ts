@@ -652,7 +652,7 @@ function statsFor(item: Item): [string, number, number][] {
     case 'tail':
       return [['Power', dps(item.modes[0].levels[0]), 10], ['Energy', drain(item.modes[0].levels[0]), 10]];
     case 'shield':
-      return [['Size', item.capacity, 12], ['Recharge', item.rechargePerSec, 3]];
+      return [['Size', item.capacity, 18], ['Recharge', item.rechargePerSec, 4]]; // the biggest shields (Bubble Wrap, Bark Shield) get full pips
     case 'power':
       return [['Energy', item.outputPerSec, 56], ['Battery', item.capacity, 100]];
     case 'wing':

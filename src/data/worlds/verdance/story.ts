@@ -124,7 +124,7 @@ export const VERDANCE_STORY: StoryScene[] = [
       { who: 'droid', text: 'Good luck. Planets love being messy. So do I.' },
       { who: 'mentor', text: 'Three worlds free, {pilot}. Keep that ship flying.' },
     ],
-    ending: 'End of Chapter 3\nMore planets coming soon!',
+    ending: 'End of Chapter 3\nNext stop: Coral Deep!',
   },
 
   // --- Secret: Glowcap Grotto -----------------------------------------------------------

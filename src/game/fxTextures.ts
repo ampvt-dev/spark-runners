@@ -51,3 +51,14 @@ export function makeEdgeGlowTexture(scene: Phaser.Scene): void {
   g.generateTexture('px-edge-glow', w, 8);
   g.destroy();
 }
+
+/** A little see-through bubble (px-bubble): a thin ring with a shiny spot, for underwater levels. */
+export function makeBubbleTexture(scene: Phaser.Scene): void {
+  if (scene.textures.exists('px-bubble')) return;
+  const g = scene.make.graphics({}, false);
+  g.fillStyle(0xffffff, 0.12).fillCircle(8, 8, 7);
+  g.lineStyle(1.5, 0xffffff, 0.9).strokeCircle(8, 8, 6.5);
+  g.fillStyle(0xffffff, 1).fillCircle(5.5, 5.5, 1.8);
+  g.generateTexture('px-bubble', 16, 16);
+  g.destroy();
+}

@@ -50,6 +50,21 @@ export const SHIELD_CORES: ShieldCore[] = [
     energyPerPoint: 3,
     rechargeDelay: 1.1,
   },
+  {
+    // Coral Deep's shield: holds half again as much as the Hubcap and refills sooner,
+    // but it drinks 16 energy a second while it refills (the Hubcap drinks 12)
+    id: 'shield.bubble-wrap',
+    slot: 'shield',
+    name: 'Bubble Wrap',
+    blurb: 'Wraps your ship in tough bubbles. Please do not pop!',
+    icon: 'icon-shield-bubble-wrap',
+    price: 900,
+    unlock: { kind: 'level', level: 'coral-deep-1' },
+    capacity: 18,
+    rechargePerSec: 4,
+    energyPerPoint: 4,
+    rechargeDelay: 1.0,
+  },
 ];
 
 export const POWER_CORES: PowerCore[] = [

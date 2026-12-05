@@ -13,7 +13,7 @@ Every picture the game needs is listed here with its exact filename and size.
 | 1 | 40 | 40 |
 | 2 | 99 | 94 |
 | 3 | 25 | 25 |
-| 4 | 79 | 0 |
+| 4 | 117 | 0 |
 | 4–5 | more planned (see the end) | — |
 
 ## Rules for every picture
@@ -569,6 +569,69 @@ Make the later images as edits of the first one.
 | ⬜ | `icons/icon-shield-bark-shield.png` | 256×256 | 96×96 | 5 px | 3/4 view | yes | Shield Core "Bark Shield": a round shield dome made of thick tree bark rings, with a glowing cyan edge. |
 | ⬜ | `ships/wing-bumble-bot.png` | 256×256 | 48×48 | 11 px | top-down, faces UP | yes | Bumble Bot (Wingbot): a round little bee-shaped drone with yellow and dark stripes, two see-through wings and a cyan eye, nose up. Fires tiny homing darts. Same style as the hero ship. Fits either side. |
 
+### Coral Deep robots
+
+| Done | File | Size | On screen | Ink | View | Alpha | Description |
+|---|---|---|---|---|---|---|---|
+| ⬜ | `enemies/enemy-coral-deep-buffer.png` | 256×256 | 64×64 | 8 px | top-down, faces DOWN | yes | Buffer Fish: a small robot fish facing down, with a round spinning polishing pad on its nose and tiny fins. Gunmetal with a ring eye. Swarms in formations; fires single shots. |
+| ⬜ | `enemies/enemy-coral-deep-rowbot.png` | 256×256 | 64×64 | 8 px | top-down, faces DOWN | yes | Row Bot: a slim, neat robot fish with a little flag or ruler fin on its back. It swims across the screen nose-to-tail with its friends, so the code turns it to face where it swims. Draw it facing down. |
+| ⬜ | `enemies/enemy-coral-deep-jelly.png` | 512×512 | 96×96 | 11 px | top-down, faces DOWN | yes | Jelly Drone: a dome-shaped robot jellyfish with a ring eye, and feather-duster tentacles trailing behind it (toward the top of the canvas). Teal-glass dome over gunmetal. Swims in spurts. |
+| ⬜ | `enemies/enemy-coral-deep-puffer.png` | 512×512 | 96×96 | 11 px | top-down, any angle | yes | Puffer Bot: a round, puffed-up robot puffer fish with stubby metal spines all around, small fins and a ring eye. Looks like it is about to POP (it does, when scrapped). Never pink. |
+| ⬜ | `enemies/enemy-coral-deep-sub.png` | 512×512 | 96×96 | 11 px | top-down, faces DOWN | yes | Sweeper Sub: a chunky little submarine tank crawling on the sea floor on treads, with a wide vacuum brush at its front (the bottom of the canvas). Body only: the turret is a separate picture on top, so leave the middle plain. |
+| ⬜ | `enemies/enemy-coral-deep-sub-turret.png` | 256×256 | 64×64 | 8 px | top-down, any angle | yes | Sweeper Sub turret: a round dome with a short twin barrel. The code spins it to aim at you, so make it round and evenly lit. |
+| ⬜ | `enemies/enemy-coral-deep-crab.png` | 512×512 | 128×128 | 8 px | top-down, faces DOWN | yes | Stacker Crab: a big armored robot crab seen from above, two huge claws reaching down toward you, a little tower of neatly stacked pebbles on its back. Fires wide fans of shots. |
+
+### Coral Deep bosses
+
+| Done | File | Size | On screen | Ink | View | Alpha | Description |
+|---|---|---|---|---|---|---|---|
+| ⬜ | `bosses/miniboss-coral-deep-octo-mop.png` | 512×512 | 224×224 | 7 px | top-down, faces DOWN | yes | Octo-Mop mini-boss: a round robot head (one big ring eye) with eight long arms spreading out, each ending in a fluffy mop head. Silly, not scary. Two gun ports low on the body (about 31% out from the middle, near the bottom). Draw the arms swirling, like a whirlpool. |
+| ⬜ | `bosses/boss-coral-deep-tide-dredger.png` | 1024×1024 | 448×448 | 7 px | top-down, faces DOWN | yes | Tide Dredger: a huge dredging machine seen from above. A wide hull with a big round suction nozzle at the front (bottom, closed with a grate), two claw scoops on arms (about 29% out from the middle, a bit below center), pipes and a little smokestack. Base pose. |
+| ⬜ | `bosses/boss-coral-deep-tide-dredger-attack.png` | 1024×1024 | 448×448 | 7 px | top-down, faces DOWN | yes | Tide Dredger, nozzle grate swung open: a swirling teal whirlpool inside (it sucks you closer). Make it as an edit of the base pose so it lines up exactly. |
+| ⬜ | `bosses/boss-coral-deep-tide-dredger-damaged.png` | 1024×1024 | 448×448 | 7 px | top-down, faces DOWN | yes | Tide Dredger, clogged and leaky: dents, a bent claw, seaweed and old boots stuck in the nozzle, water spraying from cracked pipes. Same pose and canvas as the base. |
+
+### Coral Deep backgrounds: every level is its own place
+
+| Done | File | Size | On screen | Ink | View | Alpha | Description |
+|---|---|---|---|---|---|---|---|
+| ⬜ | `backgrounds/bg-coral-deep-far.png` | 1024×1536 | 768×1152 | — | top-down | **solid** | GLOW REEF ground (level 1, also behind the Coral Deep story scenes). An ocean floor seen from above through clear water: bright reefs in ORANGE, PURPLE, TEAL and YELLOW along both edges (never pink blobs: pink round things are robot bullets), sand ripples, and a dark, calm deep-blue lane down the middle. Must tile top-to-bottom. |
+| ⬜ | `backgrounds/bg-coral-deep-kelp-far.png` | 1024×1536 | 768×1152 | — | top-down | **solid** | KELP FOREST ground (level 2). Dark green-blue sea floor with kelp roots, mossy rocks and pebbles along the edges, a calm dark lane in the middle. Tiles top-to-bottom. |
+| ⬜ | `backgrounds/bg-coral-deep-wreck-far.png` | 1024×1536 | 768×1152 | — | top-down | **solid** | SHIPWRECK SHOALS ground (level 3). Pale sandy shallows with ripples, scattered planks, coins and neat little stacks of stones (Null's helpers tidied them), slightly darker sand in the middle lane. Tiles top-to-bottom. |
+| ⬜ | `backgrounds/bg-coral-deep-vents-far.png` | 1024×1536 | 768×1152 | — | top-down | **solid** | BUBBLING VENTS ground (level 4). A deep, dark trench floor: black rock, cracks glowing warm teal, little vent holes along both edges, Null's steel dredge tracks. Very dark middle lane. Tiles top-to-bottom. |
+| ⬜ | `backgrounds/bg-coral-deep-mid.png` | 1024×1536 | 768×1152 | 3 px | top-down | yes | Coral Deep MIDDLE layer, transparent: reef ledges hugging both edges (outer 20% each side), lumpy orange, purple and teal coral tops with a deep blue shadow under them. Middle fully see-through. Tiles top-to-bottom. |
+| ⬜ | `backgrounds/bg-coral-deep-kelp-mid.png` | 1024×1536 | 768×1152 | 3 px | top-down | yes | KELP FOREST middle layer, transparent: long wavy kelp fronds seen from above, leaning in from both edges (outer 22% each side), with little floats on them. Middle fully see-through. Tiles top-to-bottom. |
+| ⬜ | `backgrounds/bg-coral-deep-trench-mid.png` | 1024×1536 | 768×1152 | 3 px | top-down | yes | BUBBLING VENTS middle layer, transparent: steep dark trench walls along both edges (outer 20% each side), with glowing teal mineral streaks. Middle fully see-through. Tiles top-to-bottom. |
+| ⬜ | `props/prop-coral-deep-brain-coral.png` | 512×512 | 192×192 | 5 px | top-down | yes | Reef: a round, wrinkly brain coral, orange and yellow. Must not look like a bullet (lumpy, not a smooth disc). |
+| ⬜ | `props/prop-coral-deep-fan-coral.png` | 512×512 | 192×192 | 5 px | top-down | yes | Reef: a purple sea fan, a lacy flat fan of branches. |
+| ⬜ | `props/prop-coral-deep-tube-coral.png` | 512×512 | 192×192 | 5 px | top-down | yes | Reef: a cluster of teal tube corals, open tops glowing a little. |
+| ⬜ | `props/prop-coral-deep-shell.png` | 512×512 | 192×192 | 5 px | top-down | yes | A big spiral sea shell, polished SO shiny it has sparkles (Null's helpers polished it twice). |
+| ⬜ | `props/prop-coral-deep-starfish.png` | 512×512 | 192×192 | 5 px | top-down | yes | A cheerful yellow-orange starfish resting on the sand. Scenery only: never hurt. |
+| ⬜ | `props/prop-coral-deep-kelp.png` | 512×512 | 192×192 | 5 px | top-down | yes | Kelp Forest: a clump of kelp seen from above, wavy green leaves with round floats. |
+| ⬜ | `props/prop-coral-deep-pebbles.png` | 512×512 | 192×192 | 5 px | top-down | yes | Pebbles sorted by size into perfectly straight rows (a helper robot did it). Silly. |
+| ⬜ | `props/prop-coral-deep-wreck.png` | 512×512 | 192×192 | 5 px | top-down | yes | Shipwreck: the broken front half of an old wooden sailing ship, lying on the sand. |
+| ⬜ | `props/prop-coral-deep-barrel.png` | 512×512 | 192×192 | 5 px | top-down | yes | Shipwreck: an old barrel on its side, with metal hoops, half in the sand. |
+| ⬜ | `props/prop-coral-deep-chest.png` | 512×512 | 192×192 | 5 px | top-down | yes | Shipwreck: a closed wooden treasure chest with gold trim and a padlock. |
+| ⬜ | `props/prop-coral-deep-anchor.png` | 512×512 | 192×192 | 5 px | top-down | yes | Shipwreck: a big rusty anchor with a coil of rope. |
+| ⬜ | `props/prop-coral-deep-vent.png` | 512×512 | 192×192 | 5 px | top-down | yes | Vents: a rocky chimney on the sea floor, bubbling, with a warm teal glow inside. |
+| ⬜ | `props/prop-coral-deep-pipe.png` | 512×512 | 192×192 | 5 px | top-down | yes | Vents: a section of Null's big dredge pipe with bolted rings, lying along the floor. |
+| ⬜ | `props/prop-coral-deep-warning-buoy.png` | 512×512 | 192×192 | 5 px | top-down | yes | Vents: a round warning buoy anchored to the floor, with a red beacon on top (the game makes it blink). |
+| ⬜ | `props/prop-coral-deep-pearl.png` | 512×512 | 192×192 | 5 px | top-down | yes | Pearl Grotto: a giant open clam shell holding one big creamy pearl (the shell is scenery, the pearl glows). |
+
+### Coral Deep secret (clues should be noticeable, not obvious)
+
+| Done | File | Size | On screen | Ink | View | Alpha | Description |
+|---|---|---|---|---|---|---|---|
+| ⬜ | `enemies/enemy-coral-deep-peeker.png` | 256×256 | 64×64 | 8 px | top-down, any angle | yes | Periscope Peeker (SECRET): a round little spy submarine seen from above, a periscope sticking up from its middle, Null's purple and a ring eye. It sneaks UP from behind the player at the screen's edges and never shoots. Round, so it looks right going up. It must read as something to SHOOT. |
+
+### Coral Deep shop (Bubble Wrap, Torpedo Pup, Back Splash)
+
+| Done | File | Size | On screen | Ink | View | Alpha | Description |
+|---|---|---|---|---|---|---|---|
+| ⬜ | `icons/icon-shield-bubble-wrap.png` | 256×256 | 96×96 | 5 px | 3/4 view | yes | Shield Core "Bubble Wrap": a shield generator wrapped in a big sheet of shiny bubble wrap, glowing cyan bubbles. |
+| ⬜ | `icons/icon-tail-back-splash.png` | 256×256 | 96×96 | 5 px | 3/4 view | yes | Tail Gun "Back Splash": a chunky backwards-facing nozzle gun with a wide spray head, water splashing out. |
+| ⬜ | `ships/mount-tail-back-splash.png` | 256×256 | 36×36 | 14 px | top-down, faces UP | yes | Back Splash, bolted onto the back of the ship: a short wide nozzle pointing DOWN (backwards), with a fan-shaped spray head. |
+| ⬜ | `ships/wing-torpedo-pup.png` | 256×256 | 48×48 | 11 px | top-down, faces UP | yes | Torpedo Pup (Wingbot): a little round robot-puppy submarine with floppy fin ears and a torpedo tube on its nose, nose up. Same style as the hero ship. Fits either side. |
+
 ## Priorities 4–5: planned
 
 Exact filenames get added here when we reach these milestones. The patterns show the naming.
@@ -675,3 +738,13 @@ Exact filenames get added here when we reach these milestones. The patterns show
 | ⬜ | `audio/music-hedge-maze.mp3` | 60–120, loops | yes | The Hedge Maze: a neat, plinky robot march. Very tidy. |
 | ⬜ | `audio/music-cube-factory.mp3` | 60–120, loops | yes | The Cube Factory: clanky and serious, machines thumping. |
 | ⬜ | `audio/music-logger.mp3` | 60–120, loops | yes | Logger Walker boss fight: big, stompy and heroic. |
+
+### Sounds: Coral Deep
+
+| Done | File | Seconds | Loops | Description |
+|---|---|---|---|---|
+| ⬜ | `audio/music-coral-deep.mp3` | 60–120, loops | yes | Glow Reef: bouncy, bubbly island adventure. |
+| ⬜ | `audio/music-kelp-forest.mp3` | 60–120, loops | yes | Kelp Forest (and the Pearl Grotto): dreamy and swaying, light through the water. |
+| ⬜ | `audio/music-shipwreck.mp3` | 60–120, loops | yes | Shipwreck Shoals: a jaunty sea-adventure tune. |
+| ⬜ | `audio/music-trench.mp3` | 60–120, loops | yes | The Bubbling Vents: a slow, deep march toward the boss. |
+| ⬜ | `audio/music-dredger.mp3` | 60–120, loops | yes | Tide Dredger boss fight: big, fast and heroic. |

@@ -1,23 +1,23 @@
 /**
- * SCENERY: each level's background, built from layers.
- * Every Rustfall level has its own place, colors and mood.
+ * SCENERY: each Rustfall level's background, built from layers.
+ * Every level has its own place, colors and mood.
  *
  * From far to near:
  *   1. ground   – the far layer, scrolls slowest
  *   2. mid      – a see-through layer (ridges, canyon walls, girders) that scrolls faster
  *   3. props    – things along the edges (tires, drills, smokestacks...)
  *   4. clouds   – soft shadows drifting over everything
- *   5. weather  – dust, storm streaks or embers flying past, fastest of all
+ *   5. weather  – dust, storm streaks, embers or snow flying past, fastest of all
  *   6. shade    – a see-through color on top, for the time of day
- *   7. light    – sunbeams, lightning or a furnace glow
+ *   7. light    – sunbeams, lightning, a furnace glow or the northern lights
  *
  * Mix and match! The speeds are in src/config/tuning.ts.
  */
-import type { Scenery } from './types';
+import type { Scenery } from '../../types';
 
 const props = (area: string, names: string[]) => names.map((p) => `prop-${area}-${p}`);
 
-export const SCENERY: Record<string, Scenery> = {
+export const RUSTFALL_SCENERY: Record<string, Scenery> = {
   /** Level 1, Junk Run: golden junkyard dunes on a bright day. */
   'rustfall-day': {
     ground: 'bg-rustfall-far',

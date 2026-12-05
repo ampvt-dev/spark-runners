@@ -3,12 +3,9 @@ import { formationSlots, mirrorX } from '../src/systems/formations';
 import { pathOffset } from '../src/systems/paths';
 import { LevelTimeline } from '../src/systems/timeline';
 import { LEVELS } from '../src/data/levels';
-import { ENEMIES } from '../src/data/enemies';
 import { NOSE_CANNONS } from '../src/data/noseCannons';
 import { TAIL_GUNS } from '../src/data/tailGuns';
-import { BOSSES } from '../src/data/bosses';
-import { WORLDS } from '../src/data/worlds';
-import { SCENERY } from '../src/data/scenery';
+import { BOSSES, ENEMIES, SCENERY, WORLDS } from '../src/data/worlds';
 import { SONGS } from '../src/data/music';
 import type { Formation, Level } from '../src/data/types';
 

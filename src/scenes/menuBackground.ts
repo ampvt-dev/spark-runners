@@ -1,13 +1,13 @@
 /**
- * The background behind menu screens: slowly scrolling Rustfall ground,
- * darkened so the buttons stand out. Uses the designer's Hangar picture
- * when `hangar` is true and it exists.
+ * The background behind menu screens: a slowly scrolling ground (Rustfall's,
+ * unless another one is asked for), darkened so the buttons stand out.
+ * Uses the designer's Hangar picture when `hangar` is true and it exists.
  */
 import Phaser from 'phaser';
 import { GAME_W, GAME_H } from '../config/display';
 import { addArt, displaySize, hasRealArt, tex } from '../game/art';
 
-export function drawMenuBackground(scene: Phaser.Scene, hangar = false): void {
+export function drawMenuBackground(scene: Phaser.Scene, hangar = false, groundKey = 'bg-rustfall-far'): void {
   if (hangar && hasRealArt('bg-hangar')) {
     addArt(scene, GAME_W / 2, GAME_H / 2, 'bg-hangar');
     return;
@@ -16,8 +16,8 @@ export function drawMenuBackground(scene: Phaser.Scene, hangar = false): void {
     drawWorkshop(scene);
     return;
   }
-  const key = tex(scene, 'bg-rustfall-far');
-  const scale = displaySize('bg-rustfall-far')[0] / scene.textures.get(key).getSourceImage().width;
+  const key = tex(scene, groundKey);
+  const scale = displaySize(groundKey)[0] / scene.textures.get(key).getSourceImage().width;
   const ground = scene.add.tileSprite(GAME_W / 2, GAME_H / 2, GAME_W, GAME_H, key).setTileScale(scale);
   scene.add.rectangle(GAME_W / 2, GAME_H / 2, GAME_W, GAME_H, 0x140f1c, 0.55);
   const scroll = (_t: number, delta: number) => (ground.tilePositionY -= (delta / 1000) * 20);

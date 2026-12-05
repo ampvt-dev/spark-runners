@@ -13,6 +13,7 @@ import { DROID_NAME, MENTOR_NAME } from '../data/names';
 import { PALETTE } from '../data/palette';
 import { getStory } from '../data/registry';
 import type { Speaker, StoryLine, StoryScene as Scene } from '../data/types';
+import { WORLDS } from '../data/worlds';
 import { addArt, tex } from '../game/art';
 import { playSound } from '../game/audio';
 import { music } from '../game/music';
@@ -72,7 +73,9 @@ export class StoryScene extends Phaser.Scene {
     this.index = 0;
     this.finished = false;
 
-    drawMenuBackground(this, this.story.place === 'hangar');
+    // The Hangar, or the ground of the world the scene happens on
+    const world = WORLDS.find((w) => w.id === this.story.place);
+    drawMenuBackground(this, this.story.place === 'hangar', world?.backdrop);
     this.add.rectangle(GAME_W / 2, GAME_H / 2, GAME_W, GAME_H, 0x0c0912, 0.45);
     music.duck(false);
     if (this.story.music) music.play(this, this.story.music);

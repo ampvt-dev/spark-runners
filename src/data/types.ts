@@ -3,6 +3,8 @@
  *
  * These grow every milestone. The full list is in PLAN.md section 3.
  */
+import type { Asset } from './assetKit';
+import type { Song } from './musicKit';
 
 // --- Shop items -----------------------------------------------------------------
 
@@ -166,7 +168,8 @@ export interface BossPhase {
   sprite: string;
   move: { y: number; range: number; rate: number }; // sways side to side: how far, how fast
   attacks: BossAttack[];
-  pull?: number; // a magnet: drags your ship sideways toward the boss, units per second
+  /** A magnet: drags your ship sideways toward the boss, units per second. Negative pushes you away (a giant fan). */
+  pull?: number;
   line: string; // what the droid says when this phase starts (12 words or fewer)
 }
 
@@ -177,6 +180,8 @@ export interface Boss {
   scrap: number; // the big scrap shower when it's beaten
   intro: string; // the droid's warning (12 words or fewer)
   phases: BossPhase[];
+  /** This fight's own song (see src/data/music.ts). Until the level scene reads it, every fight plays 'boss'. */
+  music?: string;
 }
 
 // --- Levels -------------------------------------------------------------------
@@ -267,7 +272,8 @@ export interface StoryScene {
   id: string;
   chapter: string; // shown at the top, e.g. "Chapter 1: Rustfall"
   title: string; // e.g. "The Raid"
-  place: 'hangar' | 'rustfall'; // the picture behind the talking
+  /** The picture behind the talking: 'hangar', or a world id like 'frostline' (shows that world's backdrop). */
+  place: string;
   music?: string; // a song id; keeps the current song if left out
   lines: StoryLine[];
   ending?: string; // a big closing card, e.g. "End of Chapter 1"
@@ -285,18 +291,45 @@ export interface Scenery {
   props: string[]; // scenery scattered along the edges
   propTint?: number;
   clouds?: number; // how dark the drifting cloud shadows are, 0–1 (0 = none)
-  weather?: 'dust' | 'storm' | 'embers'; // little bits flying past, nearest of all
+  weather?: 'dust' | 'storm' | 'embers' | 'snow' | 'blizzard'; // little bits flying past, nearest of all
   shade?: { color: number; alpha: number }; // a see-through color over everything, for mood
-  /** Moving light: sunbeams in a canyon, lightning in a storm, a furnace glow. */
-  light?: 'sunbeams' | 'lightning' | 'furnace';
+  /** Moving light: sunbeams in a canyon, lightning in a storm, a furnace glow, the northern lights. */
+  light?: 'sunbeams' | 'lightning' | 'furnace' | 'aurora';
+  /** Changes the moving light's color, like cold blue sunbeams or a cyan furnace glow. */
+  lightColor?: number;
 }
 
-/** A planet: its levels, in the order they open. */
+/**
+ * A planet: its levels, in the order they open.
+ * The trail runs through every world in turn: clear a world's last level
+ * and the next world's first level opens (see src/systems/unlocks.ts).
+ */
 export interface World {
   id: string;
   name: string;
   blurb: string;
+  /** The ground picture behind this world's story scenes. */
+  backdrop: string;
   levels: string[];
   /** Secret levels: not on the trail. They open when you find their secret (see SecretTrigger). */
   secretLevels?: string[];
+}
+
+/**
+ * EVERYTHING ONE WORLD ADDS to the game. Each world has its own folder in
+ * src/data/worlds/, and that folder's index.ts exports one of these.
+ * src/data/worlds/index.ts puts all the worlds together, in the order you play them.
+ */
+export interface WorldModule {
+  world: World;
+  /** The trail levels and the secret levels. Only ever add to the END: save codes number levels by their place. */
+  levels: Level[];
+  enemies: Enemy[];
+  bosses: Boss[];
+  story: StoryScene[];
+  scenery: Record<string, Scenery>;
+  /** Songs for this world's levels and bosses. */
+  songs?: Song[];
+  /** Pictures and sounds for the designer's list (ASSETS.md). */
+  assets?: Asset[];
 }

@@ -2,7 +2,7 @@
  * RUSTFALL 3: Scrap Storm. A sandstorm full of robots, and a Magnet Crane
  * waiting at the end.
  */
-import type { Level } from '../types';
+import type { Level } from '../../../types';
 import { MID, w } from './helpers';
 
 export const RUSTFALL_3: Level = {

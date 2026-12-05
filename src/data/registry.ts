@@ -8,13 +8,8 @@ import { TAIL_GUNS } from './tailGuns';
 import { POWER_CORES, SHIELD_CORES } from './cores';
 import { WINGBOTS } from './wingbots';
 import { ITEMS } from './items';
-import { ENEMIES } from './enemies';
-import { BOSSES } from './bosses';
-import { LEVELS } from './levels';
-import { WORLDS } from './worlds';
-import { SCENERY } from './scenery';
+import { BOSSES, ENEMIES, LEVELS, SCENERY, STORY, WORLDS } from './worlds';
 import { SONGS } from './music';
-import { STORY } from './story';
 
 function finder<T extends { id: string }>(list: T[], what: string) {
   return (id: string): T => {

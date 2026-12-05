@@ -1,33 +1,50 @@
 import { describe, expect, it } from 'vitest';
-import { isUnlocked, nextLevel, openLevels, unlockedBy } from '../src/systems/unlocks';
+import { isUnlocked, isWorldFinale, nextLevel, openLevels, trail, unlockedBy, worldOf } from '../src/systems/unlocks';
 import { newProfile } from '../src/systems/save';
 import { WORLDS } from '../src/data/worlds';
 import { ITEMS } from '../src/data/items';
 import type { World } from '../src/data/types';
 
 const worlds: World[] = [
-  { id: 'a', name: 'A', blurb: '', levels: ['a-1', 'a-2', 'a-3'] },
-  { id: 'b', name: 'B', blurb: '', levels: ['b-1', 'b-2'] },
+  { id: 'a', name: 'A', blurb: '', backdrop: '', levels: ['a-1', 'a-2', 'a-3'], secretLevels: ['a-secret'] },
+  { id: 'b', name: 'B', blurb: '', backdrop: '', levels: ['b-1', 'b-2'] },
 ];
 const progress = (done: string[], open: string[] = []) => ({ levelsDone: done, levelsOpen: open, secretsFound: [], memoryChips: [] });
 
 describe('level unlocks', () => {
-  it('opens the first level of every world', () => {
-    expect(openLevels(progress([]), worlds).sort()).toEqual(['a-1', 'b-1']);
+  it('opens only the very first level at the start (later worlds wait their turn)', () => {
+    expect(openLevels(progress([]), worlds)).toEqual(['a-1']);
   });
 
   it('clearing a level opens the next one', () => {
-    expect(openLevels(progress(['a-1']), worlds).sort()).toEqual(['a-1', 'a-2', 'b-1']);
+    expect(openLevels(progress(['a-1']), worlds).sort()).toEqual(['a-1', 'a-2']);
     expect(openLevels(progress(['a-1', 'a-2']), worlds)).toContain('a-3');
+  });
+
+  it("clearing a world's last level opens the next world", () => {
+    expect(openLevels(progress(['a-1', 'a-2']), worlds)).not.toContain('b-1');
+    expect(openLevels(progress(['a-1', 'a-2', 'a-3']), worlds)).toContain('b-1');
+    expect(trail(worlds)).toEqual(['a-1', 'a-2', 'a-3', 'b-1', 'b-2']);
+  });
+
+  it('knows which world a level is in, and which level ends a world', () => {
+    expect(worldOf('b-2', worlds)?.id).toBe('b');
+    expect(worldOf('a-secret', worlds)?.id).toBe('a');
+    expect(worldOf('nope', worlds)).toBeNull();
+    expect(isWorldFinale('a-3', worlds)).toBe(true);
+    expect(isWorldFinale('a-2', worlds)).toBe(false);
+    expect(isWorldFinale('a-secret', worlds)).toBe(false);
   });
 
   it('keeps levels opened another way (secrets, later)', () => {
     expect(openLevels(progress([], ['a-secret']), worlds)).toContain('a-secret');
   });
 
-  it('knows the next level, and the end of a world', () => {
+  it('knows the next level, crossing into the next world, and the end of the trail', () => {
     expect(nextLevel('a-1', worlds)).toBe('a-2');
-    expect(nextLevel('a-3', worlds)).toBeNull();
+    expect(nextLevel('a-3', worlds)).toBe('b-1');
+    expect(nextLevel('b-2', worlds)).toBeNull();
+    expect(nextLevel('a-secret', worlds)).toBeNull();
     expect(nextLevel('nope', worlds)).toBeNull();
   });
 

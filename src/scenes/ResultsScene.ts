@@ -13,8 +13,7 @@ import { addArt, hasRealArt } from '../game/art';
 import { playSound } from '../game/audio';
 import { activeProfile, commit } from '../game/session';
 import { payout } from '../systems/economy';
-import { isSecretLevel } from '../systems/secrets';
-import { nextLevel, unlockedBy } from '../systems/unlocks';
+import { isWorldFinale, nextLevel, unlockedBy, worldOf } from '../systems/unlocks';
 import { addText, Button, fitImage, panel } from '../ui/widgets';
 import type { RunReport } from './LevelScene';
 import { playStories } from './StoryScene';
@@ -105,12 +104,16 @@ export class ResultsScene extends Phaser.Scene {
     const toLevel = (id: string) => playStories(this, [after, getLevel(id).story?.before], 'Level', { levelId: id });
     const next = nextLevel(level.id, WORLDS);
     const y = 868;
+    // The end of a world's trail (secret levels aren't on the trail, so they don't count).
+    // "Next level" then flies on to the next world.
+    if (isWorldFinale(level.id, WORLDS)) {
+      addText(this, cx, newParts.length ? 806 : 700, `You cleared all of ${worldOf(level.id, WORLDS)?.name}!`, 26, '#FFD277');
+    }
     if (next) {
       new Button(this, cx - 150, y, 'Hangar', toHangar, { width: 270, height: 88, size: 32, style: newParts.length ? 'go' : 'normal' });
       new Button(this, cx + 150, y, 'Next level', () => toLevel(next), { width: 270, height: 88, size: 32, style: newParts.length ? 'normal' : 'go' });
     } else {
-      // The end of the world's trail (secret levels aren't on the trail, so they don't count)
-      if (!isSecretLevel(level.id, WORLDS)) addText(this, cx, newParts.length ? 806 : 700, `You cleared all of ${WORLDS[0].name}!`, 26, '#FFD277');
+      // The very end of the trail, or a secret level
       new Button(this, cx - 150, y, 'Play again', () => toLevel(level.id), { width: 270, height: 88, size: 30 });
       new Button(this, cx + 150, y, 'Hangar', toHangar, { width: 270, height: 88, size: 32, style: 'go' });
     }

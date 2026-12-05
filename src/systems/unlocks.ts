@@ -1,23 +1,33 @@
 /**
  * UNLOCKS: which levels are open and which parts are in the shop.
  *
- *  - The first level of each world is always open.
- *  - Clearing a level opens the next one in its world.
+ *  - THE TRAIL runs through every world in turn: Rustfall 1–4, then
+ *    Frostline 1–4, and so on (the order of WORLDS in src/data/worlds/).
+ *  - The very first level is always open.
+ *  - Clearing a level opens the next one on the trail. So clearing a world's
+ *    last level (its boss) opens the next world's first level.
+ *  - Secret levels aren't on the trail: finding their secret opens them
+ *    (they're kept in progress.levelsOpen).
  *  - Shop parts unlock when you clear the level named in their `unlock` rule.
  *
  * Open levels are worked out from levelsDone every time, so an old save
- * can never get stuck. (progress.levelsOpen is kept for secret levels, later.)
+ * can never get stuck, and a new world opens by itself for pilots who
+ * already beat the world before it.
  */
 import type { Item, UnlockRule, World } from '../data/types';
 import type { Progress } from './save';
 
+/** Every level on the trail, world after world (secret levels aren't on it). */
+export function trail(worlds: World[]): string[] {
+  return worlds.flatMap((world) => world.levels);
+}
+
 export function openLevels(progress: Progress, worlds: World[]): string[] {
   const open = new Set(progress.levelsOpen);
-  for (const world of worlds) {
-    world.levels.forEach((id, i) => {
-      if (i === 0 || progress.levelsDone.includes(world.levels[i - 1])) open.add(id);
-    });
-  }
+  const path = trail(worlds);
+  path.forEach((id, i) => {
+    if (i === 0 || progress.levelsDone.includes(path[i - 1])) open.add(id);
+  });
   return [...open];
 }
 
@@ -25,13 +35,21 @@ export function isLevelOpen(progress: Progress, worlds: World[], levelId: string
   return openLevels(progress, worlds).includes(levelId);
 }
 
-/** The level after this one in its world, or null at the end. */
+/** The level after this one on the trail (the next world's first level, after a world's last), or null at the very end. */
 export function nextLevel(levelId: string, worlds: World[]): string | null {
-  for (const world of worlds) {
-    const i = world.levels.indexOf(levelId);
-    if (i >= 0) return world.levels[i + 1] ?? null;
-  }
-  return null;
+  const path = trail(worlds);
+  const i = path.indexOf(levelId);
+  return i >= 0 ? (path[i + 1] ?? null) : null;
+}
+
+/** The world a level belongs to, on its trail or as a secret. */
+export function worldOf(levelId: string, worlds: World[]): World | null {
+  return worlds.find((w) => w.levels.includes(levelId) || w.secretLevels?.includes(levelId)) ?? null;
+}
+
+/** True for the last level of a world's trail: beat it and you've cleared the whole world. */
+export function isWorldFinale(levelId: string, worlds: World[]): boolean {
+  return worlds.some((w) => w.levels[w.levels.length - 1] === levelId);
 }
 
 export function isUnlocked(rule: UnlockRule, progress: Progress): boolean {

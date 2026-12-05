@@ -12,7 +12,7 @@ import type { ImageAsset } from '../data/assets';
 import { PALETTE } from '../data/palette';
 import { RENDER_SCALE, GAME_W, GAME_H } from '../config/display';
 import { type Drawer, type G, INK, darken, lighten, seeded } from './drawKit';
-import { LEVEL_LOOKS } from './placeholderLevels';
+import { WORLD_LOOKS } from '../data/worlds/looks';
 
 /** Picks a texture size: 2× the on-screen size for sprites, 1× for big backgrounds. */
 function textureSize(a: ImageAsset): [number, number] {
@@ -29,7 +29,7 @@ export function drawPlaceholder(scene: Phaser.Scene, a: ImageAsset): void {
   const g = scene.make.graphics({}, false);
   const ink = Math.max(2, Math.round(Math.min(w, h) / 40));
   const draw =
-    SPECIAL[a.key] ?? LEVEL_LOOKS[a.key] ?? SPECIAL_PREFIX.find(([prefix]) => a.key.startsWith(prefix))?.[1] ?? SHAPES[a.placeholder.shape];
+    SPECIAL[a.key] ?? WORLD_LOOKS[a.key] ?? SPECIAL_PREFIX.find(([prefix]) => a.key.startsWith(prefix))?.[1] ?? SHAPES[a.placeholder.shape];
   draw(g, w, h, ink, a.placeholder.color, a.key);
   g.generateTexture(a.key, w, h);
   g.destroy();

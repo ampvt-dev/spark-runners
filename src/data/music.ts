@@ -15,30 +15,16 @@
  *       '.' is a rest (silence)      'F#4' and 'Bb4' are sharps and flats
  *   - `order`: which parts to play, in order. Then it loops back to the start.
  */
-import { BASS_STYLES, ARP_STYLES, DRUM_STYLES } from '../systems/notes';
+import { bars, type Song } from './musicKit';
+import { WORLD_SONGS } from './worlds';
 
-export interface SongPart {
-  chords: string[]; // 4 chords, one per bar
-  melody: string[][]; // 4 bars of 8 notes
-}
+export type { Song, SongPart } from './musicKit';
 
-export interface Song {
-  id: string;
-  name: string;
-  bpm: number; // beats per minute: how fast
-  bass: keyof typeof BASS_STYLES;
-  arp: keyof typeof ARP_STYLES;
-  drums: keyof typeof DRUM_STYLES;
-  parts: Record<string, SongPart>;
-  order: string[];
-  loop: boolean;
-}
-
-/** Splits 'A4 . C5 . E5 - D5 C5' into notes, so bars are quick to type. */
-const bar = (notes: string): string[] => notes.trim().split(/\s+/);
-const bars = (...lines: string[]) => lines.map(bar);
-
-export const SONGS: Song[] = [
+/**
+ * The shared songs (title, Hangar, boss, level clear) and Rustfall's songs.
+ * Newer worlds keep their songs in their own folder, e.g. src/data/worlds/frostline/music.ts.
+ */
+const MAIN_SONGS: Song[] = [
   {
     id: 'title',
     name: 'Spark Runners Theme',
@@ -204,3 +190,6 @@ export const SONGS: Song[] = [
     },
   },
 ];
+
+/** Every song in the game. */
+export const SONGS: Song[] = [...MAIN_SONGS, ...WORLD_SONGS];

@@ -1,7 +1,7 @@
 /**
  * RUSTFALL 1: Junk Run. The first level: every Rustfall robot says hello.
  */
-import type { Level } from '../types';
+import type { Level } from '../../../types';
 import { MID, w } from './helpers';
 
 export const RUSTFALL_1: Level = {

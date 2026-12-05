@@ -6,7 +6,7 @@
  * and until you clear it, every robot drops double scrap (scrapBonus).
  * A treasure run! (Replays pay normal scrap, so it can't be farmed forever.)
  */
-import type { Level } from '../types';
+import type { Level } from '../../../types';
 import { MID, w } from './helpers';
 
 export const RUSTFALL_VAULT: Level = {

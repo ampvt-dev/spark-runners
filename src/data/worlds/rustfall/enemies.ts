@@ -3,9 +3,9 @@
  * This is the Rustfall gang. Numbers are for Ace; Cadet softens them
  * (src/data/difficulty.ts).
  */
-import type { Enemy } from './types';
+import type { Enemy } from '../../types';
 
-export const ENEMIES: Enemy[] = [
+export const RUSTFALL_ENEMIES: Enemy[] = [
   {
     id: 'rustfall-drone',
     name: 'Null Drone',

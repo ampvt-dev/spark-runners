@@ -1,0 +1,17 @@
+/**
+ * EVERY WORLD'S LOOKS: the code-drawn placeholder pictures (grounds, props,
+ * robots, bosses), by asset key. When the designer's real picture arrives,
+ * the game uses that instead.
+ *
+ * This is kept apart from ./index.ts on purpose: drawing needs Phaser, and the
+ * tests run without Phaser. So only the game imports this file
+ * (src/game/placeholders.ts), and a world's index.ts never imports its looks.ts.
+ *
+ * To add a world: import its looks below and add them to WORLD_LOOKS.
+ */
+import type { Drawer } from '../../game/drawKit';
+import { RUSTFALL_LOOKS } from './rustfall/looks';
+
+export const WORLD_LOOKS: Record<string, Drawer> = {
+  ...RUSTFALL_LOOKS,
+};

@@ -3,7 +3,7 @@ import { ASSETS } from '../src/data/assets';
 import { LEVELS } from '../src/data/levels';
 import { AVATARS, DROID_NAME, MENTOR_NAME, NAME_MAX } from '../src/data/names';
 import { SONGS } from '../src/data/music';
-import { STORY } from '../src/data/story';
+import { STORY } from '../src/data/worlds';
 import { repairSave } from '../src/systems/save';
 import { MAX_WORDS, fillNames, portraitKey, shouldPlay, sideOf, wordCount } from '../src/systems/story';
 

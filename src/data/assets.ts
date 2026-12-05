@@ -19,108 +19,28 @@
  *   3 = M5 (story + galaxy map)      4 = M6 (worlds 2–6)       5 = M7 (Supernova)
  */
 import { PALETTE, WORLD_ACCENT } from './palette';
+import {
+  type Asset,
+  type ImageAsset,
+  type Maker,
+  type PlannedGroup,
+  type View,
+  farLayer,
+  img,
+  music,
+  prop,
+  robot,
+  section,
+  sfx,
+} from './assetKit';
+import { WORLD_ASSETS } from './worlds';
+
+export type { Asset, ImageAsset, Maker, PlaceholderShape, PlannedGroup, Priority, SoundAsset, View } from './assetKit';
 
 // ---------------------------------------------------------------------------
-// Types
+// Helpers: small functions so each asset fits on one or two lines.
+// The ones every world uses (robot, prop, farLayer, music...) are in src/data/assetKit.ts.
 // ---------------------------------------------------------------------------
-
-export type View =
-  | 'top-down-up' // seen from above, nose pointing UP the screen (the player's side)
-  | 'top-down-down' // seen from above, facing DOWN the screen (Null's robots)
-  | 'top-down-round' // seen from above, looks right at any angle (the code spins it)
-  | 'top-down' // seen from above, direction doesn't matter (pickups, props, ground)
-  | 'three-quarter' // 3/4 view (portraits, shop icons, planets)
-  | 'flat' // flat graphic (UI)
-  | 'illustration'; // a full-screen picture
-
-/** Who makes it: the designer, the game (made from another picture), or code (art optional). */
-export type Maker = 'designer' | 'auto' | 'code';
-export type Priority = 1 | 2 | 3 | 4 | 5;
-export type PlaceholderShape = 'ship' | 'robot' | 'circle' | 'diamond' | 'rect' | 'ring' | 'dash';
-
-export interface ImageAsset {
-  kind: 'image';
-  key: string;
-  file: string;
-  size: [number, number];
-  /** Size on screen in game units, or how it is shown. */
-  display: [number, number] | 'full-screen' | 'stretch';
-  view: View;
-  transparent: boolean;
-  desc: string;
-  group: string;
-  priority: Priority;
-  maker: Maker;
-  /** Bosses and mini-bosses get a thicker ink line (3 px on screen instead of 2). */
-  big?: boolean;
-  /** For stretchable UI: how many pixels of border stay un-stretched. */
-  nineSlice?: number;
-  placeholder: { shape: PlaceholderShape; color: number };
-}
-
-export interface SoundAsset {
-  kind: 'sound';
-  key: string;
-  file: string;
-  seconds: string;
-  loop: boolean;
-  desc: string;
-  group: string;
-  priority: Priority;
-}
-
-/** Art we know we'll need later, but whose exact names aren't decided yet. */
-export interface PlannedGroup {
-  priority: Priority;
-  group: string;
-  pattern: string;
-  count: string;
-  size: string;
-  desc: string;
-}
-
-export type Asset = ImageAsset | SoundAsset;
-
-// ---------------------------------------------------------------------------
-// Helpers: small functions so each asset fits on one or two lines
-// ---------------------------------------------------------------------------
-
-type Base = Omit<ImageAsset, 'group' | 'priority'>;
-
-/** Robot size classes: [delivered px, on-screen units, big ink?] */
-const ROBOT = {
-  small: { size: 256, display: 64, big: false },
-  medium: { size: 512, display: 96, big: false },
-  large: { size: 512, display: 128, big: false },
-  mini: { size: 512, display: 224, big: true },
-  boss: { size: 1024, display: 448, big: true },
-} as const;
-
-function img(
-  key: string,
-  folder: string,
-  size: number | [number, number],
-  display: ImageAsset['display'],
-  view: View,
-  desc: string,
-  placeholder: ImageAsset['placeholder'],
-  extra: Partial<Base> = {},
-): Base {
-  const sz: [number, number] = typeof size === 'number' ? [size, size] : size;
-  return {
-    kind: 'image',
-    key,
-    file: `assets/${folder}/${key}.png`,
-    size: sz,
-    display,
-    view,
-    transparent: true,
-    desc,
-    maker: 'designer',
-    placeholder,
-    ...extra,
-  };
-}
 
 const hull = (id: string, look: 1 | 2 | 3 | 4, desc: string, color: number = PALETTE.heroEnamel) =>
   img(`hull-${id}-${look}`, 'ships', 512, [96, 96], 'top-down-up', desc, { shape: 'ship', color });
@@ -150,31 +70,9 @@ const wingbot = (id: string, desc: string) =>
 const mount = (id: string, display: number, desc: string) =>
   img(`mount-${id}`, 'ships', 256, [display, display], 'top-down-up', desc, { shape: 'dash', color: PALETTE.nullGunmetalLight });
 
-function robot(
-  key: string,
-  cls: keyof typeof ROBOT,
-  desc: string,
-  view: View = 'top-down-down',
-  color: number = PALETTE.nullGunmetal,
-): Base {
-  const r = ROBOT[cls];
-  const folder = cls === 'boss' || cls === 'mini' ? 'bosses' : 'enemies';
-  return img(key, folder, r.size, [r.display, r.display], view, desc, { shape: 'robot', color }, {
-    big: r.big,
-  });
-}
-
 const icon = (key: string, desc: string, maker: Maker = 'designer') =>
   img(key, 'icons', 256, [96, 96], 'three-quarter', desc, { shape: 'diamond', color: PALETTE.heroEnamel }, {
     maker,
-  });
-
-const prop = (world: string, id: string, desc: string, color: number) =>
-  img(`prop-${world}-${id}`, 'props', 512, [192, 192], 'top-down', desc, { shape: 'rect', color });
-
-const farLayer = (key: string, desc: string, color: number) =>
-  img(key, 'backgrounds', [1024, 1536], [768, 1152], 'top-down', desc, { shape: 'rect', color }, {
-    transparent: false,
   });
 
 const illustration = (key: string, desc: string, color: number) =>
@@ -217,29 +115,6 @@ const shot = (id: string, display: [number, number], desc: string, color: number
     shape: id.includes('disc') ? 'circle' : 'dash',
     color,
   }, { maker });
-
-const sfx = (id: string, seconds: string, desc: string): Omit<SoundAsset, 'group' | 'priority'> => ({
-  kind: 'sound',
-  key: `sfx-${id}`,
-  file: `assets/audio/sfx-${id}.mp3`,
-  seconds,
-  loop: false,
-  desc,
-});
-
-const music = (id: string, desc: string): Omit<SoundAsset, 'group' | 'priority'> => ({
-  kind: 'sound',
-  key: `music-${id}`,
-  file: `assets/audio/music-${id}.mp3`,
-  seconds: '60–120, loops',
-  loop: true,
-  desc,
-});
-
-/** Stamps a priority and group name onto a list of assets. */
-function section<T extends object>(priority: Priority, group: string, items: T[]) {
-  return items.map((item) => ({ ...item, priority, group }) as T & { priority: Priority; group: string });
-}
 
 const RF = WORLD_ACCENT.rustfall;
 const LANE = PALETTE.rustfallLane;
@@ -631,7 +506,9 @@ export const PLANNED: PlannedGroup[] = [
 // The full list
 // ---------------------------------------------------------------------------
 
-export const ASSETS: Asset[] = [...priority1, ...priority2, ...priority3, ...sounds];
+// Rustfall's art came first, so it lives above with the shared art. Newer worlds
+// keep their own list in their folder (e.g. src/data/worlds/frostline/assets.ts).
+export const ASSETS: Asset[] = [...priority1, ...priority2, ...priority3, ...sounds, ...WORLD_ASSETS];
 
 /** Finds an asset by key. Throws if the key is misspelled, so typos are caught early. */
 export function getAsset(key: string): Asset {

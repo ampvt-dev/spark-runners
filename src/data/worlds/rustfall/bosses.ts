@@ -1,12 +1,13 @@
 /**
  * BOSSES: big robots with phases. Knock out one phase's armor and the boss
  * changes what it does. The health bar shows one segment per phase.
+ * These are Rustfall's: the Magnet Crane (mini-boss) and Scrapjaw.
  *
  * A boss arrives when its level's waves are done (at the level's lengthSecs).
  */
-import type { Boss } from './types';
+import type { Boss } from '../../types';
 
-export const BOSSES: Boss[] = [
+export const RUSTFALL_BOSSES: Boss[] = [
   {
     id: 'rustfall-magnet-crane',
     name: 'Magnet Crane',

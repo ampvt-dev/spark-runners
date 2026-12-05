@@ -5,7 +5,7 @@
  * SECRET: three shiny Glint Drones zig-zag through (tags glint-1/2/3).
  * Scrap all three in one go and the Junk Vault opens on the map.
  */
-import type { Level } from '../types';
+import type { Level } from '../../../types';
 import { MID, w } from './helpers';
 
 export const RUSTFALL_2: Level = {

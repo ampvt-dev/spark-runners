@@ -1,5 +1,6 @@
 /**
- * THE STORY: Chapter 1, Rustfall.
+ * THE STORY: the prologue and Chapter 1, Rustfall.
+ * (Chapter 2 is in src/data/worlds/frostline/story.ts, and so on.)
  *
  * A junkyard kid (that's you!), a nervous droid and a grumpy old mentor
  * build a starfighter out of scrap to stop Emperor Null, a giant robot
@@ -16,11 +17,11 @@
  *   - Emperor Null and Scrapjaw talk in CAPITALS. They're robots. Loud ones.
  *   - {pilot}, {droid} and {mentor} are swapped for their names.
  */
-import type { StoryScene } from './types';
+import type { StoryScene } from '../../types';
 
 const CH1 = 'Chapter 1: Rustfall';
 
-export const STORY: StoryScene[] = [
+export const RUSTFALL_STORY: StoryScene[] = [
   {
     id: 'prologue',
     chapter: CH1,

@@ -2,7 +2,7 @@
  * RUSTFALL 4: Scrapjaw's Den. A short run through the guards, then the
  * world's boss: Scrapjaw.
  */
-import type { Level } from '../types';
+import type { Level } from '../../../types';
 import { MID, w } from './helpers';
 
 export const RUSTFALL_4: Level = {

@@ -1,12 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { ASSETS, getAsset } from '../src/data/assets';
 import { HULLS } from '../src/data/hulls';
-import { ENEMIES } from '../src/data/enemies';
 import { NOSE_CANNONS } from '../src/data/noseCannons';
 import { ITEMS } from '../src/data/items';
 import { WINGBOTS } from '../src/data/wingbots';
-import { BOSSES } from '../src/data/bosses';
-import { SCENERY } from '../src/data/scenery';
+import { BOSSES, ENEMIES, SCENERY } from '../src/data/worlds';
 import { SONGS } from '../src/data/music';
 
 describe('asset manifest', () => {

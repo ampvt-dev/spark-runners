@@ -5,6 +5,10 @@
  * then goes to the Pilots screen ("Who's flying?").
  *
  * Grown-ups: hold the logo for 3 seconds to open the Parent area.
+ *
+ * On a tall phone the buttons go to the top and bottom edges and the logo,
+ * ship and "Tap to start!" spread out to fill the screen (pinTop, pinBottom
+ * and spread, from src/systems/screenLayout.ts). On an iPad they change nothing.
  */
 import Phaser from 'phaser';
 import { GAME_W, GAME_H, GRAPHICS, setupCamera } from '../config/display';
@@ -12,7 +16,9 @@ import { PALETTE, toHex } from '../data/palette';
 import { addArt, displaySize, hasRealArt, tex } from '../game/art';
 import { playSound } from '../game/audio';
 import { music } from '../game/music';
+import { pinBottom, pinTop, spread } from '../systems/screenLayout';
 import { musicToggle } from '../ui/musicToggle';
+import { fullScreenPicture } from '../ui/screenFill';
 import { addText, Button, textButton } from '../ui/widgets';
 import { applyUpdate, isInstalled, updateReady } from '../pwa';
 
@@ -24,46 +30,48 @@ export class TitleScene extends Phaser.Scene {
   }
 
   create(): void {
-    setupCamera(this);
+    const m = setupCamera(this);
     music.duck(false);
     music.play(this, 'title');
 
     // Background: the title picture once it exists, otherwise scrolling Rustfall ground
     if (hasRealArt('bg-title')) {
-      addArt(this, GAME_W / 2, GAME_H / 2, 'bg-title');
+      fullScreenPicture(this, 'bg-title');
     } else {
       const key = tex(this, 'bg-rustfall-far');
       const [w] = displaySize('bg-rustfall-far');
       const scale = w / this.textures.get(key).getSourceImage().width;
-      this.ground = this.add.tileSprite(GAME_W / 2, GAME_H / 2, GAME_W, GAME_H, key).setTileScale(scale);
+      this.ground = this.add.tileSprite(GAME_W / 2, GAME_H / 2, GAME_W, m.bottom - m.top, key).setTileScale(scale);
     }
 
     // Logo
+    const logoY = spread(m, 250);
     if (hasRealArt('ui-logo')) {
-      addArt(this, GAME_W / 2, 250, 'ui-logo');
+      addArt(this, GAME_W / 2, logoY, 'ui-logo');
     } else {
-      addText(this, GAME_W / 2, 230, 'SPARK\nRUNNERS', 104, toHex(PALETTE.heroEnamel)).setLineSpacing(-12);
+      addText(this, GAME_W / 2, logoY - 20, 'SPARK\nRUNNERS', 104, toHex(PALETTE.heroEnamel)).setLineSpacing(-12);
     }
 
     // The hero ship, bobbing gently
-    const ship = addArt(this, GAME_W / 2, 560, 'hull-scrapper-1');
+    const shipY = spread(m, 560);
+    const ship = addArt(this, GAME_W / 2, shipY, 'hull-scrapper-1');
     ship.setScale(ship.scale * 2);
-    this.tweens.add({ targets: ship, y: 580, duration: 1200, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    this.tweens.add({ targets: ship, y: shipY + 20, duration: 1200, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
 
-    this.holdLogoForParents();
+    this.holdLogoForParents(logoY);
 
-    const tap = addText(this, GAME_W / 2, 790, 'Tap to start!', 48);
+    const tap = addText(this, GAME_W / 2, spread(m, 790), 'Tap to start!', 48);
     this.tweens.add({ targets: tap, alpha: 0.35, duration: 700, yoyo: true, repeat: -1 });
 
-    musicToggle(this, GAME_W - 120, 50);
-    new Button(this, 120, 50, 'Settings', () => this.scene.start('Settings'), { width: 190, height: 56, size: 22, style: 'quiet' });
+    musicToggle(this, GAME_W - 120, pinTop(m, 50));
+    new Button(this, 120, pinTop(m, 50), 'Settings', () => this.scene.start('Settings'), { width: 190, height: 56, size: 22, style: 'quiet' });
     const extras = [isInstalled() && 'installed', GRAPHICS.quality === 'fast' && 'fast graphics', GRAPHICS.fps === 30 && '30 fps'].filter(Boolean);
-    addText(this, GAME_W / 2, GAME_H - 40, ['Co-op test build', `v${__APP_VERSION__}`, ...extras].join(' · '), 20, '#E8DCCB');
-    addText(this, GAME_W / 2, GAME_H - 70, 'Grown-ups: hold the logo for 3 seconds', 18, '#B9AECB');
+    addText(this, GAME_W / 2, pinBottom(m, GAME_H - 40), ['Co-op test build', `v${__APP_VERSION__}`, ...extras].join(' · '), 20, '#E8DCCB');
+    addText(this, GAME_W / 2, pinBottom(m, GAME_H - 70), 'Grown-ups: hold the logo for 3 seconds', 18, '#B9AECB');
 
     // A newer version is waiting: offer it here, never mid-game
     if (updateReady()) {
-      textButton(this, GAME_W / 2, 900, 'Update game', () => applyUpdate(), 380, 90);
+      textButton(this, GAME_W / 2, spread(m, 900), 'Update game', () => applyUpdate(), 380, 90);
     }
 
     this.input.on('pointerup', (_p: Phaser.Input.Pointer, over: Phaser.GameObjects.GameObject[]) => {
@@ -78,11 +86,11 @@ export class TitleScene extends Phaser.Scene {
    * Holding the logo for 3 seconds opens the Parent area. A bar fills up so grown-ups
    * can see it's working. A quick tap on the logo just starts the game, like anywhere else.
    */
-  private holdLogoForParents(): void {
+  private holdLogoForParents(logoY: number): void {
     const HOLD_MS = 3000;
-    const zone = this.add.zone(GAME_W / 2, 240, 520, 280).setInteractive();
-    const barBack = this.add.rectangle(GAME_W / 2, 395, 300, 12, 0x000000, 0.5).setVisible(false);
-    const bar = this.add.rectangle(GAME_W / 2 - 150, 395, 0, 12, 0xffd277).setOrigin(0, 0.5).setVisible(false);
+    const zone = this.add.zone(GAME_W / 2, logoY - 10, 520, 280).setInteractive();
+    const barBack = this.add.rectangle(GAME_W / 2, logoY + 145, 300, 12, 0x000000, 0.5).setVisible(false);
+    const bar = this.add.rectangle(GAME_W / 2 - 150, logoY + 145, 0, 12, 0xffd277).setOrigin(0, 0.5).setVisible(false);
     let heldSince: number | null = null;
     let timer: Phaser.Time.TimerEvent | undefined;
 

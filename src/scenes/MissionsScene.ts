@@ -10,6 +10,9 @@
  *  - "Play together" opens the co-op lobby. While playing together, the host
  *    picks missions here and both iPads launch at once (the guest waits in
  *    the lobby).
+ *
+ * On a tall phone the title bar and the info panel move to the screen's
+ * edges and the trail stretches out between them (src/systems/screenLayout.ts).
  */
 import Phaser from 'phaser';
 import { GAME_W, setupCamera } from '../config/display';
@@ -28,6 +31,7 @@ import { currentWorld, isWorldOpen, secretSpot, trailSpots, type Spot } from '..
 import { isSecretLevel, secretSource } from '../systems/secrets';
 import { isLevelOpen } from '../systems/unlocks';
 import type { Profile } from '../systems/save';
+import { pinBottom, pinTop, spread, type MenuLayout } from '../systems/screenLayout';
 import { addText, box, Button } from '../ui/widgets';
 import { drawMenuBackground } from './menuBackground';
 import { playStories, replayStory } from './StoryScene';
@@ -47,6 +51,7 @@ export class MissionsScene extends Phaser.Scene {
   private rings = new Map<string, Phaser.GameObjects.Arc>();
   private world!: World;
   private spots: Spot[] = []; // where each trail level sits (a winding trail up the screen)
+  private m!: MenuLayout; // where things go on this screen (see setupCamera)
 
   constructor() {
     super('Missions');
@@ -58,7 +63,7 @@ export class MissionsScene extends Phaser.Scene {
       this.scene.start('Coop');
       return;
     }
-    setupCamera(this);
+    const m = (this.m = setupCamera(this));
     drawMenuBackground(this);
     music.play(this, 'hangar');
     this.profile = activeProfile();
@@ -70,13 +75,14 @@ export class MissionsScene extends Phaser.Scene {
     const world = remembered && isWorldOpen(progress, WORLDS, remembered) ? remembered : currentWorld(progress, WORLDS);
     this.world = world;
     lastWorldId = world.id;
-    this.spots = trailSpots(world.levels.length, 230, 650);
-    addText(this, GAME_W / 2, 60, world.name, 56, '#FFD277');
+    // The trail runs up the screen (stretched taller on a phone)
+    this.spots = trailSpots(world.levels.length, spread(m, 230), spread(m, 650));
+    addText(this, GAME_W / 2, pinTop(m, 60), world.name, 56, '#FFD277');
     const together = coop.active;
     const partnerLine = coop.partner ? `Playing with ${coop.partner.name}!` : 'Waiting for your co-pilot...';
-    addText(this, GAME_W / 2, 112, together ? partnerLine : world.blurb, 22, together ? '#9BE7FF' : '#E8DCCB');
-    new Button(this, 100, 60, '< Galaxy', () => this.scene.start('Galaxy'), { width: 170, height: 60, size: 22, style: 'quiet' });
-    new Button(this, GAME_W - 100, 60, together ? 'Co-op' : 'Together', () => this.scene.start('Coop'), { width: 170, height: 60, size: 22, style: together ? 'go' : 'normal' });
+    addText(this, GAME_W / 2, pinTop(m, 112), together ? partnerLine : world.blurb, 22, together ? '#9BE7FF' : '#E8DCCB');
+    new Button(this, 100, pinTop(m, 60), '< Galaxy', () => this.scene.start('Galaxy'), { width: 170, height: 60, size: 22, style: 'quiet' });
+    new Button(this, GAME_W - 100, pinTop(m, 60), together ? 'Co-op' : 'Together', () => this.scene.start('Coop'), { width: 170, height: 60, size: 22, style: together ? 'go' : 'normal' });
 
     // Co-op host: redraw the launch button when the co-pilot is (or stops being) ready
     if (together) {
@@ -159,7 +165,8 @@ export class MissionsScene extends Phaser.Scene {
     if (!source) return;
     const from = this.spots[this.world.levels.indexOf(source.level.id)];
     if (!from) return; // its secret hides in another world: shown there instead
-    const spot = SECRET_SPOTS[id] ?? secretSpot(from, GAME_W);
+    const fixed = SECRET_SPOTS[id];
+    const spot = fixed ? { x: fixed.x, y: spread(this.m, fixed.y) } : secretSpot(from, GAME_W);
     const progress = this.profile.campaign;
     const found = progress.secretsFound.includes(source.secret.id);
     if (!found && !progress.levelsDone.includes(source.level.id)) return; // not even a whisper yet
@@ -200,38 +207,39 @@ export class MissionsScene extends Phaser.Scene {
     const level = getLevel(id);
     const cx = GAME_W / 2;
     const done = this.profile.campaign.levelsDone.includes(id);
-    keep(box(this, cx, 900, 720, 220));
+    const dy = pinBottom(this.m, 900) - 900; // the panel sits at the bottom of the screen (0 on an iPad)
+    keep(box(this, cx, dy + 900, 720, 220));
 
     // A secret level you haven't found yet: just a hint
     if (isSecretLevel(id, WORLDS) && !isLevelOpen(this.profile.campaign, WORLDS, id)) {
       const hint = secretSource(id, LEVELS)?.secret.hint;
-      keep(addText(this, cx, 840, 'A secret level!', 34, '#D8C4FF'));
-      if (hint) keep(addText(this, cx, 915, `Hint: ${this.profile.difficulty === 'ace' ? hint.ace : hint.cadet}`, 24, '#E8DCCB').setWordWrapWidth(640));
+      keep(addText(this, cx, dy + 840, 'A secret level!', 34, '#D8C4FF'));
+      if (hint) keep(addText(this, cx, dy + 915, `Hint: ${this.profile.difficulty === 'ace' ? hint.ace : hint.cadet}`, 24, '#E8DCCB').setWordWrapWidth(640));
       return;
     }
-    keep(addText(this, cx, 822, level.name + (level.boss ? '  (Boss!)' : ''), 34, level.boss ? '#FF9F8F' : '#FFD277'));
-    keep(addText(this, cx, 868, `"${level.intro}"`, 22, '#E8DCCB').setWordWrapWidth(660));
+    keep(addText(this, cx, dy + 822, level.name + (level.boss ? '  (Boss!)' : ''), 34, level.boss ? '#FF9F8F' : '#FFD277'));
+    keep(addText(this, cx, dy + 868, `"${level.intro}"`, 22, '#E8DCCB').setWordWrapWidth(660));
 
     // Watch this level's story again
     const seen = [level.story?.before, level.story?.after].filter((s): s is string => !!s && this.profile.storySeen.includes(s));
     if (seen.length > 0) {
-      keep(new Button(this, cx + 290, 822, 'Story', () => replayStory(this, seen, 'Missions'), { width: 110, height: 50, size: 20, style: 'quiet' }).container);
+      keep(new Button(this, cx + 290, dy + 822, 'Story', () => replayStory(this, seen, 'Missions'), { width: 110, height: 50, size: 20, style: 'quiet' }).container);
     }
 
     if (coop.active) {
       const ready = coop.ready && coop.partnerReady;
       const label = ready ? 'Launch together!' : coop.partner ? `Waiting for ${coop.partner.name}...` : 'Waiting for co-pilot...';
-      keep(new Button(this, cx, 950, label, () => this.launchTogether(), { width: 460, height: 80, size: ready ? 34 : 26, style: 'go' }).setEnabled(ready).container);
+      keep(new Button(this, cx, dy + 950, label, () => this.launchTogether(), { width: 460, height: 80, size: ready ? 34 : 26, style: 'go' }).setEnabled(ready).container);
       return;
     }
 
     const checkpoint = this.profile.campaign.checkpoint;
     const canResume = checkpoint && checkpoint.level === id && checkpoint.time > 0;
     if (canResume) {
-      keep(new Button(this, cx - 170, 950, 'From the start', () => this.launch(0), { width: 300, height: 76, size: 26 }).container);
-      keep(new Button(this, cx + 170, 950, 'Continue!', () => this.launch(checkpoint.time), { width: 300, height: 76, size: 30, style: 'go' }).container);
+      keep(new Button(this, cx - 170, dy + 950, 'From the start', () => this.launch(0), { width: 300, height: 76, size: 26 }).container);
+      keep(new Button(this, cx + 170, dy + 950, 'Continue!', () => this.launch(checkpoint.time), { width: 300, height: 76, size: 30, style: 'go' }).container);
     } else {
-      keep(new Button(this, cx, 950, done ? 'Play again' : 'Launch!', () => this.launch(0), { width: 380, height: 80, size: 36, style: 'go' }).container);
+      keep(new Button(this, cx, dy + 950, done ? 'Play again' : 'Launch!', () => this.launch(0), { width: 380, height: 80, size: 36, style: 'go' }).container);
     }
   }
 

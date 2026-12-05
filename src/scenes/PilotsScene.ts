@@ -10,6 +10,7 @@ import { addArt } from '../game/art';
 import { music } from '../game/music';
 import { getSave, setActiveSlot } from '../game/session';
 import type { Profile } from '../systems/save';
+import { pinBottom, pinTop, spread } from '../systems/screenLayout';
 import { addText, box, Button, fitImage } from '../ui/widgets';
 import { drawMenuBackground } from './menuBackground';
 import { playStories } from './StoryScene';
@@ -24,22 +25,23 @@ export class PilotsScene extends Phaser.Scene {
   }
 
   create(): void {
-    setupCamera(this);
+    // (On a phone: the back button goes up by the notch and the cards spread out. iPads: unchanged.)
+    const m = setupCamera(this);
     drawMenuBackground(this);
     music.play(this, 'title');
 
-    addText(this, GAME_W / 2, 150, "Who's flying?", 60, '#FFD277');
-    new Button(this, 110, 60, '< Title', () => this.scene.start('Title'), { width: 160, height: 64, size: 24, style: 'quiet' });
+    addText(this, GAME_W / 2, spread(m, 150), "Who's flying?", 60, '#FFD277');
+    new Button(this, 110, pinTop(m, 60), '< Title', () => this.scene.start('Title'), { width: 160, height: 64, size: 24, style: 'quiet' });
 
     const save = getSave();
     ([0, 1] as const).forEach((slot) => {
-      const y = 380 + slot * 320;
+      const y = spread(m, 380 + slot * 320);
       const profile = save.profiles[slot];
       if (profile) this.pilotCard(slot, y, profile);
       else this.emptyCard(slot, y);
     });
 
-    addText(this, GAME_W / 2, 960, 'Each pilot has their own ship and scrap.', 22, '#B9AECB');
+    addText(this, GAME_W / 2, pinBottom(m, 960), 'Each pilot has their own ship and scrap.', 22, '#B9AECB');
   }
 
   private pilotCard(slot: 0 | 1, y: number, p: Profile): void {

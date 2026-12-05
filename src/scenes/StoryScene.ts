@@ -6,9 +6,12 @@
  * Tap to finish the line, tap again for the next one. "Skip" jumps to the end.
  *
  * To play scenes from another screen, use playStories() at the bottom of this file.
+ *
+ * On a tall phone the title goes to the top edge, the words box to the bottom
+ * edge, and the portraits sit in the middle (src/systems/screenLayout.ts).
  */
 import Phaser from 'phaser';
-import { GAME_W, GAME_H, setupCamera } from '../config/display';
+import { GAME_W, GAME_H, currentMenuLayout, setupCamera } from '../config/display';
 import { DROID_NAME, MENTOR_NAME } from '../data/names';
 import { PALETTE } from '../data/palette';
 import { getStory } from '../data/registry';
@@ -19,8 +22,9 @@ import { playSound } from '../game/audio';
 import { music } from '../game/music';
 import { activeProfile, commit } from '../game/session';
 import type { Profile } from '../systems/save';
+import { pinBottom, pinTop, spread } from '../systems/screenLayout';
 import { fillNames, portraitKey, shouldPlay, sideOf } from '../systems/story';
-import { addText, box, Button, fitImage } from '../ui/widgets';
+import { addText, box, Button, coverScreen, fitImage } from '../ui/widgets';
 import { drawMenuBackground } from './menuBackground';
 
 export interface StoryData {
@@ -68,7 +72,7 @@ export class StoryScene extends Phaser.Scene {
   }
 
   create(data: StoryData): void {
-    setupCamera(this);
+    const m = setupCamera(this);
     this.data_ = data;
     this.story = getStory(data.queue[0]);
     this.profile = activeProfile();
@@ -80,25 +84,27 @@ export class StoryScene extends Phaser.Scene {
     drawMenuBackground(this, this.story.place === 'hangar', world?.backdrop);
     // A story picture (like the prologue's) goes over the background, under everything else
     this.picture = this.add.image(GAME_W / 2, GAME_H / 2, '__DEFAULT').setVisible(false);
-    this.dim = this.add.rectangle(GAME_W / 2, GAME_H / 2, GAME_W, GAME_H, 0x0c0912, 0.45);
+    this.dim = coverScreen(this, 0x0c0912, 0.45);
     music.duck(false);
     if (this.story.music) music.play(this, this.story.music);
 
     // Chapter and scene title
-    addText(this, GAME_W / 2, 64, this.story.chapter, 24, '#B9AECB');
-    addText(this, GAME_W / 2, 112, this.story.title, 48, '#FFD277');
-    new Button(this, GAME_W - 80, 52, 'Skip >', () => this.finish(), { width: 130, height: 56, size: 22, style: 'quiet' });
+    addText(this, GAME_W / 2, pinTop(m, 64), this.story.chapter, 24, '#B9AECB');
+    addText(this, GAME_W / 2, pinTop(m, 112), this.story.title, 48, '#FFD277');
+    new Button(this, GAME_W - 80, pinTop(m, 52), 'Skip >', () => this.finish(), { width: 130, height: 56, size: 22, style: 'quiet' });
 
     // The two sides of the stage
-    this.stands = { left: this.makeStand(200, 440), right: this.makeStand(GAME_W - 200, 440) };
+    const standY = spread(m, 440);
+    this.stands = { left: this.makeStand(200, standY), right: this.makeStand(GAME_W - 200, standY) };
 
     // The words box
-    box(this, GAME_W / 2, 800, 712, 250);
-    this.nameTag = addText(this, 60, 708, '', 28).setOrigin(0, 0.5);
-    this.words = addText(this, 60, 740, '', 32).setOrigin(0, 0).setAlign('left').setWordWrapWidth(640).setLineSpacing(6);
-    this.more = this.add.triangle(GAME_W - 70, 900, 0, 0, 28, 0, 14, 18, PALETTE.supernovaGold).setVisible(false);
-    this.tweens.add({ targets: this.more, y: 908, duration: 400, yoyo: true, repeat: -1 });
-    addText(this, GAME_W / 2, 975, 'Tap to keep going', 20, '#7D7290');
+    const dy = pinBottom(m, 800) - 800; // the words box sits at the bottom of the screen (0 on an iPad)
+    box(this, GAME_W / 2, dy + 800, 712, 250);
+    this.nameTag = addText(this, 60, dy + 708, '', 28).setOrigin(0, 0.5);
+    this.words = addText(this, 60, dy + 740, '', 32).setOrigin(0, 0).setAlign('left').setWordWrapWidth(640).setLineSpacing(6);
+    this.more = this.add.triangle(GAME_W - 70, dy + 900, 0, 0, 28, 0, 14, 18, PALETTE.supernovaGold).setVisible(false);
+    this.tweens.add({ targets: this.more, y: dy + 908, duration: 400, yoyo: true, repeat: -1 });
+    addText(this, GAME_W / 2, dy + 975, 'Tap to keep going', 20, '#7D7290');
 
     this.input.on('pointerup', (_p: Phaser.Input.Pointer, over: Phaser.GameObjects.GameObject[]) => {
       if (over.length === 0) this.advance(); // ignore taps on the Skip button
@@ -176,7 +182,8 @@ export class StoryScene extends Phaser.Scene {
     if (!hasRealArt(key) || !this.picture) return;
     const first = !this.picture.visible;
     const pic = this.picture.setTexture(tex(this, key)).setVisible(true);
-    pic.setScale(Math.max(GAME_W / pic.width, GAME_H / pic.height)); // fill the screen
+    const m = currentMenuLayout();
+    pic.setScale(Math.max(GAME_W / pic.width, (m.bottom - m.top) / pic.height)); // fill the screen (a phone's too)
     this.dim?.setAlpha(0.2); // lighter, so you can see the picture
     if (first) this.tweens.add({ targets: pic, alpha: { from: 0, to: 1 }, duration: 400 });
     else this.tweens.add({ targets: pic, alpha: { from: 0.4, to: 1 }, duration: 300 });
@@ -216,7 +223,7 @@ export class StoryScene extends Phaser.Scene {
     }
     // A big "End of Chapter" card
     const cx = GAME_W / 2;
-    const cover = this.add.rectangle(cx, GAME_H / 2, GAME_W, GAME_H, 0x0c0912, 0).setDepth(500).setInteractive();
+    const cover = coverScreen(this, 0x0c0912, 0).setDepth(500).setInteractive();
     const card = addText(this, cx, GAME_H / 2, this.story.ending, 52, '#FFD277').setDepth(501).setAlpha(0).setLineSpacing(16);
     playSound(this, 'sfx-level-clear');
     this.tweens.add({ targets: cover, fillAlpha: 0.92, duration: 500 });

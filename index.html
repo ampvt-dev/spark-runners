@@ -16,13 +16,6 @@
     <link rel="apple-touch-icon" href="pwa/icon-180.png" />
     <link rel="icon" type="image/png" href="pwa/icon-192.png" />
     <style>
-      :root {
-        /* The game reads these to keep buttons away from the iPad's rounded corners. */
-        --sat: env(safe-area-inset-top);
-        --sab: env(safe-area-inset-bottom);
-        --sal: env(safe-area-inset-left);
-        --sar: env(safe-area-inset-right);
-      }
       html,
       body {
         margin: 0;
@@ -43,10 +36,66 @@
         position: fixed;
         inset: 0;
       }
+      /* Invisible. The game reads its padding to learn how big the notch and home bar are
+         (src/config/display.ts), so buttons stay clear of them. */
+      #safe-area {
+        position: fixed;
+        visibility: hidden;
+        pointer-events: none;
+        padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+      }
+      /* "Turn me back!": the game only plays standing up, so a phone turned sideways
+         shows this instead (and the level pauses, see src/ui/screenWatch.ts). */
+      #turn-me {
+        display: none;
+        position: fixed;
+        inset: 0;
+        z-index: 10;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 18px;
+        background: #211a2b;
+        color: #ffd277;
+        font-family: 'Avenir Next Rounded', 'Arial Rounded MT Bold', 'Trebuchet MS', system-ui, sans-serif;
+        font-weight: bold;
+        text-align: center;
+      }
+      #turn-me .phone {
+        width: 64px;
+        height: 110px;
+        border: 6px solid #ffd277;
+        border-radius: 14px;
+        box-sizing: border-box;
+        animation: turn-back 2.4s ease-in-out infinite;
+      }
+      #turn-me .big {
+        font-size: 30px;
+      }
+      #turn-me .small {
+        font-size: 18px;
+        color: #e8dccb;
+      }
+      @keyframes turn-back {
+        0%, 25% { transform: rotate(-90deg); }
+        55%, 100% { transform: rotate(0deg); }
+      }
+      /* A phone on its side: touch screen, wide and short. (iPads keep playing sideways, as before.) */
+      @media (orientation: landscape) and (max-height: 600px) and (pointer: coarse) {
+        #turn-me {
+          display: flex;
+        }
+      }
     </style>
   </head>
   <body>
     <div id="game"></div>
+    <div id="safe-area"></div>
+    <div id="turn-me">
+      <div class="phone"></div>
+      <div class="big">Turn me back!</div>
+      <div class="small">Spark Runners plays standing up.</div>
+    </div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

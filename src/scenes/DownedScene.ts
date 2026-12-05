@@ -7,7 +7,7 @@ import Phaser from 'phaser';
 import { GAME_W, GAME_H, setupCamera } from '../config/display';
 import { music } from '../game/music';
 import { activeProfile, commit } from '../game/session';
-import { addText, panel, textButton } from '../ui/widgets';
+import { addText, coverScreen, panel, textButton } from '../ui/widgets';
 import type { RunCarry } from './LevelScene';
 
 export interface DownedData {
@@ -29,7 +29,7 @@ export class DownedScene extends Phaser.Scene {
     const cx = GAME_W / 2;
     const cy = GAME_H / 2;
 
-    this.add.rectangle(cx, cy, GAME_W, GAME_H, 0x000000, 0.6).setInteractive();
+    coverScreen(this, 0x000000, 0.6).setInteractive(); // (all of a phone's screen too)
     panel(this, cx, cy, 560, 580);
     addText(this, cx, cy - 210, 'Ship down!', 60, '#E46A53');
     addText(this, cx, cy - 140, Phaser.Utils.Array.GetRandom(JOKES), 26, '#E8DCCB');

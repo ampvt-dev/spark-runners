@@ -18,10 +18,17 @@ Status: **approved Dec 2, 2026.** My recommended defaults stand for D1–D5 (sec
 Your machine already has Node 20.20, npm 10.8, git and `gh`. `gh` is logged in as `ampvt-dev`, but that login has expired. You'll need to log in again before we deploy (end of M1).
 
 ### Screen and rendering
-- **Logical size 768×1024** (portrait, 3:4). All game code uses these units.
+- **Logical size 768×1024** (portrait, 3:4). All game code uses these units. The playfield, spawns, physics and co-op messages always use them, on every screen.
 - **Rendered at 2× (1536×2048)** with the camera zoomed, so the 512 px art stays sharp on Retina iPads. Logic doesn't change.
 - `Scale.FIT` + centered. Extra space on non-3:4 iPads (e.g. iPad Pro 11") gets a themed border, not stretched gameplay.
-- Safe-area insets are respected for the on-screen buttons.
+- **Taller screens (phones) get a taller view, not a bigger world.** `src/systems/screenLayout.ts` measures the screen: the view is always 768 units wide and as tall as the screen's shape needs (1024 on a 3:4 iPad, about 1660 on an iPhone, at most 1800). Shapes within 16 units of 3:4 count as an iPad, so iPads look exactly as before. Menu cameras stay centered on the 768×1024 frame, so the extra height is split above (negative y) and below it.
+- **One layout helper for every menu.** `setupCamera()` returns a `MenuLayout`, and scenes place things with three functions: `pinTop(m, y)` (headers and Back buttons, moved to just below the notch), `pinBottom(m, y)` (bottom buttons, moved to just above the home bar) and `spread(m, y)` (the middle, stretched evenly between them). All three return `y` unchanged on an iPad. Use them on group anchors (a card, a panel), not on every line inside a group.
+- **The level on a phone** (`src/systems/hudLayout.ts`, `setupLevelCamera()`): an opaque band above the field holds the progress or boss bar, the field is the same 768×864 as on an iPad, and below it a "Drag here to fly" pad sits above the cockpit (anchored to the home bar). The droid's tips go in the pad. The ship's lowest point (`hud.dashTop`) is never below 864, so both co-op games always agree. If a screen is too short for the band and pad, the iPad layout is used.
+- **Readable on a phone.** On small screens (fewer than 0.8 points per unit) `addText` grows text to at least 12 points (at most 1.5×), and `Button` touch areas grow to at least 44 points. Scenes with tight cards (Hangar shop, Parents, Memory Chips) use a taller phone card size from a small `ipad`/`phone` table at the top of the file.
+- **Full-screen pictures** (`src/ui/screenFill.ts`): on a phone the picture is shown screen-wide, and its top and bottom rows are stretched (the same texture, cropped) to fill the rest, fading darker. No extra textures, to save memory.
+- **Memory on phones:** a phone's canvas only gets as many dots as its screen has (`renderScaleFor`), so a big iPhone's canvas is about the size of an iPad's, not 2× of a taller view.
+- **Safe areas:** read from a hidden `#safe-area` div in index.html, padded with `env(safe-area-inset-*)`. In development `?safe=47,34` pretends there's a notch and a home bar.
+- **Sideways phones:** index.html shows "Turn me back!" (a CSS media query: landscape, short, touch screen), and `src/ui/screenWatch.ts` pauses a level. Other size changes (iPad split screen, a resized window) are used by the next screen that opens; the title, pilots and galaxy screens redraw at once.
 
 ### iOS rules baked in from M1
 - Audio unlocks on the first tap (title screen says "Tap to start").

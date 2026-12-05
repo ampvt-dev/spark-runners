@@ -11,12 +11,14 @@
  *  - Just for looks: paint and stickers never change how the ship flies.
  *
  * Screen layout (768 × 1024): title 60, ship 200, info box 425,
- * tabs 550, two rows of tiles 670 and 810, Done 960.
+ * tabs 550, two rows of tiles 670 and 810, Done 960. On a tall phone the
+ * title and Done move to the screen's edges and the rest spreads out
+ * (see src/systems/screenLayout.ts).
  *
  * The rules (prices, owning, wearing) live in src/systems/cosmetics.ts.
  */
 import Phaser from 'phaser';
-import { GAME_W, GAME_H } from '../config/display';
+import { GAME_W, currentMenuLayout } from '../config/display';
 import { DECALS, PAINTS } from '../data/cosmetics';
 import { PALETTE } from '../data/palette';
 import { getHull, getNoseCannon, getPowerCore, getTailGun } from '../data/registry';
@@ -38,7 +40,8 @@ import {
   wornPaint,
 } from '../systems/cosmetics';
 import type { Profile } from '../systems/save';
-import { addText, box, Button, fitImage } from '../ui/widgets';
+import { pinBottom, pinTop, spread } from '../systems/screenLayout';
+import { addText, box, Button, coverScreen, fitImage } from '../ui/widgets';
 
 type Tab = 'paint' | 'decal';
 /** What a tile is for: a paint, a sticker, or "no sticker". */
@@ -73,6 +76,8 @@ export class PaintShop {
   private picked: Choice; // what the info box is about
   private confirm: { button: Button; label: string; timer: Phaser.Time.TimerEvent } | null = null;
   private bob = 0;
+  /** Where things go on this screen (the numbers above on an iPad, spread out on a phone). */
+  private y = { title: 60, ship: SHIP_Y, info: INFO_Y, tabs: TABS_Y, done: 960 };
 
   constructor(
     private scene: Phaser.Scene,
@@ -80,6 +85,8 @@ export class PaintShop {
     private priceMult: number,
     private onDone: () => void,
   ) {
+    const m = currentMenuLayout();
+    this.y = { title: pinTop(m, 60), ship: spread(m, SHIP_Y), info: spread(m, INFO_Y), tabs: spread(m, TABS_Y), done: pinBottom(m, 960) };
     // Start with what the ship is wearing now
     this.tryPaint = wornPaint(profile.loadout);
     this.tryDecal = wornDecal(profile.loadout);
@@ -91,7 +98,7 @@ export class PaintShop {
   update(dt: number): void {
     this.bob += dt;
     if (!this.ship) return;
-    this.ship.setPosition(GAME_W / 2, SHIP_Y + Math.sin(this.bob * 2.2) * 6);
+    this.ship.setPosition(GAME_W / 2, this.y.ship + Math.sin(this.bob * 2.2) * 6);
     this.ship.update(dt);
   }
 
@@ -117,19 +124,20 @@ export class PaintShop {
     const cx = GAME_W / 2;
 
     // Cover the Hangar behind, and swallow taps
-    this.keep(scene.add.rectangle(cx, GAME_H / 2, GAME_W, GAME_H, 0x1a1424, 1).setInteractive().setDepth(COVER_DEPTH));
-    this.keep(paintBlob(scene, 60, 60, this.tryPaint.color, 24).setDepth(UI));
-    this.keep(addText(scene, 104, 60, 'Paint Shop', 42, '#FFD277').setOrigin(0, 0.5).setDepth(UI));
-    this.keep(addArt(scene, GAME_W - 210, 60, 'hud-scrap').setDepth(UI));
-    this.keep(addText(scene, GAME_W - 30, 60, p.scrap.toLocaleString('en-US'), 32, '#FFD277').setOrigin(1, 0.5).setDepth(UI));
+    this.keep(coverScreen(scene, 0x1a1424, 1).setInteractive().setDepth(COVER_DEPTH));
+    const titleY = this.y.title;
+    this.keep(paintBlob(scene, 60, titleY, this.tryPaint.color, 24).setDepth(UI));
+    this.keep(addText(scene, 104, titleY, 'Paint Shop', 42, '#FFD277').setOrigin(0, 0.5).setDepth(UI));
+    this.keep(addArt(scene, GAME_W - 210, titleY, 'hud-scrap').setDepth(UI));
+    this.keep(addText(scene, GAME_W - 30, titleY, p.scrap.toLocaleString('en-US'), 32, '#FFD277').setOrigin(1, 0.5).setDepth(UI));
 
     // The ship, wearing what you're trying on
-    this.keep(scene.add.ellipse(cx, SHIP_Y + 112, 300, 56, 0x000000, 0.3).setDepth(COVER_DEPTH + 1));
+    this.keep(scene.add.ellipse(cx, this.y.ship + 112, 300, 56, 0x000000, 0.3).setDepth(COVER_DEPTH + 1));
     const l = p.loadout;
     this.ship = new ShipModel(
       scene,
       cx,
-      SHIP_Y,
+      this.y.ship,
       {
         hull: getHull(l.hull),
         look: shipLookOf(p),
@@ -151,9 +159,9 @@ export class PaintShop {
       const row = Math.floor(i / PER_ROW);
       const inRow = Math.min(PER_ROW, choices.length - row * PER_ROW);
       const col = i % PER_ROW;
-      this.tile(choice, cx + (col - (inRow - 1) / 2) * TILE_STEP, ROW_Y + row * ROW_STEP);
+      this.tile(choice, cx + (col - (inRow - 1) / 2) * TILE_STEP, spread(currentMenuLayout(), ROW_Y + row * ROW_STEP));
     });
-    this.keep(new Button(scene, cx, 960, 'Done', () => this.onDone(), { width: 300, height: 84, size: 34, depth: UI }).container);
+    this.keep(new Button(scene, cx, this.y.done, 'Done', () => this.onDone(), { width: 300, height: 84, size: 34, depth: UI }).container);
   }
 
   /** The box under the ship: the name of what you picked, and Buy (or "Wearing it!"). */
@@ -163,6 +171,7 @@ export class PaintShop {
     const choice = this.picked;
     const item = choice === 'no-decal' ? null : choice;
     const worn = item ? isWorn(p.loadout, item) : wornDecal(p.loadout) === null;
+    const INFO_Y = this.y.info; // (moved on a phone)
 
     this.keep(box(scene, cx, INFO_Y, INFO_W, INFO_H, worn ? PALETTE.supernovaGold : PALETTE.heroEnamel).setDepth(UI));
     const left = cx - INFO_W / 2 + 26;
@@ -199,7 +208,7 @@ export class PaintShop {
     ];
     for (const [tab, label, x] of tabs) {
       const style = this.tab === tab ? 'normal' : 'quiet';
-      this.keep(new Button(this.scene, x, TABS_Y, label, () => this.showTab(tab), { width: 300, height: 64, size: 28, style, depth: UI }).container);
+      this.keep(new Button(this.scene, x, this.y.tabs, label, () => this.showTab(tab), { width: 300, height: 64, size: 28, style, depth: UI }).container);
     }
   }
 
@@ -282,8 +291,8 @@ export class PaintShop {
 
   /** A happy word that floats up from the ship and fades. */
   private cheer(text: string): void {
-    const word = addText(this.scene, GAME_W / 2, SHIP_Y - 40, text, 36, '#FFD277').setDepth(UI);
-    this.scene.tweens.add({ targets: word, y: SHIP_Y - 100, alpha: 0, delay: 500, duration: 900, onComplete: () => word.destroy() });
+    const word = addText(this.scene, GAME_W / 2, this.y.ship - 40, text, 36, '#FFD277').setDepth(UI);
+    this.scene.tweens.add({ targets: word, y: this.y.ship - 100, alpha: 0, delay: 500, duration: 900, onComplete: () => word.destroy() });
   }
 
   /** Buying takes two taps, so a slip of the finger can't spend scrap. */

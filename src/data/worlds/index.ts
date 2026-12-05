@@ -18,8 +18,9 @@
 import type { WorldModule } from '../types';
 import { FROSTLINE } from './frostline';
 import { RUSTFALL } from './rustfall';
+import { VERDANCE } from './verdance';
 
-export const WORLD_MODULES: WorldModule[] = [RUSTFALL, FROSTLINE];
+export const WORLD_MODULES: WorldModule[] = [RUSTFALL, FROSTLINE, VERDANCE];
 
 /** The worlds, in the order you play them. */
 export const WORLDS = WORLD_MODULES.map((m) => m.world);

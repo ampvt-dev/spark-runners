@@ -13,7 +13,7 @@ Every picture the game needs is listed here with its exact filename and size.
 | 1 | 40 | 40 |
 | 2 | 99 | 94 |
 | 3 | 25 | 25 |
-| 4 | 40 | 0 |
+| 4 | 79 | 0 |
 | 4–5 | more planned (see the end) | — |
 
 ## Rules for every picture
@@ -505,6 +505,70 @@ Make the later images as edits of the first one.
 |---|---|---|---|---|---|---|---|
 | ⬜ | `enemies/enemy-frostline-jammer.png` | 512×512 | 96×96 | 11 px | top-down, faces DOWN | yes | Signal Jammer (SECRET): a squat radio tower on a little ice base, seen from above: an antenna mast with a red light on top, hazard stripes, Null's purple and a ring eye. It sits at the very edge of Frozen Lake and never shoots. It must read as something to SHOOT, not scenery. |
 
+### Verdance robots
+
+| Done | File | Size | On screen | Ink | View | Alpha | Description |
+|---|---|---|---|---|---|---|---|
+| ⬜ | `enemies/enemy-verdance-snipper.png` | 256×256 | 64×64 | 8 px | top-down, faces DOWN | yes | Snipper: a small flying robot that is basically a pair of hedge clippers: two short blades in a V pointing down at you, a round hinge with one ring eye where they cross. Swarms in formations; single shots. |
+| ⬜ | `enemies/enemy-verdance-blower.png` | 256×256 | 64×64 | 8 px | top-down, faces DOWN | yes | Leaf Blower: a fast swooping robot built around one big round blower nozzle pointing down at you, a little motor pack on its back and two stubby fins. Puffs three shots at once. |
+| ⬜ | `enemies/enemy-verdance-mower.png` | 512×512 | 96×96 | 11 px | top-down, faces DOWN | yes | Mower: a ride-on lawn mower turned into a ground tank: chunky wheels, a wide mower deck at the front (the bottom of the canvas) with neat stripes of cut grass behind it. Body only: the turret is a separate picture on top, so leave the middle plain. |
+| ⬜ | `enemies/enemy-verdance-mower-turret.png` | 256×256 | 64×64 | 8 px | top-down, any angle | yes | Mower turret: a round dome with a short twin barrel. The code spins it to aim at you, so make it round and evenly lit. |
+| ⬜ | `enemies/enemy-verdance-trimmer.png` | 512×512 | 128×128 | 8 px | top-down, faces DOWN | yes | Hedge Trimmer: a heavy hovering robot with a long toothy trimmer bar across its front (the bottom of the canvas), armored plates with little leaf clippings stuck on, and side thrusters. Fires a wide fan of shots. |
+| ⬜ | `enemies/enemy-verdance-cube.png` | 512×512 | 96×96 | 11 px | top-down, faces DOWN | yes | Cube Bot (Verdance's new trick): a hedge trimmed into a perfect cube, seen from above at a slight angle so two faces show, with a gunmetal robot face plate and ring eye peeking out of the leaves. When scrapped it pops into 4 Cubelets, so it should look like it could come apart (faint seams in a 2×2 grid). |
+| ⬜ | `enemies/enemy-verdance-cubelet.png` | 256×256 | 64×64 | 8 px | top-down, faces DOWN | yes | Cubelet: one quarter of a Cube Bot, a tiny leafy cube with a little ring eye. Tumbles away sideways; too small to shoot. Should read as "a piece of the Cube Bot". |
+
+### Verdance bosses
+
+| Done | File | Size | On screen | Ink | View | Alpha | Description |
+|---|---|---|---|---|---|---|---|
+| ⬜ | `bosses/miniboss-verdance-big-snip.png` | 512×512 | 224×224 | 7 px | top-down, faces DOWN | yes | Big Snip mini-boss: a giant pair of garden shears on a hovering robot body, seen from above: two huge blades pointing down at you (slightly open, tips about 18% out from the middle), a round hinge hub with one big ring eye, handles curling back at the top like arms. Shots come from the blade tips. Two phases, same picture. |
+| ⬜ | `bosses/boss-verdance-logger-walker.png` | 1024×1024 | 448×448 | 7 px | top-down, faces DOWN | yes | Logger Walker: a huge walking tree-trimmer robot seen from above: two big stompy feet, a boxy cab in the middle with one big ring eye, and a long arm on each side ending in a round saw blade (saws about 29% out from the middle, a bit below center). Base pose: saws still. |
+| ⬜ | `bosses/boss-verdance-logger-walker-attack.png` | 1024×1024 | 448×448 | 7 px | top-down, faces DOWN | yes | Logger Walker, saws spinning: both saw blades blurred with motion lines and sawdust flying, the cab lights on. Make it as an edit of the base pose so it lines up exactly. |
+| ⬜ | `bosses/boss-verdance-logger-walker-damaged.png` | 1024×1024 | 448×448 | 7 px | top-down, faces DOWN | yes | Logger Walker, battered: one leg bent and wobbly, a saw blade chipped, dents and a few leaves stuck in its gears, sparks. Same pose and canvas as the base. |
+
+### Verdance backgrounds: every level is its own place
+
+| Done | File | Size | On screen | Ink | View | Alpha | Description |
+|---|---|---|---|---|---|---|---|
+| ⬜ | `backgrounds/bg-verdance-far.png` | 1024×1536 | 768×1152 | — | top-down | **solid** | CANOPY RUN ground (level 1, also behind the Verdance story scenes). The jungle roof seen from above: giant overlapping leaves and treetops at both edges, a few trees trimmed into neat cubes, and a dark green-teal river winding down the middle (the calm lane). Must tile top-to-bottom. |
+| ⬜ | `backgrounds/bg-verdance-falls-far.png` | 1024×1536 | 768×1152 | — | top-down | **solid** | WATERFALL GORGE ground (level 2). The bottom of a deep gorge seen from above: mossy rocks and ferns at both edges, white foam where waterfalls land, and a deep dark pool down the middle (a very calm lane). Tiles top-to-bottom. |
+| ⬜ | `backgrounds/bg-verdance-maze-far.png` | 1024×1536 | 768×1152 | — | top-down | **solid** | HEDGE MAZE ground (level 3). The "tidied" jungle: rows of neat cube hedges and square paths at both edges, lawns mowed in light and dark stripes, and a darker mowed path down the middle lane. Very neat, very silly. Tiles top-to-bottom. |
+| ⬜ | `backgrounds/bg-verdance-factory-far.png` | 1024×1536 | 768×1152 | — | top-down | **solid** | CUBE FACTORY ground (level 4). The floor of Null's factory: metal plates with rivets, conveyor belts carrying leafy cubes down both sides, and glowing green sap channels at the very edges (not the middle lane). Tiles top-to-bottom. |
+| ⬜ | `backgrounds/bg-verdance-grotto-far.png` | 1024×1536 | 768×1152 | — | top-down | **solid** | GLOWCAP GROTTO ground (secret level). A dark cave floor seen from above: clusters of glowing teal and lime mushrooms at both edges, damp rocks, and a still dark pool down the middle lane. Tiles top-to-bottom. |
+| ⬜ | `backgrounds/bg-verdance-mid.png` | 1024×1536 | 768×1152 | 3 px | top-down | yes | Verdance MIDDLE layer, transparent: big jungle leaves and hanging vines reaching in from both edges (outer 20% each side), deep green shadow under them. Middle fully see-through. Tiles top-to-bottom. |
+| ⬜ | `backgrounds/bg-verdance-falls-mid.png` | 1024×1536 | 768×1152 | 3 px | top-down | yes | WATERFALL GORGE middle layer, transparent: mossy cliff tops along both edges (outer 20% each side) with white waterfalls pouring over the lip toward the middle, and spray. Middle fully see-through. Tiles top-to-bottom. |
+| ⬜ | `backgrounds/bg-verdance-factory-mid.png` | 1024×1536 | 768×1152 | 3 px | top-down | yes | CUBE FACTORY middle layer, transparent: factory walls with hazard stripes, chutes and big pipes along both edges (outer 20% each side), seen from above. Middle fully see-through. Tiles top-to-bottom. |
+| ⬜ | `props/prop-verdance-giant-leaf.png` | 512×512 | 192×192 | 5 px | top-down | yes | A huge glossy jungle leaf with a bright middle vein, lying flat. |
+| ⬜ | `props/prop-verdance-mushrooms.png` | 512×512 | 192×192 | 5 px | top-down | yes | A little cluster of round glowing mushrooms on a mossy patch. |
+| ⬜ | `props/prop-verdance-cube-tree.png` | 512×512 | 192×192 | 5 px | top-down | yes | THE RUNNING GAG: a jungle tree trimmed into a perfect cube, seen from above. Neat and silly. |
+| ⬜ | `props/prop-verdance-fern.png` | 512×512 | 192×192 | 5 px | top-down | yes | A big fern spreading out like a green star. |
+| ⬜ | `props/prop-verdance-log.png` | 512×512 | 192×192 | 5 px | top-down | yes | A mossy fallen log with a little mushroom on it. |
+| ⬜ | `props/prop-verdance-rock.png` | 512×512 | 192×192 | 5 px | top-down | yes | Gorge: a wet mossy boulder with water swirling past. |
+| ⬜ | `props/prop-verdance-lily.png` | 512×512 | 192×192 | 5 px | top-down | yes | Gorge: three round lily pads, one with a white flower (never pink: pink is for robot shots). |
+| ⬜ | `props/prop-verdance-pool.png` | 512×512 | 192×192 | 5 px | top-down | yes | Gorge: a round plunge pool with white foam rings, where a waterfall lands. |
+| ⬜ | `props/prop-verdance-cube-bush.png` | 512×512 | 192×192 | 5 px | top-down | yes | Maze: a small bush trimmed into a cube, on a square of mowed lawn. |
+| ⬜ | `props/prop-verdance-clippings.png` | 512×512 | 192×192 | 5 px | top-down | yes | Maze: a neat cube-shaped pile of leaf clippings, waiting to be taken away. |
+| ⬜ | `props/prop-verdance-sign.png` | 512×512 | 192×192 | 5 px | top-down | yes | Maze: a little garden sign on a post, showing a cube picture (no words). |
+| ⬜ | `props/prop-verdance-crate.png` | 512×512 | 192×192 | 5 px | top-down | yes | Factory: a metal crate full of leafy cubes. |
+| ⬜ | `props/prop-verdance-saw.png` | 512×512 | 192×192 | 5 px | top-down | yes | Factory: a big round saw blade on a stand (just decoration, it never moves). |
+| ⬜ | `props/prop-verdance-warning.png` | 512×512 | 192×192 | 5 px | top-down | yes | Factory: a red warning beacon on a post (the game makes it blink). |
+| ⬜ | `props/prop-verdance-glowcap.png` | 512×512 | 192×192 | 5 px | top-down | yes | Grotto: one big glowing mushroom with a spotted cap, seen from above, soft glow around it. |
+
+### Verdance secret (clues should be noticeable, not obvious)
+
+| Done | File | Size | On screen | Ink | View | Alpha | Description |
+|---|---|---|---|---|---|---|---|
+| ⬜ | `enemies/enemy-verdance-snatcher.png` | 512×512 | 96×96 | 11 px | top-down, faces UP | yes | Seed Snatcher (SECRET): a small, quick ground robot on little legs, carrying a big glowing GOLDEN seed on its back. FACES UP the screen: it sneaks up from behind the player and runs away. Null's gunmetal, a ring eye on the back of its head looking at you. It never shoots, but it must read as something to SHOOT, not scenery. |
+
+### New parts: Verdance shop (Seed Spitter, Bark Shield, Bumble Bot)
+
+| Done | File | Size | On screen | Ink | View | Alpha | Description |
+|---|---|---|---|---|---|---|---|
+| ⬜ | `icons/icon-tail-seed-spitter.png` | 256×256 | 96×96 | 5 px | 3/4 view | yes | Tail Gun "Seed Spitter": a stubby green pod-launcher with a fat round muzzle and seeds spilling out of it. |
+| ⬜ | `ships/mount-tail-seed-spitter.png` | 256×256 | 36×36 | 14 px | top-down, faces UP | yes | Seed Spitter, bolted onto the back of the ship: a round green seed pod with a wide muzzle pointing DOWN (backwards), and a few seeds showing. |
+| ⬜ | `icons/icon-shield-bark-shield.png` | 256×256 | 96×96 | 5 px | 3/4 view | yes | Shield Core "Bark Shield": a round shield dome made of thick tree bark rings, with a glowing cyan edge. |
+| ⬜ | `ships/wing-bumble-bot.png` | 256×256 | 48×48 | 11 px | top-down, faces UP | yes | Bumble Bot (Wingbot): a round little bee-shaped drone with yellow and dark stripes, two see-through wings and a cyan eye, nose up. Fires tiny homing darts. Same style as the hero ship. Fits either side. |
+
 ## Priorities 4–5: planned
 
 Exact filenames get added here when we reach these milestones. The patterns show the naming.
@@ -601,3 +665,13 @@ Exact filenames get added here when we reach these milestones. The patterns show
 | ⬜ | `audio/music-blizzard.mp3` | 60–120, loops | yes | Whiteout: fast and stormy, wind howling. |
 | ⬜ | `audio/music-ice-fortress.mp3` | 60–120, loops | yes | The Ice Fortress: a slow, cold march toward the boss. |
 | ⬜ | `audio/music-cryo.mp3` | 60–120, loops | yes | Cryo Sentinel boss fight: big, icy and heroic. |
+
+### Sounds: Verdance
+
+| Done | File | Seconds | Loops | Description |
+|---|---|---|---|---|
+| ⬜ | `audio/music-verdance.mp3` | 60–120, loops | yes | Canopy Run: a sunny, bouncy jungle hop. |
+| ⬜ | `audio/music-falls.mp3` | 60–120, loops | yes | Waterfall Gorge (and Glowcap Grotto): flowing and calm, like falling water. |
+| ⬜ | `audio/music-hedge-maze.mp3` | 60–120, loops | yes | The Hedge Maze: a neat, plinky robot march. Very tidy. |
+| ⬜ | `audio/music-cube-factory.mp3` | 60–120, loops | yes | The Cube Factory: clanky and serious, machines thumping. |
+| ⬜ | `audio/music-logger.mp3` | 60–120, loops | yes | Logger Walker boss fight: big, stompy and heroic. |

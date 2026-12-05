@@ -45,6 +45,7 @@ import { REBOOT_SAFE_SECS, REBOOT_SECS, closestShip, flyerRobotId, reconcileBoss
 import { newlyFoundSecrets } from '../systems/secrets';
 import { blastHits } from '../systems/missiles';
 import { bladeTouches, type Blade } from '../systems/saw';
+import { splitCenter, splitPieces, splitRobotId } from '../systems/split';
 import { MEMORY_CHIPS, chipsInLevel, type MemoryChip } from '../data/memoryChips';
 import { circlesOverlap, dragTarget, type Bounds, type Point } from '../systems/motion';
 import { FIRST_LEVEL, type Profile } from '../systems/save';
@@ -743,6 +744,19 @@ export class LevelScene extends Phaser.Scene {
       }
     }
     this.removeRobot(r);
+    if (kind.split) this.splitRobot(r.x, r.y, r.id, kind.split);
+  }
+
+  /**
+   * Some robots pop into smaller ones (the Cube Bot's Cubelets). The pieces get
+   * names made from the old robot's name, so co-op iPads agree on them.
+   */
+  private splitRobot(x: number, y: number, id: string, split: NonNullable<Robot['kind']['split']>): void {
+    if (this.boss?.gone) return; // the boss is beaten: no new robots now
+    const middle = splitCenter(x, y, split.count, GAME_W); // on the screen, so you see the pop
+    for (const piece of splitPieces(split.count)) {
+      this.spawnRobot(split.enemy, middle.x + piece.x, middle.y + piece.y, 'cross', piece.side, null, splitRobotId(id, piece.n));
+    }
   }
 
   /** Did that complete a secret? Then its secret level opens on the map, saved straight away. */

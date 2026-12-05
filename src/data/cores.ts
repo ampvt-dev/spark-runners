@@ -34,6 +34,22 @@ export const SHIELD_CORES: ShieldCore[] = [
     energyPerPoint: 4,
     rechargeDelay: 1.2,
   },
+  {
+    // Verdance shop (World 3): made from the bark of a giant jungle tree, and
+    // thicker than a Hubcap. It sips LESS energy per point, so it refills
+    // faster for the same drink (4 a second × 3 energy = 12 a second, like the Hubcap).
+    id: 'shield.bark-shield',
+    slot: 'shield',
+    name: 'Bark Shield',
+    blurb: 'Tough as an old tree. Soaks up lots of hits.',
+    icon: 'icon-shield-bark-shield',
+    price: 1900,
+    unlock: { kind: 'level', level: 'verdance-3' },
+    capacity: 18,
+    rechargePerSec: 4,
+    energyPerPoint: 3,
+    rechargeDelay: 1.1,
+  },
 ];
 
 export const POWER_CORES: PowerCore[] = [

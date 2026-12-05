@@ -35,6 +35,7 @@ import { playStories, replayStory } from './StoryScene';
 /** Where a secret level sits, if not beside its level (see secretSpot in src/systems/galaxy.ts). */
 const SECRET_SPOTS: Record<string, Spot> = {
   'rustfall-vault': { x: 650, y: 680 },
+  'verdance-grotto': { x: 650, y: 680 }, // its long name would cover Canopy Run's node on the left
 };
 
 /** The world you looked at last, so coming back from a level shows the same map. */

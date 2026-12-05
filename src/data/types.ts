@@ -211,6 +211,8 @@ export interface Enemy {
   ground?: boolean; // drives on the ground: drawn under flyers, can't crash into you
   turret?: string; // a separate gun sprite that turns to aim at you
   spin?: number; // degrees per second the sprite spins (sawbot)
+  /** When it's scrapped, it pops into `count` smaller robots that tumble off sideways (Verdance's Cube Bot). See src/systems/split.ts. */
+  split?: { enemy: string; count: number };
 }
 
 // --- Bosses ---------------------------------------------------------------------
@@ -359,6 +361,8 @@ export interface Scenery {
   light?: 'sunbeams' | 'lightning' | 'furnace' | 'aurora';
   /** Changes the moving light's color (sunbeams, furnace glow or aurora), like a cyan furnace glow. */
   lightColor?: number;
+  /** Floaty bits that drift past slowly, like weather: green leaves falling, or glowing spores rising (Verdance). */
+  drift?: 'leaves' | 'spores';
 }
 
 /**

@@ -409,3 +409,4 @@ At load time, any file that's missing is drawn as its placeholder shape under th
   - Mentor ideas: keep *Old Kestrel*, or *Granny Rivet, Captain Mags.*
 - **D4 — Supernova carry-over:** **Keep gear + scrap**, as the bible says. It's one switch, so you can flip it after playtesting.
 - **D5 — Shop model:** **Tyrian-style:** one item per slot, and buying a replacement trades in the old one at 75%. The alternative is a "garage" that keeps everything you've bought, so you can swap freely. That's friendlier for experimenting, but it weakens the scrap economy.
+- **D6 — After the finale (decided Dec 5, 2026):** first **4-player online co-op**, then an **Endless mode** (unlocks after the Far Rift; keeps getting harder until you're knocked out) with a **world leaderboard** on Cloudflare, separate from the co-op relay. Leaderboard names are **made-up callsigns** like "Turbo Otter", never a pilot's real name, so nothing personal goes online.

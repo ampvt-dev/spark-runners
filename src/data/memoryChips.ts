@@ -138,6 +138,22 @@ export const MEMORY_CHIPS: MemoryChip[] = [
     { who: 'null', mood: 'worried', text: 'I KEPT ONE ODD SOCK, THOUGH. I DO NOT KNOW WHY.' },
     { who: 'mentor', mood: 'happy', text: 'That was my sock. He kept it all these years.' },
   ]),
+
+  // --- The Far Rift (World 7, Supernova only): where the crackly signal came from ---
+  chip(14, 'far-rift-2', 118, 96, 'Log Fourteen: The Tear', [
+    { who: 'null', text: 'LOG FOURTEEN. I TRACED THE CRACKLY SIGNAL. IT COMES FROM A TEAR.' },
+    { who: 'null', mood: 'worried', text: 'SOMETHING IN THERE SHOUTS ALL DAY. IT SOUNDS VERY LONELY.' },
+    { who: 'null', mood: 'happy', text: 'I SENT IT A POSTCARD. IT CAME BACK FUZZY.' },
+    { who: 'droid', mood: 'worried', text: 'A lonely signal? That is sad AND a little spooky.' },
+    { who: 'pilot', text: "Then let's find out who's on the other end." },
+  ]),
+  chip(15, 'far-rift-4', 40, 672, 'Log Fifteen: Hello?', [
+    { who: 'static', text: 'KZZT. LOG. IS ANYBODY OUT THERE? HELLO? HELLO?' },
+    { who: 'static', mood: 'worried', text: 'NOBODY ANSWERS. I WILL TURN MY VOLUME UP. ALL THE WAY.' },
+    { who: 'static', mood: 'worried', text: 'NOW I AM VERY LOUD. STILL NO FRIENDS. KZZT.' },
+    { who: 'droid', mood: 'worried', text: "It shouted so loud, it scrambled Null's poor brain!" },
+    { who: 'mentor', text: 'Too loud to hear anyone answer. Poor thing.' },
+  ]),
 ];
 
 /** The chips hidden in one level. */

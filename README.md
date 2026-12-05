@@ -44,6 +44,8 @@ Open http://localhost:5173 on this computer.
 - **Save codes and a grown-ups area** (see below).
 - **More Rustfall secrets:** scrap the odd teal drone in *Junk Run* before it escapes, grab all 3 gold **spark keys** in *Scrap Storm*, and fly right into the glowing **cracked wall** in *Scrapjaw's Den*. Each opens a secret level in the Junk Dimension.
 - **The Junk Dimension (secret world):** where everything Null threw away ends up. It's a "???" planet off the flight path until you've found **5 secrets** (from any world); the planet says how many more you need. One level, *The Lost Sock Nebula*, ends with the boss **Sir Lintsalot**, a giant robot vacuum. Three secret levels each break a rule: *The Odd Sock Drawer* (a scrap rush), *The Lost and Found* (a one-minute clock, plus Memory Chip 13) and *Topsy-Turvy Night* (everything scrolls the wrong way). New parts: the **Vac Pup** Wingbot and the **Couch Cushion** shield. See [design/notes/junk-dimension.md](design/notes/junk-dimension.md).
+- **Supernova mode:** beat Emperor Null and a sparkly gold scene unlocks Supernova. Flip the gold **SUPERNOVA** switch on the galaxy map to fly every world again with its own progress: gold **elite** robots lead the formations, every boss has one more phase, some levels have extra waves, and scrap pays 2.5 times more. It stacks on Cadet or Ace, and your ship and scrap come along. A **Supernova Hangar tier** opens too: the **Star Shower** (a fan of gold stars), the **Star Halo** shield and the **Twinkle** Wingbot. See [design/notes/supernova.md](design/notes/supernova.md).
+- **World 7, the Far Rift (Supernova only):** beat Emperor Null again in Supernova and a crackling tear in space opens. 4 hard levels of glitchy robots (TV-headed Blips that skip sideways, Scramblers, Echo Bots, Big Hums), the Loading Wheel mini-boss, Memory Chips 14 and 15, and the last boss of all, **Static Prime**: its final phase hides behind a Spark shield that only a **Spark Burst** can break (Spark Plug robots and the mentor drop Spark shards, so nobody gets stuck). Beat it for the **true ending**, the legendary **Rift Runner** hull and **Supernova Gold** paint. See [design/notes/far-rift.md](design/notes/far-rift.md).
 
 ## Supported devices
 
@@ -65,6 +67,8 @@ Hold the **Spark Runners logo** on the title screen for 3 seconds to open the **
 - **Make Ace / Make Cadet** to change difficulty, and **Delete** (tap twice).
 
 The code changes as the pilot plays, so copy a fresh one now and then. It gets a little longer as the game grows.
+
+Since Supernova, codes are **version 3**: they also keep whether the campaign is beaten, and Supernova's progress (its cleared levels, secrets and Memory Chips, the Far Rift and the true ending). A pilot without Supernova only adds a letter at most. Version 1 and 2 codes still work; a restored pilot starts with the Supernova switch off.
 
 ## Play together (online co-op)
 

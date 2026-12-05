@@ -91,6 +91,13 @@ export function pathOffset(path: PathName, t: number, p: PathParams): Point {
       const x = tickX(n, p) + (tickX(n + 1, p) - tickX(n, p)) * hop;
       return { x, y: step * (n + hop) };
     }
+    case 'glitch': {
+      // Drifts down, and every so often SKIPS sideways in one jump, like a
+      // glitchy video: middle, right, middle, left, middle...
+      const hop = Math.floor(t / GLITCH_SECS) % 4;
+      const spots = [0, 1, 0, -1];
+      return { x: spots[hop] * p.wobble * p.side, y: p.speed * t };
+    }
   }
 }
 
@@ -113,3 +120,6 @@ function smooth(k: number): number {
 
 /** Seconds from one jellyfish spurt to the next (the 'pulse' path). */
 export const PULSE_SECS = 1.6;
+
+/** Seconds between a glitchy robot's sideways skips (the 'glitch' path). */
+export const GLITCH_SECS = 1.2;

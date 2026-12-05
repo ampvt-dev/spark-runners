@@ -7,6 +7,9 @@
  *
  * On a tall phone the cards get taller (their text is bigger), the title
  * goes to the top edge and the buttons to the bottom (src/systems/screenLayout.ts).
+ *
+ * Chips found in the campaign AND in Supernova all show here (the Far Rift's
+ * chips can only be found in Supernova).
  */
 import Phaser from 'phaser';
 import { GAME_W, currentMenuLayout, isSmallScreen, setupCamera } from '../config/display';
@@ -17,6 +20,7 @@ import { loadBigArt, tex } from '../game/art';
 import { activeProfile } from '../game/session';
 import { music } from '../game/music';
 import { isLevelOpen } from '../systems/unlocks';
+import { chipsFound } from '../systems/supernova';
 import { pinBottom, pinTop } from '../systems/screenLayout';
 import { addText, box, Button } from '../ui/widgets';
 import { drawMenuBackground, menuBackgroundArt } from './menuBackground';
@@ -52,7 +56,7 @@ export class MemoryChipsScene extends Phaser.Scene {
   private draw(): void {
     this.children.removeAll(true);
     drawMenuBackground(this, true);
-    const owned = activeProfile().campaign.memoryChips;
+    const owned = chipsFound(activeProfile()); // from both modes
     const found = MEMORY_CHIPS.filter((c) => owned.includes(c.id)).length;
     const cx = GAME_W / 2;
     const m = currentMenuLayout();
@@ -90,7 +94,8 @@ export class MemoryChipsScene extends Phaser.Scene {
       new Button(this, x + 30, y + look.bottomY, 'Watch', () => replayStory(this, [chip.id], 'Chips'), { width: 150, height: 44, size: 20, style: 'go' });
     } else {
       addText(this, x + 30, y + look.titleY, '???', 30, '#7D7290');
-      const open = isLevelOpen(activeProfile().campaign, WORLDS, chip.levelId);
+      const p = activeProfile();
+      const open = isLevelOpen(p.campaign, WORLDS, chip.levelId) || (p.supernova.unlocked && isLevelOpen(p.supernova, WORLDS, chip.levelId));
       addText(this, x + 30, y + look.bottomY, open ? `Hidden in ${getLevel(chip.levelId).name}` : 'Keep exploring!', 18, '#9D90B0').setWordWrapWidth(CARD_W - 110);
     }
   }

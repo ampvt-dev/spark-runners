@@ -7,7 +7,9 @@
  *
  * What's in a code: name, picture, Cadet or Ace, scrap, the parts on the ship
  * (with power levels), cleared levels, secrets found, paint and stickers
- * (worn and owned) and Memory Chips found. Everything else is
+ * (worn and owned), Memory Chips found, and Supernova progress (version 3:
+ * beaten the campaign?, Supernova levels, secrets and chips, the Far Rift and
+ * the true ending). Everything else is
  * worked out again when the code is read (what you paid for parts, which
  * story scenes you've seen...). Play time and checkpoints aren't kept.
  *
@@ -39,13 +41,21 @@ import { secretSaveOrder } from './secrets';
 import { SLOTS, equipped } from './hangar';
 import { FIRST_LEVEL, newProfile, type Loadout, type Profile } from './save';
 import { updateCampaignBeaten } from './unlocks';
+import { supernovaOpenExtras } from './supernova';
 
 /**
  * Bump this (and keep reading the old one) if the layout of a code ever changes.
  *  1: the first codes (M4).
  *  2: adds paint, stickers and Memory Chips, and room for more levels and secrets.
+ *  3: adds Supernova (at the very end, so everything before reads like version 2):
+ *       1 bit   campaign beaten?
+ *       1 bit   Supernova unlocked?   ...and only if it is:
+ *       1 bit   Far Rift unlocked?
+ *       1 bit   true ending?
+ *       flags   Supernova levels cleared (7-bit count), secrets (6), Memory Chips (6)
+ *     A pilot without Supernova only adds 2 bits.
  */
-export const CODE_VERSION = 2;
+export const CODE_VERSION = 3;
 const ALPHABET = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
 const MAX_SCRAP = 2 ** 20 - 1; // about a million: more than anyone will hold
 
@@ -72,13 +82,18 @@ export const CATALOG = {
 const COUNT_BITS = {
   1: { levels: 6, secrets: 5 },
   2: { levels: 7, secrets: 6, paints: 5, decals: 5, chips: 6 },
+  3: { levels: 7, secrets: 6, paints: 5, decals: 5, chips: 6 },
 } as const;
+
+/** The code versions this game can write (the newest is the usual one; tests write the old ones too). */
+export type CodeVersion = 1 | 2 | 3;
 
 export type CodeResult = { ok: true; profile: Profile } | { ok: false; reason: 'empty' | 'typo' | 'newer' };
 
 // --- Making a code ---------------------------------------------------------------
 
-export function makeSaveCode(p: Profile): string {
+/** Makes a pilot's save code. `version` is only changed by tests, to make old codes. */
+export function makeSaveCode(p: Profile, version: CodeVersion = CODE_VERSION): string {
   const out = new BitWriter();
   const l = p.loadout;
   out.write(p.difficulty === 'ace' ? 1 : 0, 1);
@@ -97,22 +112,25 @@ export function makeSaveCode(p: Profile): string {
   out.write(indexOf(CATALOG.powers, l.power), 5);
   out.write(l.wingL ? indexOf(CATALOG.wings, l.wingL) + 1 : 0, 5);
   out.write(l.wingR ? indexOf(CATALOG.wings, l.wingR) + 1 : 0, 5);
-  const bits = COUNT_BITS[2];
+  const bits = COUNT_BITS[version];
   writeFlags(out, CATALOG.levels, p.campaign.levelsDone, bits.levels);
   writeFlags(out, CATALOG.secrets, p.campaign.secretsFound, bits.secrets);
-  // Version 2: paint and sticker worn (sticker 0 = none), what's owned, and Memory Chips
-  out.write(indexOf(CATALOG.paints, l.paint), 5);
-  out.write(l.decal ? indexOf(CATALOG.decals, l.decal) + 1 : 0, 5);
-  writeFlags(out, CATALOG.paints, p.cosmeticsOwned, bits.paints);
-  writeFlags(out, CATALOG.decals, p.cosmeticsOwned, bits.decals);
-  writeFlags(out, CATALOG.chips, p.campaign.memoryChips, bits.chips);
+  if ('paints' in bits) {
+    // Version 2: paint and sticker worn (sticker 0 = none), what's owned, and Memory Chips
+    out.write(indexOf(CATALOG.paints, l.paint), 5);
+    out.write(l.decal ? indexOf(CATALOG.decals, l.decal) + 1 : 0, 5);
+    writeFlags(out, CATALOG.paints, p.cosmeticsOwned, bits.paints);
+    writeFlags(out, CATALOG.decals, p.cosmeticsOwned, bits.decals);
+    writeFlags(out, CATALOG.chips, p.campaign.memoryChips, bits.chips);
+  }
+  if (version >= 3) writeSupernova(out, p, COUNT_BITS[3]);
 
   // In front: the code version and a checksum of everything after it.
   // The total is padded to a whole number of letters (5 bits each).
   const body = out.bits;
   while ((3 + 10 + body.length) % 5 !== 0) body.push(0);
   const all = new BitWriter();
-  all.write(CODE_VERSION, 3);
+  all.write(version, 3);
   all.write(checksum(body), 10);
   all.bits.push(...body);
   return groups(toLetters(all.bits));
@@ -154,7 +172,7 @@ export function readSaveCode(code: string, slot: 1 | 2): CodeResult {
     l.power = pick(CATALOG.powers, r.read(5));
     l.wingL = pickOrNone(CATALOG.wings, r.read(5));
     l.wingR = pickOrNone(CATALOG.wings, r.read(5));
-    const bits = COUNT_BITS[version === 1 ? 1 : 2];
+    const bits = COUNT_BITS[version === 1 ? 1 : version === 2 ? 2 : 3];
     profile.campaign.levelsDone = readFlags(r, CATALOG.levels, bits.levels);
     profile.campaign.secretsFound = readFlags(r, CATALOG.secrets, bits.secrets);
     if ('paints' in bits) {
@@ -164,6 +182,7 @@ export function readSaveCode(code: string, slot: 1 | 2): CodeResult {
       profile.cosmeticsOwned = [...readFlags(r, CATALOG.paints, bits.paints), ...readFlags(r, CATALOG.decals, bits.decals)];
       profile.campaign.memoryChips = readFlags(r, CATALOG.chips, bits.chips);
     }
+    if (version >= 3) readSupernova(r, profile, COUNT_BITS[3]);
     fillInTheRest(profile);
     return { ok: true, profile };
   } catch {
@@ -187,12 +206,16 @@ export function cleanCode(code: string): string {
  *  - the story scenes you've seen (the ones for levels you've cleared),
  *  - the shop: everything already seen (no wall of NEW badges).
  *  - whether the campaign is beaten (cleared the final level, so it isn't stored).
+ *  - Supernova's open levels: its secret levels, and the Far Rift once unlocked.
  */
 function fillInTheRest(p: Profile): void {
+  const sn = p.supernova;
+  const snFound = LEVELS.flatMap((l) => l.secrets ?? []).filter((s) => sn.secretsFound.includes(s.id));
+  sn.levelsOpen = sn.unlocked ? [...supernovaOpenExtras(sn), ...snFound.map((s) => s.destination)] : [];
   p.paid = paidFor(p.loadout, p.difficulty);
   const found = LEVELS.flatMap((l) => l.secrets ?? []).filter((s) => p.campaign.secretsFound.includes(s.id));
   p.campaign.levelsOpen = [FIRST_LEVEL, ...found.map((s) => s.destination)];
-  const done = LEVELS.filter((l) => p.campaign.levelsDone.includes(l.id));
+  const done = LEVELS.filter((l) => p.campaign.levelsDone.includes(l.id) || sn.levelsDone.includes(l.id));
   p.storySeen = ['prologue', ...done.flatMap((l) => [l.story?.before, l.story?.after]).filter((s): s is string => !!s)];
   p.shopSeen = ITEMS.map((i) => i.id);
   updateCampaignBeaten(p);
@@ -216,6 +239,36 @@ export function paidFor(loadout: Loadout, difficulty: Profile['difficulty']): Re
     for (let n = 2; n <= level; n++) paid[`${slot}+${n}`] = powerLevelCost(weapon.powerPrice, n, mult);
   }
   return paid;
+}
+
+// --- Version 3: Supernova --------------------------------------------------------------
+
+type FlagBits = { levels: number; secrets: number; chips: number };
+
+/** Writes the Supernova part of a version 3 code (see CODE_VERSION for the layout). */
+function writeSupernova(out: BitWriter, p: Profile, bits: FlagBits): void {
+  const sn = p.supernova;
+  out.write(p.campaignBeaten ? 1 : 0, 1);
+  out.write(sn.unlocked ? 1 : 0, 1);
+  if (!sn.unlocked) return;
+  out.write(sn.farRiftUnlocked ? 1 : 0, 1);
+  out.write(sn.trueEnding ? 1 : 0, 1);
+  writeFlags(out, CATALOG.levels, sn.levelsDone, bits.levels);
+  writeFlags(out, CATALOG.secrets, sn.secretsFound, bits.secrets);
+  writeFlags(out, CATALOG.chips, sn.memoryChips, bits.chips);
+}
+
+/** Reads it back. A restored pilot starts with the Supernova switch off. */
+function readSupernova(r: BitReader, p: Profile, bits: FlagBits): void {
+  const sn = p.supernova;
+  p.campaignBeaten = r.read(1) === 1;
+  sn.unlocked = r.read(1) === 1;
+  if (!sn.unlocked) return;
+  sn.farRiftUnlocked = r.read(1) === 1;
+  sn.trueEnding = r.read(1) === 1;
+  sn.levelsDone = readFlags(r, CATALOG.levels, bits.levels);
+  sn.secretsFound = readFlags(r, CATALOG.secrets, bits.secrets);
+  sn.memoryChips = readFlags(r, CATALOG.chips, bits.chips);
 }
 
 // --- Little helpers ------------------------------------------------------------------

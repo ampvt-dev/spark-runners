@@ -48,6 +48,7 @@ import {
   type WeaponSlot,
 } from '../systems/hangar';
 import { isUnlocked } from '../systems/unlocks';
+import { isSupernovaPart, shownInShop } from '../systems/supernova';
 import { wornDecal, wornPaint } from '../systems/cosmetics';
 import type { Profile } from '../systems/save';
 import { pinBottom, pinTop, spread, type MenuLayout } from '../systems/screenLayout';
@@ -346,9 +347,26 @@ export class HangarScene extends Phaser.Scene {
 
   /** True if this slot's shop has a part the pilot hasn't looked at yet. */
   private hasNew(slot: HangarSlot): boolean {
-    return itemsFor(itemSlotFor(slot)).some(
-      (item) => item.price > 0 && isUnlocked(item.unlock, this.profile.campaign) && !this.profile.shopSeen.includes(item.id),
+    return this.shopItems(slot).some(
+      (item) => item.price > 0 && this.isOpen(item) && !this.profile.shopSeen.includes(item.id),
     );
+  }
+
+  /** The parts in a slot's shop. Supernova parts stay a surprise until Supernova is unlocked. */
+  private shopItems(slot: HangarSlot): Item[] {
+    return itemsFor(itemSlotFor(slot)).filter((item) => shownInShop(item, this.profile));
+  }
+
+  /** True if a part is unlocked (by a level, or by Supernova and its true ending). */
+  private isOpen(item: Item): boolean {
+    return isUnlocked(item.unlock, this.profile.campaign, this.profile.supernova);
+  }
+
+  /** What a locked card says. */
+  private lockedText(item: Item): string {
+    if (item.unlock.kind === 'level') return `Locked. Clear ${getLevel(item.unlock.level).name} to unlock!`;
+    if (item.unlock.kind === 'trueEnding') return 'Locked. A reward for beating Static Prime!';
+    return 'Locked. Beat the campaign to unlock Supernova!';
   }
 
   /**
@@ -376,13 +394,13 @@ export class HangarScene extends Phaser.Scene {
 
   private openShop(slot: HangarSlot): void {
     this.shopSlot = slot;
-    const items = itemsFor(itemSlotFor(slot));
+    const items = this.shopItems(slot);
     // Remember what's NEW (for a tag on its card), then mark it all as seen: no more NEW badge on the slot
     this.shopNew = new Set(
-      items.filter((item) => item.price > 0 && isUnlocked(item.unlock, this.profile.campaign) && !this.profile.shopSeen.includes(item.id)).map((item) => item.id),
+      items.filter((item) => item.price > 0 && this.isOpen(item) && !this.profile.shopSeen.includes(item.id)).map((item) => item.id),
     );
     for (const item of items) {
-      if (isUnlocked(item.unlock, this.profile.campaign) && !this.profile.shopSeen.includes(item.id)) this.profile.shopSeen.push(item.id);
+      if (this.isOpen(item) && !this.profile.shopSeen.includes(item.id)) this.profile.shopSeen.push(item.id);
     }
     commit();
     // Open on the page with something NEW, or else the page with the part you have now
@@ -443,7 +461,7 @@ export class HangarScene extends Phaser.Scene {
     }
 
     // One card per part, a page at a time
-    const items = itemsFor(itemSlotFor(slot));
+    const items = this.shopItems(slot);
     const perPage = this.cardsPerPage(slot);
     const pages = Math.ceil(items.length / perPage);
     this.shopPage = Math.min(this.shopPage, pages - 1);
@@ -526,16 +544,17 @@ export class HangarScene extends Phaser.Scene {
     const look = this.card;
     const h = look.h;
     const owned = p.loadout[slot] === item.id;
-    const unlocked = isUnlocked(item.unlock, p.campaign);
+    const unlocked = this.isOpen(item);
 
     keep(box(this, cx, y, w, h, owned ? PALETTE.supernovaGold : unlocked ? PALETTE.heroEnamel : 0x4a4058).setDepth(depth));
     const icon = keep(fitImage(addArt(this, cx - w / 2 + 70, y, item.icon), 104).setDepth(depth));
     if (!unlocked) icon.setTint(0x333333);
-    keep(addText(this, cx - w / 2 + 136, y + look.nameY, item.name, 28, unlocked ? '#FFFFFF' : '#7D7290').setOrigin(0, 0.5).setDepth(depth));
+    const name = keep(addText(this, cx - w / 2 + 136, y + look.nameY, item.name, 28, unlocked ? '#FFFFFF' : '#7D7290').setOrigin(0, 0.5).setDepth(depth));
+    // Supernova's parts wear a gold tag
+    if (isSupernovaPart(item)) keep(addText(this, name.x + name.width + 12, y + look.nameY, 'SUPERNOVA', 16, '#FFD277').setOrigin(0, 0.5).setDepth(depth));
 
     if (!unlocked) {
-      const level = item.unlock.kind === 'level' ? getLevel(item.unlock.level).name : '';
-      keep(addText(this, cx - w / 2 + 136, y + 4, `Locked. Clear ${level} to unlock!`, 20, '#B9AECB').setOrigin(0, 0.5).setAlign('left').setWordWrapWidth(330).setDepth(depth));
+      keep(addText(this, cx - w / 2 + 136, y + 4, this.lockedText(item), 20, '#B9AECB').setOrigin(0, 0.5).setAlign('left').setWordWrapWidth(330).setDepth(depth));
     } else {
       const blurb = addText(this, cx - w / 2 + 136, y + look.blurbY, item.blurb, 19, '#E8DCCB').setAlign('left').setWordWrapWidth(look.blurbFromTop ? 350 : 330);
       keep(blurb.setOrigin(0, look.blurbFromTop ? 0 : 0.5).setDepth(depth));

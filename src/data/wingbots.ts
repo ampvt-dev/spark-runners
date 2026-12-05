@@ -157,4 +157,19 @@ export const WINGBOTS: Wingbot[] = [
     unlock: { kind: 'level', level: 'junk-dimension-1' },
     behavior: { kind: 'saw', biteRate: 5, damage: 3, radius: 32 },
   },
+
+  // --- Supernova's Hangar tier ---
+
+  {
+    // A little star that fires a V of two gold sparkles, fast. On its own battery.
+    id: 'wing.twinkle',
+    slot: 'wing',
+    name: 'Twinkle',
+    blurb: 'A tiny star buddy. Twinkle, twinkle, little robot-scrapper!',
+    icon: 'wing-twinkle',
+    sprite: 'wing-twinkle',
+    price: 2400,
+    unlock: { kind: 'supernova' },
+    behavior: { kind: 'vee', fireRate: 3.5, damage: 3, shotSpeed: 1100, angle: 8 },
+  },
 ];

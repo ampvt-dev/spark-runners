@@ -12,6 +12,10 @@
  *    once you've found enough secrets (hiddenWorldOpen, below), and then its
  *    own levels open one after another.
  *  - Shop parts unlock when you clear the level named in their `unlock` rule.
+ *  - SUPERNOVA-ONLY worlds (the Far Rift) are on the trail too, but the trail
+ *    never opens their first level: it opens by its own rule, when it's put in
+ *    progress.levelsOpen (see src/systems/supernova.ts). After that, their
+ *    levels open one by one like everywhere else.
  *
  * Open levels are worked out from levelsDone every time, so an old save
  * can never get stuck, and a new world opens by itself for pilots who
@@ -29,6 +33,7 @@ export function openLevels(progress: Progress, worlds: World[]): string[] {
   const open = new Set(progress.levelsOpen);
   const path = trail(worlds);
   path.forEach((id, i) => {
+    if (startsSupernovaWorld(id, worlds)) return; // opened by its own rule (already in levelsOpen if it's open)
     if (i === 0 || progress.levelsDone.includes(path[i - 1])) open.add(id);
   });
   // A hidden world has its own little trail, which starts once you've found enough secrets
@@ -58,6 +63,11 @@ export function secretsToGo(progress: Pick<Progress, 'secretsFound'>, world: Wor
   return Math.max(0, (world.hidden?.secretsNeeded ?? 0) - found);
 }
 
+/** True for the first level of a Supernova-only world (the Far Rift): the trail doesn't open it. */
+export function startsSupernovaWorld(levelId: string, worlds: World[]): boolean {
+  return worlds.some((w) => w.supernovaOnly === true && w.levels[0] === levelId);
+}
+
 export function isLevelOpen(progress: Progress, worlds: World[], levelId: string): boolean {
   return openLevels(progress, worlds).includes(levelId);
 }
@@ -79,8 +89,21 @@ export function isWorldFinale(levelId: string, worlds: World[]): boolean {
   return worlds.some((w) => w.levels[w.levels.length - 1] === levelId);
 }
 
-export function isUnlocked(rule: UnlockRule, progress: Progress): boolean {
-  return rule.kind === 'start' || progress.levelsDone.includes(rule.level);
+/** The Supernova flags a part's unlock rule can need (a pilot's profile.supernova has them). */
+export interface SupernovaFlags {
+  unlocked: boolean; // Supernova mode is open
+  trueEnding: boolean; // Static Prime is beaten
+}
+
+/**
+ * True if a shop part is in the shop. Supernova parts need the pilot's
+ * Supernova flags (pass profile.supernova); without them they stay locked.
+ */
+export function isUnlocked(rule: UnlockRule, progress: Progress, supernova?: SupernovaFlags): boolean {
+  if (rule.kind === 'start') return true;
+  if (rule.kind === 'level') return progress.levelsDone.includes(rule.level);
+  if (rule.kind === 'supernova') return supernova?.unlocked === true;
+  return supernova?.trueEnding === true; // 'trueEnding'
 }
 
 /** The parts that clearing this level adds to the shop. */

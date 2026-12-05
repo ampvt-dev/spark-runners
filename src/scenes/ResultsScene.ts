@@ -3,6 +3,10 @@
  *
  * Adds up the scrap (with bonuses), saves it to your pilot, and counts it
  * up with satisfying clinks.
+ *
+ * In Supernova the level is saved in the pilot's Supernova progress. Beating
+ * Emperor Null there opens the Far Rift, and beating Static Prime is the true
+ * ending: either way a gold Supernova scene comes next (src/scenes/SupernovaScene.ts).
  */
 import Phaser from 'phaser';
 import { GAME_W, isSmallScreen, setupCamera } from '../config/display';
@@ -13,8 +17,8 @@ import { addArt, hasRealArt } from '../game/art';
 import { playSound } from '../game/audio';
 import { activeProfile, commit } from '../game/session';
 import { payout } from '../systems/economy';
-import { isWorldFinale, nextLevel, unlockedBy, worldOf } from '../systems/unlocks';
-import { updateCampaignBeaten } from '../systems/unlocks';
+import { isLevelOpen, isWorldFinale, nextLevel, unlockedBy, updateCampaignBeaten, worldOf } from '../systems/unlocks';
+import { NEWS_SCENES, isPlaying, progressOf, supernovaClear, worldsFor } from '../systems/supernova';
 import { addText, Button, coverScreen, fitImage, panel } from '../ui/widgets';
 import { coopHome } from './CoopScene';
 import type { RunReport } from './LevelScene';
@@ -36,10 +40,12 @@ export class ResultsScene extends Phaser.Scene {
     profile.scrap += pay.total;
     profile.stats.robotsScrapped += report.scrapped;
     profile.stats.playSecs += Math.round(report.secs);
-    const firstClear = !profile.campaign.levelsDone.includes(level.id);
-    if (firstClear) profile.campaign.levelsDone.push(level.id);
-    const beatCampaign = updateCampaignBeaten(profile); // true only the very first time Emperor Null is beaten
-    delete profile.campaign.checkpoint;
+    const progress = progressOf(profile); // the campaign's, or Supernova's
+    const firstClear = !progress.levelsDone.includes(level.id);
+    if (firstClear) progress.levelsDone.push(level.id);
+    const beatCampaign = !isPlaying(profile) && updateCampaignBeaten(profile); // true only the very first time Emperor Null is beaten
+    delete progress.checkpoint;
+    const news = isPlaying(profile) ? supernovaClear(profile, level.id) : null; // the Far Rift, or the true ending!
     commit();
 
     const cx = GAME_W / 2;
@@ -108,7 +114,9 @@ export class ResultsScene extends Phaser.Scene {
     const after = level.story?.after;
     const toHangar = () => playStories(this, [after], 'Hangar');
     const toLevel = (id: string) => playStories(this, [after, getLevel(id).story?.before], 'Level', { levelId: id });
-    const next = nextLevel(level.id, WORLDS);
+    const worlds = worldsFor(profile, WORLDS);
+    const onTrail = nextLevel(level.id, worlds);
+    const next = onTrail && isLevelOpen(progress, worlds, onTrail) ? onTrail : null; // (the Far Rift doesn't open by the trail)
     const y = 868;
     // The end of a world's trail (secret levels aren't on the trail, so they don't count).
     // "Next level" then flies on to the next world.
@@ -119,6 +127,9 @@ export class ResultsScene extends Phaser.Scene {
       // The campaign is beaten! The ending story plays, then the credits roll, then home.
       const home = report.partner ? coopHome() : 'Hangar';
       new Button(this, cx, y, 'The End...', () => playStories(this, [after], 'Credits', { next: home }), { width: 340, height: 88, size: 32, style: 'go' });
+    } else if (news) {
+      // Big Supernova news: its story, then the gold Supernova scene
+      new Button(this, cx, y, 'Continue', () => playStories(this, [after, ...NEWS_SCENES[news]], 'Supernova', { show: news }), { width: 380, height: 88, size: 34, style: 'gold' });
     } else if (report.partner) {
       // Co-op: the host picks the next mission on the map; the guest waits in the lobby
       const home = coopHome();

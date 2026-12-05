@@ -9,6 +9,7 @@
  * scenery file, like src/data/worlds/frostline/scenery.ts.
  * Neon Bazaar added rain (it mixes with any weather) and neon signs that flicker.
  * The Null Citadel added clockwork cogs that turn, and papers fluttering down.
+ * The Far Rift added 'static' weather: TV-snow specks and glitchy lines at the edges.
  *
  * In Fast graphics (Settings), the cloud shadows, weather and moving light
  * are left out, so older iPads have less to draw.
@@ -39,6 +40,7 @@ export class SceneryLayers {
   private flash?: Phaser.GameObjects.Rectangle;
   private bolt?: Phaser.GameObjects.Graphics;
   private neonOn = new Map<Phaser.GameObjects.Image, boolean>(); // each neon sign's glow, and whether it's lit
+  private glitchLines: Phaser.GameObjects.Rectangle[] = []; // the Far Rift's static: lines that blink at the edges
 
   constructor(
     private scene: Phaser.Scene,
@@ -99,6 +101,7 @@ export class SceneryLayers {
     }
     this.updateLight(dt);
     this.updateNeon(dt);
+    this.updateStatic();
   }
 
   // --- Props ---------------------------------------------------------------------
@@ -160,6 +163,7 @@ export class SceneryLayers {
 
   private makeWeather(kind: NonNullable<Scenery['weather']>): void {
     if (kind === 'bubbles') return this.makeBubbles();
+    if (kind === 'static') return this.makeStatic();
     const scene = this.scene;
     makeSpeckTextures(scene);
     const area = { x: { min: -40, max: GAME_W + 40 }, y: -20 };
@@ -498,6 +502,47 @@ export class SceneryLayers {
           frequency: 900,
         })
         .setDepth(DEPTH.light);
+    }
+  }
+
+  // --- Static (the Far Rift) ---------------------------------------------------------
+
+  /**
+   * TV-snow: tiny white specks blinking on and off, thick at the edges and
+   * faint in the middle lane, plus a few glitchy lines that flash at the
+   * edges. All UNDER the robots and bullets, and never pink.
+   */
+  private makeStatic(): void {
+    const scene = this.scene;
+    makeSpeckTextures(scene);
+    const speck = { speedY: 0, scale: { min: 0.25, max: 0.6 }, lifespan: { min: 80, max: 260 }, tint: [0xffffff, 0xd8ccff] };
+    // Thick at both edges...
+    for (const [min, max] of [[0, 190], [GAME_W - 190, GAME_W]]) {
+      scene.add
+        .particles(0, 0, 'px-dust', { ...speck, x: { min, max }, y: { min: 0, max: GAME_H }, alpha: { min: 0.25, max: 0.6 }, frequency: 12, quantity: 2 })
+        .setDepth(DEPTH.light);
+    }
+    // ...and faint over the middle, so it stays calm and easy to read
+    scene.add
+      .particles(0, 0, 'px-dust', { ...speck, x: { min: 0, max: GAME_W }, y: { min: 0, max: GAME_H }, alpha: { min: 0.08, max: 0.18 }, frequency: 40 })
+      .setDepth(DEPTH.light);
+    // Glitchy lines: thin bars that flash at the edges now and then (see updateStatic)
+    for (let i = 0; i < 4; i++) {
+      const left = i % 2 === 0;
+      const bar = scene.add.rectangle(left ? 90 : GAME_W - 90, 0, 180, 3, 0xe8e0ff, 0).setDepth(DEPTH.light);
+      this.glitchLines.push(bar);
+    }
+  }
+
+  /** Each glitchy line blinks on for a moment at a random height, now and then. */
+  private updateStatic(): void {
+    for (const bar of this.glitchLines) {
+      if (bar.fillAlpha > 0) {
+        bar.setFillStyle(0xe8e0ff, Math.max(0, bar.fillAlpha - 0.05)); // fading out
+      } else if (Math.random() < 0.01) {
+        bar.setPosition(bar.x, Phaser.Math.Between(0, GAME_H)).setSize(Phaser.Math.Between(80, 180), Phaser.Math.Between(2, 5));
+        bar.setFillStyle(0xe8e0ff, 0.45);
+      }
     }
   }
 

@@ -15,11 +15,17 @@
  * Every way of hurting a robot (bullets, missile blasts, saw bites, crashes,
  * Spark Bursts) goes through hitRobot() and hitBoss(), which also tell the
  * co-pilot's iPad.
+ *
+ * SUPERNOVA (src/systems/supernova.ts): with the galaxy map's gold switch on,
+ * robots are tougher and pay more (difficultyFor), formation leaders are gold
+ * elites, bosses get an extra phase, some waves come twice (elites.ts), and
+ * levels, secrets, chips and checkpoints go in the pilot's Supernova progress.
+ * Static Prime's Spark shield and its helpers are in updateSparkShield().
  */
 import Phaser from 'phaser';
 import { GAME_W, GAME_H, GRAPHICS, setupLevelCamera } from '../config/display';
 import * as T from '../config/tuning';
-import { DIFFICULTY, type Difficulty, type DifficultyId } from '../data/difficulty';
+import { type Difficulty, type DifficultyId } from '../data/difficulty';
 import { getBoss, getEnemy, getLevel, getNoseCannon, getScenery, getTailGun, getWingbot } from '../data/registry';
 import type { BossAttack, Level, PickupKind, Wave } from '../data/types';
 import { displaySize, loadBigArt, tex } from '../game/art';
@@ -60,6 +66,10 @@ import { LevelClock } from '../ui/LevelClock';
 import { WORLDS } from '../data/worlds';
 import { addText } from '../ui/widgets';
 import { fireRing } from '../game/attacks';
+import { difficultyFor, isPlaying, progressOf } from '../systems/supernova';
+import { bossFor, eliteOf, isEliteFlyer, isEliteSlot, levelFor } from '../systems/elites';
+import { SparkShieldHelper } from '../systems/sparkShield';
+import { MENTOR_NAME } from '../data/names';
 
 /** What carries over when you retry from a checkpoint. */
 export interface RunCarry {
@@ -103,6 +113,8 @@ export class LevelScene extends Phaser.Scene {
   private run!: RunCarry;
   private startedAt = 0;
   private chipsLeft: MemoryChip[] = []; // Memory Chips still to float in on this go
+  private supernova = false; // playing in Supernova mode (see the top of this file)
+  private shieldHelp: SparkShieldHelper | null = null; // while a boss's Spark shield is up
 
   private scenery!: SceneryLayers;
   private player!: Player;
@@ -161,17 +173,19 @@ export class LevelScene extends Phaser.Scene {
     this.layout = setupLevelCamera(this);
     this.wasStalled = false;
     this.levelId = data.levelId ?? FIRST_LEVEL;
-    this.level = getLevel(this.levelId);
     this.profile = activeProfile();
-    this.diff = DIFFICULTY[this.profile.difficulty];
+    this.supernova = isPlaying(this.profile);
+    this.level = levelFor(getLevel(this.levelId), this.supernova); // Supernova adds its extra waves
+    this.diff = difficultyFor(this.profile.difficulty, this.supernova);
     this.coopWorld = data.coop && coop.ready ? data.coop.world : null;
-    this.worldDiff = DIFFICULTY[this.coopWorld ?? this.profile.difficulty];
+    this.worldDiff = difficultyFor(this.coopWorld ?? this.profile.difficulty, this.supernova);
+    this.shieldHelp = null;
     const carry = data.carry ?? freshRun();
     this.run = { ...carry, tagged: [...carry.tagged], found: [...carry.found] };
     const startAt = data.startAt ?? 0;
     this.startedAt = startAt;
     this.timeline = new LevelTimeline(this.level, startAt, this.worldDiff.waveDensity);
-    const owned = this.profile.campaign.memoryChips;
+    const owned = progressOf(this.profile).memoryChips;
     this.chipsLeft = chipsInLevel(this.levelId).filter((c) => c.at >= startAt && !owned.includes(c.id));
 
     this.dragPointerId = null;
@@ -355,6 +369,7 @@ export class LevelScene extends Phaser.Scene {
       }
     }
     if (this.boss) this.boss.step(dt, this.aimFor(this.boss), this.enemyBullets, this.worldDiff.bulletSpeed, this.worldDiff.enemyFireRate);
+    this.updateSparkShield(dt);
     this.updatePickups(dt);
     if (!this.downed) this.checkHits();
     this.checkLevelEnd(dt);
@@ -432,7 +447,7 @@ export class LevelScene extends Phaser.Scene {
 
   private runTimeline(dt: number): void {
     const events = this.timeline.update(dt);
-    for (const sent of events.waves) this.spawnWave(sent.wave, (copy, slot) => waveRobotId(sent.index, copy, slot));
+    for (const sent of events.waves) this.spawnWave(sent.wave, (copy, slot) => waveRobotId(sent.index, copy, slot), this.supernova);
     // In co-op, only the host rolls the dice for flyers (and tells the guest)
     if (events.flyer && (!this.net || this.net.isHost)) this.spawnFlyer();
     if (events.checkpoint !== null) this.reachCheckpoint(events.checkpoint);
@@ -449,8 +464,11 @@ export class LevelScene extends Phaser.Scene {
     for (const c of due) this.pickups.spawn('memory-chip', c.x, -20, MEMORY_CHIPS.indexOf(c));
   }
 
-  /** Sends one wave: a formation, plus its mirror copy if it has one. `name` names each robot. */
-  private spawnWave(wave: Wave, name: (copy: number, slot: number) => string): void {
+  /**
+   * Sends one wave: a formation, plus its mirror copy if it has one. `name` names each robot.
+   * With `elites` on (Supernova), each formation's leader is a gold elite (never secret robots).
+   */
+  private spawnWave(wave: Wave, name: (copy: number, slot: number) => string, elites = false): void {
     const kind = getEnemy(wave.enemy);
     const slots = formationSlots(wave.formation, wave.count, wave.spacing ?? T.WAVE_SPACING);
     const copies: { x: number; side: 1 | -1 }[] = [{ x: wave.x, side: 1 }];
@@ -460,7 +478,8 @@ export class LevelScene extends Phaser.Scene {
       const group = new WaveGroup(slots.length);
       slots.forEach((slot, i) => {
         const y = (wave.y ?? T.WAVE_START_Y) + slot.y;
-        this.spawnRobot(kind.id, copy.x + slot.x * copy.side, y, wave.path, copy.side, group, name(c, i), wave.tag);
+        const elite = elites && !wave.tag && isEliteSlot(i);
+        this.spawnRobot(kind.id, copy.x + slot.x * copy.side, y, wave.path, copy.side, group, name(c, i), wave.tag, elite);
       });
     });
   }
@@ -471,19 +490,20 @@ export class LevelScene extends Phaser.Scene {
     const side = Math.random() < 0.5 ? 1 : -1;
     const x = side === 1 ? -50 : GAME_W + 50;
     const y = Phaser.Math.Between(80, 360);
+    const elite = this.supernova && isEliteFlyer(this.flyerCount); // Supernova: every 4th flyer is a gold elite
     const id = flyerRobotId(this.flyerCount++);
     this.net?.send({ type: 'flyer', id, enemy, x, y, side });
-    this.spawnRobot(enemy, x, y, 'cross', side, null, id);
+    this.spawnRobot(enemy, x, y, 'cross', side, null, id, undefined, elite);
   }
 
-  private spawnRobot(enemyId: string, x: number, y: number, path: Wave['path'], side: 1 | -1, group: WaveGroup | null, id: string, tag?: string): void {
-    const kind = getEnemy(enemyId);
+  private spawnRobot(enemyId: string, x: number, y: number, path: Wave['path'], side: 1 | -1, group: WaveGroup | null, id: string, tag?: string, elite = false): void {
+    const kind = elite ? eliteOf(getEnemy(enemyId)) : getEnemy(enemyId);
     const robot = this.robots.get(x, y, tex(this, kind.sprite)) as Robot | null;
     if (!robot) {
       if (group) group.escaped++; // the pool was full: this one never came
       return;
     }
-    robot.spawn({ kind, x, y, path, side, armorMult: this.worldDiff.enemyArmor, group, tag: tag ?? null, id });
+    robot.spawn({ kind, x, y, path, side, armorMult: this.worldDiff.enemyArmor, group, tag: tag ?? null, id, elite });
     this.robotById.set(id, robot);
     this.run.seen++;
     // A special robot: Cadets get a hint from the droid (Aces have to notice on their own)
@@ -509,7 +529,7 @@ export class LevelScene extends Phaser.Scene {
 
   private spawnBoss(): void {
     if (!this.level.boss || this.boss) return;
-    const data = getBoss(this.level.boss);
+    const data = bossFor(getBoss(this.level.boss), this.supernova); // Supernova: one more phase
     this.hud.banner('WARNING!', '#FF428D');
     playSound(this, 'sfx-boss-warning');
     this.tips.say(data.intro, { mood: 'panic' });
@@ -559,6 +579,41 @@ export class LevelScene extends Phaser.Scene {
     this.run.scrapped++;
     this.enemyBullets.clear();
     for (const r of this.liveRobots()) this.scrapRobot(r);
+  }
+
+  /**
+   * STATIC PRIME'S SPARK SHIELD (src/systems/sparkShield.ts). While it's up,
+   * nobody may get stuck with an empty Spark meter: {mentor} beams Spark
+   * shards down every few seconds (its Spark Plug helpers drop more), and the
+   * droid reminds you what to do now and then.
+   */
+  private updateSparkShield(dt: number): void {
+    if (!this.boss?.shielded || this.downed || this.ending || this.player.destroyed) return;
+    if (!this.shieldHelp) {
+      // The shield just went up: the droid explains (kindly, every time)
+      this.shieldHelp = new SparkShieldHelper();
+      this.tips.say('A Spark shield! Only a Spark Burst can break it!', { mood: 'worried', pointAt: this.hud.sparkPos, secs: 5 });
+    }
+    const help = this.shieldHelp.update(dt, this.spark >= 1);
+    if (help.shard) {
+      // A Spark shard floats down just above the ship, with a word from the mentor
+      const x = Phaser.Math.Clamp(this.player.x + Phaser.Math.Between(-90, 90), 60, GAME_W - 60);
+      this.pickups.spawn('spark-shard', x, Math.max(60, this.player.y - 320));
+      this.hud.floatText(x, Math.max(90, this.player.y - 280), `${MENTOR_NAME}: catch!`, '#FFD277');
+    }
+    if (help.remind) {
+      const line = this.spark >= 1 ? 'Spark is full! Tap SPARK to break the shield!' : 'Catch the Spark shards, then tap SPARK!';
+      this.tips.say(line, { pointAt: this.hud.sparkPos, secs: 4 });
+    }
+  }
+
+  /** A Spark Burst (ours or the co-pilot's) broke the boss's Spark shield. */
+  private shieldBroken(): void {
+    this.shieldHelp = null;
+    this.cameras.main.shake(400, 0.012);
+    playSound(this, 'sfx-explode');
+    this.hud.banner('Shield broken!', '#FFD277');
+    this.tips.say('The shield is down! Now give it everything!', { mood: 'happy' });
   }
 
   /** The Magnet Crane drags your ship sideways toward it. */
@@ -740,7 +795,7 @@ export class LevelScene extends Phaser.Scene {
     this.pop(r);
 
     // Treasure levels pay extra scrap, until you've cleared them once
-    const bonus = this.profile.campaign.levelsDone.includes(this.levelId) ? 1 : (this.level.scrapBonus ?? 1);
+    const bonus = progressOf(this.profile).levelsDone.includes(this.levelId) ? 1 : (this.level.scrapBonus ?? 1);
     const { big, small } = scrapPickups(kind.scrap * this.diff.scrapMult * bonus);
     for (let i = 0; i < big; i++) this.pickups.spawn('scrap-big', r.x, r.y, SCRAP_BIG);
     for (let i = 0; i < small; i++) this.pickups.spawn('scrap', r.x, r.y, SCRAP_SMALL);
@@ -812,7 +867,7 @@ export class LevelScene extends Phaser.Scene {
 
   /** Did that complete a secret? Then its secret level opens on the map, saved straight away. */
   private checkSecrets(): void {
-    const campaign = this.profile.campaign;
+    const campaign = progressOf(this.profile); // (Supernova keeps its own secrets)
     for (const secret of newlyFoundSecrets(this.level.secrets, this.run.tagged, campaign.secretsFound)) {
       campaign.secretsFound.push(secret.id);
       if (!campaign.levelsOpen.includes(secret.destination)) campaign.levelsOpen.push(secret.destination);
@@ -885,7 +940,7 @@ export class LevelScene extends Phaser.Scene {
 
   /** A Memory Chip is yours for good, saved straight away (like a secret). */
   private collectChip(chip: MemoryChip | undefined): void {
-    const owned = this.profile.campaign.memoryChips;
+    const owned = progressOf(this.profile).memoryChips;
     if (!chip || owned.includes(chip.id)) return;
     owned.push(chip.id);
     commit();
@@ -923,8 +978,10 @@ export class LevelScene extends Phaser.Scene {
       this.fx.hitSpark(b.x, b.y);
       b.kill();
     }
+    // Static Prime's Spark shield: a Spark Burst is the only thing that breaks it
+    if (this.boss?.breakShield()) this.shieldBroken();
     this.hitBoss(T.SPARK_BURST_BOSS_DAMAGE);
-    this.hud.banner('Spark Burst!', '#FFD277');
+    if (!this.boss?.shielded) this.hud.banner('Spark Burst!', '#FFD277');
     this.net?.send({ type: 'spark' });
   }
 
@@ -935,7 +992,7 @@ export class LevelScene extends Phaser.Scene {
     playSound(this, 'sfx-pickup-power');
     this.tips.once(this.profile, 'checkpoint');
     if (this.net) return; // co-op checkpoints are only for this go (Missions' "Continue!" is for flying alone)
-    this.profile.campaign.checkpoint = { level: this.levelId, time, armor: this.player.armor };
+    progressOf(this.profile).checkpoint = { level: this.levelId, time, armor: this.player.armor };
     commit();
   }
 
@@ -1089,6 +1146,7 @@ export class LevelScene extends Phaser.Scene {
         this.cameras.main.flash(250, 255, 240, 190);
         for (const b of this.enemyBullets.live()) b.kill();
         this.hud.banner(`${name}: Spark Burst!`, '#FFD277');
+        if (this.boss?.breakShield()) this.shieldBroken(); // it breaks Static Prime's shield on our screen too
         break;
       case 'down':
         if (this.remote) {

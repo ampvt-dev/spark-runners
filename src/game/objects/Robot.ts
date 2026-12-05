@@ -3,6 +3,9 @@
  *
  * Follows its path (src/systems/paths.ts), shoots at the player now and
  * then, and bursts into scrap when its armor runs out.
+ *
+ * SUPERNOVA: an ELITE robot (src/systems/elites.ts) glows gold: a gold
+ * outline (its own picture, a bit bigger, filled gold) pulses behind it.
  */
 import Phaser from 'phaser';
 import type { Enemy, PathName } from '../../data/types';
@@ -12,6 +15,7 @@ import type { Point } from '../../systems/motion';
 import { fireAimed, fireFan, fireRing } from '../attacks';
 import { pathOffset } from '../../systems/paths';
 import type { BulletPool } from './Bullet';
+import { ELITE } from '../../systems/elites';
 
 /** Keeps score of one formation, so wiping out the whole group can earn a bonus. */
 export class WaveGroup {
@@ -35,7 +39,12 @@ export interface RobotSpawn {
   group: WaveGroup | null;
   tag: string | null; // from the wave, for secrets
   id: string; // its name, the same on both iPads in co-op (src/systems/coop.ts)
+  elite?: boolean; // a gold Supernova elite (its `kind` is already the tougher elite version)
 }
+
+/** An elite robot's light gold tint, and how much bigger its gold outline is. */
+const ELITE_TINT = 0xffe8b0;
+const ELITE_OUTLINE = 1.16;
 
 const FACES_MOTION: PathName[] = ['swoop', 'cross'];
 
@@ -53,6 +62,8 @@ export class Robot extends Phaser.GameObjects.Image {
   id = ''; // the same name on both iPads in co-op
   shadow?: Phaser.GameObjects.Image;
   turret?: Phaser.GameObjects.Image;
+  elite = false; // a gold Supernova elite
+  private aura?: Phaser.GameObjects.Image; // an elite's gold outline, behind it
   private path: PathName = 'straight';
   private side: 1 | -1 = 1;
   private origin: Point = { x: 0, y: 0 };
@@ -75,6 +86,7 @@ export class Robot extends Phaser.GameObjects.Image {
     this.t = 0;
     this.entered = false;
     this.flash = 0;
+    this.elite = s.elite === true;
     this.fireIn = kind.attack.kind === 'none' ? Infinity : Phaser.Math.FloatBetween(...kind.attack.every) * 0.6;
 
     const scene = this.scene;
@@ -92,6 +104,14 @@ export class Robot extends Phaser.GameObjects.Image {
       this.turret.setTexture(tex(scene, kind.turret)).setScale(artScale(scene, kind.turret)).setDepth(5).setVisible(true).clearTint();
     } else {
       this.turret?.setVisible(false);
+    }
+
+    // An elite's gold outline
+    if (this.elite) {
+      if (!this.aura) this.aura = scene.add.image(0, 0, this.texture.key);
+      this.aura.setTexture(this.texture.key).setTintFill(ELITE.glow).setScale(this.scaleX * ELITE_OUTLINE).setDepth(this.depth - 0.5).setVisible(true);
+    } else {
+      this.aura?.setVisible(false);
     }
     return this;
   }
@@ -115,6 +135,8 @@ export class Robot extends Phaser.GameObjects.Image {
     }
 
     this.shadow?.setPosition(this.x + 18, this.y + 24).setRotation(this.rotation);
+    // The elite's gold outline follows it and gently pulses
+    if (this.elite) this.aura?.setPosition(this.x, this.y).setRotation(this.rotation).setAlpha(0.45 + Math.sin(this.t * 6) * 0.2);
     if (this.turret?.visible) {
       this.turret.setPosition(this.x, this.y);
       this.turret.setRotation(Math.atan2(player.y - this.y, player.x - this.x) - Math.PI / 2);
@@ -183,7 +205,8 @@ export class Robot extends Phaser.GameObjects.Image {
   }
 
   private restoreTint(): void {
-    if (this.kind.ground && groundTint !== 0xffffff) this.setTint(groundTint);
+    if (this.elite) this.setTint(ELITE_TINT);
+    else if (this.kind.ground && groundTint !== 0xffffff) this.setTint(groundTint);
     else this.clearTint();
   }
 
@@ -191,5 +214,6 @@ export class Robot extends Phaser.GameObjects.Image {
     this.setActive(false).setVisible(false);
     this.shadow?.setVisible(false);
     this.turret?.setVisible(false);
+    this.aura?.setVisible(false);
   }
 }

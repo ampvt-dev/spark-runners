@@ -5,6 +5,10 @@
  * phase's armor runs out, it flashes, changes (new picture, new attacks)
  * and the next phase begins. It can't be hurt while sliding in or changing.
  * Beat the last phase and it bursts into a shower of scrap.
+ *
+ * SUPERNOVA: a phase can glow a color (`glow`, like the gold extra phase).
+ * A boss with `needsSparkBurst` (Static Prime) starts its last phase behind
+ * a Spark shield: bullets bounce off until a Spark Burst breaks it.
  */
 import Phaser from 'phaser';
 import { GAME_W } from '../../config/display';
@@ -15,6 +19,7 @@ import type { Point } from '../../systems/motion';
 import { addArt, artScale, displaySize, tex } from '../art';
 import { fireAimed, fireFan, fireRing } from '../attacks';
 import type { BulletPool } from './Bullet';
+import { SparkShield } from './SparkShield';
 
 export interface BossEvents {
   summon(attack: Extract<BossAttack, { kind: 'summon' }>, x: number): void;
@@ -37,6 +42,7 @@ export class BossRobot {
   private spiralAngle = 0;
   private flash = 0;
   private swayX = 0;
+  private shield: SparkShield | null = null; // Static Prime's Spark shield, while it's up
 
   constructor(
     private scene: Phaser.Scene,
@@ -50,6 +56,8 @@ export class BossRobot {
     this.shadow = addArt(scene, GAME_W / 2 + 30, -size / 2 + 40, first.sprite).setTintFill(0x000000).setAlpha(0.22).setDepth(11);
     this.phaseArmor = this.armor = Math.round(first.armor * armorMult);
     this.resetAttacks();
+    this.restoreTint();
+    this.raiseShieldIfLast();
   }
 
   get x(): number {
@@ -61,9 +69,13 @@ export class BossRobot {
   get phase(): BossPhase {
     return this.data.phases[this.phaseIndex];
   }
-  /** True when bullets hurt it. */
+  /** True when bullets hurt it (not while its Spark shield is up). */
   get vulnerable(): boolean {
-    return this.state === 'fighting';
+    return this.state === 'fighting' && !this.shield;
+  }
+  /** True while its Spark shield is up (only a Spark Burst breaks it). */
+  get shielded(): boolean {
+    return this.shield !== null;
   }
   /** True while it's on screen and solid (bullets bounce off even when it can't be hurt). */
   get solid(): boolean {
@@ -128,9 +140,32 @@ export class BossRobot {
 
     if (this.flash > 0) {
       this.flash -= dt;
-      if (this.flash <= 0) this.sprite.clearTint();
+      if (this.flash <= 0) this.restoreTint();
     }
     this.shadow.setPosition(this.sprite.x + 30, this.sprite.y + 40);
+    this.shield?.update(this.sprite.x, this.sprite.y, dt);
+  }
+
+  /** Back to its own colors after a hit flash: its phase's glow, if it has one. */
+  private restoreTint(): void {
+    const glow = this.phase.glow;
+    if (glow !== undefined) this.sprite.setTint(glow);
+    else this.sprite.clearTint();
+  }
+
+  /** Static Prime: its last phase starts behind a Spark shield. */
+  private raiseShieldIfLast(): void {
+    const last = this.phaseIndex === this.data.phases.length - 1;
+    if (!this.data.needsSparkBurst || !last || this.shield) return;
+    this.shield = new SparkShield(this.scene, this.data.hitRadius * 1.15, this.sprite.depth + 1);
+  }
+
+  /** A Spark Burst hit it. Returns true if that broke its Spark shield. */
+  breakShield(): boolean {
+    if (!this.shield) return false;
+    this.shield.pop();
+    this.shield = null;
+    return true;
   }
 
   private sway(dt: number, move: BossPhase['move']): void {
@@ -200,11 +235,15 @@ export class BossRobot {
     this.sprite.setTexture(tex(this.scene, next.sprite)).setScale(artScale(this.scene, next.sprite));
     this.shadow.setTexture(next.sprite).setScale(this.sprite.scale);
     this.resetAttacks();
+    this.restoreTint();
+    this.raiseShieldIfLast();
     this.state = 'changing';
     this.timer = 0;
   }
 
   private startDying(): void {
+    this.shield?.destroy();
+    this.shield = null;
     this.state = 'dying';
     this.swayX = this.sprite.x;
     this.timer = 0;
@@ -236,5 +275,6 @@ export class BossRobot {
   destroy(): void {
     this.sprite.destroy();
     this.shadow.destroy();
+    this.shield?.destroy();
   }
 }

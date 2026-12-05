@@ -432,8 +432,9 @@ describe('the Null Citadel shop', () => {
     for (const core of POWER_CORES) if (core.unlock.kind === 'level') expect(core.unlock.level.startsWith('null-citadel'), core.id).toBe(false);
   });
 
-  it('makes the Brass Bell the quickest shield to refill (but not the biggest)', () => {
-    for (const other of SHIELD_CORES.filter((s) => s !== bell)) {
+  it('makes the Brass Bell the quickest campaign shield to refill (but not the biggest)', () => {
+    // (Supernova's Star Halo is a tier above, so it's allowed to be quicker.)
+    for (const other of SHIELD_CORES.filter((s) => s !== bell && s.unlock.kind !== 'supernova')) {
       expect(bell.rechargePerSec, other.id).toBeGreaterThan(other.rechargePerSec);
       expect(bell.rechargeDelay, other.id).toBeLessThan(other.rechargeDelay);
     }

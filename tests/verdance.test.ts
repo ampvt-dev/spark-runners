@@ -317,7 +317,7 @@ describe('the Verdance shop parts', () => {
   it('come after every older part in their lists (save codes number parts by place)', () => {
     // An older part is one you can buy without visiting Verdance or any later world
     const older = (p: { unlock?: { kind: string; level?: string } }) =>
-      !p.unlock || p.unlock.kind !== 'level' || /^(rustfall|frostline)-/.test(p.unlock.level ?? '');
+      !p.unlock || p.unlock.kind === 'start' || /^(rustfall|frostline)-/.test(p.unlock.level ?? ''); // (Supernova parts come later)
     for (const [list, part] of [[TAIL_GUNS, spitter], [SHIELD_CORES, bark], [WINGBOTS, bumble]] as const) {
       const at = (list as { id: string }[]).indexOf(part);
       (list as Parameters<typeof older>[0][]).forEach((p, i) => {

@@ -76,5 +76,8 @@ export const RUSTFALL_1: Level = {
 
     // --- Secret: the Odd Drone, sneaking along beside the drone V at 80 s (far right, so you have to chase it) ---
     w(80, 'junk-dimension-odd-drone', 1, 'single', 'sway', 610, { y: -200, tag: 'odd-drone' }),
+    // --- SUPERNOVA ONLY: extra robots when you fly it again in Supernova mode ---
+    w(58, 'zapper', 2, 'line', 'dive', MID, { spacing: 260, supernovaOnly: true }),
+    w(132, 'swooper', 6, 'arc', 'swoop', 230, { mirror: true, spacing: 70, supernovaOnly: true }),
   ],
 };

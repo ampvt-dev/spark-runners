@@ -357,7 +357,7 @@ const priority2 = [
     prop('rustfall', 'cracked-wall', 'Cracked scrap wall with a dark gap you could just fly through.', RF),
     fx('spark-glow', 256, 96, 'Faint Spark glow hinting at a secret: a very soft gold shimmer.'),
     pickup('spark-key', 44, 'Spark Key: one of 3 hidden keys. A gold key with a spark in its handle.', PALETTE.supernovaGold),
-    robot('enemy-secret-vacuum', 'small', 'Robo-Vac: a round robot vacuum cleaner. They come in a silly swarm in a secret level.', 'top-down-round'),
+    { ...robot('enemy-secret-vacuum', 'mini', 'Sir Lintsalot: a GIANT round robot vacuum, the boss of the Junk Dimension. Dial on top, a dust hole at the front (bottom) and spinning side brushes at the lower left and right (his guns). Delivered at 256: a crisper 512 redraw is welcome.', 'top-down-round'), file: 'assets/enemies/enemy-secret-vacuum.png' },
     farLayer('bg-rustfall-night-far', 'Rustfall at night for the secret level (your Desert Signal look): indigo dunes, dark calm lane. Same tiling rules.', 0x221d33),
   ]),
   ...section(2, 'Droid sidekick (name to be decided)', [

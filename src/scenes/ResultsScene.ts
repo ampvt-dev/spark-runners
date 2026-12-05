@@ -53,7 +53,9 @@ export class ResultsScene extends Phaser.Scene {
     }
     // Found a secret on this go? That beats the droid's usual line.
     if (report.found.length > 0) {
-      const secret = addText(this, cx, 268, `Secret found!\n${report.found.join(', ')} is open on the map!`, 28, '#FFD277');
+      // One line per thing that happened, like "Pearl Grotto is open on the map!" (see secretNews)
+      const lines = ['Secret found!', ...report.found];
+      const secret = addText(this, cx, 268, lines.join('\n'), lines.length > 2 ? 24 : 28, '#FFD277').setWordWrapWidth(600);
       this.tweens.add({ targets: secret, scale: 1.08, duration: 500, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
     } else {
       addText(this, cx, 268, `"${level.clearLine}"`, 26).setWordWrapWidth(520);

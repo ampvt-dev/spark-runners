@@ -82,13 +82,19 @@ export class SceneryLayers {
     if (s.rain && FANCY_FX) this.makeRain(s.rain);
   }
 
+  /** Which way things scroll: 1 = down the screen (flying forward), -1 = up (an upside-down level). */
+  private get dir(): 1 | -1 {
+    return this.s.reverse ? -1 : 1;
+  }
+
   update(dt: number): void {
-    this.ground.scroll(T.SCROLL_SPEED * dt);
-    this.mid?.scroll(T.MID_SCROLL_SPEED * dt);
+    this.ground.scroll(T.SCROLL_SPEED * dt * this.dir);
+    this.mid?.scroll(T.MID_SCROLL_SPEED * dt * this.dir);
     this.updateProps(dt);
     for (const c of this.clouds) {
-      c.y += T.CLOUD_SCROLL_SPEED * dt;
-      if (c.y > GAME_H + c.displayHeight / 2) this.resetCloud(c, -c.displayHeight / 2);
+      c.y += T.CLOUD_SCROLL_SPEED * dt * this.dir;
+      if (this.dir > 0 && c.y > GAME_H + c.displayHeight / 2) this.resetCloud(c, -c.displayHeight / 2);
+      if (this.dir < 0 && c.y < -c.displayHeight / 2) this.resetCloud(c, GAME_H + c.displayHeight / 2 + 500);
     }
     this.updateLight(dt);
     this.updateNeon(dt);
@@ -122,12 +128,12 @@ export class SceneryLayers {
       this.propIn[side] -= dt;
       if (this.propIn[side] <= 0) {
         this.propIn[side] = Phaser.Math.FloatBetween(...T.PROP_EVERY);
-        this.spawnProp(side, -120);
+        this.spawnProp(side, this.dir > 0 ? -120 : GAME_H + 120); // upside-down: new props come in at the bottom
       }
     }
     for (const prop of this.props.getChildren() as Phaser.GameObjects.Image[]) {
-      prop.y += T.PROP_SCROLL_SPEED * dt;
-      if (prop.y > GAME_H + 140) prop.destroy();
+      prop.y += T.PROP_SCROLL_SPEED * dt * this.dir;
+      if (prop.y > GAME_H + 140 || prop.y < -140) prop.destroy();
     }
   }
 

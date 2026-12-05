@@ -21,8 +21,9 @@ import { RUSTFALL } from './rustfall';
 import { VERDANCE } from './verdance';
 import { CORAL_DEEP } from './coral-deep';
 import { NEON_BAZAAR } from './neon-bazaar';
+import { JUNK_DIMENSION } from './junk-dimension';
 
-export const WORLD_MODULES: WorldModule[] = [RUSTFALL, FROSTLINE, VERDANCE, CORAL_DEEP, NEON_BAZAAR];
+export const WORLD_MODULES: WorldModule[] = [RUSTFALL, FROSTLINE, VERDANCE, CORAL_DEEP, NEON_BAZAAR, JUNK_DIMENSION];
 
 /** The worlds, in the order you play them. */
 export const WORLDS = WORLD_MODULES.map((m) => m.world);

@@ -33,7 +33,9 @@ import { POWER_CORES, SHIELD_CORES } from '../data/cores';
 import { TAIL_GUNS } from '../data/tailGuns';
 import type { PoweredWeapon } from '../data/types';
 import { WINGBOTS } from '../data/wingbots';
+import { WORLDS } from '../data/worlds';
 import { powerLevelCost, shopPrice } from './economy';
+import { secretSaveOrder } from './secrets';
 import { SLOTS, equipped } from './hangar';
 import { FIRST_LEVEL, newProfile, type Loadout, type Profile } from './save';
 
@@ -55,7 +57,8 @@ export const CATALOG = {
   powers: POWER_CORES.map((i) => i.id),
   wings: WINGBOTS.map((i) => i.id),
   levels: LEVELS.map((l) => l.id),
-  secrets: LEVELS.flatMap((l) => l.secrets ?? []).map((s) => s.id),
+  // Numbered by the world each secret leads to, so new secrets hidden in old levels still go at the end
+  secrets: secretSaveOrder(LEVELS, WORLDS),
   paints: PAINTS.map((c) => c.id),
   decals: DECALS.map((c) => c.id),
   chips: MEMORY_CHIPS.map((c) => c.id),

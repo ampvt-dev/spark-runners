@@ -13,7 +13,7 @@ Every picture the game needs is listed here with its exact filename and size.
 | 1 | 40 | 40 |
 | 2 | 99 | 94 |
 | 3 | 25 | 25 |
-| 4 | 158 | 0 |
+| 4 | 174 | 0 |
 | 4–5 | more planned (see the end) | — |
 
 ## Rules for every picture
@@ -339,7 +339,7 @@ Make the later images as edits of the first one.
 | ✅ | `props/prop-rustfall-cracked-wall.png` | 512×512 | 192×192 | 5 px | top-down | yes | Cracked scrap wall with a dark gap you could just fly through. |
 | ✅ | `fx/fx-spark-glow.png` | 256×256 | 96×96 | 5 px | top-down | yes | Faint Spark glow hinting at a secret: a very soft gold shimmer. |
 | ✅ | `pickups/pickup-spark-key.png` | 128×128 | 44×44 | 6 px | top-down | yes | Spark Key: one of 3 hidden keys. A gold key with a spark in its handle. |
-| ✅ | `enemies/enemy-secret-vacuum.png` | 256×256 | 64×64 | 8 px | top-down, any angle | yes | Robo-Vac: a round robot vacuum cleaner. They come in a silly swarm in a secret level. |
+| ✅ | `enemies/enemy-secret-vacuum.png` | 512×512 | 224×224 | 7 px | top-down, any angle | yes | Sir Lintsalot: a GIANT round robot vacuum, the boss of the Junk Dimension. Dial on top, a dust hole at the front (bottom) and spinning side brushes at the lower left and right (his guns). Delivered at 256: a crisper 512 redraw is welcome. |
 | ✅ | `backgrounds/bg-rustfall-night-far.png` | 1024×1536 | 768×1152 | — | top-down | **solid** | Rustfall at night for the secret level (your Desert Signal look): indigo dunes, dark calm lane. Same tiling rules. |
 
 ### Droid sidekick (name to be decided)
@@ -699,6 +699,37 @@ Make the later images as edits of the first one.
 | ⬜ | `bullets/shot-player-noodle.png` | 128×128 | 8×44 | — | top-down, faces UP | yes | *Code draws it; art optional:* Neon Noodle shot, pointing UP: a long, thin cyan neon tube with a white-hot core and rounded ends. Goes through several robots. |
 | ⬜ | `ships/wing-firework-pod.png` | 256×256 | 48×48 | 11 px | top-down, faces UP | yes | Firework Pod (Wingbot): a little drone with a bundle of striped firework rockets on its back, nose up. Same style as the hero ship. Fits either side. |
 
+### Junk Dimension robots (the secret world)
+
+| Done | File | Size | On screen | Ink | View | Alpha | Description |
+|---|---|---|---|---|---|---|---|
+| ⬜ | `enemies/enemy-junk-dimension-sock.png` | 256×256 | 64×64 | 8 px | top-down, faces DOWN | yes | Sock Bot: a little gunmetal robot snug inside a striped odd sock (teal with orange and gold stripes, never pink), its round face and ring eye peeking out of the toe at the bottom. Two stubby thruster arms. Silly, not scary. |
+| ⬜ | `enemies/enemy-junk-dimension-dust-bunny.png` | 256×256 | 64×64 | 8 px | top-down, any angle | yes | Dust Bunny Bot: a fluffy grey ball of lint with two antenna "ears" tipped with gold balls, and a ring eye in the middle. A robot, not an animal. Comes in big swarms; never shoots. |
+| ⬜ | `enemies/enemy-junk-dimension-windup.png` | 512×512 | 96×96 | 11 px | top-down, faces DOWN | yes | Wind-Up Bot: a boxy old tin toy robot with a big gold wind-up key in its back (top of the canvas), little claw hands out to the sides, an orange painted stripe and a ring eye. |
+| ⬜ | `enemies/enemy-junk-dimension-boot.png` | 512×512 | 128×128 | 8 px | top-down, faces DOWN | yes | Boot Tank: one lonely old brown boot rebuilt as a tank: tank treads down both sides, the toe pointing down at you, laces criss-crossing with the two ends sticking up like antennas, a gunmetal robot core in the opening and a ring eye on the toe. |
+
+### Junk Dimension backgrounds: a purple-and-gold void of lost things
+
+| Done | File | Size | On screen | Ink | View | Alpha | Description |
+|---|---|---|---|---|---|---|---|
+| ⬜ | `backgrounds/bg-junk-dimension-far.png` | 1024×1536 | 768×1152 | — | top-down | **solid** | THE VOID ground (The Lost Sock Nebula and the Lost and Found, also behind the Junk Dimension story scenes). Deep purple space with slow purple and gold swirls and tiny gold sparkles at the edges, faint floating junk shapes (socks, bolts), and a very dark, calm purple lane down the middle. Must tile top-to-bottom. |
+| ⬜ | `backgrounds/bg-junk-dimension-drawer-far.png` | 1024×1536 | 768×1152 | — | top-down | **solid** | THE ODD SOCK DRAWER ground. Looking down into a giant wooden drawer: long wooden boards with grain and knots along both edges, dark side walls, and a dark purple felt lining down the middle (calm, for bullets). A few soft fluff specks. Tiles top-to-bottom. |
+| ⬜ | `backgrounds/bg-junk-dimension-mid.png` | 1024×1536 | 768×1152 | 3 px | top-down | yes | Junk Dimension MIDDLE layer, transparent: dim heaps of lost things hugging both edges (outer 18% each side): crates, balls, books, hats, broken toys, with a thin gold rim of light on their inner side. Middle fully see-through. Tiles top-to-bottom. |
+| ⬜ | `props/prop-junk-dimension-sock.png` | 512×512 | 192×192 | 5 px | top-down | yes | An odd sock: teal with orange and gold stripes, a pale cuff, and a little hole in the toe. |
+| ⬜ | `props/prop-junk-dimension-shoe.png` | 512×512 | 192×192 | 5 px | top-down | yes | A single old brown shoe seen from above, laces undone and flopping out. |
+| ⬜ | `props/prop-junk-dimension-teapot.png` | 512×512 | 192×192 | 5 px | top-down | yes | A teal teapot with no lid (you can see it is empty), a gold band, a spout and a handle. |
+| ⬜ | `props/prop-junk-dimension-duck.png` | 512×512 | 192×192 | 5 px | top-down | yes | A bright yellow rubber duck toy with an orange beak and a simple dot eye (a toy, never a ring eye). Floating along, happy as ever. |
+| ⬜ | `props/prop-junk-dimension-bolt.png` | 512×512 | 192×192 | 5 px | top-down | yes | A big steel bolt that fits nothing: a six-sided head and a threaded shaft, lying at an angle. |
+| ⬜ | `props/prop-junk-dimension-blocks.png` | 512×512 | 192×192 | 5 px | top-down | yes | Three toy blocks in a little heap: red-orange, sky blue and gold, each with a chunky letter. |
+| ⬜ | `props/prop-junk-dimension-cushion.png` | 512×512 | 192×192 | 5 px | top-down | yes | A squashed purple couch cushion with gold piping and four button dimples. |
+
+### Junk Dimension shop (Vac Pup, Couch Cushion)
+
+| Done | File | Size | On screen | Ink | View | Alpha | Description |
+|---|---|---|---|---|---|---|---|
+| ⬜ | `icons/icon-shield-couch-cushion.png` | 256×256 | 96×96 | 5 px | 3/4 view | yes | Shield Core "Couch Cushion": a big puffy purple couch cushion with gold piping and button dimples, with a soft gold shield glow around it. |
+| ⬜ | `ships/wing-vac-pup.png` | 256×256 | 48×48 | 11 px | top-down, faces UP | yes | Vac Pup (Wingbot): a little round robot-vacuum puppy in the hero's amber paint, floppy ears, a cockpit-glass face (no ring eye: it's on your side), and a gold sweeping brush at its front, nose up. Same style as the hero ship. It spins as it nibbles robots. |
+
 ## Priorities 4–5: planned
 
 Exact filenames get added here when we reach these milestones. The patterns show the naming.
@@ -825,3 +856,12 @@ Exact filenames get added here when we reach these milestones. The patterns show
 | ⬜ | `audio/music-midnight-sale.mp3` | 60–120, loops | yes | Midnight Madness: fast and frantic, rain and a ticking clock. |
 | ⬜ | `audio/music-billboard-sky.mp3` | 60–120, loops | yes | Billboard Sky: a big bright march high above the city. |
 | ⬜ | `audio/music-ad-bot.mp3` | 60–120, loops | yes | Ad-Bot Blimp boss fight: a catchy advert jingle gone wrong, big and loud. |
+
+### Sounds: the Junk Dimension
+
+| Done | File | Seconds | Loops | Description |
+|---|---|---|---|---|
+| ⬜ | `audio/music-junk-dimension.mp3` | 60–120, loops | yes | The Lost Sock Nebula: floaty and curious, like a toy box tipped over in space. |
+| ⬜ | `audio/music-junk-drawer.mp3` | 60–120, loops | yes | The Odd Sock Drawer and the Lost and Found: a fast, bouncy scrap rush. |
+| ⬜ | `audio/music-junk-night.mp3` | 60–120, loops | yes | Topsy-Turvy Night: sneaky and silly, in a minor key. Never scary. |
+| ⬜ | `audio/music-lintsalot.mp3` | 60–120, loops | yes | Sir Lintsalot's boss fight: big, fast and heroic, with a bit of a wink. |

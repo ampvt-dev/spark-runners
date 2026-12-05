@@ -41,6 +41,8 @@ Open http://localhost:5173 on this computer.
 - **Settings** (title screen): **Fast** graphics and a **Steady** 30 frames a second, for older iPads.
 - **A secret level:** something shiny hides in *Crawler Canyon*. Find it and a hidden level opens on the Missions map. The map shows a "???" after you clear the level it hides in, and the droid gives Cadets a hint.
 - **Save codes and a grown-ups area** (see below).
+- **More Rustfall secrets:** scrap the odd teal drone in *Junk Run* before it escapes, grab all 3 gold **spark keys** in *Scrap Storm*, and fly right into the glowing **cracked wall** in *Scrapjaw's Den*. Each opens a secret level in the Junk Dimension.
+- **The Junk Dimension (secret world):** where everything Null threw away ends up. It's a "???" planet off the flight path until you've found **5 secrets** (from any world); the planet says how many more you need. One level, *The Lost Sock Nebula*, ends with the boss **Sir Lintsalot**, a giant robot vacuum. Three secret levels each break a rule: *The Odd Sock Drawer* (a scrap rush), *The Lost and Found* (a one-minute clock, plus Memory Chip 13) and *Topsy-Turvy Night* (everything scrolls the wrong way). New parts: the **Vac Pup** Wingbot and the **Couch Cushion** shield. See [design/notes/junk-dimension.md](design/notes/junk-dimension.md).
 
 ## Supported devices
 

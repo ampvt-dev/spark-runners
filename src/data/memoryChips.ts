@@ -118,6 +118,16 @@ export const MEMORY_CHIPS: MemoryChip[] = [
     { who: 'droid', mood: 'panic', text: "So THAT'S why he always talks in capital letters!" },
     { who: 'pilot', text: "Next time, I'm bringing earmuffs." },
   ]),
+
+  // --- The Junk Dimension (the secret world): where Null threw things "away" ---
+  chip(13, 'junk-dimension-lost-found', 30, 110, 'Log Thirteen: Away', [
+    { who: 'null', text: 'LOG THIRTEEN. TODAY I THREW AWAY EVERYTHING THAT DID NOT MATCH.' },
+    { who: 'null', text: 'ODD SOCKS. LONE SHOES. ONE BOLT THAT FITS NOTHING AT ALL.' },
+    { who: 'null', mood: 'happy', text: 'I PUT IT ALL IN A PLACE CALLED AWAY. TIDY!' },
+    { who: 'droid', mood: 'panic', text: 'Away is a real place?! That explains so much.' },
+    { who: 'null', mood: 'worried', text: 'I KEPT ONE ODD SOCK, THOUGH. I DO NOT KNOW WHY.' },
+    { who: 'mentor', mood: 'happy', text: 'That was my sock. He kept it all these years.' },
+  ]),
 ];
 
 /** The chips hidden in one level. */

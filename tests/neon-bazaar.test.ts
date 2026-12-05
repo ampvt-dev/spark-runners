@@ -274,7 +274,8 @@ describe('the trail into Neon Bazaar', () => {
   it('sends the Next level button into and through Neon Bazaar', () => {
     expect(nextLevel(finale, WORLDS)).toBe('neon-bazaar-1');
     expect(nextLevel('neon-bazaar-3', WORLDS)).toBe('neon-bazaar-4');
-    expect(nextLevel('neon-bazaar-4', WORLDS)).toBe(WORLDS[place + 1]?.levels[0] ?? null); // the Null Citadel, once it exists
+    // The Null Citadel, once it exists (hidden worlds like the Junk Dimension aren't on the trail)
+    expect(nextLevel('neon-bazaar-4', WORLDS)).toBe(WORLDS.slice(place + 1).find((w) => !w.hidden)?.levels[0] ?? null);
     expect(nextLevel('neon-bazaar-shop', WORLDS)).toBeNull(); // secret levels aren't on the trail
   });
 

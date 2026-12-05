@@ -1,6 +1,10 @@
 /**
  * RUSTFALL 3: Scrap Storm. A sandstorm full of robots, and a Magnet Crane
  * waiting at the end.
+ *
+ * SECRET: three glowing spark keys drift down near the edges (tags
+ * spark-key-1/2/3). Grab all three in one go, and a door to the Junk
+ * Dimension opens: the Lost and Found.
  */
 import type { Level } from '../../../types';
 import { MID, w } from './helpers';
@@ -17,6 +21,28 @@ export const RUSTFALL_3: Level = {
   intro: 'Scrap Storm ahead. Hold onto your bolts!',
   clearLine: 'That crane is a paperweight now. A really big one.',
   story: { before: 'rustfall-3-before', after: 'rustfall-3-after' },
+  secrets: [
+    {
+      id: 'rustfall-3-keys',
+      kind: 'sparkKeys',
+      tags: ['spark-key-1', 'spark-key-2', 'spark-key-3'],
+      spots: [
+        { tag: 'spark-key-1', at: 30, x: 80 },
+        { tag: 'spark-key-2', at: 85, x: 690 },
+        { tag: 'spark-key-3', at: 132, x: 110 },
+      ],
+      destination: 'junk-dimension-lost-found',
+      hint: {
+        cadet: 'Grab all 3 glowing spark keys in Scrap Storm.',
+        ace: 'Three keys glow in the storm. Hold them all at once.',
+      },
+    },
+  ],
+  tagHints: {
+    'spark-key-1': 'Ooh, a glowing key! Grab it!',
+    'spark-key-2': 'Another spark key! Over there!',
+    'spark-key-3': 'The last spark key! Get it!',
+  },
   flyers: { enemies: ['rustfall-drone', 'rustfall-zapper', 'rustfall-swooper'], every: [2.8, 4.5], quietNear: 2 },
   waves: [
     // --- The storm rolls in ---

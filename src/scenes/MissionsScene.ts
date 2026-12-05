@@ -40,6 +40,10 @@ import { playStories, replayStory } from './StoryScene';
 const SECRET_SPOTS: Record<string, Spot> = {
   'rustfall-vault': { x: 650, y: 680 },
   'verdance-grotto': { x: 650, y: 680 }, // its long name would cover Canopy Run's node on the left
+  // The Junk Dimension's secrets hide in Rustfall, so they sit round its one big level
+  'junk-dimension-drawer': { x: 170, y: 250 },
+  'junk-dimension-lost-found': { x: 598, y: 250 },
+  'junk-dimension-night': { x: 384, y: 660 },
 };
 
 /** The world you looked at last, so coming back from a level shows the same map. */
@@ -83,7 +87,10 @@ export class MissionsScene extends Phaser.Scene {
     lastWorldId = world.id;
     // The trail runs up the screen (stretched taller on a phone)
     this.spots = trailSpots(world.levels.length, spread(m, 230), spread(m, 650));
-    addText(this, GAME_W / 2, pinTop(m, 60), world.name, 56, '#FFD277');
+    const title = addText(this, GAME_W / 2, pinTop(m, 60), world.name, 56, '#FFD277');
+    // A long world name (like The Junk Dimension) shrinks to fit between the two buttons
+    const titleRoom = GAME_W - 400;
+    if (title.width > titleRoom) title.setScale(titleRoom / title.width);
     const together = coop.active;
     const partnerLine = coop.partner ? `Playing with ${coop.partner.name}!` : 'Waiting for your co-pilot...';
     addText(this, GAME_W / 2, pinTop(m, 112), together ? partnerLine : world.blurb, 22, together ? '#9BE7FF' : '#E8DCCB');
@@ -169,17 +176,18 @@ export class MissionsScene extends Phaser.Scene {
   private secretNode(id: string, trail: Phaser.GameObjects.Graphics): void {
     const source = secretSource(id, LEVELS);
     if (!source) return;
-    const from = this.spots[this.world.levels.indexOf(source.level.id)];
-    if (!from) return; // its secret hides in another world: shown there instead
+    const from: Spot | undefined = this.spots[this.world.levels.indexOf(source.level.id)];
     const fixed = SECRET_SPOTS[id];
-    const spot = fixed ? { x: fixed.x, y: spread(this.m, fixed.y) } : secretSpot(from, GAME_W);
+    // Its secret hides in another world (like the Junk Dimension's, in Rustfall)? Then it needs a fixed spot here.
+    if (!from && !fixed) return;
+    const spot = fixed ? { x: fixed.x, y: spread(this.m, fixed.y) } : secretSpot(from!, GAME_W);
     const progress = this.profile.campaign;
     const found = progress.secretsFound.includes(source.secret.id);
     if (!found && !progress.levelsDone.includes(source.level.id)) return; // not even a whisper yet
 
-    // A dotted path from the level the secret hides in
+    // A dotted path from the level the secret hides in (if it's on this map)
     trail.fillStyle(found ? PALETTE.supernovaGold : 0x5a4e72, 1);
-    for (let s = 2; s < 10; s += 2) trail.fillCircle(from.x + ((spot.x - from.x) * s) / 10, from.y + ((spot.y - from.y) * s) / 10, 4);
+    if (from) for (let s = 2; s < 10; s += 2) trail.fillCircle(from.x + ((spot.x - from.x) * s) / 10, from.y + ((spot.y - from.y) * s) / 10, 4);
 
     const { x, y } = spot;
     const r = 44;

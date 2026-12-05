@@ -22,7 +22,7 @@ export const FROSTLINE_ASSETS = [
     robot('enemy-frostline-plow', 'medium',
       'Snowplow: a chunky ground tank with treads and a wide V-shaped plow blade at the front (the bottom of the canvas). Body only: the turret is a separate picture on top, so leave the middle plain.'),
     robot('enemy-frostline-plow-turret', 'small',
-      'Snowplow turret: a round dome with a short twin barrel. The code spins it to aim at you, so make it round and evenly lit.',
+      'Snowplow turret: a round dome with a short twin barrel. The code spins it to aim at you, so make it round and evenly lit. No ring eye: the body underneath has it.',
       'top-down-round'),
     robot('enemy-frostline-icebreaker', 'large',
       'Icebreaker: a heavy hovering robot with a huge drill-shaped ice-breaker prow pointing down at you, frosted armor plates and side thrusters. Fires a wide fan of shots.'),
@@ -42,7 +42,7 @@ export const FROSTLINE_ASSETS = [
   ]),
   ...section(4, 'Frostline backgrounds: every level is its own place', [
     farLayer('bg-frostline-far',
-      'CRACKLE PLAINS ground (level 1, also behind the Frostline story scenes). Snowfields on an icy blue moon seen from above, split by long jagged canyon cracks that glow pale blue inside, near the edges. Wind ripples in the snow. Calm, darker blue-grey middle lane. Must tile top-to-bottom.',
+      'CRACKLE PLAINS ground (level 1, also behind the Frostline story scenes). Snowfields on an icy blue moon seen from above, split by long jagged canyon cracks that glow pale blue inside, near the edges. Wind ripples in the snow. Calm, darker blue-grey middle lane. Must tile top-to-bottom. The secret Crystal Cave reuses it tinted purple, with no mid layer.',
       0x6f86a8),
     farLayer('bg-frostline-lake-far',
       'FROZEN LAKE ground (level 2). Smooth dark-blue lake ice seen from above: white crack lines, frozen bubbles, snow dusting the edges, a snowy shore down both sides. A very calm, dark middle lane. Tiles top-to-bottom.',

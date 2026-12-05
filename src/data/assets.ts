@@ -66,8 +66,11 @@ const hullLooks = (id: string, name: string, look1: string, color: number = PALE
 /** The note on a hull look that review 08 sent back. */
 const REDO_08 = 'REDO: see design/feedback-08.md';
 
+/** Where shop icons show up, so the designer knows the sizes that matter. */
+const ICON_USE = 'Shown about 104 units wide on shop cards and 64 on the results screen; while locked, the game tints it dark grey.';
+
 const wingbot = (id: string, desc: string) =>
-  img(`wing-${id}`, 'ships', 256, [48, 48], 'top-down-up', desc, {
+  img(`wing-${id}`, 'ships', 256, [48, 48], 'top-down-up', `${desc} Also its own shop icon (about 104 units).`, {
     shape: 'ship',
     color: PALETTE.heroPatch,
   });
@@ -97,7 +100,7 @@ const mount = (id: string, display: number, desc: string) =>
   img(`mount-${id}`, 'ships', 256, [display, display], 'top-down-up', desc, { shape: 'dash', color: PALETTE.nullGunmetalLight });
 
 const icon = (key: string, desc: string, maker: Maker = 'designer') =>
-  img(key, 'icons', 256, [96, 96], 'three-quarter', desc, { shape: 'diamond', color: PALETTE.heroEnamel }, {
+  img(key, 'icons', 256, [96, 96], 'three-quarter', `${desc} ${ICON_USE}`, { shape: 'diamond', color: PALETTE.heroEnamel }, {
     maker,
   });
 
@@ -380,23 +383,23 @@ const newWeapons = [
     icon('icon-nose-wishbone', 'Nose Cannon "Wishbone": a Y-shaped twin-barrel gun, like a wishbone, its two barrels angled apart. Shoots a V of shots with a gap in the middle.'),
     icon('icon-nose-wrench-saw', 'Nose Cannon "Wrench Saw": a round buzzsaw blade made of wrenches (their jaws are the teeth) on a short arm. Spins in front of the ship and chews robots.'),
     mount('nose-wishbone', 40, 'Wishbone, bolted onto the nose: a Y-shaped fork, two short barrels angled out (about 12° each way) with cyan tips. Sits over the nose tip (center of canvas = 10 units behind the tip).'),
-    mount('nose-wrench-saw', 40, 'Wrench Saw arm, bolted onto the nose: a stubby gunmetal boom pointing UP with a round axle hub at its top end (the spinning blade sits on the hub). Sits over the nose tip.'),
+    mount('nose-wrench-saw', 40, 'Wrench Saw arm, bolted onto the nose: a stubby steel-grey boom pointing UP with a round axle hub at its top end (in the Hangar the blade sits on the hub; in levels it spins a short way ahead of the nose). Sits over the nose tip.'),
     img('blade-wrench-saw', 'bullets', 256, [72, 72], 'top-down-round',
-      'Wrench Saw BLADE, seen from above: a round saw blade made of 8 wrenches arranged like spokes, their open jaws forming the teeth around the rim, with a bolt-head hub in the middle. Steel grey with amber trim and a few bright glints. The code spins it fast and makes it up to 96 units at full power, so keep it perfectly round and evenly lit.',
+      'Wrench Saw BLADE, seen from above: a round saw blade made of 8 wrenches arranged like spokes, their open jaws forming the teeth around the rim, with a bolt-head hub in the middle. Steel grey with pale gold #FFD277 trim and a few bright glints. The code spins it fast and makes it up to 96 units at full power, so keep it perfectly round and evenly lit.',
       { shape: 'circle', color: PALETTE.nullGunmetalLight }),
     pointedShot('player-chevron', [16, 20], 'Wishbone shot: a small cyan chevron (an arrowhead "^" shape) with a white core, pointing UP.'),
     sfx('saw-bite', '0.1', 'Wrench Saw bites a robot: a short metal grind, "rrzt". Plays several times a second, so keep it soft.'),
   ]),
-  ...section(4, 'New weapons: Frostline shop (Boom Tube, Nail Gun, Saw Bot, Mini Boom, Wishbone Jr)', [
+  ...section(4, 'New weapons and the Thunder Toaster: Frostline shop (Boom Tube, Nail Gun, Saw Bot, Mini Boom, Wishbone Jr)', [
     icon('icon-nose-boom-tube', 'Nose Cannon "Boom Tube": a chunky launch tube with a fat missile peeking out of the front and a red-and-white striped tip.'),
     icon('icon-power-thunder-toaster', 'Power Core "Thunder Toaster": a chunky chrome toaster with a lightning bolt on the side and purple sparks crackling out of the bread slots. The most energy of all.'),
     icon('icon-nose-nail-gun', 'Nose Cannon "Nail Gun": a stubby, fast nail gun with a long strip of nails feeding into its side.'),
-    mount('nose-boom-tube', 40, 'Boom Tube, bolted onto the nose: one wide round launch tube pointing UP, with a dark opening and a hazard stripe around the rim. Sits over the nose tip.'),
+    mount('nose-boom-tube', 40, 'Boom Tube, bolted onto the nose: one wide round launch tube pointing UP, with a dark opening and a red-and-white hazard stripe around the rim. Sits over the nose tip.'),
     mount('nose-nail-gun', 40, 'Nail Gun, bolted onto the nose: a short square barrel pointing UP, a nail strip along one side, a tiny glowing cyan muzzle. Sits over the nose tip.'),
-    pointedShot('player-missile', [16, 40], 'Boom Tube missile, nose UP: chunky white-and-red missile with little fins and a cyan flame at the back. It creeps out slowly, then zooms off.', 'designer'),
+    pointedShot('player-missile', [16, 40], 'Boom Tube missile, nose UP: chunky white-and-red missile with little fins and a cyan flame at the back. It creeps out slowly, then zooms off. The Mini Boom Wingbot fires it too, shown at 70% (11 × 28 units).', 'designer'),
     pointedShot('player-nail', [6, 24], 'Nail Gun nail, point UP: a thin silver nail with a flat head at the bottom and a thin cyan glow around it.'),
     img('wing-saw-bot', 'ships', 256, [56, 56], 'top-down-round',
-      'Saw Bot (Wingbot): a little round saw drone, seen from above: a small wrench-tooth saw blade around a round gunmetal body with one cyan eye in the middle. The code spins the whole picture, so keep it round. Fits either side.',
+      'Saw Bot (Wingbot): a little round saw drone, seen from above: a small wrench-tooth saw blade around a round steel-grey body with one cyan eye in the middle. The code spins the whole picture, so keep it round. Fits either side. Also its own shop icon (about 104 units).',
       { shape: 'circle', color: PALETTE.heroPatch }),
     wingbot('mini-boom', 'Mini Boom (Wingbot): a stubby little launcher drone with one fat missile on top, nose up. Same style as the hero ship. Fits either side.'),
     wingbot('wishbone-jr', 'Wishbone Jr (Wingbot): a tiny drone with a Y-shaped twin barrel at its front. Same style as the hero ship. Fits either side.'),

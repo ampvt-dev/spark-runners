@@ -14,7 +14,7 @@ Every picture the game needs is listed here with its exact filename and size.
 | 2 | 106 | 99 |
 | 3 | 25 | 25 |
 | 4 | 280 | 214 |
-| 5 | 41 | 4 |
+| 5 | 41 | 35 |
 | 4–5 | more planned (see the end) | — |
 
 ## Rules for every picture
@@ -973,13 +973,13 @@ Make the later images as edits of the first one.
 
 | Done | File | Size | On screen | Ink | View | Alpha | Description |
 |---|---|---|---|---|---|---|---|
-| ⬜ | `enemies/enemy-far-rift-blip.png` | 256×256 | 64×64 | 8 px | top-down, faces DOWN | yes | Blip: a little robot with an old TV set for a head, one bent antenna, the screen showing a ring eye through soft static. Skips sideways in glitchy jumps. Fires single shots. |
-| ⬜ | `enemies/enemy-far-rift-scrambler.png` | 256×256 | 64×64 | 8 px | top-down, faces DOWN | yes | Scrambler: a robot made of jumbled square pixel blocks that never quite line up (a few blocks offset sideways, like a bad signal). Ring eye in the middle. Fast swooper; the code turns it to face where it flies, so draw it facing down. |
-| ⬜ | `enemies/enemy-far-rift-rabbit-ears.png` | 512×512 | 96×96 | 11 px | top-down, faces DOWN | yes | Rabbit Ears: a squat tank on treads, like the base of an old TV aerial, crawling over the crystal floor. Body only: the turret is a separate picture on top, so leave the middle plain. |
-| ⬜ | `enemies/enemy-far-rift-rabbit-ears-turret.png` | 256×256 | 64×64 | 8 px | top-down, any angle | yes | Rabbit Ears turret: a round dome with two long "rabbit ear" antennas making a V, and a short barrel between them. The code spins it to aim, so keep the dome round and evenly lit. |
-| ⬜ | `enemies/enemy-far-rift-echo.png` | 512×512 | 96×96 | 11 px | top-down, any angle | yes | Echo Bot: a round satellite-dish robot that spins, a ring eye in the middle of the dish, three little emitters on the rim (its shots come from them). The code spins the whole picture, so keep it round. |
-| ⬜ | `enemies/enemy-far-rift-hum.png` | 512×512 | 128×128 | 8 px | top-down, faces DOWN | yes | Big Hum: a big chunky old TV set on hover jets, screen full of fuzzy static with a ring eye peeking through, two knobs and a little antenna. Hums. Fires wide fans. |
-| ⬜ | `enemies/enemy-far-rift-spark-plug.png` | 256×256 | 64×64 | 8 px | top-down, faces DOWN | yes | Spark Plug: a small friendly-ish robot hugging a big glowing gold spark plug (it drops a Spark shard when scrapped). Ring eye, but rounder and less grumpy than the others. Never shoots. |
+| ✅ | `enemies/enemy-far-rift-blip.png` | 256×256 | 64×64 | 8 px | top-down, faces DOWN | yes | Blip: a little robot with an old TV set for a head, one bent antenna, the screen showing a ring eye through soft static. Skips sideways in glitchy jumps. Fires single shots. |
+| ✅ | `enemies/enemy-far-rift-scrambler.png` | 256×256 | 64×64 | 8 px | top-down, faces DOWN | yes | Scrambler: a robot made of jumbled square pixel blocks that never quite line up (a few blocks offset sideways, like a bad signal). Ring eye in the middle. Fast swooper; the code turns it to face where it flies, so draw it facing down. |
+| ✅ | `enemies/enemy-far-rift-rabbit-ears.png` | 512×512 | 96×96 | 11 px | top-down, faces DOWN | yes | Rabbit Ears: a squat tank on treads, like the base of an old TV aerial, crawling over the crystal floor. Body only: the turret is a separate picture on top, so leave the middle plain. |
+| ✅ | `enemies/enemy-far-rift-rabbit-ears-turret.png` | 256×256 | 64×64 | 8 px | top-down, any angle | yes | Rabbit Ears turret: a round dome with two long "rabbit ear" antennas making a V, and a short barrel between them. The code spins it to aim, so keep the dome round and evenly lit. |
+| ✅ | `enemies/enemy-far-rift-echo.png` | 512×512 | 96×96 | 11 px | top-down, any angle | yes | Echo Bot: a round satellite-dish robot that spins, a ring eye in the middle of the dish, three little emitters on the rim (its shots come from them). The code spins the whole picture, so keep it round. |
+| ✅ | `enemies/enemy-far-rift-hum.png` | 512×512 | 128×128 | 8 px | top-down, faces DOWN | yes | Big Hum: a big chunky old TV set on hover jets, screen full of fuzzy static with a ring eye peeking through, two knobs and a little antenna. Hums. Fires wide fans. |
+| ✅ | `enemies/enemy-far-rift-spark-plug.png` | 256×256 | 64×64 | 8 px | top-down, faces DOWN | yes | Spark Plug: a small friendly-ish robot hugging a big glowing gold spark plug (it drops a Spark shard when scrapped). Ring eye, but rounder and less grumpy than the others. Never shoots. |
 
 ### Far Rift ground targets (things on the ground to blow up)
 
@@ -994,36 +994,36 @@ Make the later images as edits of the first one.
 
 | Done | File | Size | On screen | Ink | View | Alpha | Description |
 |---|---|---|---|---|---|---|---|
-| ⬜ | `bosses/miniboss-far-rift-loading-wheel.png` | 512×512 | 224×224 | 7 px | top-down, faces DOWN | yes | Loading Wheel mini-boss: a big round "please wait" wheel: a ring of 8 glowing dots getting brighter round the circle, on a gunmetal hub with one big ring eye. Two gun ports low on the hub (about 27% out, below center). Silly, not scary. |
-| ⬜ | `bosses/boss-far-rift-static-prime-1.png` | 1024×1024 | 448×448 | 7 px | top-down, faces DOWN | yes | STATIC PRIME, phase 1 "Tuning in": the final boss. A huge old-fashioned TV-set robot seen from above: a wide cabinet with a curved screen full of soft violet static, a giant ring eye glowing through it, two long rabbit-ear antennas in a V on top, a round speaker cone either side of the screen (gun spots, about 27% out from the middle and a little below it), a mouth-like speaker slot under the screen (gun spot, about 31% below the middle), knobs, little hover jets. Imposing but spooky-SILLY: think a grumpy old telly, not a monster. One form per phase, same canvas. |
-| ⬜ | `bosses/boss-far-rift-static-prime-2.png` | 1024×1024 | 448×448 | 7 px | top-down, faces DOWN | yes | Static Prime, phase 2 "Channel surfing": same pose. Its screen shows colorful test-card bars and the antennas spark at the tips. |
-| ⬜ | `bosses/boss-far-rift-static-prime-3.png` | 1024×1024 | 448×448 | 7 px | top-down, faces DOWN | yes | Static Prime, phase 3 "Full volume": same pose. Speaker grilles swung open, little sound rings coming out, the cabinet shaking, a dent or two. |
-| ⬜ | `bosses/boss-far-rift-static-prime-4.png` | 1024×1024 | 448×448 | 7 px | top-down, faces DOWN | yes | Static Prime, phase 4 "Spark shield": same pose, screen almost white with static, cracks of light at the edges. The game draws its crackly violet shield bubble on top (code), so do not draw one. |
+| ✅ | `bosses/miniboss-far-rift-loading-wheel.png` | 512×512 | 224×224 | 7 px | top-down, faces DOWN | yes | Loading Wheel mini-boss: a big round "please wait" wheel: a ring of 8 glowing dots getting brighter round the circle, on a gunmetal hub with one big ring eye. Two gun ports low on the hub (about 27% out, below center). Silly, not scary. |
+| ✅ | `bosses/boss-far-rift-static-prime-1.png` | 1024×1024 | 448×448 | 7 px | top-down, faces DOWN | yes | STATIC PRIME, phase 1 "Tuning in": the final boss. A huge old-fashioned TV-set robot seen from above: a wide cabinet with a curved screen full of soft violet static, a giant ring eye glowing through it, two long rabbit-ear antennas in a V on top, a round speaker cone either side of the screen (gun spots, about 27% out from the middle and a little below it), a mouth-like speaker slot under the screen (gun spot, about 31% below the middle), knobs, little hover jets. Imposing but spooky-SILLY: think a grumpy old telly, not a monster. One form per phase, same canvas. |
+| ✅ | `bosses/boss-far-rift-static-prime-2.png` | 1024×1024 | 448×448 | 7 px | top-down, faces DOWN | yes | Static Prime, phase 2 "Channel surfing": same pose. Its screen shows colorful test-card bars and the antennas spark at the tips. |
+| ✅ | `bosses/boss-far-rift-static-prime-3.png` | 1024×1024 | 448×448 | 7 px | top-down, faces DOWN | yes | Static Prime, phase 3 "Full volume": same pose. Speaker grilles swung open, little sound rings coming out, the cabinet shaking, a dent or two. |
+| ✅ | `bosses/boss-far-rift-static-prime-4.png` | 1024×1024 | 448×448 | 7 px | top-down, faces DOWN | yes | Static Prime, phase 4 "Spark shield": same pose, screen almost white with static, cracks of light at the edges. The game draws its crackly violet shield bubble on top (code), so do not draw one. |
 
 ### Far Rift backgrounds: a crackling tear in space
 
 | Done | File | Size | On screen | Ink | View | Alpha | Description |
 |---|---|---|---|---|---|---|---|
-| ⬜ | `backgrounds/bg-far-rift-far.png` | 1024×1536 | 768×1152 | — | top-down | **solid** | THE TEAR ground (level 1, also behind the Far Rift story scenes). A deep violet-blue void seen from above, with floating crystal shards and faint zig-zag cracks of light along both edges, a few tiny stars, and a dark, calm lane down the middle. Never pink round blobs. Must tile top-to-bottom. |
-| ⬜ | `backgrounds/bg-far-rift-snow-far.png` | 1024×1536 | 768×1152 | — | top-down | **solid** | CHANNEL SNOW ground (level 2): the void covered in pale TV-snow at the edges (grey-lavender speckle), fading to a darker calm middle lane. Tiles top-to-bottom. |
-| ⬜ | `backgrounds/bg-far-rift-buffer-far.png` | 1024×1536 | 768×1152 | — | top-down | **solid** | BUFFER ZONE ground (level 3): a pale blue void that "never finished loading": half-drawn crystal outlines, chunky blurry pixel blocks and dotted rings along the edges. Darker middle lane. Tiles top-to-bottom. |
-| ⬜ | `backgrounds/bg-far-rift-signal-far.png` | 1024×1536 | 768×1152 | — | top-down | **solid** | THE SIGNAL ground (level 4): the heart of the rift. Darkest violet, with bright white-hot zig-zag cracks running down both edges and blue-violet glow around them. Very dark middle lane. Tiles top-to-bottom. |
-| ⬜ | `backgrounds/bg-far-rift-mid.png` | 1024×1536 | 768×1152 | 3 px | top-down | yes | Far Rift MIDDLE layer, transparent: big jagged crystal shards and broken rock floating along both edges (outer 20% each side), lit blue-violet. Middle fully see-through. Tiles top-to-bottom. |
-| ⬜ | `props/prop-far-rift-crystal.png` | 512×512 | 192×192 | 5 px | top-down | yes | A tall glowing rift crystal, blue-violet, with a bright white core. Sharp, not round. |
-| ⬜ | `props/prop-far-rift-shards.png` | 512×512 | 192×192 | 5 px | top-down | yes | A cluster of small floating crystal shards, scattered, catching the light. |
-| ⬜ | `props/prop-far-rift-old-tv.png` | 512×512 | 192×192 | 5 px | top-down | yes | A broken old TV set drifting in space, screen full of static, one bent antenna. Silly, not spooky. |
-| ⬜ | `props/prop-far-rift-dish.png` | 512×512 | 192×192 | 5 px | top-down | yes | A small old satellite dish on a rock, pointing at the sky, a tiny blinking light. |
-| ⬜ | `props/prop-far-rift-pixels.png` | 512×512 | 192×192 | 5 px | top-down | yes | A floating clump of big square "pixels" in blue, violet and white, like a glitch made real. |
-| ⬜ | `props/prop-far-rift-mini-tear.png` | 512×512 | 192×192 | 5 px | top-down | yes | A small zig-zag tear in space, white-hot in the middle with blue-violet edges and tiny sparks. |
-| ⬜ | `props/prop-far-rift-loading-ring.png` | 512×512 | 192×192 | 5 px | top-down | yes | Buffer Zone: a ring of 8 dots, half of them dim, like a "please wait" sign lying in space. |
+| ✅ | `backgrounds/bg-far-rift-far.png` | 1024×1536 | 768×1152 | — | top-down | **solid** | THE TEAR ground (level 1, also behind the Far Rift story scenes). A deep violet-blue void seen from above, with floating crystal shards and faint zig-zag cracks of light along both edges, a few tiny stars, and a dark, calm lane down the middle. Never pink round blobs. Must tile top-to-bottom. |
+| ✅ | `backgrounds/bg-far-rift-snow-far.png` | 1024×1536 | 768×1152 | — | top-down | **solid** | CHANNEL SNOW ground (level 2): the void covered in pale TV-snow at the edges (grey-lavender speckle), fading to a darker calm middle lane. Tiles top-to-bottom. |
+| ✅ | `backgrounds/bg-far-rift-buffer-far.png` | 1024×1536 | 768×1152 | — | top-down | **solid** | BUFFER ZONE ground (level 3): a pale blue void that "never finished loading": half-drawn crystal outlines, chunky blurry pixel blocks and dotted rings along the edges. Darker middle lane. Tiles top-to-bottom. |
+| ✅ | `backgrounds/bg-far-rift-signal-far.png` | 1024×1536 | 768×1152 | — | top-down | **solid** | THE SIGNAL ground (level 4): the heart of the rift. Darkest violet, with bright white-hot zig-zag cracks running down both edges and blue-violet glow around them. Very dark middle lane. Tiles top-to-bottom. |
+| ✅ | `backgrounds/bg-far-rift-mid.png` | 1024×1536 | 768×1152 | 3 px | top-down | yes | Far Rift MIDDLE layer, transparent: big jagged crystal shards and broken rock floating along both edges (outer 20% each side), lit blue-violet. Middle fully see-through. Tiles top-to-bottom. |
+| ✅ | `props/prop-far-rift-crystal.png` | 512×512 | 192×192 | 5 px | top-down | yes | A tall glowing rift crystal, blue-violet, with a bright white core. Sharp, not round. |
+| ✅ | `props/prop-far-rift-shards.png` | 512×512 | 192×192 | 5 px | top-down | yes | A cluster of small floating crystal shards, scattered, catching the light. |
+| ✅ | `props/prop-far-rift-old-tv.png` | 512×512 | 192×192 | 5 px | top-down | yes | A broken old TV set drifting in space, screen full of static, one bent antenna. Silly, not spooky. |
+| ✅ | `props/prop-far-rift-dish.png` | 512×512 | 192×192 | 5 px | top-down | yes | A small old satellite dish on a rock, pointing at the sky, a tiny blinking light. |
+| ✅ | `props/prop-far-rift-pixels.png` | 512×512 | 192×192 | 5 px | top-down | yes | A floating clump of big square "pixels" in blue, violet and white, like a glitch made real. |
+| ✅ | `props/prop-far-rift-mini-tear.png` | 512×512 | 192×192 | 5 px | top-down | yes | A small zig-zag tear in space, white-hot in the middle with blue-violet edges and tiny sparks. |
+| ✅ | `props/prop-far-rift-loading-ring.png` | 512×512 | 192×192 | 5 px | top-down | yes | Buffer Zone: a ring of 8 dots, half of them dim, like a "please wait" sign lying in space. |
 
 ### Far Rift story: Static Prime
 
 | Done | File | Size | On screen | Ink | View | Alpha | Description |
 |---|---|---|---|---|---|---|---|
-| ⬜ | `portraits/portrait-static-prime-neutral.png` | 1024×1024 | 320×320 | 6 px | 3/4 view | yes | Static Prime, neutral: the giant old TV-set robot face, screen of soft static with a big ring eye through it, rabbit-ear antennas. Loud and lonely, not scary. |
-| ⬜ | `portraits/portrait-static-prime-happy.png` | 1024×1024 | 320×320 | 6 px | 3/4 view | yes | Static Prime, happy (after the true ending): the static clears to a bright smiling screen, antennas perked up. |
-| ⬜ | `portraits/portrait-static-prime-worried.png` | 1024×1024 | 320×320 | 6 px | 3/4 view | yes | Static Prime, worried: wobbly static lines, antennas drooping. |
+| ✅ | `portraits/portrait-static-prime-neutral.png` | 1024×1024 | 320×320 | 6 px | 3/4 view | yes | Static Prime, neutral: the giant old TV-set robot face, screen of soft static with a big ring eye through it, rabbit-ear antennas. Loud and lonely, not scary. |
+| ✅ | `portraits/portrait-static-prime-happy.png` | 1024×1024 | 320×320 | 6 px | 3/4 view | yes | Static Prime, happy (after the true ending): the static clears to a bright smiling screen, antennas perked up. |
+| ✅ | `portraits/portrait-static-prime-worried.png` | 1024×1024 | 320×320 | 6 px | 3/4 view | yes | Static Prime, worried: wobbly static lines, antennas drooping. |
 
 ### Supernova Hangar tier (Star Shower, Star Halo, Twinkle)
 
@@ -1039,10 +1039,10 @@ Make the later images as edits of the first one.
 
 | Done | File | Size | On screen | Ink | View | Alpha | Description |
 |---|---|---|---|---|---|---|---|
-| ⬜ | `ships/hull-rift-runner-1.png` | 512×512 | 96×96 | 11 px | top-down, faces UP | yes | Rift Runner, LOOK 1: the one-of-a-kind legendary hull, a sleek arrowhead with swept-forward wing tips and a split tail, amber enamel (it gets painted), a star-gold trim line. Already cool at look 1. |
-| ⬜ | `ships/hull-rift-runner-2.png` | 512×512 | 96×96 | 11 px | top-down, faces UP | yes | Rift Runner, LOOK 2: wingtip cannons and a second engine, the gold trim line now runs down both wings. |
-| ⬜ | `ships/hull-rift-runner-3.png` | 512×512 | 96×96 | 11 px | top-down, faces UP | yes | Rift Runner, LOOK 3: glowing blue-violet rift crystals set into the wings, longer, sharper outline. |
-| ⬜ | `ships/hull-rift-runner-4.png` | 512×512 | 96×96 | 11 px | top-down, faces UP | yes | Rift Runner, LOOK 4 "Legend": polished white-and-gold armor, three engines, crystal wingtip lights. The coolest ship in the whole game. |
+| ✅ | `ships/hull-rift-runner-1.png` | 512×512 | 96×96 | 11 px | top-down, faces UP | yes | Rift Runner, LOOK 1: the one-of-a-kind legendary hull, a sleek arrowhead with swept-forward wing tips and a split tail, amber enamel (it gets painted), a star-gold trim line. Already cool at look 1. |
+| ✅ | `ships/hull-rift-runner-2.png` | 512×512 | 96×96 | 11 px | top-down, faces UP | yes | Rift Runner, LOOK 2: wingtip cannons and a second engine, the gold trim line now runs down both wings. |
+| ✅ | `ships/hull-rift-runner-3.png` | 512×512 | 96×96 | 11 px | top-down, faces UP | yes | Rift Runner, LOOK 3: glowing blue-violet rift crystals set into the wings, longer, sharper outline. |
+| ✅ | `ships/hull-rift-runner-4.png` | 512×512 | 96×96 | 11 px | top-down, faces UP | yes | Rift Runner, LOOK 4 "Legend": polished white-and-gold armor, three engines, crystal wingtip lights. The coolest ship in the whole game. |
 
 ### Far Rift boss parts
 

@@ -17,18 +17,20 @@ export const WINGBOTS: Wingbot[] = [
     sprite: 'wing-buzz-drone',
     price: 350,
     unlock: { kind: 'start' },
-    behavior: { kind: 'drone', fireRate: 4, damage: 1, shotSpeed: 1000 },
+    // Playtest: "side bots didn't seem to do much". Fewer, harder shots: 7 damage a second
+    behavior: { kind: 'drone', fireRate: 3.5, damage: 2, shotSpeed: 1000 },
   },
   {
     id: 'wing.rocket-pod',
     slot: 'wing',
     name: 'Rocket Pod',
-    blurb: '10 homing rockets every level. Fwoosh!',
+    blurb: '12 homing rockets, and it builds more. Fwoosh!',
     icon: 'wing-rocket-pod',
     sprite: 'wing-rocket-pod',
     price: 700,
     unlock: { kind: 'level', level: 'rustfall-2' },
-    behavior: { kind: 'launcher', ammo: 10, fireEvery: 1.1, damage: 5, shotSpeed: 560, turn: 4 },
+    // Holds 12 rockets and builds a new one every 3 seconds, so it never runs dry for long
+    behavior: { kind: 'launcher', ammo: 12, fireEvery: 1.0, damage: 7, shotSpeed: 560, turn: 4, reload: 3 },
   },
 
   // --- Little helpers that copy the new Nose Cannons (weaker, but on their own battery) ---

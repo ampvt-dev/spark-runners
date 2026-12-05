@@ -383,6 +383,7 @@ const newWeapons = [
   ]),
   ...section(4, 'New weapons: Frostline shop (Boom Tube, Nail Gun, Saw Bot, Mini Boom, Wishbone Jr)', [
     icon('icon-nose-boom-tube', 'Nose Cannon "Boom Tube": a chunky launch tube with a fat missile peeking out of the front and a red-and-white striped tip.'),
+    icon('icon-power-thunder-toaster', 'Power Core "Thunder Toaster": a chunky chrome toaster with a lightning bolt on the side and purple sparks crackling out of the bread slots. The most energy of all.'),
     icon('icon-nose-nail-gun', 'Nose Cannon "Nail Gun": a stubby, fast nail gun with a long strip of nails feeding into its side.'),
     mount('nose-boom-tube', 40, 'Boom Tube, bolted onto the nose: one wide round launch tube pointing UP, with a dark opening and a hazard stripe around the rim. Sits over the nose tip.'),
     mount('nose-nail-gun', 40, 'Nail Gun, bolted onto the nose: a short square barrel pointing UP, a nail strip along one side, a tiny glowing cyan muzzle. Sits over the nose tip.'),

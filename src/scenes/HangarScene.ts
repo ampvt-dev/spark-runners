@@ -309,9 +309,13 @@ export class HangarScene extends Phaser.Scene {
     );
   }
 
-  /** How hard the guns and shield work the Power Core (1 = 100%). */
-  private energyUse(): MeterReading {
-    const l = this.profile.loadout;
+  /**
+   * How hard the guns and shield work the Power Core (1 = 100%).
+   * `tryLevel` asks "what if this gun were at that power level?" (for the warning on the Power up button).
+   */
+  private energyUse(tryLevel?: { slot: WeaponSlot; level: number }): MeterReading {
+    const l = { ...this.profile.loadout };
+    if (tryLevel) l[tryLevel.slot === 'nose' ? 'noseLevel' : 'tailLevel'] = tryLevel.level;
     const tail = l.tail ? getTailGun(l.tail) : null;
     const tailStats = tail
       ? [tail.modes[0], tail.modes[1]]
@@ -432,13 +436,22 @@ export class HangarScene extends Phaser.Scene {
     const cx = GAME_W / 2;
     const level = p.loadout[slot === 'nose' ? 'noseLevel' : 'tailLevel'];
     keep(box(this, cx, y, 700, 140, PALETTE.canopy, 0x10302f).setDepth(depth));
-    keep(addText(this, cx, y - 46, `${weapon.name}: power ${level} / ${MAX_POWER}`, 26, '#8FF3FF').setDepth(depth));
+    const cost = nextPowerCost(p, slot, weapon, this.priceMult);
+    // Warn BEFORE buying a power level the Power Core can't run (it would stall in a level)
+    const tooHungry = cost !== null && this.energyUse({ slot, level: level + 1 }).color === 'red';
+    const title = `${weapon.name}: power ${level} / ${MAX_POWER}`;
+    if (tooHungry) {
+      // Title on the left, the warning on the right, both on the top line of the panel
+      keep(addText(this, cx - 330, y - 46, title, 24, '#8FF3FF').setOrigin(0, 0.5).setDepth(depth));
+      keep(addText(this, cx + 330, y - 46, 'Next power: too hungry!', 20, '#FF9F8F').setOrigin(1, 0.5).setDepth(depth));
+    } else {
+      keep(addText(this, cx, y - 46, title, 26, '#8FF3FF').setDepth(depth));
+    }
     const g = keep(this.add.graphics().setDepth(depth));
     for (let i = 0; i < MAX_POWER; i++) {
       g.fillStyle(i < level ? PALETTE.playerShot : 0x24484c, 1).fillRoundedRect(cx - 11 * 15 + i * 30, y - 22, 24, 20, 4);
     }
     const sell = powerSellValue(p, slot);
-    const cost = nextPowerCost(p, slot, weapon, this.priceMult);
     const sellBtn = new Button(this, cx - 170, y + 36, sell === null ? 'Power down' : `Power down +${sell}`, () => this.confirmThen(sellBtn, () => sellPowerLevel(p, slot), 'sell'), {
       width: 320,
       height: 58,
@@ -475,10 +488,12 @@ export class HangarScene extends Phaser.Scene {
 
     if (!unlocked) {
       const level = item.unlock.kind === 'level' ? getLevel(item.unlock.level).name : '';
-      keep(addText(this, cx - w / 2 + 136, y + 4, `Locked. Clear ${level} to unlock!`, 20, '#B9AECB').setOrigin(0, 0.5).setDepth(depth));
+      keep(addText(this, cx - w / 2 + 136, y + 4, `Locked. Clear ${level} to unlock!`, 20, '#B9AECB').setOrigin(0, 0.5).setAlign('left').setWordWrapWidth(330).setDepth(depth));
     } else {
       keep(addText(this, cx - w / 2 + 136, y - 8, item.blurb, 19, '#E8DCCB').setOrigin(0, 0.5).setAlign('left').setWordWrapWidth(330).setDepth(depth));
       this.statPips(item, cx - w / 2 + 136, y + 40, depth, keep);
+      // Wingbots have their own little battery: say so, so nobody thinks they eat energy
+      if (item.slot === 'wing') keep(addText(this, cx - w / 2 + 316, y + 40, 'Uses no energy!', 16, '#9BE27A').setOrigin(0, 0.5).setDepth(depth));
     }
 
     // The button on the right
@@ -586,9 +601,9 @@ function statsFor(item: Item): [string, number, number][] {
     case 'tail':
       return [['Power', dps(item.modes[0].levels[0]), 10], ['Energy', drain(item.modes[0].levels[0]), 10]];
     case 'shield':
-      return [['Size', item.capacity, 12], ['Recharge', item.rechargePerSec, 2]];
+      return [['Size', item.capacity, 12], ['Recharge', item.rechargePerSec, 3]];
     case 'power':
-      return [['Energy', item.outputPerSec, 40], ['Battery', item.capacity, 80]];
+      return [['Energy', item.outputPerSec, 56], ['Battery', item.capacity, 100]];
     case 'wing':
       return [['Power', wingPower(item.behavior), 10]];
   }

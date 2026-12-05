@@ -238,7 +238,8 @@ Refunds are based on what you *actually paid*. So a Cadet who bought at Cadet pr
 **Hangar meter**
 - `guns = (nose drain + tail drain) ÷ core output`; `total = guns + shield drain ÷ core output`. A gun's drain is fire rate × energy per shot.
 - Red when the guns alone are over 100% (the core will stall). Yellow when only the total is over 100% (fine: the shield refills slower while you shoot). Green otherwise.
-- The bar shows the guns' part in the meter color and the shield's part in blue. When it goes red, the droid says "Too hungry! Get a bigger Power Core, or guns stall."
+- The bar shows the guns' part in the meter color and the shield's part in blue. The shop's Power up panel says "Next power: too hungry!" before you buy a level that would go red.
+- The best Power Core (Thunder Toaster, 56/s) can run every Nose Cannon at power 11, so a bought power level is never a downgrade (tested in `tests/balance.test.ts`). When it goes red, the droid says "Too hungry! Get a bigger Power Core, or guns stall."
 
 **Prices**
 - `price = item.price × difficulty.priceMult`

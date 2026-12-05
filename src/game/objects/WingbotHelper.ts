@@ -38,6 +38,7 @@ export class WingbotHelper {
   private cooldown: number;
   private bob = Math.random() * 6;
   private bites: BiteTimer | null = null; // Saw Bots only
+  private reloadIn = 0; // Rocket Pods: seconds until the next new rocket
 
   constructor(
     scene: Phaser.Scene,
@@ -70,6 +71,7 @@ export class WingbotHelper {
     this.sprite.y += (want.y - this.sprite.y) * k;
 
     const b = this.data.behavior;
+    if (b.kind === 'launcher') this.buildRockets(b, dt);
     if (b.kind === 'saw') {
       this.spinSaw(dt);
       return;
@@ -93,6 +95,19 @@ export class WingbotHelper {
       rockets.fire(this.sprite.x, this.sprite.y - 16, this.side * 120, -b.shotSpeed, { damage: b.damage, homing: b.turn });
     } else {
       this.cooldown = 0.2; // nothing to shoot at yet: check again soon
+    }
+  }
+
+  /** A Rocket Pod slowly builds new rockets, up to what it can hold. */
+  private buildRockets(b: Behavior<'launcher'>, dt: number): void {
+    if (!b.reload || this.ammo >= b.ammo) {
+      this.reloadIn = b.reload ?? 0;
+      return;
+    }
+    this.reloadIn -= dt;
+    if (this.reloadIn <= 0) {
+      this.ammo++;
+      this.reloadIn = b.reload;
     }
   }
 

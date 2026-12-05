@@ -73,4 +73,17 @@ export const POWER_CORES: PowerCore[] = [
     flame: 0xd8f4ff, // white-hot blue: full steam!
     capacity: 80,
   },
+  {
+    // Runs the hungriest power levels (10 and 11), so buying them is never a downgrade
+    id: 'power.thunder-toaster',
+    slot: 'power',
+    name: 'Thunder Toaster',
+    blurb: 'Toasts bread AND robots. Crackles with lightning.',
+    icon: 'icon-power-thunder-toaster',
+    price: 2400,
+    unlock: { kind: 'level', level: 'frostline-2' },
+    outputPerSec: 56,
+    flame: 0xc49bff, // lightning purple
+    capacity: 100,
+  },
 ];

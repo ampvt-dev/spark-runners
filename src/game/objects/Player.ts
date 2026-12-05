@@ -16,7 +16,7 @@ import type { Hull, NoseCannon, PowerCore, ShieldCore, TailGun, WeaponStats, Win
 import { ShipModel } from '../ShipModel';
 import type { ShipLook } from '../../systems/shipLook';
 import { stepToward, shotVelocity, type Point } from '../../systems/motion';
-import { absorbHit, chargePool, newEnergyState, rechargeShield, trySpend, type EnergyState } from '../../systems/energy';
+import { absorbHit, chargePool, newEnergyState, powerUpBoost, rechargeShield, trySpend, type EnergyState } from '../../systems/energy';
 import { BiteTimer, bladeCenter, type Blade } from '../../systems/saw';
 import type { BulletPool } from './Bullet';
 import { playSound } from '../audio';
@@ -144,7 +144,9 @@ export class Player {
 
     // Energy: the core charges, the gun fires if it can, the shield gets the rest
     const { power, shield } = this.parts;
-    chargePool(this.energy, power, dt);
+    // A power-up pickup makes the cannon hungrier, so the core gets a boost to pay for it
+    const bought = this.parts.nose.levels[this.parts.noseLevel - 1];
+    chargePool(this.energy, power, dt, powerUpBoost(bought, this.weapon));
     this.fireCooldown -= dt;
     if (this.weapon.saw) {
       this.tickSaw(dt); // the Wrench Saw has no bullets: its blade bites instead

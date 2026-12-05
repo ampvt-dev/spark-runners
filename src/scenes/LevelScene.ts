@@ -11,6 +11,10 @@
  * The co-pilot's ship flies here too, hits are shared, a downed ship reboots
  * after a few seconds, and only when both are down does everyone go back to
  * the checkpoint. The host picks loose flyers and boss helpers and sends them.
+ *
+ * Every way of hurting a robot (bullets, missile blasts, saw bites, crashes,
+ * Spark Bursts) goes through hitRobot() and hitBoss(), which also tell the
+ * co-pilot's iPad.
  */
 import Phaser from 'phaser';
 import { GAME_W, GAME_H, GRAPHICS, setupCamera } from '../config/display';
@@ -30,7 +34,7 @@ import type { CoopMsg } from '../game/coop/protocol';
 import { RemoteShip } from '../game/coop/RemoteShip';
 import { shipPartsFor } from '../game/shipParts';
 import { BossRobot } from '../game/objects/Boss';
-import { BulletPool } from '../game/objects/Bullet';
+import { Bullet, BulletPool } from '../game/objects/Bullet';
 import { Pickup, PickupPool } from '../game/objects/Pickup';
 import { Player } from '../game/objects/Player';
 import { Robot, WaveGroup, setGroundTint } from '../game/objects/Robot';
@@ -39,11 +43,13 @@ import { formationSlots, mirrorX } from '../systems/formations';
 import { LagMeter, isLightest } from '../systems/graphics';
 import { REBOOT_SAFE_SECS, REBOOT_SECS, closestShip, flyerRobotId, reconcileBoss, summonRobotId, waveRobotId } from '../systems/coop';
 import { newlyFoundSecrets } from '../systems/secrets';
+import { blastHits } from '../systems/missiles';
+import { bladeTouches, type Blade } from '../systems/saw';
 import { MEMORY_CHIPS, chipsInLevel, type MemoryChip } from '../data/memoryChips';
 import { circlesOverlap, dragTarget, type Bounds, type Point } from '../systems/motion';
 import { FIRST_LEVEL, type Profile } from '../systems/save';
 import { LevelTimeline } from '../systems/timeline';
-import { DroidTips, TIPS } from '../ui/DroidTips';
+import { DroidTips, PART_TIPS, TIPS } from '../ui/DroidTips';
 import { Hud } from '../ui/Hud';
 import { addText } from '../ui/widgets';
 
@@ -162,10 +168,10 @@ export class LevelScene extends Phaser.Scene {
     this.scenery = new SceneryLayers(this, scenery);
     setGroundTint(scenery.tint ?? 0xffffff);
     this.playerBullets = new BulletPool(this, 'shot-player-dash', 6, 260, 15);
-    this.rockets = new BulletPool(this, 'shot-rocket', 9, 30, 15);
+    this.rockets = new BulletPool(this, 'shot-rocket', 9, 40, 15); // homing rockets and Boom Tube missiles
     this.enemyBullets = new BulletPool(this, 'shot-enemy-disc', 8, 420, 50);
     this.remoteShots = new BulletPool(this, 'shot-player-dash', 6, 200, 14);
-    this.remoteRockets = new BulletPool(this, 'shot-rocket', 9, 20, 14);
+    this.remoteRockets = new BulletPool(this, 'shot-rocket', 9, 30, 14);
     this.robots = this.add.group({ classType: Robot, maxSize: 80 });
     this.pickups = new PickupPool(this);
     this.fx = new Effects(this);
@@ -183,6 +189,7 @@ export class LevelScene extends Phaser.Scene {
       this.tips.once(this.profile, 'fly');
     }
     if (this.player.parts.tail) this.tips.once(this.profile, 'tailGun', { pointAt: this.hud.tailPos });
+    this.partTips();
     music.duck(false);
     music.play(this, this.level.music);
 
@@ -230,6 +237,15 @@ export class LevelScene extends Phaser.Scene {
       onSpark: () => this.sparkBurst(),
       onTail: () => this.switchTail(),
     });
+  }
+
+  /** The first time a pilot flies with a new kind of weapon, the droid explains it. */
+  private partTips(): void {
+    const { nose, wingL, wingR } = this.profile.loadout;
+    for (const id of [nose, wingL, wingR]) {
+      const tip = id ? PART_TIPS[id] : undefined;
+      if (tip) this.tips.once(this.profile, tip);
+    }
   }
 
   private createInput(): void {
@@ -529,12 +545,14 @@ export class LevelScene extends Phaser.Scene {
           if (!this.hitRobot(r, b.damage)) playSound(this, 'sfx-hit');
           b.hits.push(r);
           if (--b.pierce <= 0) {
+            if (b.missile) this.missileBoom(b, robots, true, false);
             b.kill();
             break;
           }
         }
         const boss = this.boss;
         if (b.active && boss?.solid && circlesOverlap(b.x, b.y, b.radius, boss.x, boss.y, boss.data.hitRadius)) {
+          if (b.missile) this.missileBoom(b, robots, true, true);
           b.kill();
           this.fx.hitSpark(b.x, b.y - 6);
           if (boss.vulnerable) {
@@ -544,6 +562,8 @@ export class LevelScene extends Phaser.Scene {
         }
       }
     }
+    // Saws: the Wrench Saw and Saw Bots bite whatever they touch
+    this.chew(p.blades(), robots, true);
     if (this.remote) this.checkRemoteShots(robots);
 
     // Robot bullets vs us (and, just for show, vs the co-pilot's ship)
@@ -588,7 +608,7 @@ export class LevelScene extends Phaser.Scene {
     this.boss.hit(damage);
   }
 
-  /** The co-pilot's bullets make sparks on robots here. The real hits come from their iPad. */
+  /** The co-pilot's bullets (and saws) make sparks on robots here. The real hits come from their iPad. */
   private checkRemoteShots(robots: Robot[]): void {
     const boss = this.boss;
     for (const pool of [this.remoteShots, this.remoteRockets]) {
@@ -598,14 +618,70 @@ export class LevelScene extends Phaser.Scene {
           this.fx.hitSpark(b.x, b.y - 6);
           b.hits.push(r);
           if (--b.pierce <= 0) {
+            if (b.missile) this.missileBoom(b, robots, false, false);
             b.kill();
             break;
           }
         }
         if (b.active && boss?.solid && circlesOverlap(b.x, b.y, b.radius, boss.x, boss.y, boss.data.hitRadius)) {
+          if (b.missile) this.missileBoom(b, robots, false, true);
           b.kill();
           this.fx.hitSpark(b.x, b.y - 6);
         }
+      }
+    }
+    if (this.remote?.alive) this.chew(this.remote.ship.blades(), robots, false);
+  }
+
+  /**
+   * A missile went BOOM where it hit. Robots close to the bang get hit by the
+   * blast too (not the one it hit head-on), and so does the boss if the bang
+   * reaches it. `mine` is false for the co-pilot's missiles: here they only
+   * make the bang, because their iPad sends the real hits.
+   */
+  private missileBoom(b: Bullet, robots: Robot[], mine: boolean, hitBossHeadOn: boolean): void {
+    const m = b.missile!;
+    this.fx.blast(b.x, b.y, m.blastRadius);
+    playSound(this, 'sfx-boom');
+    if (!mine) return;
+    const near = robots
+      .filter((r) => r.active && !b.hits.includes(r))
+      .map((robot) => ({ x: robot.x, y: robot.y, radius: robot.kind.hitRadius, robot }));
+    for (const target of blastHits(b, m.blastRadius, near)) this.hitRobot(target.robot, m.blastDamage);
+    const boss = this.boss;
+    if (!hitBossHeadOn && boss?.vulnerable && circlesOverlap(b.x, b.y, m.blastRadius, boss.x, boss.y, boss.data.hitRadius)) {
+      this.hitBoss(m.blastDamage);
+    }
+  }
+
+  /**
+   * SAWS: each blade bites every robot touching it (and the boss), a few
+   * times a second. Bites go through hitRobot / hitBoss like bullets do.
+   * A blade that eats shots also chews up robot bullets that touch it.
+   * `mine` is false for the co-pilot's saws: they just make sparks here.
+   */
+  private chew(blades: Blade[], robots: Robot[], mine: boolean): void {
+    const boss = this.boss;
+    for (const blade of blades) {
+      const touching = robots.filter((r) => r.active && bladeTouches(blade, { x: r.x, y: r.y, radius: r.kind.hitRadius }));
+      const onBoss = !!boss?.solid && bladeTouches(blade, { x: boss.x, y: boss.y, radius: boss.data.hitRadius });
+      if ((touching.length > 0 || onBoss) && blade.tryBite()) {
+        for (const r of touching) {
+          // Sparks fly where the blade meets the robot
+          this.fx.hitSpark((blade.x + r.x) / 2, (blade.y + r.y) / 2);
+          if (mine) this.hitRobot(r, blade.damage);
+        }
+        if (onBoss && boss) {
+          this.fx.hitSpark(blade.x, blade.y - blade.radius * 0.7);
+          if (mine) this.hitBoss(blade.damage);
+        }
+        if (mine) playSound(this, 'sfx-saw-bite');
+      }
+      if (!blade.eatsShots) continue;
+      for (const b of this.enemyBullets.live()) {
+        if (!bladeTouches(blade, { x: b.x, y: b.y, radius: b.radius })) continue;
+        this.fx.hitSpark(b.x, b.y);
+        b.kill();
       }
     }
   }

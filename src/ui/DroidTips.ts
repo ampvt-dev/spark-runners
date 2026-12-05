@@ -35,7 +35,26 @@ export const TIPS = {
   energyRed: 'Uh oh. That needs a bigger Power Core, or guns slow down.',
   checkpoint: 'Checkpoint! If we crash, we start again from here.',
   laggy: 'Laggy? Try Fast graphics in Settings, on the title screen.',
+  // The first flight with each new kind of weapon (see PART_TIPS below)
+  wrenchSaw: 'Wrench Saw! Fly close and let it chew. Nom nom.',
+  boomTube: 'Boom Tube missiles start slow. Aim where robots are going!',
+  wishbone: 'Wishbone shoots a V. Put a robot on an arm!',
+  nailGun: 'Nail Gun only fires straight. Get right under them!',
+  sawBot: 'Saw Bot bites robots it touches. Brush past them!',
+  miniBoom: 'Mini Boom missiles start slow too. Lead your target!',
+  wishboneJr: 'Wishbone Jr fires a tiny V. Tiny, but very pointy!',
 } as const;
+
+/** Parts that get a first-time tip when you fly with them, by part id. */
+export const PART_TIPS: Record<string, keyof typeof TIPS> = {
+  'nose.wrench-saw': 'wrenchSaw',
+  'nose.boom-tube': 'boomTube',
+  'nose.wishbone': 'wishbone',
+  'nose.nail-gun': 'nailGun',
+  'wing.saw-bot': 'sawBot',
+  'wing.mini-boom': 'miniBoom',
+  'wing.wishbone-jr': 'wishboneJr',
+};
 
 export class DroidTips {
   private queue: { text: string; opts: TipOptions }[] = [];

@@ -6,6 +6,10 @@
  * the Nose Cannon gets first go, then the Tail Gun, then the shield.
  * Wingbots fly alongside on their own batteries.
  * Hits come off the shield first, then the armor.
+ *
+ * Two Nose Cannons work differently (each has its own little function below):
+ *  - the Wrench Saw has no bullets: its blade bites robots (blades(), trySawBite()),
+ *  - the Boom Tube fires missiles that start slow (fireMissiles()).
  */
 import Phaser from 'phaser';
 import type { Hull, NoseCannon, PowerCore, ShieldCore, TailGun, WeaponStats, Wingbot } from '../../data/types';
@@ -13,6 +17,7 @@ import { ShipModel } from '../ShipModel';
 import type { ShipLook } from '../../systems/shipLook';
 import { stepToward, shotVelocity, type Point } from '../../systems/motion';
 import { absorbHit, chargePool, newEnergyState, rechargeShield, trySpend, type EnergyState } from '../../systems/energy';
+import { BiteTimer, bladeCenter, type Blade } from '../../systems/saw';
 import type { BulletPool } from './Bullet';
 import { playSound } from '../audio';
 import { WingbotHelper } from './WingbotHelper';
@@ -53,6 +58,8 @@ export class Player {
   private fireCooldown = 0;
   private tailCooldown = 0.2;
   private hurtTimer = 0;
+  /** The Wrench Saw's bites (it only makes one if the Nose Cannon is a saw). */
+  private sawTimer = new BiteTimer(1);
   readonly wings: WingbotHelper[] = [];
   tailMode: number;
   readonly hull: Hull;
@@ -139,7 +146,9 @@ export class Player {
     const { power, shield } = this.parts;
     chargePool(this.energy, power, dt);
     this.fireCooldown -= dt;
-    if (this.fireCooldown <= 0) {
+    if (this.weapon.saw) {
+      this.tickSaw(dt); // the Wrench Saw has no bullets: its blade bites instead
+    } else if (this.fireCooldown <= 0) {
       if (trySpend(this.energy, this.weapon.energyPerShot)) {
         this.fireCooldown += 1 / this.weapon.fireRate;
         this.fire(this.weapon, this.parts.nose.shotSprite, this.hull.muzzle.y, this.hull.muzzle.x);
@@ -170,6 +179,10 @@ export class Player {
 
   /** Fires one volley of `weapon` from (muzzleX, muzzleY) relative to the ship. */
   private fire(weapon: WeaponStats, texture: string, muzzleY: number, muzzleX: number): void {
+    if (weapon.missile) {
+      this.fireMissiles(weapon, texture, muzzleY, muzzleX);
+      return;
+    }
     for (const shot of weapon.shots) {
       const v = shotVelocity(shot.angle, shot.speed);
       this.guns.shots.fire(this.x + muzzleX + shot.offsetX, this.y + muzzleY, v.x, v.y, {
@@ -178,6 +191,69 @@ export class Player {
         pierce: weapon.pierce,
       });
     }
+  }
+
+  // --- The Boom Tube ---------------------------------------------------------
+
+  /**
+   * Missiles go into the rocket pool. Each one creeps out of its tube, then
+   * its rocket kicks in (src/systems/missiles.ts). The level scene makes the boom.
+   */
+  private fireMissiles(weapon: WeaponStats, texture: string, muzzleY: number, muzzleX: number): void {
+    if (!this.opts.quiet) playSound(this.scene, 'sfx-missile-launch');
+    for (const shot of weapon.shots) {
+      const v = shotVelocity(shot.angle, shot.speed);
+      this.guns.rockets.fire(this.x + muzzleX + shot.offsetX, this.y + muzzleY, v.x, v.y, {
+        damage: weapon.damage,
+        texture,
+        missile: weapon.missile,
+      });
+    }
+  }
+
+  // --- The Wrench Saw -------------------------------------------------------
+
+  /** Every frame: the saw's bite timer counts down, at this power level's bite speed. */
+  private tickSaw(dt: number): void {
+    this.sawTimer.perSec = this.weapon.fireRate;
+    this.sawTimer.tick(dt);
+  }
+
+  /**
+   * One bite from the Wrench Saw, if it's ready and there's energy for it.
+   * The saw only uses energy when it actually bites something.
+   */
+  private trySawBite(): boolean {
+    if (!this.sawTimer.ready || !trySpend(this.energy, this.weapon.energyPerShot)) return false;
+    this.sawTimer.bite();
+    return true;
+  }
+
+  /**
+   * Every saw on this ship, for the level scene to check what it's touching:
+   * the Wrench Saw's blade (in front of the nose) and any Saw Bots.
+   */
+  blades(): Blade[] {
+    if (this.destroyed) return [];
+    const list: Blade[] = [];
+    const saw = this.weapon.saw;
+    if (saw) {
+      const nose = { x: this.x + this.hull.muzzle.x, y: this.y + this.hull.muzzle.y };
+      const middle = bladeCenter(nose, saw.reach);
+      list.push({
+        x: middle.x,
+        y: middle.y,
+        radius: saw.radius,
+        damage: this.weapon.damage,
+        eatsShots: saw.eatsShots ?? false,
+        tryBite: () => this.trySawBite(),
+      });
+    }
+    for (const wing of this.wings) {
+      const blade = wing.blade();
+      if (blade) list.push(blade);
+    }
+    return list;
   }
 
   /**
@@ -204,6 +280,7 @@ export class Player {
   powerUp(): boolean {
     if (this.noseLevel >= this.parts.nose.levels.length) return false;
     this.noseLevel++;
+    this.model.setNoseLevel(this.noseLevel); // a Wrench Saw's blade grows
     this.model.flash();
     return true;
   }

@@ -39,6 +39,9 @@ const SYNTHS: Record<string, Synth> = {
   'sfx-ui-sell': { wave: 'square', from: 1300, to: 700, secs: 0.12, vol: 0.06 },
   'sfx-droid-blip-1': { wave: 'square', from: 880, to: 1320, secs: 0.09, vol: 0.05 },
   'sfx-boss-warning': { wave: 'sawtooth', from: 330, to: 660, secs: 0.7, vol: 0.09 },
+  'sfx-saw-bite': { wave: 'sawtooth', from: 260, to: 150, secs: 0.06, vol: 0.06, minGap: 0.06 },
+  'sfx-missile-launch': { wave: 'noise', from: 500, to: 2600, secs: 0.22, vol: 0.12, minGap: 0.08 },
+  'sfx-boom': { wave: 'noise', from: 1800, to: 90, secs: 0.3, vol: 0.28, minGap: 0.05 },
 };
 
 const lastPlayed = new Map<string, number>();

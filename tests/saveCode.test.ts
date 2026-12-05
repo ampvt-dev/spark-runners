@@ -139,11 +139,14 @@ describe('save codes', () => {
 
   it('keep the catalog order (new things must go at the END, or old codes break)', () => {
     expect(CATALOG.hulls.slice(0, 3)).toEqual(['hull.scrapper', 'hull.dune-hopper', 'hull.tin-turtle']);
-    expect(CATALOG.noses.slice(0, 3)).toEqual(['nose.rivet-blaster', 'nose.scatter-pipe', 'nose.bolt-driver']);
+    expect(CATALOG.noses.slice(0, 7)).toEqual([
+      'nose.rivet-blaster', 'nose.scatter-pipe', 'nose.bolt-driver',
+      'nose.wrench-saw', 'nose.boom-tube', 'nose.wishbone', 'nose.nail-gun',
+    ]);
     expect(CATALOG.tails.slice(0, 1)).toEqual(['tail.back-blaster']);
     expect(CATALOG.shields.slice(0, 2)).toEqual(['shield.tin-dome', 'shield.hubcap']);
     expect(CATALOG.powers.slice(0, 3)).toEqual(['power.battery-can', 'power.dynamo', 'power.turbo-kettle']);
-    expect(CATALOG.wings.slice(0, 2)).toEqual(['wing.buzz-drone', 'wing.rocket-pod']);
+    expect(CATALOG.wings.slice(0, 5)).toEqual(['wing.buzz-drone', 'wing.rocket-pod', 'wing.saw-bot', 'wing.mini-boom', 'wing.wishbone-jr']);
     expect(CATALOG.levels.slice(0, 5)).toEqual(['rustfall-1', 'rustfall-2', 'rustfall-3', 'rustfall-4', 'rustfall-vault']);
     expect(CATALOG.secrets.slice(0, 1)).toEqual(['rustfall-2-glints']);
     expect(CATALOG.paints.slice(0, 2)).toEqual(['paint.amber', 'paint.rocket-red']);

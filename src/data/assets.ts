@@ -136,6 +136,10 @@ const shot = (id: string, display: [number, number], desc: string, color: number
     color,
   }, { maker });
 
+/** A shot with a front and a back, drawn nose UP: the game turns it to face the way it flies. */
+const pointedShot = (id: string, display: [number, number], desc: string, maker: Maker = 'code') =>
+  img(`shot-${id}`, 'bullets', 128, display, 'top-down-up', desc, { shape: 'dash', color: PALETTE.playerShot }, { maker });
+
 const RF = WORLD_ACCENT.rustfall;
 const LANE = PALETTE.rustfallLane;
 
@@ -361,6 +365,40 @@ const priority2 = [
 ];
 
 // ---------------------------------------------------------------------------
+// NEW WEAPONS: the kids asked for "weird on-theme weapons" (design/notes/new-weapons.md).
+// The Rustfall ones are needed now (priority 2); the Frostline ones with world 2 (priority 4).
+// ---------------------------------------------------------------------------
+
+const newWeapons = [
+  ...section(2, 'New weapons: Rustfall shop (Wishbone, Wrench Saw)', [
+    icon('icon-nose-wishbone', 'Nose Cannon "Wishbone": a Y-shaped twin-barrel gun, like a wishbone, its two barrels angled apart. Shoots a V of shots with a gap in the middle.'),
+    icon('icon-nose-wrench-saw', 'Nose Cannon "Wrench Saw": a round buzzsaw blade made of wrenches (their jaws are the teeth) on a short arm. Spins in front of the ship and chews robots.'),
+    mount('nose-wishbone', 40, 'Wishbone, bolted onto the nose: a Y-shaped fork, two short barrels angled out (about 12° each way) with cyan tips. Sits over the nose tip (center of canvas = 10 units behind the tip).'),
+    mount('nose-wrench-saw', 40, 'Wrench Saw arm, bolted onto the nose: a stubby gunmetal boom pointing UP with a round axle hub at its top end (the spinning blade sits on the hub). Sits over the nose tip.'),
+    img('blade-wrench-saw', 'bullets', 256, [72, 72], 'top-down-round',
+      'Wrench Saw BLADE, seen from above: a round saw blade made of 8 wrenches arranged like spokes, their open jaws forming the teeth around the rim, with a bolt-head hub in the middle. Steel grey with amber trim and a few bright glints. The code spins it fast and makes it up to 96 units at full power, so keep it perfectly round and evenly lit.',
+      { shape: 'circle', color: PALETTE.nullGunmetalLight }),
+    pointedShot('player-chevron', [16, 20], 'Wishbone shot: a small cyan chevron (an arrowhead "^" shape) with a white core, pointing UP.'),
+    sfx('saw-bite', '0.1', 'Wrench Saw bites a robot: a short metal grind, "rrzt". Plays several times a second, so keep it soft.'),
+  ]),
+  ...section(4, 'New weapons: Frostline shop (Boom Tube, Nail Gun, Saw Bot, Mini Boom, Wishbone Jr)', [
+    icon('icon-nose-boom-tube', 'Nose Cannon "Boom Tube": a chunky launch tube with a fat missile peeking out of the front and a red-and-white striped tip.'),
+    icon('icon-nose-nail-gun', 'Nose Cannon "Nail Gun": a stubby, fast nail gun with a long strip of nails feeding into its side.'),
+    mount('nose-boom-tube', 40, 'Boom Tube, bolted onto the nose: one wide round launch tube pointing UP, with a dark opening and a hazard stripe around the rim. Sits over the nose tip.'),
+    mount('nose-nail-gun', 40, 'Nail Gun, bolted onto the nose: a short square barrel pointing UP, a nail strip along one side, a tiny glowing cyan muzzle. Sits over the nose tip.'),
+    pointedShot('player-missile', [16, 40], 'Boom Tube missile, nose UP: chunky white-and-red missile with little fins and a cyan flame at the back. It creeps out slowly, then zooms off.', 'designer'),
+    pointedShot('player-nail', [6, 24], 'Nail Gun nail, point UP: a thin silver nail with a flat head at the bottom and a thin cyan glow around it.'),
+    img('wing-saw-bot', 'ships', 256, [56, 56], 'top-down-round',
+      'Saw Bot (Wingbot): a little round saw drone, seen from above: a small wrench-tooth saw blade around a round gunmetal body with one cyan eye in the middle. The code spins the whole picture, so keep it round. Fits either side.',
+      { shape: 'circle', color: PALETTE.heroPatch }),
+    wingbot('mini-boom', 'Mini Boom (Wingbot): a stubby little launcher drone with one fat missile on top, nose up. Same style as the hero ship. Fits either side.'),
+    wingbot('wishbone-jr', 'Wishbone Jr (Wingbot): a tiny drone with a Y-shaped twin barrel at its front. Same style as the hero ship. Fits either side.'),
+    sfx('missile-launch', '0.3', 'Boom Tube fires: a soft "thunk" then a rising whoosh.'),
+    sfx('boom', '0.3', 'A missile goes boom: a punchy pop, smaller than a robot bursting.'),
+  ]),
+];
+
+// ---------------------------------------------------------------------------
 // PRIORITY 3: story + galaxy map (M5)
 // ---------------------------------------------------------------------------
 
@@ -533,7 +571,7 @@ export const PLANNED: PlannedGroup[] = [
 
 // Rustfall's art came first, so it lives above with the shared art. Newer worlds
 // keep their own list in their folder (e.g. src/data/worlds/frostline/assets.ts).
-export const ASSETS: Asset[] = [...priority1, ...priority2, ...priority3, ...sounds, ...WORLD_ASSETS];
+export const ASSETS: Asset[] = [...priority1, ...priority2, ...newWeapons, ...priority3, ...sounds, ...WORLD_ASSETS];
 
 /** Finds an asset by key. Throws if the key is misspelled, so typos are caught early. */
 export function getAsset(key: string): Asset {

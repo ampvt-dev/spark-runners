@@ -12,8 +12,10 @@
 import type { Drawer } from '../../game/drawKit';
 import { FROSTLINE_LOOKS } from './frostline/looks';
 import { RUSTFALL_LOOKS } from './rustfall/looks';
+import { NEON_BAZAAR_LOOKS } from './neon-bazaar/looks';
 
 export const WORLD_LOOKS: Record<string, Drawer> = {
   ...RUSTFALL_LOOKS,
   ...FROSTLINE_LOOKS,
+  ...NEON_BAZAAR_LOOKS,
 };

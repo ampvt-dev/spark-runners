@@ -145,7 +145,9 @@ export class Robot extends Phaser.GameObjects.Image {
 
     if (attack.kind === 'ring') {
       if (this.y < 60 || this.y > GAME_H * 0.65) return;
-      fireRing(bullets, this, speed, attack.count);
+      // A spinning robot fires from where it's facing, so a fast spinner sprays like a sprinkler
+      const turn = this.kind.spin ? this.rotation : undefined;
+      fireRing(bullets, this, speed, attack.count, turn);
       return;
     }
 

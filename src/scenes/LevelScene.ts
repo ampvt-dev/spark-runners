@@ -51,6 +51,7 @@ import { FIRST_LEVEL, type Profile } from '../systems/save';
 import { LevelTimeline } from '../systems/timeline';
 import { DroidTips, PART_TIPS, TIPS } from '../ui/DroidTips';
 import { Hud } from '../ui/Hud';
+import { Loudspeaker } from '../ui/Loudspeaker';
 import { addText } from '../ui/widgets';
 
 /** What carries over when you retry from a checkpoint. */
@@ -107,6 +108,7 @@ export class LevelScene extends Phaser.Scene {
   private fx!: Effects;
   private hud!: Hud;
   private tips!: DroidTips;
+  private speaker!: Loudspeaker; // the market loudspeaker and shop-robots' sales pitches (Neon Bazaar)
   private lagMeter = new LagMeter(GRAPHICS.fps);
   private lagClock = 0;
   private bounds!: Bounds;
@@ -181,6 +183,7 @@ export class LevelScene extends Phaser.Scene {
     this.createPlayer();
     this.createInput();
     this.tips = new DroidTips(this, this.hud.dashTop - 70);
+    this.speaker = new Loudspeaker(this, this.level.announcements, startAt, 150);
     if (this.coopWorld) this.startCoop();
 
     // The droid's opening line, and first-time tips
@@ -410,6 +413,7 @@ export class LevelScene extends Phaser.Scene {
     if (events.checkpoint !== null) this.reachCheckpoint(events.checkpoint);
     if (events.boss) this.spawnBoss();
     this.dropChips();
+    this.speaker.update(this.timeline.time);
   }
 
   /** A Memory Chip floats in when its time comes (only if you haven't got it yet). */
@@ -460,6 +464,8 @@ export class LevelScene extends Phaser.Scene {
     // A special robot: Cadets get a hint from the droid (Aces have to notice on their own)
     const hint = tag && this.level.tagHints?.[tag];
     if (hint && this.profile.difficulty === 'cadet' && !this.run.tagged.includes(tag)) this.tips.say(hint);
+    // Shop-robots shout a sales pitch now and then
+    if (kind.pitches) this.speaker.pitch(robot, kind.pitches);
     // Co-op: the co-pilot may have hit it already (their iPad was a moment ahead)
     const early = this.net?.early.take(id) ?? 0;
     if (early > 0 && robot.hit(early)) this.scrapRobot(robot);

@@ -77,4 +77,19 @@ export const WINGBOTS: Wingbot[] = [
     unlock: { kind: 'level', level: 'frostline-3' },
     behavior: { kind: 'vee', fireRate: 4.5, damage: 1, shotSpeed: 1100, angle: 9 },
   },
+
+  // --- Neon Bazaar's shop (World 5) ---
+
+  {
+    // A bigger, faster Rocket Pod: homing fireworks that hit harder, and it builds a new one every 2 seconds.
+    id: 'wing.firework-pod',
+    slot: 'wing',
+    name: 'Firework Pod',
+    blurb: 'Homing fireworks! Sixteen of them, and it builds more.',
+    icon: 'wing-firework-pod',
+    sprite: 'wing-firework-pod',
+    price: 1800,
+    unlock: { kind: 'level', level: 'neon-bazaar-shop' },
+    behavior: { kind: 'launcher', ammo: 16, fireEvery: 0.8, damage: 9, shotSpeed: 600, turn: 4.5, reload: 2 },
+  },
 ];

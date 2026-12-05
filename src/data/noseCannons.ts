@@ -218,4 +218,35 @@ export const NOSE_CANNONS: NoseCannon[] = [
       /* 11 */ { fireRate: 18, energyPerShot: 3.1, damage: 2, shots: columns(1500, 4, 10) },
     ],
   },
+
+  // --- Neon Bazaar's shop (World 5) -------------------------------------------
+
+  {
+    // Long glowing neon tubes that zap straight through a whole row of robots.
+    // Slow and hungry, but each tube hits hard and goes through 3 to 6 robots.
+    // Power 10 and 11 need almost all of a Thunder Toaster (54 of its 56 a second).
+    id: 'nose.neon-noodle',
+    slot: 'nose',
+    name: 'Neon Noodle',
+    blurb: 'Long neon tubes that zap through rows of robots.',
+    icon: 'icon-nose-neon-noodle',
+    price: 3200,
+    powerPrice: 260,
+    shotSprite: 'shot-player-noodle',
+    mount: 'mount-nose-neon-noodle',
+    unlock: { kind: 'level', level: 'neon-bazaar-3' },
+    levels: [
+      /*  1 */ { fireRate: 3.25, energyPerShot: 4, damage: 4, pierce: 3, shots: columns(1600, 1, 0) },
+      /*  2 */ { fireRate: 3.5, energyPerShot: 4, damage: 4, pierce: 3, shots: columns(1600, 1, 0) },
+      /*  3 */ { fireRate: 3.5, energyPerShot: 4, damage: 5, pierce: 3, shots: columns(1600, 1, 0) },
+      /*  4 */ { fireRate: 3, energyPerShot: 6, damage: 5, pierce: 3, shots: columns(1600, 2, 24) },
+      /*  5 */ { fireRate: 3.5, energyPerShot: 6, damage: 5, pierce: 4, shots: columns(1600, 2, 24) },
+      /*  6 */ { fireRate: 3.5, energyPerShot: 6.5, damage: 6, pierce: 4, shots: columns(1600, 2, 24) },
+      /*  7 */ { fireRate: 3.5, energyPerShot: 8.5, damage: 6, pierce: 4, shots: columns(1600, 3, 18) },
+      /*  8 */ { fireRate: 4, energyPerShot: 8.5, damage: 6, pierce: 5, shots: columns(1600, 3, 18) },
+      /*  9 */ { fireRate: 4, energyPerShot: 9.5, damage: 6, pierce: 5, shots: columns(1600, 3, 18) },
+      /* 10 */ { fireRate: 4, energyPerShot: 12, damage: 7, pierce: 5, shots: columns(1600, 4, 18) },
+      /* 11 */ { fireRate: 4.5, energyPerShot: 12, damage: 7, pierce: 6, shots: columns(1600, 4, 18) },
+    ],
+  },
 ];

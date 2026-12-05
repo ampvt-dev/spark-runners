@@ -7,6 +7,7 @@
  * Some levels also have moving light: sunbeams, lightning, a furnace glow or
  * the northern lights. The layers for each level are listed in each world's
  * scenery file, like src/data/worlds/frostline/scenery.ts.
+ * Neon Bazaar added rain (it mixes with any weather) and neon signs that flicker.
  *
  * In Fast graphics (Settings), the cloud shadows, weather and moving light
  * are left out, so older iPads have less to draw.
@@ -36,6 +37,7 @@ export class SceneryLayers {
   private aurora: Phaser.GameObjects.Image[] = [];
   private flash?: Phaser.GameObjects.Rectangle;
   private bolt?: Phaser.GameObjects.Graphics;
+  private neonOn = new Map<Phaser.GameObjects.Image, boolean>(); // each neon sign's glow, and whether it's lit
 
   constructor(
     private scene: Phaser.Scene,
@@ -77,6 +79,9 @@ export class SceneryLayers {
 
     // 7. Moving light
     if (s.light && FANCY_FX) this.makeLight(s.light);
+
+    // 8. Rain, as near as the weather
+    if (s.rain && FANCY_FX) this.makeRain(s.rain);
   }
 
   update(dt: number): void {
@@ -88,6 +93,7 @@ export class SceneryLayers {
       if (c.y > GAME_H + c.displayHeight / 2) this.resetCloud(c, -c.displayHeight / 2);
     }
     this.updateLight(dt);
+    this.updateNeon(dt);
   }
 
   // --- Props ---------------------------------------------------------------------
@@ -109,6 +115,15 @@ export class SceneryLayers {
       makeGlowTexture(this.scene);
       const light = this.scene.add.image(x, y, 'px-glow').setDepth(DEPTH.props + 0.1).setTint(0xff3a3a).setBlendMode(Phaser.BlendModes.ADD);
       this.props.add(light.setScale(0.9).setData('blink', true));
+    }
+    // Neon signs get a soft glow in one of the level's neon colors (see updateNeon)
+    if (this.s.neon && FANCY_FX && prop.texture.key.includes('sign')) {
+      makeGlowTexture(this.scene);
+      const color = Phaser.Utils.Array.GetRandom(this.s.neon) as number;
+      const glow = this.scene.add.image(x, y, 'px-glow').setDepth(DEPTH.props - 0.1).setTint(color).setBlendMode(Phaser.BlendModes.ADD);
+      glow.setScale(2.2).setData({ sign: prop, wait: Phaser.Math.FloatBetween(1, 6) });
+      this.props.add(glow);
+      this.neonOn.set(glow, true);
     }
   }
 
@@ -348,5 +363,51 @@ export class SceneryLayers {
     this.scene.tweens.add({ targets: bolt, alpha: 0, delay: 80, duration: 350 });
     // One gentle flash of the whole sky (not a strobe: kinder on the eyes)
     this.scene.tweens.add({ targets: this.flash, fillAlpha: { from: 0.18, to: 0 }, duration: 450 });
+  }
+
+  // --- Rain and neon (Neon Bazaar) ---------------------------------------------------
+
+  /** Rain: thin streaks falling fast and a little slanted. More `amount`, more streaks. */
+  private makeRain(amount: number): void {
+    makeSpeckTextures(this.scene);
+    this.scene.add
+      .particles(0, 0, 'px-streak', {
+        x: { min: -60, max: GAME_W + 140 },
+        y: -30,
+        speedY: { min: 900, max: 1150 },
+        speedX: { min: -140, max: -90 },
+        rotate: 7,
+        scale: { min: 0.5, max: 1 },
+        alpha: { min: 0.14, max: 0.32 },
+        lifespan: 1300,
+        frequency: Math.round(45 / Math.max(0.2, amount)),
+        tint: 0xbcd0ff, // cool blue-white, so it never looks like a robot's pink shot
+      })
+      .setDepth(DEPTH.weather);
+  }
+
+  /**
+   * Neon signs hum softly, and every few seconds one flickers off and on,
+   * like an old sign with a loose wire. Its tubes go dark while its glow is off.
+   */
+  private updateNeon(dt: number): void {
+    for (const [glow, wasOn] of this.neonOn) {
+      if (!glow.active) {
+        this.neonOn.delete(glow); // scrolled off the screen
+        continue;
+      }
+      let wait = glow.getData('wait') - dt;
+      if (wait < -0.4) wait = Phaser.Math.FloatBetween(2, 7); // the flicker is over: wait for the next one
+      glow.setData('wait', wait);
+      const on = wait >= 0 || Math.sin(this.time * 47 + glow.y) < 0;
+      glow.setAlpha(on ? 0.5 + 0.08 * Math.sin(this.time * 9 + glow.x) : 0.06);
+      if (on === wasOn) continue;
+      this.neonOn.set(glow, on);
+      const sign = glow.getData('sign') as Phaser.GameObjects.Image;
+      if (!sign.active) continue;
+      if (!on) sign.setTint(0x6a6a88);
+      else if (this.s.propTint) sign.setTint(this.s.propTint);
+      else sign.clearTint();
+    }
   }
 }

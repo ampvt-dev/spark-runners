@@ -34,6 +34,22 @@ export const SHIELD_CORES: ShieldCore[] = [
     energyPerPoint: 4,
     rechargeDelay: 1.2,
   },
+  {
+    // Neon Bazaar's shop (World 5). Holds half again as much as the Hubcap and
+    // refills sooner, a bit cheaper per point. Refilling flat out drinks
+    // 14 energy a second (4 points × 3.5), so a hungry gun still turns the meter yellow.
+    id: 'shield.bubble-wrap',
+    slot: 'shield',
+    name: 'Bubble Wrap',
+    blurb: 'Big, bouncy and quick to refill. Do not pop!',
+    icon: 'icon-shield-bubble-wrap',
+    price: 1600,
+    unlock: { kind: 'level', level: 'neon-bazaar-1' },
+    capacity: 18,
+    rechargePerSec: 4,
+    energyPerPoint: 3.5,
+    rechargeDelay: 1.0,
+  },
 ];
 
 export const POWER_CORES: PowerCore[] = [

@@ -211,6 +211,8 @@ export interface Enemy {
   ground?: boolean; // drives on the ground: drawn under flyers, can't crash into you
   turret?: string; // a separate gun sprite that turns to aim at you
   spin?: number; // degrees per second the sprite spins (sawbot)
+  /** Sales pitches a shop-robot shouts as it flies in, like 'COLD SODA!' (Neon Bazaar). Keep them short. */
+  pitches?: string[];
 }
 
 // --- Bosses ---------------------------------------------------------------------
@@ -295,6 +297,14 @@ export interface Level {
   scrapBonus?: number;
   /** What the droid says the first time a robot with this tag shows up (Cadet only: Aces get no help). */
   tagHints?: Record<string, string>;
+  /** A loudspeaker that announces things at set times, like silly sales (12 words or fewer each). */
+  announcements?: Announcement[];
+}
+
+/** One loudspeaker line: at `at` seconds into the level, `text` pops up at the top of the screen. */
+export interface Announcement {
+  at: number;
+  text: string; // in CAPITALS: it's a robot voice
 }
 
 /**
@@ -359,6 +369,10 @@ export interface Scenery {
   light?: 'sunbeams' | 'lightning' | 'furnace' | 'aurora';
   /** Changes the moving light's color (sunbeams, furnace glow or aurora), like a cyan furnace glow. */
   lightColor?: number;
+  /** Rain streaking down, nearest of all: 0 = none, 0.4 = a light drizzle, 1 = a downpour. Mixes with any weather. */
+  rain?: number;
+  /** Neon signs: props with 'sign' in their name glow in these colors and flicker now and then. */
+  neon?: number[];
 }
 
 /**

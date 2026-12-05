@@ -516,6 +516,7 @@ export class LevelScene extends Phaser.Scene {
           playSound(this, 'sfx-explode');
         }
         this.tips.say(phase.line, { mood: index === 0 ? 'worried' : 'happy' });
+        if (phase.shout) this.speaker.announce(phase.shout); // the boss shouts over the loudspeaker (Emperor Null)
       },
       defeated: (x, y) => this.bossDefeated(x, y),
     });

@@ -60,3 +60,18 @@ export function isUnlocked(rule: UnlockRule, progress: Progress): boolean {
 export function unlockedBy(levelId: string, items: Item[]): Item[] {
   return items.filter((item) => item.unlock.kind === 'level' && item.unlock.level === levelId);
 }
+
+/** The last level of the whole campaign: Emperor Null's Throne Room. Beat him here and the story is done. */
+export const FINAL_LEVEL = 'null-citadel-4';
+
+/**
+ * THE CAMPAIGN RULE: a pilot who has cleared FINAL_LEVEL has beaten the campaign.
+ * Sets `campaignBeaten` and returns true only the first time (so the game knows
+ * to roll the credits once). Every other time it changes nothing and returns false.
+ */
+export function updateCampaignBeaten(pilot: { campaign: Progress; campaignBeaten: boolean }): boolean {
+  if (pilot.campaignBeaten) return false;
+  if (!pilot.campaign.levelsDone.includes(FINAL_LEVEL)) return false;
+  pilot.campaignBeaten = true;
+  return true;
+}

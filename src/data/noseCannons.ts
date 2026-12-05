@@ -249,4 +249,35 @@ export const NOSE_CANNONS: NoseCannon[] = [
       /* 11 */ { fireRate: 4.5, energyPerShot: 12, damage: 7, pierce: 6, shots: columns(1600, 4, 18) },
     ],
   },
+
+  // --- The Null Citadel's shop (World 6) --------------------------------------
+
+  {
+    // A fan of spinning brass cogs that each go through two or three robots.
+    // A wide, steady cannon: good for crowds, and power 11 still fits a
+    // Thunder Toaster (52 of its 56 energy a second).
+    id: 'nose.cog-cannon',
+    slot: 'nose',
+    name: 'Cog Cannon',
+    blurb: 'Fires a fan of spinning cogs. They go right through!',
+    icon: 'icon-nose-cog-cannon',
+    price: 3800,
+    powerPrice: 300,
+    shotSprite: 'shot-player-cog',
+    mount: 'mount-nose-cog-cannon',
+    unlock: { kind: 'level', level: 'null-citadel-2' },
+    levels: [
+      /*  1 */ { fireRate: 4, energyPerShot: 3, damage: 2, pierce: 2, shots: fan(1150, -8, 8) },
+      /*  2 */ { fireRate: 4.5, energyPerShot: 3, damage: 2, pierce: 2, shots: fan(1150, -8, 8) },
+      /*  3 */ { fireRate: 4, energyPerShot: 4, damage: 2, pierce: 2, shots: fan(1150, -12, 0, 12) },
+      /*  4 */ { fireRate: 4.5, energyPerShot: 4, damage: 3, pierce: 2, shots: fan(1150, -12, 0, 12) },
+      /*  5 */ { fireRate: 4.5, energyPerShot: 5.5, damage: 3, pierce: 2, shots: fan(1150, -15, -5, 5, 15) },
+      /*  6 */ { fireRate: 5, energyPerShot: 5.5, damage: 3, pierce: 2, shots: fan(1150, -15, -5, 5, 15) },
+      /*  7 */ { fireRate: 4.5, energyPerShot: 7, damage: 3, pierce: 3, shots: fan(1150, -18, -9, 0, 9, 18) },
+      /*  8 */ { fireRate: 5, energyPerShot: 7, damage: 3, pierce: 3, shots: fan(1150, -18, -9, 0, 9, 18) },
+      /*  9 */ { fireRate: 5, energyPerShot: 8, damage: 4, pierce: 3, shots: fan(1150, -18, -9, 0, 9, 18) },
+      /* 10 */ { fireRate: 5, energyPerShot: 9.5, damage: 4, pierce: 3, shots: fan(1150, -20, -12, -4, 4, 12, 20) },
+      /* 11 */ { fireRate: 5.5, energyPerShot: 9.5, damage: 4, pierce: 3, shots: fan(1150, -21, -14, -7, 0, 7, 14, 21) },
+    ],
+  },
 ];

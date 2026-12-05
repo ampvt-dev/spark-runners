@@ -81,6 +81,22 @@ export const SHIELD_CORES: ShieldCore[] = [
     energyPerPoint: 3.5,
     rechargeDelay: 1.0,
   },
+  {
+    // The Null Citadel's shop (World 6): not the biggest shield, but the quickest
+    // to refill by far. It starts refilling almost at once and fills 6 points a
+    // second, drinking 18 energy a second while it does.
+    id: 'shield.brass-bell',
+    slot: 'shield',
+    name: 'Brass Bell',
+    blurb: 'Ding! Bounces back faster than any other shield.',
+    icon: 'icon-shield-brass-bell',
+    price: 2400,
+    unlock: { kind: 'level', level: 'null-citadel-1' },
+    capacity: 20,
+    rechargePerSec: 6,
+    energyPerPoint: 3,
+    rechargeDelay: 0.7,
+  },
 ];
 
 export const POWER_CORES: PowerCore[] = [

@@ -118,6 +118,16 @@ export const MEMORY_CHIPS: MemoryChip[] = [
     { who: 'droid', mood: 'panic', text: "So THAT'S why he always talks in capital letters!" },
     { who: 'pilot', text: "Next time, I'm bringing earmuffs." },
   ]),
+
+  // --- The Null Citadel (World 6): the note, still kept in a drawer. The ending uses it. ---
+  chip(12, 'null-citadel-4', 50, 96, 'Log Twelve: The Drawer', [
+    { who: 'null', text: 'LOG TWELVE. TODAY I TIDIED MY THRONE. AND ITS DRAWER.' },
+    { who: 'null', mood: 'worried', text: 'I FOUND AN OLD NOTE. MY SETTINGS SAY: THROW IT AWAY.' },
+    { who: 'null', mood: 'worried', text: 'SOMETHING ELSE SAYS: KEEP IT. I DO NOT UNDERSTAND.' },
+    { who: 'null', mood: 'happy', text: 'I HID IT UNDER FOUR HUNDRED SORTED BOLTS. VERY SAFE.' },
+    { who: 'mentor', mood: 'worried', text: 'He kept my note. Little Nul is still in there.' },
+    { who: 'droid', text: 'A drawer full of bolts and feelings. Very tidy feelings.' },
+  ]),
 ];
 
 /** The chips hidden in one level. */

@@ -24,6 +24,7 @@ import { SaveCodeScene } from './scenes/SaveCodeScene';
 import { CoopScene } from './scenes/CoopScene';
 import { MemoryChipsScene } from './scenes/MemoryChipsScene';
 import { GalaxyScene } from './scenes/GalaxyScene';
+import { CreditsScene } from './scenes/CreditsScene';
 import { getSave, initSession } from './game/session';
 import { music } from './game/music';
 import { initPwa } from './pwa';
@@ -65,6 +66,7 @@ const game = new Phaser.Game({
     PauseScene,
     DownedScene,
     ResultsScene,
+    CreditsScene,
   ],
 });
 

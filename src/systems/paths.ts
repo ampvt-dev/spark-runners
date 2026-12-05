@@ -79,7 +79,36 @@ export function pathOffset(path: PathName, t: number, p: PathParams): Point {
       // Sneaks UP the screen from behind the player. Start it below the screen
       // (give its wave a big `y`, like 1110), and it wiggles a little as it climbs.
       return { x: Math.sin(t * 1.5) * p.wobble * p.side, y: -p.speed * t };
+
+    case 'tick': {
+      // Clockwork: every tick it hops down one step (and shuffles left, then right,
+      // like a pendulum), then stands perfectly still until the next tick.
+      // On average it still moves at `speed`. (Null Citadel)
+      const n = Math.floor(t / TICK_SECS); // ticks done so far
+      const part = (t - n * TICK_SECS) / TICK_SECS; // how far into this tick, 0 to 1
+      const hop = part < TICK_HOP ? smooth(part / TICK_HOP) : 1;
+      const step = p.speed * TICK_SECS;
+      const x = tickX(n, p) + (tickX(n + 1, p) - tickX(n, p)) * hop;
+      return { x, y: step * (n + hop) };
+    }
   }
+}
+
+/** Seconds from one clockwork hop to the next (the 'tick' path). */
+export const TICK_SECS = 0.8;
+/** The share of each tick spent hopping; it stands still for the rest. */
+export const TICK_HOP = 0.3;
+
+/** Where a 'tick' robot stands sideways after `n` hops: the middle first, then left, right, left... */
+function tickX(n: number, p: PathParams): number {
+  if (n === 0) return 0;
+  const swing = n % 2 === 1 ? -1 : 1;
+  return swing * p.wobble * 0.5 * p.side;
+}
+
+/** Eases from 0 to 1 gently at both ends, so a hop starts and stops smoothly. */
+function smooth(k: number): number {
+  return k * k * (3 - 2 * k);
 }
 
 /** Seconds from one jellyfish spurt to the next (the 'pulse' path). */

@@ -16,6 +16,7 @@
  * Formations: single, line, v, arc, column, box, pincer, circle.
  * Paths: straight, sway, swoop, hover, zigzag, cross, ground, dive.
  *        Also pulse (jellyfish spurts) and rise (sneaks up from below: give it a big y).
+ *        And tick (clockwork steps: hop, stand still, hop...).
  */
 import { WORLD_ACCENT } from '../palette';
 import type { Formation, PathName, Wave } from '../types';

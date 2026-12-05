@@ -25,7 +25,7 @@ import { activeProfile, commit, shipLookOf, shipValueOf } from '../game/session'
 import { ShipModel } from '../game/ShipModel';
 import { nextLookAt, shipLook } from '../systems/shipLook';
 import { shopPrice } from '../systems/economy';
-import { energyLoad, meterColor, type MeterColor } from '../systems/energy';
+import { readMeter, type MeterColor, type MeterReading } from '../systems/energy';
 import {
   buyItem,
   buyPowerLevel,
@@ -45,7 +45,7 @@ import {
 import { isUnlocked } from '../systems/unlocks';
 import { wornDecal, wornPaint } from '../systems/cosmetics';
 import type { Profile } from '../systems/save';
-import { DroidTips } from '../ui/DroidTips';
+import { DroidTips, TIPS } from '../ui/DroidTips';
 import { addText, box, Button, fitImage } from '../ui/widgets';
 import { drawMenuBackground } from './menuBackground';
 import { PaintShop, paintBlob } from './PaintShop';
@@ -69,7 +69,12 @@ const SLOT_ICONS: Record<HangarSlot, string> = {
   wingR: 'slot-wing-right',
 };
 const METER_COLORS: Record<MeterColor, number> = { green: 0x6fd36a, yellow: PALETTE.supernovaGold, red: PALETTE.heroPatch };
-const METER_WORDS: Record<MeterColor, string> = { green: 'Plenty of energy', yellow: 'Just enough', red: 'Too much! Guns slow down' };
+const METER_WORDS: Record<MeterColor, string> = {
+  green: 'Plenty of energy',
+  yellow: 'OK! Shield refills slower while you shoot',
+  red: 'Too hungry! The Power Core will stall',
+};
+const SHIELD_BLUE = 0x8fd8ff; // the shield's part of the meter (same blue as the cockpit gauge)
 /** What the droid says when the ship gets a new look (looks 2, 3 and 4). */
 const LOOK_QUIPS = [
   'New look! Fewer patches, more pew pew.',
@@ -126,7 +131,7 @@ export class HangarScene extends Phaser.Scene {
     new Button(this, GAME_W / 2, 952, 'Fly!', () => this.scene.start('Missions'), { width: 420, height: 100, size: 46, style: 'go' });
 
     this.tips = new DroidTips(this, 150); // over the top of the workbench, clear of the slots
-    this.lastMeter = meterColor(this.energyUse());
+    this.lastMeter = this.energyUse().color;
     this.lastLook = shipLookOf(this.profile);
     this.drawMain();
     this.tips.once(this.profile, 'hangar');
@@ -188,19 +193,23 @@ export class HangarScene extends Phaser.Scene {
       this.tweens.add({ targets: bot, y: 256, duration: 1100 + i * 200, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
     });
 
-    // Energy meter
-    const load = this.energyUse();
-    const color = meterColor(load);
+    // Energy meter: the guns' part, then the shield's part on the end
+    const meter = this.energyUse();
     const meterW = 420;
+    const left = cx - meterW / 2;
+    const width = (share: number) => meterW * Math.min(1, share / 1.5); // the bar's right end is 150%
     keep(addText(this, cx, 395, 'Energy use', 22, '#E8DCCB'));
     const g = keep(this.add.graphics());
-    g.fillStyle(PALETTE.outline, 1).fillRoundedRect(cx - meterW / 2 - 4, 414, meterW + 8, 30, 12);
-    g.fillStyle(0x3a2f4a, 1).fillRoundedRect(cx - meterW / 2, 418, meterW, 22, 9);
-    const fill = Math.min(1, load / 1.5); // the bar's right end is 150%
-    g.fillStyle(METER_COLORS[color], 1).fillRoundedRect(cx - meterW / 2, 418, Math.max(16, meterW * fill), 22, 9);
+    g.fillStyle(PALETTE.outline, 1).fillRoundedRect(left - 4, 414, meterW + 8, 30, 12);
+    g.fillStyle(0x3a2f4a, 1).fillRoundedRect(left, 418, meterW, 22, 9);
+    const gunsW = Math.max(16, width(meter.guns));
+    const totalW = Math.max(gunsW, width(meter.total));
+    if (totalW > gunsW) g.fillStyle(SHIELD_BLUE, 1).fillRoundedRect(left, 418, totalW, 22, 9);
+    g.fillStyle(METER_COLORS[meter.color], 1).fillRoundedRect(left, 418, gunsW, 22, 9);
     // A tick where 100% is
-    g.fillStyle(0xffffff, 1).fillRect(cx - meterW / 2 + meterW / 1.5 - 1, 410, 3, 38);
-    keep(addText(this, cx, 466, `${Math.round(load * 100)}%  ${METER_WORDS[color]}`, 22, color === 'red' ? '#FF9F8F' : '#E8DCCB'));
+    g.fillStyle(0xffffff, 1).fillRect(left + meterW / 1.5 - 1, 410, 3, 38);
+    const words = `${Math.round(meter.total * 100)}%  ${METER_WORDS[meter.color]}`;
+    keep(addText(this, cx, 466, words, 20, meter.color === 'red' ? '#FF9F8F' : '#E8DCCB'));
 
     // The seven slots, in two columns
     SLOTS.forEach((slot, i) => {
@@ -292,7 +301,7 @@ export class HangarScene extends Phaser.Scene {
   }
 
   /** How hard the guns and shield work the Power Core (1 = 100%). */
-  private energyUse(): number {
+  private energyUse(): MeterReading {
     const l = this.profile.loadout;
     const tail = l.tail ? getTailGun(l.tail) : null;
     const tailStats = tail
@@ -300,7 +309,7 @@ export class HangarScene extends Phaser.Scene {
           .map((m) => m.levels[l.tailLevel - 1])
           .reduce((a, b) => (a.fireRate * a.energyPerShot >= b.fireRate * b.energyPerShot ? a : b))
       : null;
-    return energyLoad({
+    return readMeter({
       nose: getNoseCannon(l.nose).levels[l.noseLevel - 1],
       tail: tailStats,
       shield: getShieldCore(l.shield),
@@ -511,8 +520,8 @@ export class HangarScene extends Phaser.Scene {
     this.lastLook = lookNow;
 
     // Warn when the Power Core can't keep up any more
-    const now = meterColor(this.energyUse());
-    if (now === 'red' && this.lastMeter !== 'red') this.tips.say("Uh oh. That needs a bigger Power Core, or guns slow down.", { mood: 'worried' });
+    const now = this.energyUse().color;
+    if (now === 'red' && this.lastMeter !== 'red') this.tips.say(TIPS.energyRed, { mood: 'worried' });
     this.lastMeter = now;
 
     this.scrapText.setText(this.profile.scrap.toLocaleString('en-US'));

@@ -551,6 +551,7 @@ Exact filenames get added here when we reach these milestones. The patterns show
 | ⬜ | `audio/music-title.mp3` | 60–120, loops | yes | Title theme: epic and fun. |
 | ⬜ | `audio/music-map.mp3` | 60–120, loops | yes | Galaxy map: wonder and adventure. |
 | ⬜ | `audio/music-story.mp3` | 60–120, loops | yes | Cutscenes: light, comic. |
+| ⬜ | `audio/sfx-power-stall.mp3` | 0.5 | no | Power Core runs dry: a sad engine sputter going down (plays rarely). |
 
 ### Sounds: Frostline
 

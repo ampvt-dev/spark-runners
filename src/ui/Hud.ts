@@ -36,7 +36,7 @@ export interface HudState {
   shieldMax: number;
   energy: number;
   energyMax: number;
-  starved: boolean; // guns are waiting for energy
+  stalled: boolean; // the Power Core ran dry and is restarting (guns and shield stop)
   scrap: number;
   progress: number; // 0–1
   spark: number; // 0–1
@@ -82,6 +82,7 @@ export class Hud {
   private scrapText: Phaser.GameObjects.Text;
   private scrapIcon: Phaser.GameObjects.Image;
   private fpsText: Phaser.GameObjects.Text;
+  private lowPower: Phaser.GameObjects.Text;
   private levelText: Phaser.GameObjects.Text;
   private tailText?: Phaser.GameObjects.Text;
   private tailButton?: Phaser.GameObjects.Container;
@@ -148,6 +149,8 @@ export class Hud {
     this.scrapIcon = addArt(scene, 0, pauseY, 'hud-scrap').setDepth(101);
     roundButton(scene, pauseX, pauseY, 'icon-btn-pause', setup.onPause).setScale(0.8);
     this.fpsText = addText(scene, 14 + inset.left, this.stripY, '', 14, '#E8DCCB').setOrigin(0, 0.5).setAlpha(0.6).setDepth(101);
+    // Flashes just above the dashboard while the Power Core is stalled
+    this.lowPower = addText(scene, GAME_W / 2, this.dashTop - 34, 'LOW POWER!', 30, '#FF6B5B').setDepth(101).setVisible(false);
   }
 
   private gaugeY(row: number): number {
@@ -221,11 +224,12 @@ export class Hud {
     this.time += dt;
     const g = this.gauges.clear();
 
-    // Armor flashes when it's low; energy turns red while the guns are waiting for it
+    // Armor flashes when it's low; energy turns red while the Power Core is stalled
     const lowArmor = s.armor <= Math.max(2, s.armorMax * 0.3) && Math.floor(this.time * 4) % 2 === 0;
     this.gauge(g, 0, s.armor / s.armorMax, lowArmor ? 0xffffff : COLORS.armor);
     this.gauge(g, 1, s.shieldMax ? s.shield / s.shieldMax : 0, COLORS.shield);
-    this.gauge(g, 2, s.energy / s.energyMax, s.starved ? COLORS.armor : COLORS.energy);
+    this.gauge(g, 2, s.energy / s.energyMax, s.stalled ? COLORS.armor : COLORS.energy);
+    this.lowPower.setVisible(s.stalled && Math.floor(this.time * 5) % 2 === 0);
 
     // Power pips on the weapon screen
     const pipsX = GAME_W / 2 - (this.setup.powerLevels * 18 - 4) / 2;

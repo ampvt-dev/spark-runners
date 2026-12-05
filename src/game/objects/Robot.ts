@@ -96,8 +96,11 @@ export class Robot extends Phaser.GameObjects.Image {
     return this;
   }
 
-  /** Moves the robot and maybe fires. Returns false once it has left the screen for good. */
-  step(dt: number, player: Point, bullets: BulletPool, bulletSpeedScale: number): boolean {
+  /**
+   * Moves the robot and maybe fires. Returns false once it has left the screen for good.
+   * `fireRate` comes from the difficulty: 1.3 means it shoots 30% more often.
+   */
+  step(dt: number, player: Point, bullets: BulletPool, bulletSpeedScale: number, fireRate = 1): boolean {
     this.t += dt;
     const before = { x: this.x, y: this.y };
     const off = pathOffset(this.path, this.t, { speed: this.kind.speed, wobble: this.kind.wobble, side: this.side });
@@ -122,7 +125,7 @@ export class Robot extends Phaser.GameObjects.Image {
       if (this.flash <= 0) this.clearFlash();
     }
 
-    this.fireIn -= dt;
+    this.fireIn -= dt * fireRate;
     if (this.fireIn <= 0 && this.kind.attack.kind !== 'none') {
       this.fireIn = Phaser.Math.FloatBetween(...this.kind.attack.every);
       this.shoot(player, bullets, bulletSpeedScale);

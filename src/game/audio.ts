@@ -38,6 +38,7 @@ const SYNTHS: Record<string, Synth> = {
   'sfx-warp-detected': { wave: 'square', from: 600, to: 1200, secs: 0.5, vol: 0.08 },
   'sfx-ui-sell': { wave: 'square', from: 1300, to: 700, secs: 0.12, vol: 0.06 },
   'sfx-droid-blip-1': { wave: 'square', from: 880, to: 1320, secs: 0.09, vol: 0.05 },
+  'sfx-power-stall': { wave: 'sawtooth', from: 260, to: 70, secs: 0.45, vol: 0.12, minGap: 0.5 },
   'sfx-boss-warning': { wave: 'sawtooth', from: 330, to: 660, secs: 0.7, vol: 0.09 },
 };
 

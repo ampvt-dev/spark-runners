@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { absorbHit, chargePool, energyDemand, energyLoad, meterColor, newEnergyState, rechargeShield, trySpend } from '../src/systems/energy';
+import { absorbHit, chargePool, energyDemand, newEnergyState, powerUpBoost, readMeter, rechargeShield, STALL_RESUME, trySpend } from '../src/systems/energy';
 import type { PowerCore, ShieldCore } from '../src/data/types';
 
 const core: PowerCore = {
@@ -28,19 +28,59 @@ describe('energy pool', () => {
     expect(e.pool).toBe(1);
   });
 
-  it('a weak core slows the guns down', () => {
-    // A gun wanting 30 energy/sec on a 20/sec core fires about 2/3 as often.
+  it('stalls when a gun finds the pool empty, and restarts a third full', () => {
     const e = newEnergyState(core, 6);
+    e.pool = 1;
+    expect(trySpend(e, 2)).toBe(false);
+    expect(e.stalled).toBe(true);
+    // Stalled: even a cheap shot is refused
+    e.pool = 5;
+    expect(trySpend(e, 1)).toBe(false);
+    // Refills at half speed (10/sec here) until it reaches a third of 40
     e.pool = 0;
+    chargePool(e, core, 1);
+    expect(e.pool).toBeCloseTo(10);
+    expect(e.stalled).toBe(true);
+    chargePool(e, core, 0.5);
+    expect(e.pool).toBeGreaterThanOrEqual(40 * STALL_RESUME);
+    expect(e.stalled).toBe(false);
+    expect(trySpend(e, 2)).toBe(true);
+  });
+
+  it('a too-hungry gun gets FEWER shots than the core could pay for', () => {
+    // A gun wanting 30 energy/sec on a 20/sec core. Without stalls it would get
+    // 20/3 ≈ 6.7 shots a second; the stalls cost it more than that.
+    const e = newEnergyState(core, 6);
     let shots = 0;
     let cooldown = 0;
-    for (let i = 0; i < 600; i++) { // 10 seconds at 60 fps
+    let stalls = 0;
+    for (let i = 0; i < 1200; i++) { // 20 seconds at 60 fps
       chargePool(e, core, 1 / 60);
       cooldown -= 1 / 60;
+      const before = e.stalled;
       if (cooldown <= 0 && trySpend(e, 3)) { shots++; cooldown = 0.1; } // wants 10 shots/sec
+      if (e.stalled && !before) stalls++;
     }
-    expect(shots).toBeGreaterThan(60);
-    expect(shots).toBeLessThan(72);
+    expect(stalls).toBeGreaterThan(2);
+    expect(shots).toBeLessThan(20 * (20 / 3) * 0.95);
+    expect(shots).toBeGreaterThan(20 * 4); // but it still shoots plenty
+  });
+});
+
+describe('power-up boost', () => {
+  it('pays for exactly the extra hunger of a powered-up cannon', () => {
+    const bought = { fireRate: 7, energyPerShot: 2, damage: 1, shots: [] }; // 14/sec
+    const now = { fireRate: 7, energyPerShot: 3, damage: 1, shots: [] }; // 21/sec
+    expect(powerUpBoost(bought, now)).toBe(7);
+    expect(powerUpBoost(bought, bought)).toBe(0);
+    expect(powerUpBoost(now, bought)).toBe(0); // never negative
+  });
+
+  it('adds to what the core makes', () => {
+    const e = newEnergyState(core, 6);
+    e.pool = 0;
+    chargePool(e, core, 1, 7);
+    expect(e.pool).toBeCloseTo(27);
   });
 });
 
@@ -57,7 +97,16 @@ describe('shield', () => {
     expect(e.shield).toBe(0); // still waiting
   });
 
-  it('recharges with spare energy after the wait', () => {
+  it('does not recharge while the Power Core is stalled', () => {
+    const e = newEnergyState(core, 6);
+    e.shield = 0;
+    e.stalled = true;
+    rechargeShield(e, shield, 6, 0, 1);
+    expect(e.shield).toBe(0);
+    expect(e.pool).toBe(40);
+  });
+
+  it('recharges with spare energy after the wait, and you can see the gauge drop', () => {
     const e = newEnergyState(core, 6);
     e.shield = 0;
     rechargeShield(e, shield, 6, 0, 1);
@@ -65,13 +114,16 @@ describe('shield', () => {
     expect(e.pool).toBeCloseTo(37);
   });
 
-  it('never takes the energy the guns need next (guns come first)', () => {
+  it('never takes the energy the guns need (guns come first)', () => {
     const e = newEnergyState(core, 6);
     e.shield = 0;
-    e.pool = 5;
-    rechargeShield(e, shield, 6, 4, 1); // guns need 4 for the next volley
-    expect(e.pool).toBeCloseTo(4);
+    e.pool = 15;
+    // Guns need 4 for the next volley, and a quarter of 40 (10) stays saved for them
+    rechargeShield(e, shield, 6, 4, 1);
+    expect(e.pool).toBeCloseTo(14);
     expect(e.shield).toBeCloseTo(1 / 3);
+    rechargeShield(e, shield, 6, 4, 1);
+    expect(e.pool).toBeCloseTo(14); // nothing spare: the shield waits
   });
 
   it('keeps the guns at full speed when the core can afford them', () => {
@@ -106,14 +158,17 @@ describe('Hangar energy meter', () => {
   });
 
   it('compares demand with what the Power Core makes', () => {
-    expect(energyLoad({ nose: gun, tail: null, shield, power: core })).toBeCloseTo(17 / 20);
+    const m = readMeter({ nose: gun, tail: null, shield, power: core });
+    expect(m.guns).toBeCloseTo(14 / 20);
+    expect(m.shield).toBeCloseTo(3 / 20);
+    expect(m.total).toBeCloseTo(17 / 20);
   });
 
-  it('is green under 80%, yellow up to 100%, red above', () => {
-    expect(meterColor(0.5)).toBe('green');
-    expect(meterColor(0.79)).toBe('green');
-    expect(meterColor(0.8)).toBe('yellow');
-    expect(meterColor(1)).toBe('yellow');
-    expect(meterColor(1.01)).toBe('red');
+  it('is green when everything fits, yellow when only the guns fit, red when the guns alone are too hungry', () => {
+    const color = (fireRate: number) => readMeter({ nose: { ...gun, fireRate }, tail: null, shield, power: core }).color;
+    expect(color(8)).toBe('green'); // 16 + 3 = 19 of 20
+    expect(color(9)).toBe('yellow'); // 18 + 3 = 21: the shield waits its turn
+    expect(color(10)).toBe('yellow'); // 20 exactly: the guns still fit
+    expect(color(11)).toBe('red'); // 22: the core will stall
   });
 });

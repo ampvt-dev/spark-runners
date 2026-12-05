@@ -32,7 +32,8 @@ export const TIPS = {
   powerUp: 'Power-up! Your cannon is stronger until this level ends.',
   tailGun: 'Tap the arrow button to point your Tail Gun!',
   hangar: 'Welcome to the Hangar! Tap a part to go shopping.',
-  energyRed: 'Uh oh. That needs a bigger Power Core, or guns slow down.',
+  energyRed: 'Too hungry! Get a bigger Power Core, or guns stall.',
+  powerStall: 'Out of juice! Guns and shield stop till it refills.',
   checkpoint: 'Checkpoint! If we crash, we start again from here.',
   laggy: 'Laggy? Try Fast graphics in Settings, on the title screen.',
 } as const;

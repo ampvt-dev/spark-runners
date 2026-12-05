@@ -447,6 +447,7 @@ const sounds = [
     music('title', 'Title theme: epic and fun.'),
     music('map', 'Galaxy map: wonder and adventure.'),
     music('story', 'Cutscenes: light, comic.'),
+    sfx('power-stall', '0.5', 'Power Core runs dry: a sad engine sputter going down (plays rarely).'),
   ]),
 ];
 

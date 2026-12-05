@@ -83,6 +83,7 @@ export class LevelScene extends Phaser.Scene {
   private level!: Level;
   private profile!: Profile;
   private diff!: Difficulty; // your own: scrap, shield, magnet...
+  private wasStalled = false; // was the Power Core stalled last frame?
   private worldDiff!: Difficulty; // the robots' toughness (in co-op, the gentler pilot's)
   private timeline!: LevelTimeline;
   private run!: RunCarry;
@@ -131,6 +132,7 @@ export class LevelScene extends Phaser.Scene {
 
   create(data: LevelStart = {}): void {
     setupCamera(this);
+    this.wasStalled = false;
     this.levelId = data.levelId ?? FIRST_LEVEL;
     this.level = getLevel(this.levelId);
     this.profile = activeProfile();
@@ -303,12 +305,12 @@ export class LevelScene extends Phaser.Scene {
     this.remoteRockets.step(dt);
     this.enemyBullets.step(dt);
     for (const robot of this.liveRobots()) {
-      if (!robot.step(dt, this.aimFor(robot), this.enemyBullets, this.worldDiff.bulletSpeed)) {
+      if (!robot.step(dt, this.aimFor(robot), this.enemyBullets, this.worldDiff.bulletSpeed, this.worldDiff.enemyFireRate)) {
         if (robot.group) robot.group.escaped++;
         this.removeRobot(robot);
       }
     }
-    if (this.boss) this.boss.step(dt, this.aimFor(this.boss), this.enemyBullets, this.worldDiff.bulletSpeed);
+    if (this.boss) this.boss.step(dt, this.aimFor(this.boss), this.enemyBullets, this.worldDiff.bulletSpeed, this.worldDiff.enemyFireRate);
     this.updatePickups(dt);
     if (!this.downed) this.checkHits();
     this.checkLevelEnd(dt);
@@ -325,6 +327,12 @@ export class LevelScene extends Phaser.Scene {
   private updateHud(dt: number): void {
     const p = this.player;
     const e = p.energy;
+    // The Power Core just ran dry: a sputter, and the droid explains (first time only)
+    if (e.stalled && !this.wasStalled) {
+      playSound(this, 'sfx-power-stall');
+      this.tips.once(this.profile, 'powerStall');
+    }
+    this.wasStalled = e.stalled;
     const ammo = p.parts.wings.map((w) => {
       if (!w || w.behavior.kind !== 'launcher') return null;
       return p.wings.find((h) => h.data === w)?.ammo ?? null;
@@ -337,7 +345,7 @@ export class LevelScene extends Phaser.Scene {
         shieldMax: p.shieldCapacity,
         energy: e.pool,
         energyMax: p.parts.power.capacity,
-        starved: e.pool < p.weapon.energyPerShot,
+        stalled: e.stalled,
         scrap: this.run.collected,
         progress: this.timeline.progress,
         spark: this.spark,

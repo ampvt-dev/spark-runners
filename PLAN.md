@@ -226,15 +226,19 @@ Refunds are based on what you *actually paid*. So a Cadet who bought at Cadet pr
 ### 3.4 Economy and energy rules (the tested core)
 
 **Energy, every frame**
-1. `pool += powerCore.outputPerSec × dt`, capped at `capacity`.
-2. Nose Cannon fires if its cooldown is ready **and** `pool ≥ energyPerShot`. Otherwise it waits, so a weak core slows the guns down.
+1. `pool += powerCore.outputPerSec × dt`, capped at `capacity`. In-level power-ups add a boost that pays for the extra hunger, so a pickup never makes things worse.
+2. Nose Cannon fires if its cooldown is ready **and** `pool ≥ energyPerShot`.
 3. Tail Gun, the same way.
-4. Shield recharges with whatever energy is left.
+4. Shield recharges with what's left, but always leaves the guns their next volley plus a quarter of the pool.
+
+**Running dry (the stall)** *(added after the Dec 4 playtest: "not much punishment for not having energy")*
+- If a gun wants a shot and the pool can't pay, the Power Core **stalls**: guns and shield both stop, and the core refills at half speed until the pool is a third full.
+- The cockpit flashes LOW POWER!, the energy gauge turns red, a sputter plays, and the droid explains the first time.
 
 **Hangar meter**
-- `load = (nose drain + tail drain + shield drain) ÷ core output`, where a gun's drain is fire rate × energy per shot.
-- Green under 80%, yellow from 80 to 100%, red over 100%.
-- When load goes red, the droid says "That cannon needs a bigger Power Core!"
+- `guns = (nose drain + tail drain) ÷ core output`; `total = guns + shield drain ÷ core output`. A gun's drain is fire rate × energy per shot.
+- Red when the guns alone are over 100% (the core will stall). Yellow when only the total is over 100% (fine: the shield refills slower while you shoot). Green otherwise.
+- The bar shows the guns' part in the meter color and the shield's part in blue. When it goes red, the droid says "Too hungry! Get a bigger Power Core, or guns stall."
 
 **Prices**
 - `price = item.price × difficulty.priceMult`
@@ -256,10 +260,11 @@ Refunds are based on what you *actually paid*. So a Cadet who bought at Cadet pr
 
 ```ts
 const DIFFICULTY = {
-  cadet: { enemyArmor: 0.8, bulletSpeed: 0.7, waveDensity: 0.85, priceMult: 0.75,
+  cadet: { enemyArmor: 0.8, bulletSpeed: 0.7, enemyFireRate: 1.0, waveDensity: 0.85, priceMult: 0.75,
            scrapMult: 1.0, keepOnFail: 1.0, magnet: true,
            startPowerCore: 'power.dynamo', bonusShield: 1.5 },   // Ace has to buy the Dynamo
-  ace:   { enemyArmor: 1.0, bulletSpeed: 1.0, waveDensity: 1.0, priceMult: 1.0,
+  // Ace got harder after the Dec 4 playtest ("Ace felt easy")
+  ace:   { enemyArmor: 1.25, bulletSpeed: 1.15, enemyFireRate: 1.3, waveDensity: 1.2, priceMult: 1.0,
            scrapMult: 1.0, keepOnFail: 0.5, magnet: false },
 };
 // Supernova stacks ON TOP of Cadet/Ace, so the 8-year-old can play Supernova too.

@@ -15,10 +15,11 @@ export const SHIELD_CORES: ShieldCore[] = [
     icon: 'icon-shield-tin-dome',
     price: 0,
     unlock: { kind: 'start' },
-    capacity: 6,
-    rechargePerSec: 1,
-    energyPerPoint: 3,
-    rechargeDelay: 2,
+    // Refills fast enough to notice, and you can SEE it drink from the energy gauge
+    capacity: 8,
+    rechargePerSec: 2,
+    energyPerPoint: 4,
+    rechargeDelay: 1.5,
   },
   {
     id: 'shield.hubcap',
@@ -28,10 +29,10 @@ export const SHIELD_CORES: ShieldCore[] = [
     icon: 'icon-shield-hubcap',
     price: 450,
     unlock: { kind: 'level', level: 'rustfall-1' },
-    capacity: 10,
-    rechargePerSec: 1.6,
-    energyPerPoint: 3,
-    rechargeDelay: 1.6,
+    capacity: 12,
+    rechargePerSec: 3,
+    energyPerPoint: 4,
+    rechargeDelay: 1.2,
   },
 ];
 

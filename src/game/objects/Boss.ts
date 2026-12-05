@@ -81,7 +81,8 @@ export class BossRobot {
     return this.state === 'fighting' ? (this.phase.pull ?? 0) : 0;
   }
 
-  step(dt: number, player: Point, bullets: BulletPool, speedScale: number): void {
+  /** `fireRate` comes from the difficulty: 1.3 means its attacks come 30% more often. */
+  step(dt: number, player: Point, bullets: BulletPool, speedScale: number, fireRate = 1): void {
     this.timer += dt;
     const move = this.phase.move;
 
@@ -101,7 +102,7 @@ export class BossRobot {
       case 'fighting':
         this.t += dt;
         this.sway(dt, move);
-        this.attack(dt, player, bullets, speedScale);
+        this.attack(dt * fireRate, player, bullets, speedScale);
         break;
       case 'changing':
         this.sway(dt, move);

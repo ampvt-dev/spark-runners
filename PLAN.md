@@ -419,3 +419,11 @@ At load time, any file that's missing is drawn as its placeholder shape under th
   - Only time actually playing counts (not when the game is in the background).
   - A grown-ups "Play time" screen with today's minutes per pilot. The grown-ups area gets a simple grown-up question (like a math problem) on top of holding the logo.
   - It's a gentle house rule, not a lock: point parents to iOS Screen Time for a hard limit.
+- **D8 — Gameplay depth pass (decided Dec 5, 2026), before 4-player co-op and Endless:** from a playtester's notes. Each world should feel like a step up, and need the step up in gear.
+  - **G1, one power curve.** Every part sits on its world's tier: each world's best gear is clearly stronger than the last world's (about 1.5× the damage a second at the same power level), and each world's robots and bosses get tougher to match (one `toughness` number per world, applied when they spawn). The Scatter Pipe comes down to its tier; the Boom Tube gets a bigger blast you can see. We borrow the *idea* of a big, felt power climb, never another game's weapons, names or numbers.
+  - **G1, ship parts too.** A new hull, Power Core and Shield Core per world, each a real step up (more armor, more energy, quicker or bigger shields), at the end of their lists (save codes stay append-only).
+  - **G1, Ship Power.** One number for how strong your ship is, shown in the Hangar, and a suggested power on each planet (green: ready, yellow: tough, red: upgrade first). Robots never scale to your gear, so every upgrade is felt.
+  - **G2, bosses with personality.** Boss *parts* you shoot off first (armor plates, arm cannons, shield makers) before the core takes damage, and at least one **signature move** per boss with a warning flash first (Scrapjaw fires his jaw on a chain and reels it back; a crane swings its magnet across the lanes, with a gap to dodge through).
+  - **G3, set pieces.** A library of situations, used 2–3 times a level: crossfire, a wall with one gap, snipers on the edges, a rush from behind, a minefield, escort a big robot, an ambush from both sides. Levels stop feeling like the same 3 patterns.
+  - **G3, things on the ground to blow up.** Scrap heaps (drop scrap), gun turrets and little bases that scroll with the ground, themed per world; some shoot back.
+  - Everything works in co-op, on Cadet and Ace, and in Supernova.

@@ -154,6 +154,10 @@ describe('the Neon Bazaar secret: the flying letters', () => {
     expect(secret.tags.map((t) => t.slice(-1)).join('')).toBe('open');
   });
 
+  it('keeps the letters upright as they fly, so kids can read them', () => {
+    for (const e of bazaar.enemies.filter((r) => r.id.includes('letter'))) expect(e.upright, e.id).toBe(true);
+  });
+
   it('puts each letter in exactly one wave: one letter, not mirrored, zipping across', () => {
     for (const tag of secret.tags) {
       const waves = lanes.waves.filter((w) => w.tag === tag);

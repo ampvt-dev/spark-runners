@@ -26,6 +26,7 @@ function letter(ch: 'o' | 'p' | 'e' | 'n'): Enemy {
     speed: 280, // zips across the top of the screen: be quick!
     hitRadius: 34,
     wobble: 0,
+    upright: true, // stays the right way up, so you can read the letter
     attack: { kind: 'none' }, // a sign, not a fighter
     drops: [{ kind: 'spark-shard', chance: 1 }],
   };

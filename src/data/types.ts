@@ -211,6 +211,7 @@ export interface Enemy {
   ground?: boolean; // drives on the ground: drawn under flyers, can't crash into you
   turret?: string; // a separate gun sprite that turns to aim at you
   spin?: number; // degrees per second the sprite spins (sawbot)
+  upright?: boolean; // never turns to face where it flies (the neon letters must stay readable)
   /** When it's scrapped, it pops into `count` smaller robots that tumble off sideways (Verdance's Cube Bot). See src/systems/split.ts. */
   split?: { enemy: string; count: number };
   /** When it's scrapped, it POPS into a ring of shots (the Puffer Bot). Scrap it from far away! */

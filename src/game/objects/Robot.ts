@@ -107,7 +107,7 @@ export class Robot extends Phaser.GameObjects.Image {
     this.setPosition(this.origin.x + off.x, this.origin.y + off.y);
 
     if (this.kind.spin) this.angle += this.kind.spin * dt;
-    else if (FACES_MOTION.includes(this.path)) {
+    else if (!this.kind.upright && FACES_MOTION.includes(this.path)) {
       // Point the nose (which faces down in the art) the way it's flying
       const vx = this.x - before.x;
       const vy = this.y - before.y;

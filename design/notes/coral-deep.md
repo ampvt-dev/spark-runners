@@ -87,4 +87,10 @@ purple, a glinting periscope), and look right while moving up the screen
 - **Torpedo Pup** (Wingbot, after Kelp Forest): a little round robot-puppy sub with floppy fin ears and a torpedo tube nose.
 - **Back Splash** (Tail Gun, after Shipwreck Shoals): a chunky backwards nozzle with a wide fan-shaped spray head.
 
-No new hull for Coral Deep.
+Added in the depth pass (tier 4):
+
+- **Bubble Popper** (Nose Cannon, after Glow Reef): a round brass bubble-blower gun; its bubbles bob out, then zoom off and pop, hurting everything nearby.
+- **Tide Turbine** (Power Core, after Kelp Forest): a little underwater turbine with sea-green blades spinning in a swirl of water and bubbles.
+- **Reef Ray** (hull, after The Bubbling Vents): a flat fighter with very wide, smooth wings like a stingray gliding, sea-teal plates.
+
+*Depth pass: every world's shop is one **tier** stronger than the last, and its robots are tougher to match. Numbers: [new-weapons.md](new-weapons.md#the-power-curve-depth-pass).*

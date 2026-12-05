@@ -637,6 +637,12 @@ const HULL_SHAPES: Record<string, { body: number; nose: number; tail: number; ro
   'dune-hopper': { body: 0.075, nose: 0.08, tail: 0.88, root: 0.46, tip: 0.8, span: 0.32, engines: 1 },
   'tin-turtle': { body: 0.17, nose: 0.18, tail: 0.84, root: 0.44, tip: 0.6, span: 0.34, engines: 2 },
   'rift-runner': { body: 0.08, nose: 0.1, tail: 0.9, root: 0.38, tip: 0.6, span: 0.4, engines: 2 }, // the true ending's legendary hull
+  // One hull per world's shop (the depth pass)
+  'snow-owl': { body: 0.12, nose: 0.13, tail: 0.84, root: 0.4, tip: 0.62, span: 0.4, engines: 1 }, // round, fluffy wings
+  'tree-frog': { body: 0.13, nose: 0.15, tail: 0.82, root: 0.46, tip: 0.7, span: 0.38, engines: 2 }, // stubby jumper
+  'reef-ray': { body: 0.09, nose: 0.1, tail: 0.92, root: 0.34, tip: 0.56, span: 0.44, engines: 1 }, // wide, flat ray wings
+  'neon-moth': { body: 0.08, nose: 0.1, tail: 0.86, root: 0.32, tip: 0.72, span: 0.42, engines: 2 }, // big swept moth wings
+  'brass-beetle': { body: 0.16, nose: 0.14, tail: 0.84, root: 0.42, tip: 0.6, span: 0.36, engines: 2 }, // a round shell
 };
 
 /** "hull-dune-hopper-3" → the Dune Hopper's look 3. */

@@ -90,5 +90,10 @@ the eye as it runs past the ship.
 | Seed Spitter | Tail Gun | Canopy Run | A stubby green pod-launcher bolted on backwards, fat round muzzle, seeds spilling out |
 | Bark Shield | Shield Core | The Hedge Maze | A dome made of thick tree-bark rings with a glowing cyan edge |
 | Bumble Bot | Wingbot | Glowcap Grotto (the secret) | A round little bee-shaped drone, yellow and dark stripes, see-through wings, cyan eye |
+| Firefly Jar | Power Core | Canopy Run (depth pass) | A glass jar with a cork lid, full of happy glowing green fireflies |
+| Thistle Blaster | Nose Cannon | Waterfall Gorge (depth pass) | A green gun with a spiky purple thistle flower and two thorny barrels leaning toward each other: its thorns cross in front of the ship |
+| Tree Frog | Hull | The Cube Factory (depth pass) | A stubby, bright green fighter shaped a bit like a frog seen from above, round sticky toe-pads on its wingtips |
 
 These are the hero's parts: hero colors and cyan glows, no Null purple, no ring eyes.
+
+*Depth pass: every world's shop is one **tier** stronger than the last, and its robots are tougher to match. Numbers: [new-weapons.md](new-weapons.md#the-power-curve-depth-pass).*

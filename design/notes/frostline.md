@@ -70,3 +70,12 @@ radio. Keep an eye on the shore.").
 So the Jammer must clearly read as **something to shoot** (ring eye, Null's
 purple, a blinking red light), but sit at the edge where a kid has to choose to
 go and get it. Keep the edge props near it calmer so it stands out a little.
+
+## Shop parts added in the depth pass (tier 2)
+
+| Part | Slot | Unlocked by | Look |
+|---|---|---|---|
+| Snow Globe | Shield Core | Whiteout | A glass snow globe on a little wooden base, with a tiny ship and swirling snow inside |
+| Snow Owl | Hull | The Ice Fortress | A round, fluffy-looking fighter with broad rounded wings like a snowy owl, two big round "eye" lights on the nose, icy white-blue plates |
+
+*Depth pass: every world's shop is one **tier** stronger than the last, and its robots are tougher to match. Numbers: [new-weapons.md](new-weapons.md#the-power-curve-depth-pass).*

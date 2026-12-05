@@ -13,7 +13,7 @@ Every picture the game needs is listed here with its exact filename and size.
 | 1 | 40 | 40 |
 | 2 | 99 | 94 |
 | 3 | 25 | 25 |
-| 4 | 214 | 0 |
+| 4 | 243 | 0 |
 | 5 | 35 | 0 |
 | 4–5 | more planned (see the end) | — |
 
@@ -454,6 +454,62 @@ Make the later images as edits of the first one.
 | ⬜ | `ships/wing-saw-bot.png` | 256×256 | 56×56 | 9 px | top-down, any angle | yes | Saw Bot (Wingbot): a little round saw drone, seen from above: a small wrench-tooth saw blade around a round steel-grey body with one cyan eye in the middle. The code spins the whole picture, so keep it round. Fits either side. Also its own shop icon (about 104 units). |
 | ⬜ | `ships/wing-mini-boom.png` | 256×256 | 48×48 | 11 px | top-down, faces UP | yes | Mini Boom (Wingbot): a stubby little launcher drone with one fat missile on top, nose up. Same style as the hero ship. Fits either side. Also its own shop icon (about 104 units). |
 | ⬜ | `ships/wing-wishbone-jr.png` | 256×256 | 48×48 | 11 px | top-down, faces UP | yes | Wishbone Jr (Wingbot): a tiny drone with a Y-shaped twin barrel at its front. Same style as the hero ship. Fits either side. Also its own shop icon (about 104 units). |
+
+### Depth pass: Frostline shop (Snow Owl hull, Snow Globe shield)
+
+| Done | File | Size | On screen | Ink | View | Alpha | Description |
+|---|---|---|---|---|---|---|---|
+| ⬜ | `ships/hull-snow-owl-1.png` | 512×512 | 96×96 | 11 px | top-down, faces UP | yes | Snow Owl (Frostline shop, tough and steady), LOOK 1 "Junk": a round, fluffy-looking fighter with broad rounded wings like a snowy owl, two big round "eye" lights on the nose, icy white-blue plates, one engine. |
+| ⬜ | `ships/hull-snow-owl-2.png` | 512×512 | 96×96 | 11 px | top-down, faces UP | yes | Snow Owl (Frostline shop, tough and steady), LOOK 2 "Fixed up": clean armor plates over the patches, small wingtip cannons, a second engine. The outline gets a little wider. |
+| ⬜ | `ships/hull-snow-owl-3.png` | 512×512 | 96×96 | 11 px | top-down, faces UP | yes | Snow Owl (Frostline shop, tough and steady), LOOK 3 "High-tech": sleek new panels, glowing cyan energy lines, swept fins, bigger twin engines. The outline gets longer and sharper. |
+| ⬜ | `ships/hull-snow-owl-4.png` | 512×512 | 96×96 | 11 px | top-down, faces UP | yes | Snow Owl (Frostline shop, tough and steady), LOOK 4 "Hero": polished white-and-amber armor, glowing power cores, longer wings with tip lights, three engines. The coolest ship on the planet. |
+| ⬜ | `icons/icon-shield-snow-globe.png` | 256×256 | 96×96 | 5 px | 3/4 view | yes | Shield Core "Snow Globe": a glass snow globe on a little wooden base, with a tiny ship and swirling snow inside. Shown about 104 units wide on shop cards and 64 on the results screen; while locked, the game tints it dark grey. |
+
+### Depth pass: Verdance shop (Tree Frog hull, Thistle Blaster, Firefly Jar)
+
+| Done | File | Size | On screen | Ink | View | Alpha | Description |
+|---|---|---|---|---|---|---|---|
+| ⬜ | `ships/hull-tree-frog-1.png` | 512×512 | 96×96 | 11 px | top-down, faces UP | yes | Tree Frog (Verdance shop, springy and tough), LOOK 1 "Junk": a stubby, bright green fighter shaped a bit like a frog seen from above: wide head-shaped nose, round sticky toe-pads on its wingtips, two engines. |
+| ⬜ | `ships/hull-tree-frog-2.png` | 512×512 | 96×96 | 11 px | top-down, faces UP | yes | Tree Frog (Verdance shop, springy and tough), LOOK 2 "Fixed up": clean armor plates over the patches, small wingtip cannons, a second engine. The outline gets a little wider. |
+| ⬜ | `ships/hull-tree-frog-3.png` | 512×512 | 96×96 | 11 px | top-down, faces UP | yes | Tree Frog (Verdance shop, springy and tough), LOOK 3 "High-tech": sleek new panels, glowing cyan energy lines, swept fins, bigger twin engines. The outline gets longer and sharper. |
+| ⬜ | `ships/hull-tree-frog-4.png` | 512×512 | 96×96 | 11 px | top-down, faces UP | yes | Tree Frog (Verdance shop, springy and tough), LOOK 4 "Hero": polished white-and-amber armor, glowing power cores, longer wings with tip lights, three engines. The coolest ship on the planet. |
+| ⬜ | `icons/icon-nose-thistle-blaster.png` | 256×256 | 96×96 | 5 px | 3/4 view | yes | Nose Cannon "Thistle Blaster": a green gun with a spiky purple thistle flower at the front and two thorny barrels leaning toward each other. Shown about 104 units wide on shop cards and 64 on the results screen; while locked, the game tints it dark grey. |
+| ⬜ | `ships/mount-nose-thistle-blaster.png` | 256×256 | 40×40 | 13 px | top-down, faces UP | yes | Thistle Blaster, bolted onto the nose: a leafy green base with two thorny barrels that lean IN toward each other (their shots cross in front of the ship), cyan tips. Sits over the nose tip. |
+| ⬜ | `bullets/shot-player-thorn.png` | 128×128 | 10×24 | — | top-down, faces UP | yes | *Code draws it; art optional:* Thistle Blaster thorn, point UP: a slim green thorn with a pale tip and a thin cyan glow around it. |
+| ⬜ | `icons/icon-power-firefly-jar.png` | 256×256 | 96×96 | 5 px | 3/4 view | yes | Power Core "Firefly Jar": a glass jar with a cork lid, full of happy glowing green fireflies. Shown about 104 units wide on shop cards and 64 on the results screen; while locked, the game tints it dark grey. |
+
+### Depth pass: Coral Deep shop (Reef Ray hull, Bubble Popper, Tide Turbine)
+
+| Done | File | Size | On screen | Ink | View | Alpha | Description |
+|---|---|---|---|---|---|---|---|
+| ⬜ | `ships/hull-reef-ray-1.png` | 512×512 | 96×96 | 11 px | top-down, faces UP | yes | Reef Ray (Coral Deep shop, smooth and swift), LOOK 1 "Junk": a flat fighter with very wide, smooth wings like a stingray gliding, a long thin tail fin at the back, sea-teal plates, one engine. |
+| ⬜ | `ships/hull-reef-ray-2.png` | 512×512 | 96×96 | 11 px | top-down, faces UP | yes | Reef Ray (Coral Deep shop, smooth and swift), LOOK 2 "Fixed up": clean armor plates over the patches, small wingtip cannons, a second engine. The outline gets a little wider. |
+| ⬜ | `ships/hull-reef-ray-3.png` | 512×512 | 96×96 | 11 px | top-down, faces UP | yes | Reef Ray (Coral Deep shop, smooth and swift), LOOK 3 "High-tech": sleek new panels, glowing cyan energy lines, swept fins, bigger twin engines. The outline gets longer and sharper. |
+| ⬜ | `ships/hull-reef-ray-4.png` | 512×512 | 96×96 | 11 px | top-down, faces UP | yes | Reef Ray (Coral Deep shop, smooth and swift), LOOK 4 "Hero": polished white-and-amber armor, glowing power cores, longer wings with tip lights, three engines. The coolest ship on the planet. |
+| ⬜ | `icons/icon-nose-bubble-popper.png` | 256×256 | 96×96 | 5 px | 3/4 view | yes | Nose Cannon "Bubble Popper": a round brass bubble-blower gun with a cyan band, a cluster of shiny bubbles floating out of its mouth. Shown about 104 units wide on shop cards and 64 on the results screen; while locked, the game tints it dark grey. |
+| ⬜ | `ships/mount-nose-bubble-popper.png` | 256×256 | 40×40 | 13 px | top-down, faces UP | yes | Bubble Popper, bolted onto the nose: a short round blower pointing UP with a cyan band, a see-through bubble just coming out of the top. Sits over the nose tip. |
+| ⬜ | `bullets/shot-player-bubble.png` | 128×128 | 20×20 | — | top-down, any angle | yes | *Code draws it; art optional:* Bubble Popper bubble: a see-through cyan bubble with a white shiny spot. It bobs out, zooms off and pops on a robot. |
+| ⬜ | `icons/icon-power-tide-turbine.png` | 256×256 | 96×96 | 5 px | 3/4 view | yes | Power Core "Tide Turbine": a little underwater turbine with sea-green blades spinning in a swirl of water and bubbles. Shown about 104 units wide on shop cards and 64 on the results screen; while locked, the game tints it dark grey. |
+
+### Depth pass: Neon Bazaar shop (Neon Moth hull, Arcade Reactor)
+
+| Done | File | Size | On screen | Ink | View | Alpha | Description |
+|---|---|---|---|---|---|---|---|
+| ⬜ | `ships/hull-neon-moth-1.png` | 512×512 | 96×96 | 11 px | top-down, faces UP | yes | Neon Moth (Neon Bazaar shop, dazzling), LOOK 1 "Junk": a slim fighter with big swept moth wings edged in glowing pink and cyan neon tubes, two feathery antennae on the nose, two engines. |
+| ⬜ | `ships/hull-neon-moth-2.png` | 512×512 | 96×96 | 11 px | top-down, faces UP | yes | Neon Moth (Neon Bazaar shop, dazzling), LOOK 2 "Fixed up": clean armor plates over the patches, small wingtip cannons, a second engine. The outline gets a little wider. |
+| ⬜ | `ships/hull-neon-moth-3.png` | 512×512 | 96×96 | 11 px | top-down, faces UP | yes | Neon Moth (Neon Bazaar shop, dazzling), LOOK 3 "High-tech": sleek new panels, glowing cyan energy lines, swept fins, bigger twin engines. The outline gets longer and sharper. |
+| ⬜ | `ships/hull-neon-moth-4.png` | 512×512 | 96×96 | 11 px | top-down, faces UP | yes | Neon Moth (Neon Bazaar shop, dazzling), LOOK 4 "Hero": polished white-and-amber armor, glowing power cores, longer wings with tip lights, three engines. The coolest ship on the planet. |
+| ⬜ | `icons/icon-power-arcade-reactor.png` | 256×256 | 96×96 | 5 px | 3/4 view | yes | Power Core "Arcade Reactor": the glowing heart of an arcade machine: a chunky box with a joystick, two round buttons and a bright pink energy screen. Shown about 104 units wide on shop cards and 64 on the results screen; while locked, the game tints it dark grey. |
+
+### Depth pass: Null Citadel shop (Brass Beetle hull, Mighty Mainspring)
+
+| Done | File | Size | On screen | Ink | View | Alpha | Description |
+|---|---|---|---|---|---|---|---|
+| ⬜ | `ships/hull-brass-beetle-1.png` | 512×512 | 96×96 | 11 px | top-down, faces UP | yes | Brass Beetle (Null Citadel shop, the toughest shop hull), LOOK 1 "Junk": a round clockwork beetle fighter with a polished brass shell split down the middle, a wind-up key on its back, little rivets, two engines. |
+| ⬜ | `ships/hull-brass-beetle-2.png` | 512×512 | 96×96 | 11 px | top-down, faces UP | yes | Brass Beetle (Null Citadel shop, the toughest shop hull), LOOK 2 "Fixed up": clean armor plates over the patches, small wingtip cannons, a second engine. The outline gets a little wider. |
+| ⬜ | `ships/hull-brass-beetle-3.png` | 512×512 | 96×96 | 11 px | top-down, faces UP | yes | Brass Beetle (Null Citadel shop, the toughest shop hull), LOOK 3 "High-tech": sleek new panels, glowing cyan energy lines, swept fins, bigger twin engines. The outline gets longer and sharper. |
+| ⬜ | `ships/hull-brass-beetle-4.png` | 512×512 | 96×96 | 11 px | top-down, faces UP | yes | Brass Beetle (Null Citadel shop, the toughest shop hull), LOOK 4 "Hero": polished white-and-amber armor, glowing power cores, longer wings with tip lights, three engines. The coolest ship on the planet. |
+| ⬜ | `icons/icon-power-mighty-mainspring.png` | 256×256 | 96×96 | 5 px | 3/4 view | yes | Power Core "Mighty Mainspring": a big coiled brass clock spring with a wind-up key, gold sparks of energy around it. Shown about 104 units wide on shop cards and 64 on the results screen; while locked, the game tints it dark grey. |
 
 ### Frostline robots
 

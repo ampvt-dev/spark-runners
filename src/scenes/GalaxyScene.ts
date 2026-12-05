@@ -15,6 +15,11 @@
  * the title flips between the campaign and Supernova. In Supernova the map
  * shows Supernova progress, gold stars, and the Far Rift (locked until
  * Emperor Null is beaten in Supernova).
+ *
+ * READY BADGES (src/systems/power.ts): every open planet has a little pill
+ * that compares your Ship Power with what that world suggests: green "Ready",
+ * yellow "Tough", or red "Upgrade!". The robots never change to match your
+ * ship; the badge just tells you how your ship measures up.
  */
 import Phaser from 'phaser';
 import { GAME_W, setupCamera } from '../config/display';
@@ -28,6 +33,7 @@ import { playSound } from '../game/audio';
 import { music } from '../game/music';
 import { activeProfile, commit } from '../game/session';
 import { isPlaying, needsSupernovaIntro, progressOf, setPlaying, worldsFor } from '../systems/supernova';
+import { readiness, shipPowerOf, suggestedPower, type Readiness } from '../systems/power';
 import { galaxySpots, isWorldOpen, worldStats, type Spot } from '../systems/galaxy';
 import { secretsToGo } from '../systems/unlocks';
 import { pinBottom, pinTop, spread, type MenuLayout } from '../systems/screenLayout';
@@ -37,6 +43,13 @@ import { drawMenuBackground, menuBackgroundArt } from './menuBackground';
 
 /** Each world's planet color on the map: its accent color (the same one the designer uses). */
 const PLANET_COLORS: Record<string, number> = WORLD_ACCENT;
+
+/** The ready badge's words and pill color for each answer (green, yellow, red). */
+const BADGES: Record<Readiness, { words: string; color: number }> = {
+  ready: { words: 'Ready', color: 0x4fa84a },
+  tough: { words: 'Tough', color: 0xd99a1e },
+  upgrade: { words: 'Upgrade!', color: PALETTE.heroPatch },
+};
 
 
 export class GalaxyScene extends Phaser.Scene {
@@ -84,6 +97,7 @@ export class GalaxyScene extends Phaser.Scene {
       const before = worlds.slice(0, i).filter((w) => !w.hidden).pop(); // the world before it on the path
       this.planet(world, spots[i].x, spots[i].y, before);
     });
+    this.readyBadges(worlds, spots);
     const onPath: number[] = []; // the places (in `worlds`) of the worlds on the path
     worlds.forEach((world, i) => {
       if (!world.hidden) onPath.push(i);
@@ -191,6 +205,55 @@ export class GalaxyScene extends Phaser.Scene {
       playSound(this, 'sfx-ui-tap');
       this.scene.start('Missions', { worldId: world.id });
     });
+  }
+
+  /**
+   * The little "Ready" / "Tough" / "Upgrade!" pill on every open planet.
+   * They're drawn after all the planets, so they know where all the
+   * planets' writing is and can keep out of its way.
+   */
+  private readyBadges(worlds: World[], spots: Spot[]): void {
+    const p = activeProfile();
+    const power = shipPowerOf(p.loadout).total;
+    worlds.forEach((world, i) => {
+      if (!isWorldOpen(progressOf(p), worlds, world)) return;
+      const suggested = suggestedPower(world.id, p.difficulty, isPlaying(p));
+      this.readyBadge(BADGES[readiness(power, suggested)], spots[i], spots);
+    });
+  }
+
+  /**
+   * One badge. It goes at the planet's top left if there's room (the
+   * finished star sits at its top right). If something is in the way, it
+   * tries left of the planet, then just above it. Each place is given by
+   * the pill's right end, so longer words grow to the left, away from the star.
+   * It remembers where it went, like a label, so the path's dots go round it.
+   */
+  private readyBadge(badge: { words: string; color: number }, planet: Spot, spots: Spot[]): void {
+    const r = 64; // a planet's size, the same as in planet()
+    const words = addText(this, 0, 0, badge.words, 18, '#FFFFFF').setDepth(3);
+    const w = words.width + 22;
+    const h = words.height + 6;
+    const tries = [
+      { right: planet.x - r * 0.15, y: planet.y - r * 0.85 }, // top left
+      { right: planet.x - r - 10, y: planet.y }, // left
+      { right: planet.x + 8, y: planet.y - r - 10 - h / 2 }, // above
+    ];
+    // The space a pill needs, with a little gap round it
+    const spaceAt = (spot: { right: number; y: number }) => new Phaser.Geom.Rectangle(spot.right - w - 8, spot.y - h / 2 - 6, w + 16, h + 12);
+    const isFree = (space: Phaser.Geom.Rectangle): boolean => {
+      if (space.left < 4 || space.right > GAME_W - 4 || space.top < pinTop(this.m, 150)) return false; // off the map, or on the title
+      if (this.labels.some((label) => Phaser.Geom.Intersects.RectangleToRectangle(label, space))) return false;
+      const others = spots.filter((spot) => spot !== planet);
+      return !others.some((spot) => Phaser.Geom.Intersects.CircleToRectangle(new Phaser.Geom.Circle(spot.x, spot.y, r + 8), space));
+    };
+    const spot = tries.find((t) => isFree(spaceAt(t))) ?? tries[0];
+    const x = spot.right - w / 2; // the pill's middle
+    words.setPosition(x, spot.y);
+    const pill = this.add.graphics().setDepth(2);
+    pill.fillStyle(PALETTE.outline, 1).fillRoundedRect(x - w / 2 - 3, spot.y - h / 2 - 3, w + 6, h + 6, h / 2 + 3);
+    pill.fillStyle(badge.color, 1).fillRoundedRect(x - w / 2, spot.y - h / 2, w, h, h / 2);
+    this.labels.push(spaceAt(spot));
   }
 
   /** "Find 3 more secrets!": how far off a hidden world is. */

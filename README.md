@@ -46,6 +46,7 @@ Open http://localhost:5173 on this computer.
 - **The Junk Dimension (secret world):** where everything Null threw away ends up. It's a "???" planet off the flight path until you've found **5 secrets** (from any world); the planet says how many more you need. One level, *The Lost Sock Nebula*, ends with the boss **Sir Lintsalot**, a giant robot vacuum. Three secret levels each break a rule: *The Odd Sock Drawer* (a scrap rush), *The Lost and Found* (a one-minute clock, plus Memory Chip 13) and *Topsy-Turvy Night* (everything scrolls the wrong way). New parts: the **Vac Pup** Wingbot and the **Couch Cushion** shield. See [design/notes/junk-dimension.md](design/notes/junk-dimension.md).
 - **Supernova mode:** beat Emperor Null and a sparkly gold scene unlocks Supernova. Flip the gold **SUPERNOVA** switch on the galaxy map to fly every world again with its own progress: gold **elite** robots lead the formations, every boss has one more phase, some levels have extra waves, and scrap pays 2.5 times more. It stacks on Cadet or Ace, and your ship and scrap come along. A **Supernova Hangar tier** opens too: the **Star Shower** (a fan of gold stars), the **Star Halo** shield and the **Twinkle** Wingbot. See [design/notes/supernova.md](design/notes/supernova.md).
 - **World 7, the Far Rift (Supernova only):** beat Emperor Null again in Supernova and a crackling tear in space opens. 4 hard levels of glitchy robots (TV-headed Blips that skip sideways, Scramblers, Echo Bots, Big Hums), the Loading Wheel mini-boss, Memory Chips 14 and 15, and the last boss of all, **Static Prime**: its final phase hides behind a Spark shield that only a **Spark Burst** can break (Spark Plug robots and the mentor drop Spark shards, so nobody gets stuck). Beat it for the **true ending**, the legendary **Rift Runner** hull and **Supernova Gold** paint. See [design/notes/far-rift.md](design/notes/far-rift.md).
+- **Play time:** stretch reminders, and an optional daily limit for each pilot (see below).
 
 ## Supported devices
 
@@ -61,7 +62,7 @@ While developing, add `?safe=47,34` to the address to pretend the screen has a n
 
 ## For grown-ups: save codes
 
-Hold the **Spark Runners logo** on the title screen for 3 seconds to open the **Grown-ups** area. For each pilot it shows:
+Hold the **Spark Runners logo** on the title screen for 3 seconds, then answer the grown-up question (a sum like "23 × 4" on a number pad; a wrong answer gets a new one), to open the **Grown-ups** area. For each pilot it shows:
 
 - a **save code** like `8B8J-0Q5S-G000-0000-0010-00C0-4268-C3`. Write it down (or tap **Copy code**). If Safari clears the game, or you get a new iPad, tap **Restore** and type it in to get the pilot back with their scrap, ship parts, paint and stickers, cleared levels, secrets and Memory Chips. A typo is caught, so a wrong code never loads the wrong pilot. Codes written down before (from the M4 version) still work.
 - **Make Ace / Make Cadet** to change difficulty, and **Delete** (tap twice).
@@ -69,6 +70,22 @@ Hold the **Spark Runners logo** on the title screen for 3 seconds to open the **
 The code changes as the pilot plays, so copy a fresh one now and then. It gets a little longer as the game grows.
 
 Since Supernova, codes are **version 3**: they also keep whether the campaign is beaten, and Supernova's progress (its cleared levels, secrets and Memory Chips, the Far Rift and the true ending). A pilot without Supernova only adds a letter at most. Version 1 and 2 codes still work; a restored pilot starts with the Supernova switch off.
+
+## For grown-ups: play time
+
+In the Grown-ups area, tap **Play time**:
+
+- **Stretch reminder** (Off, 20, 30, 45 or 60 minutes; 30 to start with). After that much play, the droid suggests a stretch at the next natural stop: the end of a level, or the pause menu. Never in the middle of a level. **Keep going** appears after 10 seconds.
+- **Daily limit**, for each pilot (Off, 30, 45, 60, 90 or 120 minutes; off to start with). The screen also shows the minutes played today.
+  - With 5 minutes left, the droid says so during a level. When time runs out, the droid says "Time's up after this level", and the pilot **always finishes the level they're in** (trying again from a checkpoint, or Start over, count as the same level).
+  - After that level, "That's all for today!" sends them to the Hangar instead of a new level. Starting a level from the map shows the same card.
+  - **+15 min today** adds 15 minutes for today. The card has a small **Grown-up: +15 min** button too, behind the grown-up question.
+  - A new day starts at midnight on the iPad's clock.
+- **Playing together:** co-op pilots finish the mission together. A host whose time is up can't launch a new mission. A guest whose time is up tells the host's iPad "not ready", so no new mission launches for them, and their **Hangar** button leaves the co-op game.
+
+Only real play counts: levels, the Hangar, the maps, story scenes and the co-op lobby, while the game is on screen. The title screen, the grown-ups area and the pause menu don't count, and nor does time with the game in the background. Play time is kept on this iPad, not in save codes.
+
+It's a gentle house rule, not a lock. **For a hard lock, use Screen Time in the iPad's Settings.**
 
 ## Play together (online co-op)
 
@@ -147,9 +164,9 @@ Files already at the right size can go straight into `public/assets/` instead. A
 | `src/net/` | How two iPads talk: through the relay (`relayLink.ts`), between two browser tabs for testing (`localLink.ts`, add `?link=local` to the address), or a fake one for tests |
 | `src/game/coop/` | Co-op inside a level: the partner's ship, sharing robots and hits, and the messages the two games send |
 | `relay/` | The co-op relay server (a Cloudflare Worker). Its own README says how to deploy and test it |
-| `src/systems/` | Pure game rules with no Phaser, covered by the tests: saving, **save codes** (`saveCode.ts`), **secrets** (`secrets.ts`), energy, scrap, the shop, unlocks, ship looks, paint and stickers (`cosmetics.ts`, `paintMask.ts`), graphics settings, story rules, music notes, formations, paths, the level timeline |
+| `src/systems/` | Pure game rules with no Phaser, covered by the tests: saving, **save codes** (`saveCode.ts`), **secrets** (`secrets.ts`), energy, scrap, the shop, unlocks, ship looks, paint and stickers (`cosmetics.ts`, `paintMask.ts`), graphics settings, **play time** (`playTime.ts`: break reminders, daily limits, the grown-up question), story rules, music notes, formations, paths, the level timeline |
 | `src/game/` | Things that live in the game world: the ship (`ShipModel.ts`), robots, bosses, bullets, effects, scenery layers and lights, the music player, and the code-drawn placeholder art |
-| `src/scenes/` | One file per screen: title, pilots, hangar, missions, story, level, pause, settings, the galaxy map (`GalaxyScene.ts`), the co-op lobby (`CoopScene.ts`), Memory Chips (`MemoryChipsScene.ts`), the Paint Shop (`PaintShop.ts`), the grown-ups area (`ParentsScene.ts`) and its code keyboard (`SaveCodeScene.ts`)... |
+| `src/scenes/` | One file per screen: title, pilots, hangar, missions, story, level, pause, settings, the galaxy map (`GalaxyScene.ts`), the co-op lobby (`CoopScene.ts`), Memory Chips (`MemoryChipsScene.ts`), the Paint Shop (`PaintShop.ts`), the grown-ups area (`ParentsScene.ts`), its code keyboard (`SaveCodeScene.ts`) and play time (`PlayTimeScene.ts`)... |
 | `src/ui/` | The cockpit dashboard, droid tips, buttons and text |
 | `public/assets/` | The designer's art and sounds |
 | `design/` | Design reviews and feedback for the designer, plus notes on each world (`design/notes/`) |

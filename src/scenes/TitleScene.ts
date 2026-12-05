@@ -4,7 +4,8 @@
  * That first tap also switches sound on (iPads only allow sound after a tap),
  * then goes to the Pilots screen ("Who's flying?").
  *
- * Grown-ups: hold the logo for 3 seconds to open the Parent area.
+ * Grown-ups: hold the logo for 3 seconds, then answer a grown-up question
+ * (like "23 × 4"), to open the Parent area.
  *
  * On a tall phone the buttons go to the top and bottom edges and the logo,
  * ship and "Tap to start!" spread out to fill the screen (pinTop, pinBottom
@@ -19,6 +20,7 @@ import { playSound } from '../game/audio';
 import { music } from '../game/music';
 import { pinBottom, pinTop, spread } from '../systems/screenLayout';
 import { musicToggle } from '../ui/musicToggle';
+import { askGrownUp } from '../ui/grownUpGate';
 import { fullScreenPicture } from '../ui/screenFill';
 import { addText, Button, textButton } from '../ui/widgets';
 import { applyUpdate, isInstalled, updateReady } from '../pwa';
@@ -87,8 +89,9 @@ export class TitleScene extends Phaser.Scene {
   }
 
   /**
-   * Holding the logo for 3 seconds opens the Parent area. A bar fills up so grown-ups
-   * can see it's working. A quick tap on the logo just starts the game, like anywhere else.
+   * Holding the logo for 3 seconds asks the grown-up question, and the right answer
+   * opens the Parent area. A bar fills up so grown-ups can see it's working.
+   * A quick tap on the logo just starts the game, like anywhere else.
    */
   private holdLogoForParents(logoY: number): void {
     const HOLD_MS = 3000;
@@ -106,6 +109,7 @@ export class TitleScene extends Phaser.Scene {
       bar.setVisible(false).setSize(0, 12);
     };
     zone.on('pointerdown', () => {
+      stop(); // (a second finger starts the hold again, so only one question ever opens)
       heldSince = this.time.now;
       barBack.setVisible(true);
       bar.setVisible(true).setSize(0, 12);
@@ -113,7 +117,7 @@ export class TitleScene extends Phaser.Scene {
       timer = this.time.delayedCall(HOLD_MS, () => {
         stop();
         playSound(this, 'sfx-ui-tap');
-        this.scene.start('Parents');
+        askGrownUp(this, () => this.scene.start('Parents'));
       });
     });
     zone.on('pointerup', () => {

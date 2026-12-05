@@ -10,6 +10,8 @@
  *  - "Play together" opens the co-op lobby. While playing together, the host
  *    picks missions here and both iPads launch at once (the guest waits in
  *    the lobby).
+ *  - If today's play time is used up (src/game/playClock.ts), launching shows
+ *    "That's all for today!" instead. A grown-up can add 15 minutes.
  *
  * On a tall phone the title bar and the info panel move to the screen's
  * edges and the trail stretches out between them (src/systems/screenLayout.ts).
@@ -30,6 +32,7 @@ import { playSound } from '../game/audio';
 import { music } from '../game/music';
 import { coop } from '../game/coop/coopSession';
 import { activeProfile } from '../game/session';
+import { timeIsUpNow } from '../game/playClock';
 import { worldDifficulty } from '../systems/coop';
 import { currentWorld, isWorldOpen, secretSpot, trailSpots, type Spot } from '../systems/galaxy';
 import { isSecretLevel, secretSource } from '../systems/secrets';
@@ -37,6 +40,7 @@ import { isLevelOpen } from '../systems/unlocks';
 import { isPlaying, progressOf, worldsFor } from '../systems/supernova';
 import type { Profile } from '../systems/save';
 import { pinBottom, pinTop, spread, type MenuLayout } from '../systems/screenLayout';
+import { showAllDoneCard } from '../ui/playTimeCards';
 import { addText, box, Button } from '../ui/widgets';
 import { drawMenuBackground, menuBackgroundArt } from './menuBackground';
 import { playStories, replayStory } from './StoryScene';
@@ -57,6 +61,7 @@ let lastWorldId: string | null = null;
 export class MissionsScene extends Phaser.Scene {
   private profile!: Profile;
   private selected = '';
+  private alive = false; // true while this screen is up (co-op messages can arrive after it closes)
   private panelParts: Phaser.GameObjects.GameObject[] = [];
   private rings = new Map<string, Phaser.GameObjects.Arc>();
   private world!: World;
@@ -78,6 +83,8 @@ export class MissionsScene extends Phaser.Scene {
   }
 
   create(data: { worldId?: string } = {}): void {
+    this.alive = true;
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => (this.alive = false));
     // A co-op guest waits in the lobby; the host picks the missions
     if (coop.active && !coop.isHost) {
       this.scene.start('Coop');
@@ -221,7 +228,7 @@ export class MissionsScene extends Phaser.Scene {
 
   /** Shows the selected level's info panel at the bottom. */
   private select(id: string): void {
-    if (!this.scene.isActive() || !id) return; // (no level picked yet: nothing to show)
+    if (!this.alive || !id) return; // (screen closed, or no level picked yet: nothing to show)
     this.selected = id;
     if (coop.active) coop.send({ type: 'picking', levelId: id });
     for (const [levelId, ring] of this.rings) ring.setVisible(levelId === id);
@@ -275,6 +282,7 @@ export class MissionsScene extends Phaser.Scene {
   /** Co-op: both iPads launch the selected mission (no story scenes, so nobody waits). */
   private launchTogether(): void {
     if (!coop.ready || !coop.partnerReady || !coop.partner) return;
+    if (this.playTimeIsUp()) return;
     playSound(this, 'sfx-ui-buy');
     const world = worldDifficulty(this.profile.difficulty, coop.partner.difficulty);
     coop.send({ type: 'start', levelId: this.selected, startAt: 0, world });
@@ -282,10 +290,21 @@ export class MissionsScene extends Phaser.Scene {
   }
 
   private launch(startAt: number): void {
+    if (this.playTimeIsUp()) return;
     playSound(this, 'sfx-ui-buy');
     const start = { levelId: this.selected, startAt };
     // From the start: play the level's story first (the first time only)
     if (startAt === 0) playStories(this, [getLevel(this.selected).story?.before], 'Level', start);
     else this.scene.start('Level', start);
+  }
+
+  /**
+   * No new mission once today's play time is used up: "That's all for today!"
+   * instead. (Its Hangar button also leaves co-op, so the co-pilot isn't left waiting.)
+   */
+  private playTimeIsUp(): boolean {
+    if (!timeIsUpNow()) return false;
+    showAllDoneCard(this, () => this.scene.start('Hangar'));
+    return true;
   }
 }

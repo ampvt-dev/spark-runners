@@ -35,6 +35,7 @@ import { music } from '../game/music';
 import { SceneryLayers } from '../game/SceneryLayers';
 import { SecretSpots } from '../game/SecretSpots';
 import { activeProfile, commit, shipLookOf } from '../game/session';
+import { PLAY_TIME_NEARLY_UP, PLAY_TIME_UP, nearlyUpNow, timeIsUpNow } from '../game/playClock';
 import { CoopLevel, type Tick } from '../game/coop/CoopLevel';
 import { coop } from '../game/coop/coopSession';
 import type { CoopMsg } from '../game/coop/protocol';
@@ -56,6 +57,7 @@ import { splitCenter, splitPieces, splitRobotId } from '../systems/split';
 import { MEMORY_CHIPS, chipsInLevel, type MemoryChip } from '../data/memoryChips';
 import { circlesOverlap, dragTarget, type Bounds, type Point } from '../systems/motion';
 import { FIRST_LEVEL, type Profile } from '../systems/save';
+import { PLAY_TIME_LINES } from '../systems/playTime';
 import { LevelTimeline } from '../systems/timeline';
 import type { LevelLayout } from '../systems/hudLayout';
 import { DroidTips, PART_TIPS, TIPS } from '../ui/DroidTips';
@@ -230,15 +232,22 @@ export class LevelScene extends Phaser.Scene {
     }
     if (this.player.parts.tail) this.tips.once(this.profile, 'tailGun', { pointAt: this.hud.tailPos });
     this.partTips();
+    if (!data.carry) this.playTimeReminder(); // (not again on every checkpoint retry)
     music.duck(false);
     music.play(this, this.level.music);
 
     // iPad rule: if the app goes to the background, pause the game. Same if a phone is turned sideways.
     this.game.events.on(Phaser.Core.Events.HIDDEN, this.pauseGame, this);
     this.game.events.on(SIDEWAYS, this.pauseGame, this);
+    // Play time (src/game/playClock.ts): the droid says when 5 minutes are left, and when time's up.
+    // The level always carries on to the end.
+    this.game.events.on(PLAY_TIME_NEARLY_UP, this.sayNearlyUp, this);
+    this.game.events.on(PLAY_TIME_UP, this.sayTimeUp, this);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.game.events.off(Phaser.Core.Events.HIDDEN, this.pauseGame, this);
       this.game.events.off(SIDEWAYS, this.pauseGame, this);
+      this.game.events.off(PLAY_TIME_NEARLY_UP, this.sayNearlyUp, this);
+      this.game.events.off(PLAY_TIME_UP, this.sayTimeUp, this);
       this.boss?.destroy();
       this.boss = null;
       this.net?.stop();
@@ -288,6 +297,22 @@ export class LevelScene extends Phaser.Scene {
       const tip = id ? PART_TIPS[id] : undefined;
       if (tip) this.tips.once(this.profile, tip);
     }
+  }
+
+  // --- Play time ------------------------------------------------------------------
+
+  /** Starting a level with little play time left today? The droid says so, gently. */
+  private playTimeReminder(): void {
+    if (timeIsUpNow()) this.sayTimeUp();
+    else if (nearlyUpNow()) this.tips.say(PLAY_TIME_LINES.fewLeft);
+  }
+
+  private sayNearlyUp(): void {
+    this.tips.say(PLAY_TIME_LINES.nearlyUp);
+  }
+
+  private sayTimeUp(): void {
+    this.tips.say(PLAY_TIME_LINES.timeUp);
   }
 
   private createInput(): void {

@@ -4,11 +4,16 @@
  *
  * In co-op, pausing pauses your co-pilot too: they see "<name> paused" and
  * wait. "Start over" isn't offered in co-op (both iPads would have to agree).
+ *
+ * If it's time for a stretch break (src/game/playClock.ts), the droid's
+ * stretch card shows on top of the pause menu first.
  */
 import Phaser from 'phaser';
 import { GAME_W, GAME_H, setupCamera } from '../config/display';
 import { music } from '../game/music';
+import { breakIsDue, startBreak } from '../game/playClock';
 import { musicToggle } from '../ui/musicToggle';
+import { showStretchCard } from '../ui/playTimeCards';
 import { addText, coverScreen, panel, textButton } from '../ui/widgets';
 import { coopHome } from './CoopScene';
 import type { LevelScene } from './LevelScene';
@@ -47,6 +52,7 @@ export class PauseScene extends Phaser.Scene {
       if (!waiting) {
         this.input.keyboard?.on('keydown-P', () => this.resumeLevel());
         this.input.keyboard?.on('keydown-ESC', () => this.resumeLevel());
+        this.stretchIfDue(); // (only when we paused: our co-pilot's pause could end any moment)
       }
       return;
     }
@@ -68,6 +74,14 @@ export class PauseScene extends Phaser.Scene {
 
     this.input.keyboard?.on('keydown-P', () => this.resumeLevel());
     this.input.keyboard?.on('keydown-ESC', () => this.resumeLevel());
+    this.stretchIfDue();
+  }
+
+  /** Played a while? A pause is a good time for a stretch. */
+  private stretchIfDue(): void {
+    if (!breakIsDue()) return;
+    startBreak();
+    showStretchCard(this);
   }
 
   private resumeLevel(): void {

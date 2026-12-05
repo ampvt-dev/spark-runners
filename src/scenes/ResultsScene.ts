@@ -7,6 +7,12 @@
  * In Supernova the level is saved in the pilot's Supernova progress. Beating
  * Emperor Null there opens the Far Rift, and beating Static Prime is the true
  * ending: either way a gold Supernova scene comes next (src/scenes/SupernovaScene.ts).
+ *
+ * The end of a level is a natural stop, so this is where play time speaks up
+ * (src/game/playClock.ts), a moment after the scrap starts counting:
+ *  - time used up for today: "That's all for today!" with a Hangar button
+ *    instead of another level (a grown-up can add 15 minutes);
+ *  - otherwise, played a while: "Time for a stretch!"
  */
 import Phaser from 'phaser';
 import { GAME_W, isSmallScreen, setupCamera } from '../config/display';
@@ -16,21 +22,29 @@ import { WORLDS } from '../data/worlds';
 import { addArt, hasRealArt } from '../game/art';
 import { playSound } from '../game/audio';
 import { activeProfile, commit } from '../game/session';
+import { breakIsDue, startBreak, timeIsUpNow } from '../game/playClock';
 import { payout } from '../systems/economy';
 import { isLevelOpen, isWorldFinale, nextLevel, unlockedBy, updateCampaignBeaten, worldOf } from '../systems/unlocks';
 import { NEWS_SCENES, isPlaying, progressOf, supernovaClear, worldsFor } from '../systems/supernova';
+import { showAllDoneCard, showStretchCard } from '../ui/playTimeCards';
 import { addText, Button, coverScreen, fitImage, panel } from '../ui/widgets';
 import { coopHome } from './CoopScene';
 import type { RunReport } from './LevelScene';
 import { playStories } from './StoryScene';
 
+/** How long the results show before a play-time card comes up, in milliseconds. */
+const CARD_DELAY_MS = 1500;
+
 export class ResultsScene extends Phaser.Scene {
+  private cardUp = false; // a play-time card is showing
+
   constructor() {
     super('Results');
   }
 
   create(report: RunReport): void {
     setupCamera(this);
+    this.cardUp = false;
     const level = getLevel(report.levelId);
     const pay = payout({ collected: report.collected, cleared: true, armorLost: report.armorLost });
 
@@ -113,7 +127,10 @@ export class ResultsScene extends Phaser.Scene {
     // The level's "after" story plays first, the first time only.
     const after = level.story?.after;
     const toHangar = () => playStories(this, [after], 'Hangar');
-    const toLevel = (id: string) => playStories(this, [after, getLevel(id).story?.before], 'Level', { levelId: id });
+    const toLevel = (id: string) => {
+      if (timeIsUpNow()) this.allDone(toHangar); // no new level once today's time is up
+      else playStories(this, [after, getLevel(id).story?.before], 'Level', { levelId: id });
+    };
     const worlds = worldsFor(profile, WORLDS);
     const onTrail = nextLevel(level.id, worlds);
     const next = onTrail && isLevelOpen(progress, worlds, onTrail) ? onTrail : null; // (the Far Rift doesn't open by the trail)
@@ -144,5 +161,26 @@ export class ResultsScene extends Phaser.Scene {
       new Button(this, cx - 150, y, 'Play again', () => toLevel(level.id), { width: 270, height: 88, size: 30 });
       new Button(this, cx + 150, y, 'Hangar', toHangar, { width: 270, height: 88, size: 32, style: 'go' });
     }
+
+    // Play time: the end of a level is a good place to stop, or to stretch
+    this.time.delayedCall(CARD_DELAY_MS, () => {
+      if (timeIsUpNow()) this.allDone(toHangar);
+      else if (breakIsDue()) this.stretch();
+    });
+  }
+
+  /** "That's all for today!" (In co-op its Hangar button also leaves the co-op game.) */
+  private allDone(toHangar: () => void): void {
+    if (this.cardUp) return;
+    this.cardUp = true;
+    showAllDoneCard(this, toHangar, () => (this.cardUp = false));
+  }
+
+  /** "Time for a stretch!" */
+  private stretch(): void {
+    if (this.cardUp) return;
+    this.cardUp = true;
+    startBreak();
+    showStretchCard(this, () => (this.cardUp = false));
   }
 }

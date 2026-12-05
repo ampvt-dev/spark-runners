@@ -84,6 +84,31 @@ describe('save manager', () => {
     expect(save.settings).toEqual(newSaveFile().settings);
   });
 
+  it('loads a save from before play time with the play-time defaults', () => {
+    // A real version-1 save from before break reminders and daily limits
+    const old = newSaveFile() as unknown as Record<string, unknown>;
+    const p = newProfile(1, 'Mo', 'hero-2', 'cadet') as unknown as Record<string, unknown>;
+    delete p.playTime;
+    old.profiles = [p, null];
+    old.settings = { music: 0.4, sfx: 0.8 };
+    const { save, status } = loadSave(fakeStore({ [SAVE_KEY]: JSON.stringify(old) }));
+    expect(status).toBe('loaded');
+    expect(save.settings).toEqual({ music: 0.4, sfx: 0.8, breakEveryMins: 30 }); // reminders on, every 30 minutes
+    expect(save.profiles[0]!.playTime).toEqual({ day: '', secs: 0, extraMins: 0, limitMins: 0 }); // no limit
+    expect(save.profiles[0]!.name).toBe('Mo');
+  });
+
+  it('keeps play time and the break choice when saved and loaded', () => {
+    const store = fakeStore();
+    const save = newSaveFile();
+    save.settings.breakEveryMins = 45;
+    const p = newProfile(2, 'Ada', 'hero-1', 'ace');
+    p.playTime = { day: '2026-12-05', secs: 1234, extraMins: 15, limitMins: 60 };
+    save.profiles[1] = p;
+    writeSave(store, save);
+    expect(loadSave(store).save).toEqual(save);
+  });
+
   it('gives Cadets the Dynamo and Aces the Battery Can', () => {
     expect(newProfile(1, 'A', 'hero-1', 'cadet').loadout.power).toBe('power.dynamo');
     expect(newProfile(1, 'A', 'hero-1', 'ace').loadout.power).toBe('power.battery-can');

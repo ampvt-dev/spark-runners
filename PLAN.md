@@ -413,7 +413,7 @@ At load time, any file that's missing is drawn as its placeholder shape under th
   - **No typing, ever.** A callsign is one word from a fixed, hand-checked list of friendly adjectives plus one from a list of friendly nouns ("Turbo" + "Otter"). Kids pick or re-roll; there is no text box.
   - **The server only stores two numbers** (which adjective, which noun) and rejects anything else, so even a hand-made request can't save a word that isn't on the lists. The leaderboard shows names built from the server's own copy of the lists.
   - **Tests check the lists:** every word is on the approved list, none is on a blocklist, and every adjective + noun pair is read once by a grown-up before the lists ship (no pair that reads rude or mean by accident).
-- **D7 — Play time (decided Dec 5, 2026), right after the finale:**
+- **D7 — Play time (decided Dec 5, 2026), right after the finale:** ✅ **Built** (rules in `src/systems/playTime.ts`, the clock in `src/game/playClock.ts`, the cards in `src/ui/playTimeCards.ts`, the grown-ups screen in `src/scenes/PlayTimeScene.ts`; see the README's "For grown-ups: play time").
   - **Break reminders** like the Wii: after a set time (default 30 min; grown-ups pick off/20/30/45/60), the droid suggests a stretch at the next natural stop (level end or pause), never mid-level. "Keep going" appears after about 10 seconds.
   - **Daily limit** per pilot (optional; off by default), reset at midnight. A 5-minute warning; the pilot always finishes the level they're in, and co-op pilots finish the mission together. A grown-up can add 15 minutes.
   - Only time actually playing counts (not when the game is in the background).

@@ -7,16 +7,23 @@
  *    the level a secret hides in; tap it for a hint. Find the secret to open it.
  *  - If you left a level halfway (closed the app), you can carry on
  *    from its last checkpoint.
+ *  - "Play together" opens the co-op lobby. While playing together, the host
+ *    picks missions here and both iPads launch at once (the guest waits in
+ *    the lobby).
  */
 import Phaser from 'phaser';
 import { GAME_W, setupCamera } from '../config/display';
 import { PALETTE } from '../data/palette';
 import { LEVELS } from '../data/levels';
 import { getLevel } from '../data/registry';
+import type { World } from '../data/types';
 import { WORLDS } from '../data/worlds';
 import { playSound } from '../game/audio';
 import { music } from '../game/music';
+import { coop } from '../game/coop/coopSession';
 import { activeProfile } from '../game/session';
+import { worldDifficulty } from '../systems/coop';
+import { currentWorld, isWorldOpen, secretSpot, trailSpots, type Spot } from '../systems/galaxy';
 import { isSecretLevel, secretSource } from '../systems/secrets';
 import { isLevelOpen } from '../systems/unlocks';
 import type { Profile } from '../systems/save';
@@ -24,30 +31,32 @@ import { addText, box, Button } from '../ui/widgets';
 import { drawMenuBackground } from './menuBackground';
 import { playStories, replayStory } from './StoryScene';
 
-/** Where each level sits on the map (a winding trail up the screen). */
-const NODE_SPOTS = [
-  { x: 210, y: 650 },
-  { x: 540, y: 520 },
-  { x: 250, y: 380 },
-  { x: 520, y: 230 },
-];
-
-/** Where each secret level sits, off the trail. */
-const SECRET_SPOTS: Record<string, { x: number; y: number }> = {
+/** Where a secret level sits, if not beside its level (see secretSpot in src/systems/galaxy.ts). */
+const SECRET_SPOTS: Record<string, Spot> = {
   'rustfall-vault': { x: 650, y: 680 },
 };
+
+/** The world you looked at last, so coming back from a level shows the same map. */
+let lastWorldId: string | null = null;
 
 export class MissionsScene extends Phaser.Scene {
   private profile!: Profile;
   private selected = '';
   private panelParts: Phaser.GameObjects.GameObject[] = [];
   private rings = new Map<string, Phaser.GameObjects.Arc>();
+  private world!: World;
+  private spots: Spot[] = []; // where each trail level sits (a winding trail up the screen)
 
   constructor() {
     super('Missions');
   }
 
-  create(): void {
+  create(data: { worldId?: string } = {}): void {
+    // A co-op guest waits in the lobby; the host picks the missions
+    if (coop.active && !coop.isHost) {
+      this.scene.start('Coop');
+      return;
+    }
     setupCamera(this);
     drawMenuBackground(this);
     music.play(this, 'hangar');
@@ -55,17 +64,31 @@ export class MissionsScene extends Phaser.Scene {
     this.panelParts = [];
     this.rings = new Map();
 
-    const world = WORLDS[0];
     const progress = this.profile.campaign;
+    const remembered = WORLDS.find((w) => w.id === (data.worldId ?? lastWorldId));
+    const world = remembered && isWorldOpen(progress, WORLDS, remembered) ? remembered : currentWorld(progress, WORLDS);
+    this.world = world;
+    lastWorldId = world.id;
+    this.spots = trailSpots(world.levels.length, 230, 650);
     addText(this, GAME_W / 2, 60, world.name, 56, '#FFD277');
-    addText(this, GAME_W / 2, 112, world.blurb, 22, '#E8DCCB');
-    new Button(this, 100, 60, '< Hangar', () => this.scene.start('Hangar'), { width: 170, height: 60, size: 22, style: 'quiet' });
+    const together = coop.active;
+    const partnerLine = coop.partner ? `Playing with ${coop.partner.name}!` : 'Waiting for your co-pilot...';
+    addText(this, GAME_W / 2, 112, together ? partnerLine : world.blurb, 22, together ? '#9BE7FF' : '#E8DCCB');
+    new Button(this, 100, 60, '< Galaxy', () => this.scene.start('Galaxy'), { width: 170, height: 60, size: 22, style: 'quiet' });
+    new Button(this, GAME_W - 100, 60, together ? 'Co-op' : 'Together', () => this.scene.start('Coop'), { width: 170, height: 60, size: 22, style: together ? 'go' : 'normal' });
+
+    // Co-op host: redraw the launch button when the co-pilot is (or stops being) ready
+    if (together) {
+      coop.refreshHello();
+      const stops = [coop.on((msg) => msg.type === 'ready' && this.select(this.selected)), coop.onStatus(() => this.select(this.selected))];
+      this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => stops.forEach((stop) => stop()));
+    }
 
     // The trail between the nodes: dashes, gold where you've already been
     const g = this.add.graphics();
     for (let i = 1; i < world.levels.length; i++) {
-      const a = NODE_SPOTS[i - 1];
-      const b = NODE_SPOTS[i];
+      const a = this.spots[i - 1];
+      const b = this.spots[i];
       const done = progress.levelsDone.includes(world.levels[i - 1]);
       g.fillStyle(done ? PALETTE.supernovaGold : 0x5a4e72, 1);
       const steps = 12;
@@ -84,7 +107,7 @@ export class MissionsScene extends Phaser.Scene {
 
   private node(id: string, index: number): void {
     const level = getLevel(id);
-    const { x, y } = NODE_SPOTS[index];
+    const { x, y } = this.spots[index];
     const progress = this.profile.campaign;
     const done = progress.levelsDone.includes(id);
     const open = isLevelOpen(progress, WORLDS, id);
@@ -115,15 +138,16 @@ export class MissionsScene extends Phaser.Scene {
 
   /** A secret level's node: hidden, then "???" (with a hint), then open once you find the secret. */
   private secretNode(id: string, trail: Phaser.GameObjects.Graphics): void {
-    const spot = SECRET_SPOTS[id];
     const source = secretSource(id, LEVELS);
-    if (!spot || !source) return;
+    if (!source) return;
+    const from = this.spots[this.world.levels.indexOf(source.level.id)];
+    if (!from) return; // its secret hides in another world: shown there instead
+    const spot = SECRET_SPOTS[id] ?? secretSpot(from, GAME_W);
     const progress = this.profile.campaign;
     const found = progress.secretsFound.includes(source.secret.id);
     if (!found && !progress.levelsDone.includes(source.level.id)) return; // not even a whisper yet
 
     // A dotted path from the level the secret hides in
-    const from = NODE_SPOTS[WORLDS[0].levels.indexOf(source.level.id)];
     trail.fillStyle(found ? PALETTE.supernovaGold : 0x5a4e72, 1);
     for (let s = 2; s < 10; s += 2) trail.fillCircle(from.x + ((spot.x - from.x) * s) / 10, from.y + ((spot.y - from.y) * s) / 10, 4);
 
@@ -146,7 +170,9 @@ export class MissionsScene extends Phaser.Scene {
 
   /** Shows the selected level's info panel at the bottom. */
   private select(id: string): void {
+    if (!this.scene.isActive()) return;
     this.selected = id;
+    if (coop.active) coop.send({ type: 'picking', levelId: id });
     for (const [levelId, ring] of this.rings) ring.setVisible(levelId === id);
     for (const obj of this.panelParts) obj.destroy();
     this.panelParts = [];
@@ -176,6 +202,13 @@ export class MissionsScene extends Phaser.Scene {
       keep(new Button(this, cx + 290, 822, 'Story', () => replayStory(this, seen, 'Missions'), { width: 110, height: 50, size: 20, style: 'quiet' }).container);
     }
 
+    if (coop.active) {
+      const ready = coop.ready && coop.partnerReady;
+      const label = ready ? 'Launch together!' : coop.partner ? `Waiting for ${coop.partner.name}...` : 'Waiting for co-pilot...';
+      keep(new Button(this, cx, 950, label, () => this.launchTogether(), { width: 460, height: 80, size: ready ? 34 : 26, style: 'go' }).setEnabled(ready).container);
+      return;
+    }
+
     const checkpoint = this.profile.campaign.checkpoint;
     const canResume = checkpoint && checkpoint.level === id && checkpoint.time > 0;
     if (canResume) {
@@ -184,6 +217,15 @@ export class MissionsScene extends Phaser.Scene {
     } else {
       keep(new Button(this, cx, 950, done ? 'Play again' : 'Launch!', () => this.launch(0), { width: 380, height: 80, size: 36, style: 'go' }).container);
     }
+  }
+
+  /** Co-op: both iPads launch the selected mission (no story scenes, so nobody waits). */
+  private launchTogether(): void {
+    if (!coop.ready || !coop.partnerReady || !coop.partner) return;
+    playSound(this, 'sfx-ui-buy');
+    const world = worldDifficulty(this.profile.difficulty, coop.partner.difficulty);
+    coop.send({ type: 'start', levelId: this.selected, startAt: 0, world });
+    this.scene.start('Level', { levelId: this.selected, startAt: 0, coop: { world } });
   }
 
   private launch(startAt: number): void {

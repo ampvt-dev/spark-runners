@@ -1,0 +1,63 @@
+/**
+ * MEMORY CHIPS: little glowing chips hidden in levels. Each one holds an old
+ * log from Emperor Null's memory, and together they tell where he came from.
+ *
+ * A chip floats down at a set time in its level (`at` seconds in, `x` across
+ * the screen, usually somewhere you have to go out of your way for). Grab it
+ * and it's yours for good. Watch the ones you've found from the galaxy map (Chips).
+ *
+ * The big secret, told a chip at a time: Null started out as NUL-1, a small
+ * tidy-up robot that {mentor} built long ago. Then something scrambled his
+ * "keep things tidy" setting into "TIDY EVERYTHING. FOREVER." (See
+ * design/notes/memory-chips.md for the whole story, world by world.)
+ *
+ * Same rules as the story (src/data/story.ts): 12 words or fewer a line,
+ * a joke in every chip, and robots talk in CAPITALS.
+ */
+import type { StoryScene } from './types';
+
+export interface MemoryChip {
+  id: string; // also the id of its story scene, e.g. 'chip-1'
+  levelId: string; // the level it's hidden in
+  at: number; // seconds into the level when it floats in
+  x: number; // where across the screen (0 = left edge, 768 = right edge)
+  scene: StoryScene; // what plays when you watch it
+}
+
+const CHAPTER = 'Memory Chip';
+
+/** Builds a chip. Its scene is played over the hangar picture. */
+function chip(n: number, levelId: string, at: number, x: number, title: string, lines: StoryScene['lines']): MemoryChip {
+  const id = `chip-${n}`;
+  return { id, levelId, at, x, scene: { id, chapter: `${CHAPTER} ${n}`, title, place: 'hangar', lines } };
+}
+
+export const MEMORY_CHIPS: MemoryChip[] = [
+  chip(1, 'rustfall-2', 95, 90, 'Log One: Hello', [
+    { who: 'null', text: 'LOG ONE. I AM NUL-1, A VERY SMALL TIDY-UP ROBOT.' },
+    { who: 'null', mood: 'happy', text: 'MY MAKER SAYS: KEEP THE JUNKYARD NEAT. I LOVE NEAT.' },
+    { who: 'null', text: 'TODAY I SORTED 400 BOLTS. AND ONE VERY SURPRISED CAT.' },
+    { who: 'droid', mood: 'worried', text: 'Wait. Emperor Null used to be a little cleaning bot?' },
+    { who: 'pilot', text: 'A cleaning bot who wants the whole galaxy. Tidy.' },
+  ]),
+  chip(2, 'rustfall-4', 40, 680, 'Log Two: More Arms', [
+    { who: 'null', text: 'LOG TWO. THE JUNKYARD GETS MESSIER EVERY SINGLE DAY.' },
+    { who: 'null', mood: 'worried', text: 'IF I HAD MORE ARMS, I COULD TIDY FASTER.' },
+    { who: 'null', mood: 'happy', text: 'I BUILT MYSELF TWELVE NEW ARMS. ALSO A MOP.' },
+    { who: 'mentor', mood: 'worried', text: 'Twelve arms and a mop. I remember that little bot...' },
+    { who: 'droid', text: 'You KNEW him? Were you friends? Was he ticklish?' },
+  ]),
+  chip(3, 'rustfall-vault', 35, 384, 'Log Three: The Note', [
+    { who: 'null', text: 'LOG THREE. MY MAKER LEFT ME A NOTE TODAY.' },
+    { who: 'null', mood: 'happy', text: "IT SAYS: 'BE GOOD, NUL. TIDY, BUT NOT TOO TIDY.'" },
+    { who: 'null', mood: 'worried', text: 'HOW TIDY IS TOO TIDY? I WILL CALCULATE. FOREVER.' },
+    { who: 'mentor', mood: 'worried', text: 'I wrote that note. A long, long time ago.' },
+    { who: 'droid', mood: 'panic', text: 'YOU built Emperor Null?! I need to sit down.' },
+    { who: 'mentor', text: "You don't have legs that bend." },
+  ]),
+];
+
+/** The chips hidden in one level. */
+export function chipsInLevel(levelId: string): MemoryChip[] {
+  return MEMORY_CHIPS.filter((c) => c.levelId === levelId);
+}

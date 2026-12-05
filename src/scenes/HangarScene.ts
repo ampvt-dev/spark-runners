@@ -2,6 +2,8 @@
  * THE HANGAR: your ship on the workbench, its seven slots, and the shop.
  *
  *  - Tap a slot to open its shop: buy parts, sell parts, buy power levels.
+ *  - Tap Paint (beside the Hull) for the Paint Shop: paint jobs and stickers
+ *    (src/scenes/PaintShop.ts).
  *  - The energy meter shows if your Power Core can keep up with your guns
  *    and shield (green = plenty, yellow = just enough, red = guns slow down).
  *  - "Fly!" goes to the mission list.
@@ -41,10 +43,12 @@ import {
   type WeaponSlot,
 } from '../systems/hangar';
 import { isUnlocked } from '../systems/unlocks';
+import { wornDecal, wornPaint } from '../systems/cosmetics';
 import type { Profile } from '../systems/save';
 import { DroidTips } from '../ui/DroidTips';
 import { addText, box, Button, fitImage } from '../ui/widgets';
 import { drawMenuBackground } from './menuBackground';
+import { PaintShop, paintBlob } from './PaintShop';
 
 const SLOT_NAMES: Record<HangarSlot, string> = {
   hull: 'Hull',
@@ -92,6 +96,7 @@ export class HangarScene extends Phaser.Scene {
   private lastLook = 1;
   private confirm: { button: Button; label: string; timer?: Phaser.Time.TimerEvent } | null = null;
   private ship: ShipModel | null = null;
+  private paintShop: PaintShop | null = null; // the Paint Shop panel, when it's open
   private bob = 0;
 
   constructor() {
@@ -106,6 +111,7 @@ export class HangarScene extends Phaser.Scene {
     this.shop = [];
     this.shopSlot = null;
     this.confirm = null;
+    this.paintShop = null;
     drawMenuBackground(this, true);
     music.duck(false);
     music.play(this, 'hangar');
@@ -127,6 +133,8 @@ export class HangarScene extends Phaser.Scene {
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.ship?.destroy();
       this.ship = null;
+      this.paintShop?.destroy();
+      this.paintShop = null;
     });
   }
 
@@ -138,6 +146,7 @@ export class HangarScene extends Phaser.Scene {
       this.ship.setPosition(GAME_W / 2, 234 + Math.sin(this.bob * 2.2) * 7);
       this.ship.update(dt);
     }
+    this.paintShop?.update(dt);
   }
 
   // --- The main view ----------------------------------------------------------------
@@ -166,6 +175,8 @@ export class HangarScene extends Phaser.Scene {
         nose: getNoseCannon(p.loadout.nose),
         tail: p.loadout.tail ? getTailGun(p.loadout.tail) : null,
         power: getPowerCore(p.loadout.power),
+        paint: wornPaint(p.loadout),
+        decal: wornDecal(p.loadout),
       },
       { depth: 5, scale: 2, shadow: false },
     );
@@ -198,6 +209,34 @@ export class HangarScene extends Phaser.Scene {
       const x = slot === 'hull' ? cx : cx + (col === 0 ? -178 : 178);
       const y = 540 + row * 96;
       this.slotTile(slot, x, y, keep);
+    });
+    this.paintTile(keep);
+  }
+
+  /** The Paint Shop tile, to the right of the Hull: paint jobs and stickers. */
+  private paintTile(keep: <T extends Phaser.GameObjects.GameObject>(o: T) => T): void {
+    // Same row as the Hull (y 828), lined up with the right-hand column's right edge
+    const w = 164;
+    const h = 86;
+    const tile = keep(this.add.container(652, 828, [box(this, 0, 0, w, h, PALETTE.heroEnamel)]));
+    tile.add(paintBlob(this, -w / 2 + 36, 0, wornPaint(this.profile.loadout).color, 20));
+    tile.add(addText(this, -w / 2 + 66, -14, 'Paint', 26).setOrigin(0, 0.5));
+    tile.add(addText(this, -w / 2 + 66, 16, 'Stickers', 18, '#B9AECB').setOrigin(0, 0.5));
+    tile.setSize(w, h).setInteractive(new Phaser.Geom.Rectangle(0, 0, w, h), Phaser.Geom.Rectangle.Contains);
+    tile.on('pointerdown', () => tile.setScale(0.96));
+    tile.on('pointerout', () => tile.setScale(1));
+    tile.on('pointerup', () => {
+      tile.setScale(1);
+      playSound(this, 'sfx-ui-tap');
+      this.openPaintShop();
+    });
+  }
+
+  private openPaintShop(): void {
+    this.paintShop = new PaintShop(this, this.profile, this.priceMult, () => {
+      this.paintShop?.destroy();
+      this.paintShop = null;
+      this.drawMain(); // the ship on the workbench shows its new paint
     });
   }
 

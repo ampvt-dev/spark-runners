@@ -1,20 +1,29 @@
 /**
  * PAUSE: shown on top of the level when you tap pause, or automatically
  * when the iPad switches to another app.
+ *
+ * In co-op, pausing pauses your co-pilot too: they see "<name> paused" and
+ * wait. "Start over" isn't offered in co-op (both iPads would have to agree).
  */
 import Phaser from 'phaser';
 import { GAME_W, GAME_H, setupCamera } from '../config/display';
 import { music } from '../game/music';
 import { musicToggle } from '../ui/musicToggle';
 import { addText, panel, textButton } from '../ui/widgets';
+import { coopHome } from './CoopScene';
 import type { LevelScene } from './LevelScene';
+
+export interface PauseData {
+  coop?: boolean; // we paused a co-op mission
+  partner?: string; // our co-pilot paused (their name): we just wait
+}
 
 export class PauseScene extends Phaser.Scene {
   constructor() {
     super('Pause');
   }
 
-  create(): void {
+  create(data: PauseData = {}): void {
     setupCamera(this);
     const cx = GAME_W / 2;
     const cy = GAME_H / 2;
@@ -23,6 +32,25 @@ export class PauseScene extends Phaser.Scene {
     // Dim the game behind, and swallow taps so they don't reach the level
     this.add.rectangle(cx, cy, GAME_W, GAME_H, 0x000000, 0.55).setInteractive();
     panel(this, cx, cy, 500, 660);
+
+    if (data.partner || data.coop) {
+      const waiting = !!data.partner;
+      addText(this, cx, cy - 260, waiting ? `${data.partner} paused` : 'Paused', waiting ? 44 : 60);
+      addText(this, cx, cy - 190, waiting ? 'Waiting for your co-pilot...' : 'Your co-pilot is waiting too.', 26, '#E8DCCB');
+      if (!waiting) textButton(this, cx, cy - 80, 'Resume', () => this.resumeLevel());
+      textButton(this, cx, cy + 60, 'Leave mission', () => {
+        level.leaveCoopMission(); // keeps your scrap; your co-pilot flies on alone
+        this.scene.stop('Level');
+        this.scene.start(coopHome());
+      });
+      musicToggle(this, cx, cy + 262);
+      if (!waiting) {
+        this.input.keyboard?.on('keydown-P', () => this.resumeLevel());
+        this.input.keyboard?.on('keydown-ESC', () => this.resumeLevel());
+      }
+      return;
+    }
+
     addText(this, cx, cy - 260, 'Paused', 60);
     addText(this, cx, cy - 190, 'Catching our breath. Good idea!', 26, '#E8DCCB');
 
@@ -43,8 +71,7 @@ export class PauseScene extends Phaser.Scene {
   }
 
   private resumeLevel(): void {
-    music.duck(false);
-    this.scene.resume('Level');
+    (this.scene.get('Level') as LevelScene).resumeFromPause();
     this.scene.stop();
   }
 }

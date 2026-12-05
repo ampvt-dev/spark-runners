@@ -1,0 +1,114 @@
+/**
+ * THE GALAXY MAP: every world on one screen.
+ *
+ * Open worlds show their name and how far you've got (levels cleared,
+ * secrets still hidden, Memory Chips found). Worlds you can't reach yet are
+ * a dark "???" planet. Tap an open world to see its levels.
+ */
+import Phaser from 'phaser';
+import { GAME_W, setupCamera } from '../config/display';
+import { LEVELS } from '../data/levels';
+import { MEMORY_CHIPS } from '../data/memoryChips';
+import { PALETTE, WORLD_ACCENT } from '../data/palette';
+import type { World } from '../data/types';
+import { WORLDS } from '../data/worlds';
+import { playSound } from '../game/audio';
+import { music } from '../game/music';
+import { activeProfile } from '../game/session';
+import { galaxySpots, isWorldOpen, worldStats } from '../systems/galaxy';
+import { addText, Button } from '../ui/widgets';
+import { drawMenuBackground } from './menuBackground';
+
+/** Each world's planet color on the map: its accent color (the same one the designer uses). */
+const PLANET_COLORS: Record<string, number> = WORLD_ACCENT;
+
+export class GalaxyScene extends Phaser.Scene {
+  private note?: Phaser.GameObjects.Text;
+
+  constructor() {
+    super('Galaxy');
+  }
+
+  create(): void {
+    setupCamera(this);
+    drawMenuBackground(this);
+    music.play(this, 'hangar');
+    const cx = GAME_W / 2;
+    addText(this, cx, 60, 'The Galaxy', 56, '#FFD277');
+    addText(this, cx, 112, "Emperor Null's robots are everywhere. Pick a world!", 22, '#E8DCCB');
+    new Button(this, 100, 60, '< Hangar', () => this.scene.start('Hangar'), { width: 170, height: 60, size: 22, style: 'quiet' });
+    new Button(this, GAME_W - 100, 60, 'Chips', () => this.scene.start('Chips'), { width: 170, height: 60, size: 22 });
+
+    this.drawStars();
+    const spots = galaxySpots(WORLDS.length, GAME_W);
+    // The flight path between the worlds
+    const g = this.add.graphics();
+    for (let i = 1; i < spots.length; i++) {
+      const a = spots[i - 1];
+      const b = spots[i];
+      g.fillStyle(isWorldOpen(activeProfile().campaign, WORLDS, WORLDS[i]) ? PALETTE.supernovaGold : 0x5a4e72, 1);
+      for (let s = 1; s < 14; s++) {
+        const x = a.x + ((b.x - a.x) * s) / 14;
+        const y = a.y + ((b.y - a.y) * s) / 14;
+        // Leave a gap round each planet and the name under it
+        const nearA = Math.hypot(x - a.x, y - a.y) < 80;
+        const nearB = Math.hypot(x - b.x, y - b.y) < 80 || (Math.abs(x - b.x) < 140 && y > b.y && y < b.y + 150);
+        if (!nearA && !nearB) g.fillCircle(x, y, 4);
+      }
+    }
+    WORLDS.forEach((world, i) => this.planet(world, spots[i].x, spots[i].y, i));
+    this.note = addText(this, cx, 960, '', 24, '#FF9F8F');
+  }
+
+  /** A few twinkly stars behind the planets. */
+  private drawStars(): void {
+    for (let i = 0; i < 40; i++) {
+      const star = this.add.circle(Phaser.Math.Between(20, GAME_W - 20), Phaser.Math.Between(160, 900), Phaser.Math.Between(1, 3), 0xffffff, 0.6);
+      this.tweens.add({ targets: star, alpha: 0.15, duration: Phaser.Math.Between(700, 1800), yoyo: true, repeat: -1 });
+    }
+  }
+
+  /** One world: a planet, its name, and how far you've got. */
+  private planet(world: World, x: number, y: number, index: number): void {
+    const progress = activeProfile().campaign;
+    const open = isWorldOpen(progress, WORLDS, world);
+    const stats = worldStats(progress, world, LEVELS, MEMORY_CHIPS);
+    const finished = stats.done === stats.total;
+    const r = 64;
+
+    // The designer's planet picture if it has arrived (map/planet-<world>.png), else a code-drawn one
+    const art = `planet-${world.id}`;
+    let disc: Phaser.GameObjects.Image | Phaser.GameObjects.Arc;
+    if (this.textures.exists(art)) {
+      disc = this.add.image(x, y, art).setDisplaySize(r * 2.2, r * 2.2);
+      if (!open) disc.setTint(0x2c2440); // a dark silhouette until you can fly there
+    } else {
+      this.add.circle(x, y, r + 5, PALETTE.outline);
+      disc = this.add.circle(x, y, r, open ? PLANET_COLORS[world.id] ?? 0x8a8a9a : 0x2c2440);
+      this.add.circle(x - r * 0.3, y - r * 0.3, r * 0.35, 0xffffff, open ? 0.18 : 0.05); // a shine
+    }
+    if (open && !finished) this.tweens.add({ targets: disc, scale: 1.06, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    if (finished) this.add.star(x + r * 0.75, y - r * 0.75, 5, 12, 28, 0xfff3b0).setStrokeStyle(4, PALETTE.outline);
+
+    if (!open) {
+      addText(this, x, y, '???', 34, '#7D7290');
+    } else {
+      addText(this, x, y + r + 26, world.name, 28, '#FFFFFF');
+      const bits = [`${stats.done}/${stats.total} levels`];
+      if (stats.secretsLeft > 0) bits.push(`${stats.secretsLeft} secret${stats.secretsLeft === 1 ? '' : 's'} left`);
+      if (stats.chipsTotal > 0) bits.push(`${stats.chipsFound}/${stats.chipsTotal} chips`);
+      addText(this, x, y + r + 58, bits.join(' · '), 18, '#B9AECB');
+    }
+
+    disc.setInteractive({ useHandCursor: true }).on('pointerup', () => {
+      if (!open) {
+        playSound(this, 'sfx-ui-error');
+        const before = WORLDS[index - 1];
+        this.note?.setText(before ? `Beat ${before.name} to fly here!` : 'Not yet!');
+        return;
+      }
+      playSound(this, 'sfx-ui-tap');
+      this.scene.start('Missions', { worldId: world.id });
+    });
+  }
+}

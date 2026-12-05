@@ -13,10 +13,12 @@ import { PALETTE } from '../data/palette';
 import { RENDER_SCALE, GAME_W, GAME_H } from '../config/display';
 import { type Drawer, type G, INK, darken, lighten, seeded } from './drawKit';
 import { WORLD_LOOKS } from '../data/worlds/looks';
+import { drawDecal } from './placeholderDecals';
 
 /** Picks a texture size: 2× the on-screen size for sprites, 1× for big backgrounds. */
 function textureSize(a: ImageAsset): [number, number] {
   if (a.display === 'stretch') return a.size; // 9-slice borders are measured on the real size
+  if (a.key.startsWith('decal-')) return a.size; // stickers are also shown big in the Paint Shop
   if (a.display === 'full-screen') return [GAME_W, GAME_H];
   const [w, h] = a.display;
   // Small see-through sprites are drawn at 2× for sharpness; big background layers at 1× (they're huge)
@@ -258,6 +260,7 @@ const SPECIAL_PREFIX: [string, Drawer][] = [
   ['hull-', drawHullLook],
   ['wing-', drawWingbot],
   ['mount-', drawMount],
+  ['decal-', drawDecal],
   ['slot-', drawPartIcon],
   ['icon-nose-', drawPartIcon],
   ['icon-tail-', drawPartIcon],

@@ -58,4 +58,9 @@ export class WingbotHelper {
   hide(): void {
     this.sprite.setVisible(false);
   }
+
+  /** Back next to the ship (after a co-op reboot). */
+  show(ship: Point): void {
+    this.sprite.setPosition(ship.x + this.side * OFFSET_X, ship.y + OFFSET_Y).setVisible(true);
+  }
 }

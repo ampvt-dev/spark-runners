@@ -10,8 +10,14 @@ import type { Level, Wave } from '../data/types';
 /** A random number from 0 up to (not including) 1. Tests pass in a predictable one. */
 export type Rng = () => number;
 
+/** A wave that just arrived, and its number in the level (sorted by time), which names its robots in co-op. */
+export interface SentWave {
+  wave: Wave;
+  index: number;
+}
+
 export interface TimelineEvents {
-  waves: Wave[];
+  waves: SentWave[];
   flyer: boolean; // true when a random flyer should appear now
   checkpoint: number | null; // the checkpoint just passed, if any
   boss: boolean; // true once, when the level's boss should arrive
@@ -42,7 +48,8 @@ export class LevelTimeline {
     const events: TimelineEvents = { waves: [], flyer: false, checkpoint: null, boss: false };
 
     while (this.nextWave < this.waves.length && this.waves[this.nextWave].at <= this.time) {
-      events.waves.push(this.waves[this.nextWave++]);
+      events.waves.push({ wave: this.waves[this.nextWave], index: this.nextWave });
+      this.nextWave++;
     }
 
     for (const cp of this.level.checkpoints) {

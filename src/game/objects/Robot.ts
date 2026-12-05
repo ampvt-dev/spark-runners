@@ -34,6 +34,7 @@ export interface RobotSpawn {
   armorMult: number; // from difficulty
   group: WaveGroup | null;
   tag: string | null; // from the wave, for secrets
+  id: string; // its name, the same on both iPads in co-op (src/systems/coop.ts)
 }
 
 const FACES_MOTION: PathName[] = ['swoop', 'cross'];
@@ -49,6 +50,7 @@ export class Robot extends Phaser.GameObjects.Image {
   armor = 0;
   group: WaveGroup | null = null;
   tag: string | null = null; // secrets watch for robots with special tags
+  id = ''; // the same name on both iPads in co-op
   shadow?: Phaser.GameObjects.Image;
   turret?: Phaser.GameObjects.Image;
   private path: PathName = 'straight';
@@ -66,6 +68,7 @@ export class Robot extends Phaser.GameObjects.Image {
     this.armor = Math.max(1, Math.round(kind.armor * s.armorMult));
     this.group = s.group;
     this.tag = s.tag;
+    this.id = s.id;
     this.path = s.path;
     this.side = s.side;
     this.origin = { x: s.x, y: s.y };

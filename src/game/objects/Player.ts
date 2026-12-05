@@ -41,6 +41,12 @@ const TAIL_MUZZLE_Y = 26; // the Tail Gun sits near the back of the ship
 
 const SAFE_AFTER_HIT = 0.8; // seconds of safety after each hit
 
+/** Extra settings. A co-pilot's ship (in co-op) is quiet: its own iPad plays its sounds. */
+export interface PlayerOptions {
+  quiet?: boolean;
+  depth?: number;
+}
+
 export class Player {
   readonly model: ShipModel;
   private bubble: Phaser.GameObjects.Arc;
@@ -63,6 +69,7 @@ export class Player {
     y: number,
     readonly parts: ShipParts,
     private guns: ShipGuns,
+    private opts: PlayerOptions = {},
   ) {
     this.hull = parts.hull;
     this.armor = parts.hull.armor;
@@ -72,8 +79,9 @@ export class Player {
     this.energy = newEnergyState(parts.power, this.shieldCapacity);
 
     // The ship's picture: hull, guns, flame and glow (src/game/ShipModel.ts)
-    this.model = new ShipModel(scene, x, y, parts, { depth: 30 });
-    this.bubble = scene.add.circle(x, y, 54).setStrokeStyle(4, 0x8fd8ff, 1).setDepth(31).setAlpha(0);
+    const depth = opts.depth ?? 30;
+    this.model = new ShipModel(scene, x, y, parts, { depth });
+    this.bubble = scene.add.circle(x, y, 54).setStrokeStyle(4, 0x8fd8ff, 1).setDepth(depth + 1).setAlpha(0);
     this.target = { x, y };
     parts.wings.forEach((wing, i) => {
       if (wing) this.wings.push(new WingbotHelper(scene, wing, i === 0 ? -1 : 1, { x, y }));
@@ -135,7 +143,7 @@ export class Player {
       if (trySpend(this.energy, this.weapon.energyPerShot)) {
         this.fireCooldown += 1 / this.weapon.fireRate;
         this.fire(this.weapon, this.parts.nose.shotSprite, this.hull.muzzle.y, this.hull.muzzle.x);
-        playSound(this.scene, 'sfx-shot');
+        if (!this.opts.quiet) playSound(this.scene, 'sfx-shot');
       } else {
         this.fireCooldown = 0; // try again next frame, as soon as there's energy
       }
@@ -183,10 +191,10 @@ export class Player {
     this.armor -= lost;
     if (lost > 0) {
       this.scene.cameras.main.shake(140, 0.006);
-      playSound(this.scene, 'sfx-armor-hit');
+      if (!this.opts.quiet) playSound(this.scene, 'sfx-armor-hit');
     } else {
       this.bubble.setAlpha(1);
-      playSound(this.scene, 'sfx-shield-hit');
+      if (!this.opts.quiet) playSound(this.scene, 'sfx-shield-hit');
     }
     if (this.armor <= 0) this.destroyed = true;
     return lost;
@@ -210,10 +218,39 @@ export class Player {
     this.bubble.setAlpha(1);
   }
 
+  /** Flashes as if hit, without losing anything (the co-pilot's ship, when their iPad says it was hit). */
+  showHit(): void {
+    this.hurtTimer = SAFE_AFTER_HIT;
+  }
+
   /** Hides the ship (it's just burst into scrap). */
   hide(): void {
     this.model.setVisible(false);
     this.bubble.setVisible(false);
     for (const wing of this.wings) wing.hide();
+  }
+
+  /**
+   * Co-op: the ship reboots at (x, y) with full armor and shield, and can't be
+   * hurt for `safeSecs` while it flashes.
+   */
+  revive(x: number, y: number, safeSecs: number): void {
+    this.destroyed = false;
+    this.armor = this.hull.armor;
+    this.energy.shield = this.shieldCapacity;
+    this.energy.shieldWait = 0;
+    this.model.setPosition(x, y);
+    this.model.setVisible(true);
+    this.bubble.setVisible(true).setPosition(x, y);
+    this.target = { x, y };
+    this.hurtTimer = safeSecs;
+    for (const wing of this.wings) wing.show(this);
+  }
+
+  /** Removes the ship's pictures for good (the co-pilot left). */
+  destroy(): void {
+    this.model.destroy();
+    this.bubble.destroy();
+    for (const wing of this.wings) wing.sprite.destroy();
   }
 }

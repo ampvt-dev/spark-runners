@@ -21,10 +21,14 @@ Open http://localhost:5173 on this computer.
 - Once you own a Tail Gun, tap its button in the cockpit to switch between shooting backwards and sideways.
 - On a computer you can also use the arrow keys or WASD, B for Spark Burst, T to switch the Tail Gun, and P to pause.
 
-**What's in it so far (M4):**
+**What's in it so far:**
+- **Play together online:** two pilots on two iPads fly the same mission. See [Play together](#play-together-online-co-op) below.
+- **Two worlds on a galaxy map:** Rustfall and **Frostline**, an icy moon with 4 levels, 2 bosses and a secret Crystal Cave. Tap **Fly!** for the current world's levels, and **< Galaxy** to pick a world. Each planet shows levels cleared, secrets still hidden and Memory Chips found.
+- **Memory Chips:** glowing chips hidden in levels. Each one is an old log from Emperor Null's memory. Watch the ones you've found from the galaxy map (**Chips**).
 - **Story, Chapter 1: Rustfall.** A prologue, a short talking scene before each level, and scenes after each clear, ending with "End of Chapter 1". Each scene plays once; the Missions screen has a **Story** button to watch it again.
 - **Two pilots** (one per kid), each with a name, a picture and Cadet or Ace difficulty.
 - **The Hangar:** all 7 slots, buy/sell with a 75% trade-in, power levels for the Nose Cannon and Tail Gun, and an energy meter (green, yellow, red).
+- **The Paint Shop:** tap **Paint** (next to the Hull in the Hangar) for 9 paint colors (amber is free) and 8 stickers to buy with scrap. Tap one to try it on your ship first; anything you own, you can swap for free. Paint and stickers are just for looks, and your ship wears them in every level.
 - **Ship looks:** every hull has 4 looks, from patched-up junk to a gleaming hero ship. The more scrap you've spent on parts, the cooler it looks. The guns you buy show on the ship, the engine flame takes your Power Core's color, and looks 3 and 4 glow and sparkle. The Hangar's star meter shows how close the next look is.
 - **Four Rustfall levels:** *Junk Run*, *Crawler Canyon*, *Scrap Storm* (the Magnet Crane mini-boss) and *Scrapjaw's Den* (the boss), picked on the Missions map.
 - **A cockpit dashboard** along the bottom of the screen, plus droid tips the first time you meet each thing.
@@ -38,10 +42,22 @@ Open http://localhost:5173 on this computer.
 
 Hold the **Spark Runners logo** on the title screen for 3 seconds to open the **Grown-ups** area. For each pilot it shows:
 
-- a **save code** like `4EWJ-0Q5S-G000-0000-0010-02G0-G`. Write it down (or tap **Copy code**). If Safari clears the game, or you get a new iPad, tap **Restore** and type it in to get the pilot back with their scrap, ship parts, cleared levels and secrets. A typo is caught, so a wrong code never loads the wrong pilot.
+- a **save code** like `8B8J-0Q5S-G000-0000-0010-00C0-4268-C3`. Write it down (or tap **Copy code**). If Safari clears the game, or you get a new iPad, tap **Restore** and type it in to get the pilot back with their scrap, ship parts, paint and stickers, cleared levels, secrets and Memory Chips. A typo is caught, so a wrong code never loads the wrong pilot. Codes written down before (from the M4 version) still work.
 - **Make Ace / Make Cadet** to change difficulty, and **Delete** (tap twice).
 
-The code changes as the pilot plays, so copy a fresh one now and then.
+The code changes as the pilot plays, so copy a fresh one now and then. It gets a little longer as the game grows.
+
+## Play together (online co-op)
+
+Two pilots, two iPads, one mission. Both iPads need the internet; they don't need the same Wi-Fi.
+
+1. On the Missions map, both players tap **Together**.
+2. One taps **Host a game** and reads out the 4-letter code. The other taps **Join a game** and types it.
+3. The host picks any level they have open and taps **Launch together!**
+
+You fight the same robots; each pilot keeps their own scrap. If a Cadet and an Ace play together, the robots go easy (Cadet). If one ship goes down, it reboots in 5 seconds. If both go down, you both go back to the last checkpoint. Pausing pauses both iPads. If someone leaves, the other keeps flying alone.
+
+Only someone with your code can join, and a room holds two players. The games meet through a small relay server (`relay/`, on Cloudflare's free plan); it passes messages along and keeps nothing.
 
 ## Test on the iPad (same Wi-Fi)
 
@@ -97,12 +113,15 @@ Files already at the right size can go straight into `public/assets/` instead. A
 
 | Folder | What's in it |
 |---|---|
-| `src/data/` | All game content: hulls, weapons, cores, songs, the droid and mentor names (`names.ts`), the asset list. Safe to edit! |
+| `src/data/` | All game content: hulls, weapons, cores, songs, **paint and stickers** (`cosmetics.ts`), **Memory Chips** (`memoryChips.ts`), the droid and mentor names (`names.ts`), the asset list. Safe to edit! |
 | `src/data/worlds/` | **One folder per world** (`rustfall/`, `frostline/`...): its levels, robots, bosses, story chapter, scenery, songs, art list and code-drawn looks. `worlds/index.ts` puts them together in play order |
-| `src/config/` | Tuning numbers (speeds, spawn rates) and screen settings |
-| `src/systems/` | Pure game rules with no Phaser, covered by the tests: saving, **save codes** (`saveCode.ts`), **secrets** (`secrets.ts`), energy, scrap, the shop, unlocks, ship looks, graphics settings, story rules, music notes, formations, paths, the level timeline |
+| `src/config/` | Tuning numbers (speeds, spawn rates), screen settings, and the relay's address (`net.ts`) |
+| `src/net/` | How two iPads talk: through the relay (`relayLink.ts`), between two browser tabs for testing (`localLink.ts`, add `?link=local` to the address), or a fake one for tests |
+| `src/game/coop/` | Co-op inside a level: the partner's ship, sharing robots and hits, and the messages the two games send |
+| `relay/` | The co-op relay server (a Cloudflare Worker). Its own README says how to deploy and test it |
+| `src/systems/` | Pure game rules with no Phaser, covered by the tests: saving, **save codes** (`saveCode.ts`), **secrets** (`secrets.ts`), energy, scrap, the shop, unlocks, ship looks, paint and stickers (`cosmetics.ts`, `paintMask.ts`), graphics settings, story rules, music notes, formations, paths, the level timeline |
 | `src/game/` | Things that live in the game world: the ship (`ShipModel.ts`), robots, bosses, bullets, effects, scenery layers and lights, the music player, and the code-drawn placeholder art |
-| `src/scenes/` | One file per screen: title, pilots, hangar, missions, story, level, pause, settings, the grown-ups area (`ParentsScene.ts`) and its code keyboard (`SaveCodeScene.ts`)... |
+| `src/scenes/` | One file per screen: title, pilots, hangar, missions, story, level, pause, settings, the galaxy map (`GalaxyScene.ts`), the co-op lobby (`CoopScene.ts`), Memory Chips (`MemoryChipsScene.ts`), the Paint Shop (`PaintShop.ts`), the grown-ups area (`ParentsScene.ts`) and its code keyboard (`SaveCodeScene.ts`)... |
 | `src/ui/` | The cockpit dashboard, droid tips, buttons and text |
 | `public/assets/` | The designer's art and sounds |
 | `design/` | Design reviews and feedback for the designer, plus notes on each world (`design/notes/`) |

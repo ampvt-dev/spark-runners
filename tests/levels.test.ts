@@ -81,7 +81,7 @@ describe('level timeline', () => {
   it('sends each wave once, in time order', () => {
     const tl = new LevelTimeline(tinyLevel, 0, 1, () => 0.5);
     const sent: number[] = [];
-    for (let i = 0; i < 20 * 60; i++) sent.push(...tl.update(1 / 60).waves.map((w) => w.at));
+    for (let i = 0; i < 20 * 60; i++) sent.push(...tl.update(1 / 60).waves.map((w) => w.wave.at));
     expect(sent).toEqual([1, 5, 15]);
     expect(tl.allWavesSent).toBe(true);
   });
@@ -99,7 +99,7 @@ describe('level timeline', () => {
   it('starting from a checkpoint skips the earlier waves', () => {
     const tl = new LevelTimeline(tinyLevel, 10, 1, () => 0.5);
     const sent: number[] = [];
-    for (let i = 0; i < 100; i++) sent.push(...tl.update(0.1).waves.map((w) => w.at));
+    for (let i = 0; i < 100; i++) sent.push(...tl.update(0.1).waves.map((w) => w.wave.at));
     expect(sent).toEqual([15]);
     expect(tl.checkpointBefore(17)).toBe(10);
     expect(tl.checkpointBefore(3)).toBe(0);

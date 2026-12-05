@@ -10,6 +10,7 @@ import { WINGBOTS } from './wingbots';
 import { ITEMS } from './items';
 import { BOSSES, ENEMIES, LEVELS, SCENERY, STORY, WORLDS } from './worlds';
 import { SONGS } from './music';
+import { MEMORY_CHIPS } from './memoryChips';
 
 function finder<T extends { id: string }>(list: T[], what: string) {
   return (id: string): T => {
@@ -31,7 +32,8 @@ export const getBoss = finder(BOSSES, 'boss');
 export const getLevel = finder(LEVELS, 'level');
 export const getWorld = finder(WORLDS, 'world');
 export const getSong = finder(SONGS, 'song');
-export const getStory = finder(STORY, 'story scene');
+// Memory Chips play like story scenes, so they're found here too
+export const getStory = finder([...STORY, ...MEMORY_CHIPS.map((c) => c.scene)], 'story scene');
 
 export function getScenery(id: string) {
   const found = SCENERY[id];

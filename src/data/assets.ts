@@ -66,6 +66,26 @@ const wingbot = (id: string, desc: string) =>
     color: PALETTE.heroPatch,
   });
 
+/**
+ * A Paint Shop sticker. With the usual 10% padding, the sticker itself shows
+ * 16 units wide on each wing (32 in the Hangar, and bigger on the Paint Shop's
+ * buttons, so it's drawn at 128).
+ */
+const decal = (id: string, desc: string) =>
+  img(`decal-${id}`, 'decals', 128, [20, 20], 'top-down', `${desc} Round die-cut sticker: white edge, then ink. Bold and simple: it's tiny on the ship.`, {
+    shape: 'circle',
+    color: 0xffffff,
+  });
+
+/**
+ * The paint guide for one hull picture (see src/game/paintLayer.ts). Optional:
+ * until one arrives, the game finds the hull's amber enamel by itself.
+ */
+const paintGuide = (id: string, look: 1 | 2 | 3 | 4) =>
+  img(`hull-${id}-${look}-paint`, 'ships', 512, [96, 96], 'top-down-up',
+    `Only if hull-${id}-${look} paints wrong: an exact copy of it with the enamel magenta #FF00FF and its shadow #CC00CC. Nothing else changed.`,
+    { shape: 'ship', color: 0xff00ff }, { maker: 'code' });
+
 /** A gun bolted onto the ship, so every weapon you buy shows. */
 const mount = (id: string, display: number, desc: string) =>
   img(`mount-${id}`, 'ships', 256, [display, display], 'top-down-up', desc, { shape: 'dash', color: PALETTE.nullGunmetalLight });
@@ -370,16 +390,21 @@ const priority3 = [
     illustration('scene-intro-2', 'Intro 2: the hero and the droid bolt the last panel onto the scrap ship.', LANE),
     illustration('scene-intro-3', 'Intro 3: the scrap ship blasts off through falling junk.', LANE),
   ]),
-  ...section(3, 'Cosmetics (paint colors are made by code, no art needed)', [
-    ...[
-      ['star', 'a star'], ['lightning', 'a lightning bolt'], ['flames', 'racing flames'],
-      ['smile', 'a smiley face'], ['checker', 'a checkered stripe'], ['heart', 'a heart'],
-    ].map(([id, what]) =>
-      img(`decal-${id}`, 'decals', 128, [24, 24], 'top-down', `Decal sticker: ${what}. Placed on the hull.`, { shape: 'diamond', color: 0xffffff }),
-    ),
+  ...section(3, 'Paint Shop stickers (decals): the same sticker goes on both wings', [
+    decal('star', 'Lucky Star: a bold gold star.'),
+    decal('zap', 'Zap Bolt: a yellow lightning bolt.'),
+    decal('gear', 'Gear Head: a silver gear.'),
+    decal('stripes', 'Speed Stripes: two slanted racing stripes.'),
+    decal('checker', 'Finish Flag: a little black-and-white checkered flag.'),
+    decal('happy-bolt', 'Happy Bolt: the hex head of a bolt, with a big smile and two dot eyes.'),
+    decal('robo-pal', 'Robo Pal: a friendly robot face with round eyes, a smile and an antenna.'),
+    decal('spark', 'Super Spark: the Spark Runners badge, a four-pointed gold spark with a white-hot middle.'),
+  ]),
+  ...section(3, 'Paint guides (optional: paint colors are made by code, which finds the amber enamel by itself)', [
+    ...['scrapper', 'dune-hopper', 'tin-turtle'].flatMap((id) => ([1, 2, 3, 4] as const).map((look) => paintGuide(id, look))),
   ]),
   ...section(3, 'Memory Chips', [
-    icon('icon-memory-chip', 'Memory Chip: a little data chip with a glowing label. Shown in the Secrets log.'),
+    icon('icon-memory-chip', 'Memory Chip: a little data chip with a glowing label. Shown on the Chips screen (56 units), faded until found.'),
     pickup('memory-chip', 44, 'Memory Chip pickup, as it floats in a level.', PALETTE.nullRingEye),
   ]),
 ];

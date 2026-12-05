@@ -1,0 +1,85 @@
+/**
+ * CO-OP MESSAGES: everything two iPads say to each other while playing together.
+ *
+ * Each message is a small object with a `type`. The relay (relay/ folder)
+ * passes them along without reading them. See src/systems/coop.ts for the
+ * rules that use them.
+ */
+import type { DifficultyId } from '../../data/difficulty';
+import type { Formation, PathName } from '../../data/types';
+import type { Loadout } from '../../systems/save';
+import type { ShipLook } from '../../systems/shipLook';
+
+/** Bump this if the messages change, so old and new versions don't mix. */
+export const PROTOCOL_VERSION = 1;
+
+/** What your co-pilot needs to draw your ship and show your name. */
+export interface PilotCard {
+  name: string;
+  avatar: string;
+  difficulty: DifficultyId;
+  loadout: Loadout;
+  look: ShipLook;
+}
+
+export type CoopMsg =
+  /** "Hi, here's my pilot." Sent when the two iPads connect. */
+  | { type: 'hello'; v: number; pilot: PilotCard; reply: boolean }
+  /** The host is choosing a mission (shown in the guest's lobby). */
+  | { type: 'picking'; levelId: string | null }
+  /** The guest is in the lobby, ready to launch (or not: in the Hangar, on the results...). */
+  | { type: 'ready'; ready: boolean }
+  /** The host started a level: both iPads go. `startAt` is a checkpoint time (0 = the start). */
+  | { type: 'start'; levelId: string; startAt: number; world: DifficultyId }
+  /**
+   * About 15 times a second, from each iPad: my ship, my clock, and the robots
+   * my bullets hit since last time. The host also sends its boss's health.
+   */
+  | {
+      type: 'tick';
+      time: number;
+      x: number;
+      y: number;
+      armor: number;
+      alive: boolean;
+      nose: number; // Nose Cannon level (power-ups show on the co-pilot's ship too)
+      tail: number; // Tail Gun mode
+      hits: [string, number][]; // [robot name, damage]
+      boss: number; // damage to the boss
+      bossState?: [number, number]; // host only: [phase, armor]
+    }
+  /** Host only: a loose flyer appears. */
+  | { type: 'flyer'; id: string; enemy: string; x: number; y: number; side: 1 | -1 }
+  /** Host only: the boss calls in helpers. `n` names them (see summonRobotId). */
+  | { type: 'summon'; n: number; enemy: string; count: number; formation: Formation; path: PathName; x: number }
+  /** I used my Spark Burst (robot damage comes in my next tick). */
+  | { type: 'spark' }
+  /** My ship went down / came back. */
+  | { type: 'down' }
+  | { type: 'up' }
+  /** I paused / resumed: the other iPad waits too. */
+  | { type: 'pause' }
+  | { type: 'resume' }
+  /** Host only: both ships are down, everyone back to the checkpoint. */
+  | { type: 'retry'; startAt: number }
+  /** Host only: the level is won. */
+  | { type: 'clear' }
+  /** I left the mission (back to the lobby). The other pilot can keep flying. */
+  | { type: 'quit' };
+
+export type CoopMsgType = CoopMsg['type'];
+
+/**
+ * The connection the co-op code needs. src/net/ provides real ones (through the
+ * relay, or between two tabs for testing).
+ */
+export interface CoopLink {
+  readonly role: 'host' | 'guest';
+  readonly code: string;
+  readonly status: string; // 'connecting' | 'waiting' | 'connected' | 'reconnecting' | 'partner-left' | 'lost' | 'closed'
+  readonly rttMs: number;
+  send(msg: CoopMsg): void;
+  onMessage(fn: (msg: CoopMsg) => void): () => void;
+  onStatus(fn: (status: string) => void): () => void;
+  close(): void;
+}

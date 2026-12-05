@@ -38,6 +38,8 @@ export interface Hull extends BaseItem {
   sprites: [string, string, string, string];
   muzzle: { x: number; y: number }; // where shots leave the nose, from the ship's center
   thruster: { x: number; y: number }; // the bottom of the engine, where the flame hangs from (from the ship's center)
+  /** Where stickers go: one on each wing, `x` out from the middle and `y` down from the center. */
+  decalSpot: { x: number; y: number };
 }
 
 // --- Weapons ------------------------------------------------------------------
@@ -121,6 +123,31 @@ export interface Wingbot extends BaseItem {
 /** Anything the Hangar sells. */
 export type Item = Hull | NoseCannon | TailGun | ShieldCore | PowerCore | Wingbot;
 
+// --- Cosmetics: paint jobs and stickers (just for looks) -------------------------
+
+/** A paint job. It recolors the hull's amber enamel (see src/game/paintLayer.ts). */
+export interface Paint {
+  kind: 'paint';
+  id: string; // 'paint.sky-blue'
+  name: string; // "Sky Blue"
+  blurb: string; // a short description for the Paint Shop, 12 words or fewer
+  price: number; // scrap, before the difficulty discount (0 = free)
+  color: number; // the paint color, 0xRRGGBB
+  shimmer?: boolean; // the paint sparkles: it fades toward white and back
+}
+
+/** A sticker (also called a decal): a little picture stuck on each wing. */
+export interface Decal {
+  kind: 'decal';
+  id: string; // 'decal.star'
+  name: string;
+  blurb: string;
+  price: number;
+  art: string; // the sticker's picture (a key in src/data/assets.ts)
+}
+
+export type Cosmetic = Paint | Decal;
+
 // --- Robots -------------------------------------------------------------------
 
 /** Where a boss's shots come from, measured from its center. */
@@ -135,7 +162,7 @@ export type EnemyAttack =
   /** A ring of shots in every direction. */
   | { kind: 'ring'; every: [number, number]; bulletSpeed: number; count: number };
 
-export type PickupKind = 'scrap' | 'scrap-big' | 'power' | 'shield' | 'repair' | 'spark-shard';
+export type PickupKind = 'scrap' | 'scrap-big' | 'power' | 'shield' | 'repair' | 'spark-shard' | 'memory-chip';
 
 export interface Enemy {
   id: string;

@@ -58,7 +58,7 @@ export class TitleScene extends Phaser.Scene {
     musicToggle(this, GAME_W - 120, 50);
     new Button(this, 120, 50, 'Settings', () => this.scene.start('Settings'), { width: 190, height: 56, size: 22, style: 'quiet' });
     const extras = [isInstalled() && 'installed', GRAPHICS.quality === 'fast' && 'fast graphics', GRAPHICS.fps === 30 && '30 fps'].filter(Boolean);
-    addText(this, GAME_W / 2, GAME_H - 40, ['M4 test build', `v${__APP_VERSION__}`, ...extras].join(' · '), 20, '#E8DCCB');
+    addText(this, GAME_W / 2, GAME_H - 40, ['Co-op test build', `v${__APP_VERSION__}`, ...extras].join(' · '), 20, '#E8DCCB');
     addText(this, GAME_W / 2, GAME_H - 70, 'Grown-ups: hold the logo for 3 seconds', 18, '#7D7290');
 
     // A newer version is waiting: offer it here, never mid-game

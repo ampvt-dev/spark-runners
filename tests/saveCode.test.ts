@@ -4,7 +4,7 @@ import type { PoweredWeapon } from '../src/data/types';
 import { DIFFICULTY } from '../src/data/difficulty';
 import { buyItem, buyPowerLevel } from '../src/systems/hangar';
 import { newProfile, type Profile } from '../src/systems/save';
-import { CATALOG, cleanCode, makeSaveCode, readSaveCode } from '../src/systems/saveCode';
+import { CATALOG, cleanCode, makeSaveCode, readSaveCode, twoLines } from '../src/systems/saveCode';
 
 /** A pilot who has played a while: bought parts, power levels, cleared levels. */
 function veteran(): Profile {
@@ -70,10 +70,35 @@ describe('save codes', () => {
     expect(back.campaign.levelsOpen).toContain('rustfall-vault');
   });
 
+  it('bring back paint, stickers (worn and owned) and Memory Chips', () => {
+    const p = veteran();
+    p.cosmeticsOwned = ['paint.sky-blue', 'decal.zap', 'paint.robot-chrome'];
+    p.loadout.paint = 'paint.robot-chrome';
+    p.loadout.decal = 'decal.zap';
+    p.campaign.memoryChips = ['chip-2'];
+    const back = roundTrip(p);
+    expect(back.loadout.paint).toBe('paint.robot-chrome');
+    expect(back.loadout.decal).toBe('decal.zap');
+    expect([...back.cosmeticsOwned].sort()).toEqual([...p.cosmeticsOwned].sort());
+    expect(back.campaign.memoryChips).toEqual(['chip-2']);
+  });
+
+  it('bring back a pilot with no sticker on', () => {
+    const p = veteran();
+    p.loadout.decal = null;
+    expect(roundTrip(p).loadout.decal).toBeNull();
+  });
+
   it('are short enough to write down, even with the longest name', () => {
+    // Codes grow a little with every world (one letter per 5 levels), so this
+    // limit is "still easy to copy", not a hard rule of the format.
     const p = veteran();
     p.name = 'Abcdefghij';
-    expect(cleanCode(makeSaveCode(p)).length).toBeLessThanOrEqual(32);
+    expect(cleanCode(makeSaveCode(p)).length).toBeLessThanOrEqual(40);
+  });
+
+  it('stay short for a new pilot (empty lists cost almost nothing)', () => {
+    expect(cleanCode(makeSaveCode(newProfile(1, 'Bolt', 'hero-3', 'cadet'))).length).toBeLessThanOrEqual(30);
   });
 
   it('only use letters and digits that are easy to tell apart', () => {
@@ -103,6 +128,11 @@ describe('save codes', () => {
     }
   });
 
+  it('split a long code onto two lines for the screen', () => {
+    expect(twoLines('ABCD-EFGH')).toBe('ABCD-EFGH');
+    expect(twoLines('AAAA-BBBB-CCCC-DDDD-EEEE-FFFF-GGGG-HH')).toBe('AAAA-BBBB-CCCC-DDDD\nEEEE-FFFF-GGGG-HH');
+  });
+
   it('say so when nothing was typed', () => {
     expect(readSaveCode(' - ', 1)).toEqual({ ok: false, reason: 'empty' });
   });
@@ -116,11 +146,30 @@ describe('save codes', () => {
     expect(CATALOG.wings.slice(0, 2)).toEqual(['wing.buzz-drone', 'wing.rocket-pod']);
     expect(CATALOG.levels.slice(0, 5)).toEqual(['rustfall-1', 'rustfall-2', 'rustfall-3', 'rustfall-4', 'rustfall-vault']);
     expect(CATALOG.secrets.slice(0, 1)).toEqual(['rustfall-2-glints']);
+    expect(CATALOG.paints.slice(0, 2)).toEqual(['paint.amber', 'paint.rocket-red']);
+    expect(CATALOG.decals.slice(0, 2)).toEqual(['decal.star', 'decal.zap']);
+    expect(CATALOG.chips.slice(0, 3)).toEqual(['chip-1', 'chip-2', 'chip-3']);
   });
 
-  it('still read a code made today, letter for letter', () => {
-    // A code from this version of the game. If this test breaks, old codes are broken too!
+  it('still read a version 1 code (from M4), with the starter paint', () => {
+    // A real code from the M4 game. If this test breaks, old codes are broken too!
     const result = readSaveCode('4E8J-0Q5S-G000-0000-0010-0200', 1);
-    expect(result.ok && result.profile.name).toBe('Bolt');
+    if (!result.ok) throw new Error(result.reason);
+    expect(result.profile.name).toBe('Bolt');
+    expect(result.profile.loadout.paint).toBe('paint.amber');
+    expect(result.profile.loadout.decal).toBeNull();
+    expect(result.profile.campaign.memoryChips).toEqual([]);
+  });
+
+  it('still read a version 2 code, letter for letter', () => {
+    // Bolt in Sky Blue with a Lucky Star, Junk Run cleared, Memory Chip 1 found.
+    const result = readSaveCode('8B8J-0Q5S-G000-0000-0010-00C0-4268-C3', 1);
+    if (!result.ok) throw new Error(result.reason);
+    expect(result.profile.name).toBe('Bolt');
+    expect(result.profile.loadout.paint).toBe('paint.sky-blue');
+    expect(result.profile.loadout.decal).toBe('decal.star');
+    expect(result.profile.cosmeticsOwned).toEqual(['paint.sky-blue', 'decal.star']);
+    expect(result.profile.campaign.levelsDone).toEqual(['rustfall-1']);
+    expect(result.profile.campaign.memoryChips).toEqual(['chip-1']);
   });
 });

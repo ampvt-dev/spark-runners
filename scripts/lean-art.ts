@@ -21,11 +21,15 @@ const TO = join(ROOT, '.lean-public');
 /** Only shrink when a picture is at least this much bigger than needed (small savings aren't worth the blur risk). */
 const WORTH_IT = 1.25;
 
-/** How big a picture needs to be: 2× its on-screen size (ships are shown 2× bigger in the Hangar, so 4× for those). */
+/**
+ * How big a picture needs to be: 2× its on-screen size. Ships (and their paint
+ * guides) are shown 2× bigger in the Hangar, so 4× for those. Stickers are
+ * shown much bigger on the Paint Shop's buttons, so they're kept full size.
+ */
 function neededSize(a: ImageAsset): [number, number] | null {
   if (a.display === 'stretch') return null; // 9-slice borders are measured in real dots: leave them alone
   const [w, h] = a.display === 'full-screen' ? [768, 1024] : a.display;
-  const zoom = a.key.startsWith('hull-') ? 4 : 2;
+  const zoom = a.key.startsWith('hull-') ? 4 : a.key.startsWith('decal-') ? 8 : 2;
   return [w * zoom, h * zoom];
 }
 

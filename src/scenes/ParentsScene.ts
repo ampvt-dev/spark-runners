@@ -14,7 +14,7 @@ import { LEVELS } from '../data/levels';
 import { WORLDS } from '../data/worlds';
 import { commit, getSave } from '../game/session';
 import type { Profile } from '../systems/save';
-import { makeSaveCode } from '../systems/saveCode';
+import { makeSaveCode, twoLines } from '../systems/saveCode';
 import { addText, box, Button } from '../ui/widgets';
 import { drawMenuBackground } from './menuBackground';
 
@@ -72,9 +72,9 @@ export class ParentsScene extends Phaser.Scene {
     const secrets = LEVELS.flatMap((l) => l.secrets ?? []).length;
     addText(this, cx, y - 100, `Pilot ${slot + 1}: ${p.name} (${p.difficulty === 'ace' ? 'Ace' : 'Cadet'})`, 30, '#FFD277');
     addText(this, cx, y - 62, `${p.scrap.toLocaleString('en-US')} scrap · ${cleared} of ${trail.length} levels · ${p.campaign.secretsFound.length} of ${secrets} secrets`, 20, '#B9AECB');
-    addText(this, cx, y - 22, 'Save code', 18, '#7D7290');
+    addText(this, cx, y - 36, 'Save code', 18, '#7D7290');
     const code = makeSaveCode(p);
-    addText(this, cx, y + 16, code, 34, '#FFFFFF');
+    addText(this, cx, y + 10, twoLines(code), 26, '#FFFFFF').setAlign('center').setLineSpacing(4);
 
     const by = y + 85;
     new Button(this, cx - 255, by, this.copied === slot ? 'Copied!' : 'Copy code', () => this.copy(slot, code), { width: 160, height: 64, size: 20 });

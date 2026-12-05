@@ -16,7 +16,7 @@ import { drawMenuBackground } from './menuBackground';
 import type { ParentsData } from './ParentsScene';
 
 const ROWS = ['01234567', '89ABCDEF', 'GHJKMNPQ', 'RSTVWXYZ'];
-const MAX_LETTERS = 40;
+const MAX_LETTERS = 64; // codes grow a little with every world; a finished game is about 50
 
 export class SaveCodeScene extends Phaser.Scene {
   private slot: 0 | 1 = 0;
@@ -85,6 +85,7 @@ export class SaveCodeScene extends Phaser.Scene {
   private refresh(): void {
     const shown = this.code.match(/.{1,4}/g)?.join('-') ?? '';
     this.codeText.setText(shown || '....-....-....').setColor(shown ? '#FFFFFF' : '#5A4E72');
+    this.codeText.setFontSize(this.code.length > 36 ? 26 : 34); // smaller letters so a long code fits the box
   }
 
   /** Pastes a code copied from somewhere else (a message, a note). */

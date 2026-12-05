@@ -10,6 +10,7 @@ import Phaser from 'phaser';
 import { GAME_W } from '../../config/display';
 import { BOSS_ENTER_SECS, BOSS_PHASE_SECS } from '../../config/tuning';
 import type { Boss, BossAttack, BossPhase, GunSpot } from '../../data/types';
+import type { BossHealth } from '../../systems/coop';
 import type { Point } from '../../systems/motion';
 import { addArt, artScale, displaySize, tex } from '../art';
 import { fireAimed, fireFan, fireRing } from '../attacks';
@@ -185,21 +186,46 @@ export class BossRobot {
     this.sprite.setTintFill(0xffffff);
     if (this.armor > 0) return false;
 
-    if (this.phaseIndex + 1 < this.data.phases.length) {
-      // On to the next phase: new picture, new armor, new attacks
-      this.phaseIndex++;
-      const next = this.phase;
-      this.phaseArmor = this.armor = Math.round(next.armor * this.armorMult);
-      this.sprite.setTexture(tex(this.scene, next.sprite)).setScale(artScale(this.scene, next.sprite));
-      this.shadow.setTexture(next.sprite).setScale(this.sprite.scale);
-      this.resetAttacks();
-      this.state = 'changing';
-    } else {
-      this.state = 'dying';
-      this.swayX = this.sprite.x;
-    }
-    this.timer = 0;
+    if (this.phaseIndex + 1 < this.data.phases.length) this.goToPhase(this.phaseIndex + 1);
+    else this.startDying();
     return true;
+  }
+
+  /** On to another phase: new picture, new armor, new attacks, and a moment of flashing. */
+  private goToPhase(index: number): void {
+    this.phaseIndex = index;
+    const next = this.phase;
+    this.phaseArmor = this.armor = Math.round(next.armor * this.armorMult);
+    this.sprite.setTexture(tex(this.scene, next.sprite)).setScale(artScale(this.scene, next.sprite));
+    this.shadow.setTexture(next.sprite).setScale(this.sprite.scale);
+    this.resetAttacks();
+    this.state = 'changing';
+    this.timer = 0;
+  }
+
+  private startDying(): void {
+    this.state = 'dying';
+    this.swayX = this.sprite.x;
+    this.timer = 0;
+  }
+
+  /** Co-op: which phase it's on (the number of phases once beaten) and the armor left. */
+  get healthState(): BossHealth {
+    const beaten = this.state === 'dying' || this.state === 'gone';
+    return { phase: beaten ? this.data.phases.length : this.phaseIndex, armor: Math.max(0, this.armor) };
+  }
+
+  /** Co-op: the host's boss is further along, so this one catches up (see reconcileBoss). */
+  syncTo(h: BossHealth): void {
+    if (this.state === 'dying' || this.state === 'gone') return;
+    if (h.phase >= this.data.phases.length) {
+      this.startDying();
+    } else if (h.phase > this.phaseIndex) {
+      this.goToPhase(h.phase);
+      this.armor = Math.min(this.armor, h.armor);
+    } else if (h.phase === this.phaseIndex) {
+      this.armor = Math.min(this.armor, h.armor);
+    }
   }
 
   get dying(): boolean {

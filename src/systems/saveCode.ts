@@ -6,7 +6,8 @@
  * Type the code into another iPad (Parent area → Restore) and the pilot is back.
  *
  * What's in a code: name, picture, Cadet or Ace, scrap, the parts on the ship
- * (with power levels), cleared levels and secrets found. Everything else is
+ * (with power levels), cleared levels, secrets found, paint and stickers
+ * (worn and owned) and Memory Chips found. Everything else is
  * worked out again when the code is read (what you paid for parts, which
  * story scenes you've seen...). Play time and checkpoints aren't kept.
  *
@@ -20,10 +21,12 @@
  * IMPORTANT for anyone adding content: new items, levels and secrets must go
  * at the END of their lists, or old codes will read wrong. The tests check this.
  */
+import { DECALS, PAINTS, STARTER_PAINT } from '../data/cosmetics';
 import { DIFFICULTY } from '../data/difficulty';
 import { HULLS } from '../data/hulls';
 import { ITEMS } from '../data/items';
 import { LEVELS } from '../data/levels';
+import { MEMORY_CHIPS } from '../data/memoryChips';
 import { AVATARS, NAME_MAX } from '../data/names';
 import { NOSE_CANNONS } from '../data/noseCannons';
 import { POWER_CORES, SHIELD_CORES } from '../data/cores';
@@ -34,8 +37,12 @@ import { powerLevelCost, shopPrice } from './economy';
 import { SLOTS, equipped } from './hangar';
 import { FIRST_LEVEL, newProfile, type Loadout, type Profile } from './save';
 
-/** Bump this (and keep reading the old one) if the layout of a code ever changes. */
-export const CODE_VERSION = 1;
+/**
+ * Bump this (and keep reading the old one) if the layout of a code ever changes.
+ *  1: the first codes (M4).
+ *  2: adds paint, stickers and Memory Chips, and room for more levels and secrets.
+ */
+export const CODE_VERSION = 2;
 const ALPHABET = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
 const MAX_SCRAP = 2 ** 20 - 1; // about a million: more than anyone will hold
 
@@ -49,7 +56,19 @@ export const CATALOG = {
   wings: WINGBOTS.map((i) => i.id),
   levels: LEVELS.map((l) => l.id),
   secrets: LEVELS.flatMap((l) => l.secrets ?? []).map((s) => s.id),
+  paints: PAINTS.map((c) => c.id),
+  decals: DECALS.map((c) => c.id),
+  chips: MEMORY_CHIPS.map((c) => c.id),
 };
+
+/**
+ * How many bits hold the length of each yes/no list. Version 1 only had room
+ * for 63 levels and 31 secrets; version 2 has room for 127 and 63.
+ */
+const COUNT_BITS = {
+  1: { levels: 6, secrets: 5 },
+  2: { levels: 7, secrets: 6, paints: 5, decals: 5, chips: 6 },
+} as const;
 
 export type CodeResult = { ok: true; profile: Profile } | { ok: false; reason: 'empty' | 'typo' | 'newer' };
 
@@ -74,8 +93,15 @@ export function makeSaveCode(p: Profile): string {
   out.write(indexOf(CATALOG.powers, l.power), 5);
   out.write(l.wingL ? indexOf(CATALOG.wings, l.wingL) + 1 : 0, 5);
   out.write(l.wingR ? indexOf(CATALOG.wings, l.wingR) + 1 : 0, 5);
-  writeFlags(out, CATALOG.levels, p.campaign.levelsDone, 6);
-  writeFlags(out, CATALOG.secrets, p.campaign.secretsFound, 5);
+  const bits = COUNT_BITS[2];
+  writeFlags(out, CATALOG.levels, p.campaign.levelsDone, bits.levels);
+  writeFlags(out, CATALOG.secrets, p.campaign.secretsFound, bits.secrets);
+  // Version 2: paint and sticker worn (sticker 0 = none), what's owned, and Memory Chips
+  out.write(indexOf(CATALOG.paints, l.paint), 5);
+  out.write(l.decal ? indexOf(CATALOG.decals, l.decal) + 1 : 0, 5);
+  writeFlags(out, CATALOG.paints, p.cosmeticsOwned, bits.paints);
+  writeFlags(out, CATALOG.decals, p.cosmeticsOwned, bits.decals);
+  writeFlags(out, CATALOG.chips, p.campaign.memoryChips, bits.chips);
 
   // In front: the code version and a checksum of everything after it.
   // The total is padded to a whole number of letters (5 bits each).
@@ -124,8 +150,16 @@ export function readSaveCode(code: string, slot: 1 | 2): CodeResult {
     l.power = pick(CATALOG.powers, r.read(5));
     l.wingL = pickOrNone(CATALOG.wings, r.read(5));
     l.wingR = pickOrNone(CATALOG.wings, r.read(5));
-    profile.campaign.levelsDone = readFlags(r, CATALOG.levels, 6);
-    profile.campaign.secretsFound = readFlags(r, CATALOG.secrets, 5);
+    const bits = COUNT_BITS[version === 1 ? 1 : 2];
+    profile.campaign.levelsDone = readFlags(r, CATALOG.levels, bits.levels);
+    profile.campaign.secretsFound = readFlags(r, CATALOG.secrets, bits.secrets);
+    if ('paints' in bits) {
+      // Version 2 and up. (A version 1 code keeps a new pilot's paint: amber, no sticker.)
+      l.paint = CATALOG.paints[r.read(5)] ?? STARTER_PAINT;
+      l.decal = CATALOG.decals[r.read(5) - 1] ?? null;
+      profile.cosmeticsOwned = [...readFlags(r, CATALOG.paints, bits.paints), ...readFlags(r, CATALOG.decals, bits.decals)];
+      profile.campaign.memoryChips = readFlags(r, CATALOG.chips, bits.chips);
+    }
     fillInTheRest(profile);
     return { ok: true, profile };
   } catch {
@@ -189,10 +223,15 @@ function pick(list: string[], index: number): string {
 }
 const pickOrNone = (list: string[], n: number) => (n === 0 ? null : pick(list, n - 1));
 
-/** A count, then one yes/no bit for each entry in the list. */
+/**
+ * A count, then one yes/no bit for each entry in the list. The "no"s at the
+ * end are left off (the count says where to stop), so a new pilot's code stays short.
+ */
 function writeFlags(out: BitWriter, list: string[], have: string[], countBits: number): void {
-  out.write(list.length, countBits);
-  for (const id of list) out.write(have.includes(id) ? 1 : 0, 1);
+  let count = list.length;
+  while (count > 0 && !have.includes(list[count - 1])) count--;
+  out.write(count, countBits);
+  for (const id of list.slice(0, count)) out.write(have.includes(id) ? 1 : 0, 1);
 }
 function readFlags(r: BitReader, list: string[], countBits: number): string[] {
   const count = r.read(countBits);
@@ -228,6 +267,14 @@ function fromLetters(text: string): number[] | null {
     for (let b = 4; b >= 0; b--) bits.push((n >> b) & 1);
   }
   return bits;
+}
+
+/** "ABCD-EFGH-JKMN-PQRS-TVWX-YZ01" → two shorter lines, so a long code fits on screen. */
+export function twoLines(code: string): string {
+  const groups = code.split('-');
+  if (groups.length <= 5) return code;
+  const half = Math.ceil(groups.length / 2);
+  return `${groups.slice(0, half).join('-')}\n${groups.slice(half).join('-')}`;
 }
 
 /** "ABCDEFGHJ" → "ABCD-EFGH-J", easier to read out and copy. */

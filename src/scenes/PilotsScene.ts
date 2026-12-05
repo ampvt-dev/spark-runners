@@ -13,6 +13,7 @@ import type { Profile } from '../systems/save';
 import { addText, box, Button, fitImage } from '../ui/widgets';
 import { drawMenuBackground } from './menuBackground';
 import { playStories } from './StoryScene';
+import { currentWorld } from '../systems/galaxy';
 
 const CARD_W = 660;
 const CARD_H = 250;
@@ -47,9 +48,10 @@ export class PilotsScene extends Phaser.Scene {
     const face = fitImage(addArt(this, -CARD_W / 2 + 115, 0, avatarPortrait(p.avatar)), 170);
     const name = addText(this, -CARD_W / 2 + 220, -62, p.name, 48).setOrigin(0, 0.5);
     const chip = addText(this, -CARD_W / 2 + 222, -8, p.difficulty === 'ace' ? 'Ace' : 'Cadet', 24, p.difficulty === 'ace' ? '#FF9FBD' : '#9BE27A').setOrigin(0, 0.5);
-    const done = WORLDS[0].levels.filter((id) => p.campaign.levelsDone.includes(id)).length;
+    const world = currentWorld(p.campaign, WORLDS); // the world they're up to
+    const done = world.levels.filter((id) => p.campaign.levelsDone.includes(id)).length;
     const info = addText(this, -CARD_W / 2 + 222, 40, `Scrap: ${p.scrap.toLocaleString('en-US')}`, 26, '#FFD277').setOrigin(0, 0.5);
-    const levels = addText(this, -CARD_W / 2 + 222, 82, `${WORLDS[0].name}: ${done} / ${WORLDS[0].levels.length} levels`, 22, '#E8DCCB').setOrigin(0, 0.5);
+    const levels = addText(this, -CARD_W / 2 + 222, 82, `${world.name}: ${done} / ${world.levels.length} levels`, 22, '#E8DCCB').setOrigin(0, 0.5);
     card.add([face, name, chip, info, levels]);
 
     card.setSize(CARD_W, CARD_H).setInteractive(new Phaser.Geom.Rectangle(0, 0, CARD_W, CARD_H), Phaser.Geom.Rectangle.Contains);

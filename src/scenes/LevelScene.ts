@@ -6,23 +6,17 @@
  * Pass a checkpoint and you'll restart there if your ship goes down.
  * In a boss level, the boss arrives when the waves are done, and beating
  * it ends the level.
+ *
+ * CO-OP: with a co-pilot (src/game/coop/), both iPads run this same level.
+ * The co-pilot's ship flies here too, hits are shared, a downed ship reboots
+ * after a few seconds, and only when both are down does everyone go back to
+ * the checkpoint. The host picks loose flyers and boss helpers and sends them.
  */
 import Phaser from 'phaser';
 import { GAME_W, GAME_H, GRAPHICS, setupCamera } from '../config/display';
 import * as T from '../config/tuning';
-import { DIFFICULTY, type Difficulty } from '../data/difficulty';
-import {
-  getBoss,
-  getEnemy,
-  getHull,
-  getLevel,
-  getNoseCannon,
-  getPowerCore,
-  getScenery,
-  getShieldCore,
-  getTailGun,
-  getWingbot,
-} from '../data/registry';
+import { DIFFICULTY, type Difficulty, type DifficultyId } from '../data/difficulty';
+import { getBoss, getEnemy, getLevel, getNoseCannon, getScenery, getTailGun, getWingbot } from '../data/registry';
 import type { BossAttack, Level, PickupKind, Wave } from '../data/types';
 import { displaySize, tex } from '../game/art';
 import { playSound } from '../game/audio';
@@ -30,6 +24,11 @@ import { Effects } from '../game/fx';
 import { music } from '../game/music';
 import { SceneryLayers } from '../game/SceneryLayers';
 import { activeProfile, commit, shipLookOf } from '../game/session';
+import { CoopLevel, type Tick } from '../game/coop/CoopLevel';
+import { coop } from '../game/coop/coopSession';
+import type { CoopMsg } from '../game/coop/protocol';
+import { RemoteShip } from '../game/coop/RemoteShip';
+import { shipPartsFor } from '../game/shipParts';
 import { BossRobot } from '../game/objects/Boss';
 import { BulletPool } from '../game/objects/Bullet';
 import { Pickup, PickupPool } from '../game/objects/Pickup';
@@ -38,12 +37,15 @@ import { Robot, WaveGroup, setGroundTint } from '../game/objects/Robot';
 import { SCRAP_BIG, SCRAP_SMALL, scrapAfterFail, scrapPickups } from '../systems/economy';
 import { formationSlots, mirrorX } from '../systems/formations';
 import { LagMeter, isLightest } from '../systems/graphics';
+import { REBOOT_SAFE_SECS, REBOOT_SECS, closestShip, flyerRobotId, reconcileBoss, summonRobotId, waveRobotId } from '../systems/coop';
 import { newlyFoundSecrets } from '../systems/secrets';
+import { MEMORY_CHIPS, chipsInLevel, type MemoryChip } from '../data/memoryChips';
 import { circlesOverlap, dragTarget, type Bounds, type Point } from '../systems/motion';
 import { FIRST_LEVEL, type Profile } from '../systems/save';
 import { LevelTimeline } from '../systems/timeline';
 import { DroidTips, TIPS } from '../ui/DroidTips';
 import { Hud } from '../ui/Hud';
+import { addText } from '../ui/widgets';
 
 /** What carries over when you retry from a checkpoint. */
 export interface RunCarry {
@@ -61,12 +63,14 @@ export interface LevelStart {
   levelId?: string;
   startAt?: number;
   carry?: RunCarry;
+  coop?: { world: DifficultyId }; // playing with a co-pilot; `world` is how tough the robots are
 }
 
 /** Handed to the results screen. */
 export interface RunReport extends RunCarry {
   levelId: string;
   secs: number;
+  partner?: string; // the co-pilot's name, in co-op
 }
 
 const freshRun = (): RunCarry => ({ collected: 0, scrapped: 0, seen: 0, armorLost: false, wiped: 0, tagged: [], found: [] });
@@ -78,10 +82,12 @@ export class LevelScene extends Phaser.Scene {
   levelId = FIRST_LEVEL;
   private level!: Level;
   private profile!: Profile;
-  private diff!: Difficulty;
+  private diff!: Difficulty; // your own: scrap, shield, magnet...
+  private worldDiff!: Difficulty; // the robots' toughness (in co-op, the gentler pilot's)
   private timeline!: LevelTimeline;
   private run!: RunCarry;
   private startedAt = 0;
+  private chipsLeft: MemoryChip[] = []; // Memory Chips still to float in on this go
 
   private scenery!: SceneryLayers;
   private player!: Player;
@@ -106,6 +112,18 @@ export class LevelScene extends Phaser.Scene {
   private endIn = 0;
   private downed = false; // the ship has burst; waiting for the "try again" screen
   private lastBonusAt = -9999; // when the last "Formation bonus!" popped up (ms)
+  private robotById = new Map<string, Robot>();
+  private flyerCount = 0; // names loose flyers: f0, f1...
+  private summonCount = 0; // names boss helpers
+
+  // Co-op (null when flying alone)
+  private net: CoopLevel | null = null;
+  private remote: RemoteShip | null = null;
+  private remoteShots!: BulletPool; // the co-pilot's bullets: just for show
+  private remoteRockets!: BulletPool;
+  private coopWorld: DifficultyId | null = null;
+  private rebootIn = 0; // seconds until our downed ship comes back (co-op)
+  private rebootText: Phaser.GameObjects.Text | null = null;
 
   constructor() {
     super('Level');
@@ -117,17 +135,28 @@ export class LevelScene extends Phaser.Scene {
     this.level = getLevel(this.levelId);
     this.profile = activeProfile();
     this.diff = DIFFICULTY[this.profile.difficulty];
+    this.coopWorld = data.coop && coop.ready ? data.coop.world : null;
+    this.worldDiff = DIFFICULTY[this.coopWorld ?? this.profile.difficulty];
     const carry = data.carry ?? freshRun();
     this.run = { ...carry, tagged: [...carry.tagged], found: [...carry.found] };
     const startAt = data.startAt ?? 0;
     this.startedAt = startAt;
-    this.timeline = new LevelTimeline(this.level, startAt, this.diff.waveDensity);
+    this.timeline = new LevelTimeline(this.level, startAt, this.worldDiff.waveDensity);
+    const owned = this.profile.campaign.memoryChips;
+    this.chipsLeft = chipsInLevel(this.levelId).filter((c) => c.at >= startAt && !owned.includes(c.id));
 
     this.dragPointerId = null;
     this.spark = 0;
     this.ending = false;
     this.downed = false;
     this.boss = null;
+    this.robotById.clear();
+    this.flyerCount = 0;
+    this.summonCount = 0;
+    this.net = null;
+    this.remote = null;
+    this.rebootIn = 0;
+    this.rebootText = null;
 
     const scenery = getScenery(this.level.scenery);
     this.scenery = new SceneryLayers(this, scenery);
@@ -135,6 +164,8 @@ export class LevelScene extends Phaser.Scene {
     this.playerBullets = new BulletPool(this, 'shot-player-dash', 6, 260, 15);
     this.rockets = new BulletPool(this, 'shot-rocket', 9, 30, 15);
     this.enemyBullets = new BulletPool(this, 'shot-enemy-disc', 8, 420, 50);
+    this.remoteShots = new BulletPool(this, 'shot-player-dash', 6, 200, 14);
+    this.remoteRockets = new BulletPool(this, 'shot-rocket', 9, 20, 14);
     this.robots = this.add.group({ classType: Robot, maxSize: 80 });
     this.pickups = new PickupPool(this);
     this.fx = new Effects(this);
@@ -142,6 +173,7 @@ export class LevelScene extends Phaser.Scene {
     this.createPlayer();
     this.createInput();
     this.tips = new DroidTips(this, this.hud.dashTop - 70);
+    if (this.coopWorld) this.startCoop();
 
     // The droid's opening line, and first-time tips
     if (startAt > 0) {
@@ -160,6 +192,8 @@ export class LevelScene extends Phaser.Scene {
       this.game.events.off(Phaser.Core.Events.HIDDEN, this.pauseGame, this);
       this.boss?.destroy();
       this.boss = null;
+      this.net?.stop();
+      this.net = null;
     });
     this.events.on(Phaser.Scenes.Events.RESUME, () => (this.dragPointerId = null));
   }
@@ -167,27 +201,16 @@ export class LevelScene extends Phaser.Scene {
   // --- Setup ------------------------------------------------------------------
 
   private createPlayer(): void {
-    const { loadout } = this.profile;
     this.bounds = { ...T.SHIP_BOUNDS, maxY: this.hud.dashTop - T.SHIP_ABOVE_DASH };
-    this.player = new Player(
-      this,
-      GAME_W / 2,
-      this.hud.dashTop - T.SHIP_START_ABOVE_DASH,
-      {
-        hull: getHull(loadout.hull),
-        look: shipLookOf(this.profile),
-        nose: getNoseCannon(loadout.nose),
-        noseLevel: loadout.noseLevel,
-        tail: loadout.tail ? getTailGun(loadout.tail) : null,
-        tailLevel: loadout.tailLevel,
-        tailMode: loadout.tailMode,
-        wings: [loadout.wingL ? getWingbot(loadout.wingL) : null, loadout.wingR ? getWingbot(loadout.wingR) : null],
-        shield: getShieldCore(loadout.shield),
-        power: getPowerCore(loadout.power),
-        shieldBonus: this.diff.bonusShield,
-      },
-      { shots: this.playerBullets, rockets: this.rockets },
-    );
+    const start = this.startSpot(this.coopWorld === null ? 'alone' : coop.isHost ? 'host' : 'guest');
+    const parts = shipPartsFor(this.profile.loadout, shipLookOf(this.profile), this.diff.bonusShield);
+    this.player = new Player(this, start.x, start.y, parts, { shots: this.playerBullets, rockets: this.rockets });
+  }
+
+  /** Where a ship starts (and reboots): the middle, or side by side in co-op (the host on the left). */
+  private startSpot(who: 'alone' | 'host' | 'guest'): Point {
+    const x = who === 'alone' ? GAME_W / 2 : GAME_W / 2 + (who === 'host' ? -120 : 120);
+    return { x, y: this.hud.dashTop - T.SHIP_START_ABOVE_DASH };
   }
 
   private createHud(): void {
@@ -255,33 +278,48 @@ export class LevelScene extends Phaser.Scene {
   }
 
   update(_time: number, deltaMs: number): void {
-    const dt = Math.min(deltaMs / 1000, 1 / 20); // a hiccup never teleports anything
+    const realDt = Math.min(deltaMs / 1000, 1 / 20); // a hiccup never teleports anything
     this.watchForLag(deltaMs);
+    // In co-op the guest's game runs a tiny bit fast or slow to keep in step with the host
+    this.net?.update(realDt);
+    const dt = realDt * (this.net?.warp ?? 1);
 
     this.scenery.update(dt);
-    this.updateKeyboard(dt);
+    this.updateKeyboard(realDt);
 
     const targets = this.targets();
     this.pullTowardBoss(dt);
     this.player.update(dt, targets);
+    this.remote?.update(dt, targets);
+    this.updateReboot(realDt);
 
     if (!this.downed && !this.ending) this.runTimeline(dt);
 
     this.playerBullets.step(dt);
     this.rockets.steer(targets, dt);
     this.rockets.step(dt);
+    this.remoteShots.step(dt);
+    this.remoteRockets.steer(targets, dt);
+    this.remoteRockets.step(dt);
     this.enemyBullets.step(dt);
     for (const robot of this.liveRobots()) {
-      if (!robot.step(dt, this.player, this.enemyBullets, this.diff.bulletSpeed)) {
+      if (!robot.step(dt, this.aimFor(robot), this.enemyBullets, this.worldDiff.bulletSpeed)) {
         if (robot.group) robot.group.escaped++;
-        robot.remove();
+        this.removeRobot(robot);
       }
     }
-    this.boss?.step(dt, this.player, this.enemyBullets, this.diff.bulletSpeed);
+    if (this.boss) this.boss.step(dt, this.aimFor(this.boss), this.enemyBullets, this.worldDiff.bulletSpeed);
     this.updatePickups(dt);
     if (!this.downed) this.checkHits();
     this.checkLevelEnd(dt);
     this.updateHud(dt);
+  }
+
+  /** Robots shoot at the closest ship that's still flying. */
+  private aimFor(from: Point): Point {
+    const mine = this.player.destroyed ? null : this.player;
+    const theirs = this.remote?.alive ? this.remote : null;
+    return closestShip<Point>(from, [mine, theirs]) ?? this.player;
   }
 
   private updateHud(dt: number): void {
@@ -332,7 +370,7 @@ export class LevelScene extends Phaser.Scene {
   }
 
   private switchTail(): void {
-    if (this.downed || !this.player.parts.tail) return;
+    if (this.downed || this.player.destroyed || !this.player.parts.tail) return;
     this.player.switchTailMode();
     this.profile.loadout.tailMode = this.player.tailMode; // remembered for next time
     playSound(this, 'sfx-ui-tap');
@@ -342,51 +380,75 @@ export class LevelScene extends Phaser.Scene {
 
   private runTimeline(dt: number): void {
     const events = this.timeline.update(dt);
-    for (const wave of events.waves) this.spawnWave(wave);
-    if (events.flyer) this.spawnFlyer();
+    for (const sent of events.waves) this.spawnWave(sent.wave, (copy, slot) => waveRobotId(sent.index, copy, slot));
+    // In co-op, only the host rolls the dice for flyers (and tells the guest)
+    if (events.flyer && (!this.net || this.net.isHost)) this.spawnFlyer();
     if (events.checkpoint !== null) this.reachCheckpoint(events.checkpoint);
     if (events.boss) this.spawnBoss();
+    this.dropChips();
   }
 
-  /** Sends one wave: a formation, plus its mirror copy if it has one. */
-  private spawnWave(wave: Wave): void {
+  /** A Memory Chip floats in when its time comes (only if you haven't got it yet). */
+  private dropChips(): void {
+    const due = this.chipsLeft.filter((c) => this.timeline.time >= c.at);
+    if (due.length === 0) return;
+    this.chipsLeft = this.chipsLeft.filter((c) => !due.includes(c));
+    for (const c of due) this.pickups.spawn('memory-chip', c.x, -20, MEMORY_CHIPS.indexOf(c));
+  }
+
+  /** Sends one wave: a formation, plus its mirror copy if it has one. `name` names each robot. */
+  private spawnWave(wave: Wave, name: (copy: number, slot: number) => string): void {
     const kind = getEnemy(wave.enemy);
     const slots = formationSlots(wave.formation, wave.count, wave.spacing ?? T.WAVE_SPACING);
     const copies: { x: number; side: 1 | -1 }[] = [{ x: wave.x, side: 1 }];
     if (wave.mirror) copies.push({ x: mirrorX(wave.x, GAME_W), side: -1 });
 
-    for (const copy of copies) {
+    copies.forEach((copy, c) => {
       const group = new WaveGroup(slots.length);
-      for (const slot of slots) {
-        this.spawnRobot(kind.id, copy.x + slot.x * copy.side, (wave.y ?? T.WAVE_START_Y) + slot.y, wave.path, copy.side, group, wave.tag);
-      }
-    }
+      slots.forEach((slot, i) => {
+        const y = (wave.y ?? T.WAVE_START_Y) + slot.y;
+        this.spawnRobot(kind.id, copy.x + slot.x * copy.side, y, wave.path, copy.side, group, name(c, i), wave.tag);
+      });
+    });
   }
 
   /** A loose robot that crosses the screen from one side. */
   private spawnFlyer(): void {
-    const { enemies } = this.level.flyers;
+    const enemy = Phaser.Utils.Array.GetRandom(this.level.flyers.enemies) as string;
     const side = Math.random() < 0.5 ? 1 : -1;
     const x = side === 1 ? -50 : GAME_W + 50;
-    this.spawnRobot(Phaser.Utils.Array.GetRandom(enemies), x, Phaser.Math.Between(80, 360), 'cross', side, null);
+    const y = Phaser.Math.Between(80, 360);
+    const id = flyerRobotId(this.flyerCount++);
+    this.net?.send({ type: 'flyer', id, enemy, x, y, side });
+    this.spawnRobot(enemy, x, y, 'cross', side, null, id);
   }
 
-  private spawnRobot(enemyId: string, x: number, y: number, path: Wave['path'], side: 1 | -1, group: WaveGroup | null, tag?: string): void {
+  private spawnRobot(enemyId: string, x: number, y: number, path: Wave['path'], side: 1 | -1, group: WaveGroup | null, id: string, tag?: string): void {
     const kind = getEnemy(enemyId);
     const robot = this.robots.get(x, y, tex(this, kind.sprite)) as Robot | null;
     if (!robot) {
       if (group) group.escaped++; // the pool was full: this one never came
       return;
     }
-    robot.spawn({ kind, x, y, path, side, armorMult: this.diff.enemyArmor, group, tag: tag ?? null });
+    robot.spawn({ kind, x, y, path, side, armorMult: this.worldDiff.enemyArmor, group, tag: tag ?? null, id });
+    this.robotById.set(id, robot);
     this.run.seen++;
     // A special robot: Cadets get a hint from the droid (Aces have to notice on their own)
     const hint = tag && this.level.tagHints?.[tag];
     if (hint && this.profile.difficulty === 'cadet' && !this.run.tagged.includes(tag)) this.tips.say(hint);
+    // Co-op: the co-pilot may have hit it already (their iPad was a moment ahead)
+    const early = this.net?.early.take(id) ?? 0;
+    if (early > 0 && robot.hit(early)) this.scrapRobot(robot);
   }
 
   private liveRobots(): Robot[] {
     return this.robots.getMatching('active', true) as Robot[];
+  }
+
+  /** Takes a robot off the screen (scrapped, or flew away). */
+  private removeRobot(r: Robot): void {
+    if (this.robotById.get(r.id) === r) this.robotById.delete(r.id);
+    r.remove();
   }
 
   // --- The boss -------------------------------------------------------------------
@@ -398,8 +460,8 @@ export class LevelScene extends Phaser.Scene {
     playSound(this, 'sfx-boss-warning');
     this.tips.say(data.intro, { mood: 'panic' });
     this.hud.showBoss(data.name, data.phases.length);
-    music.play(this, 'boss');
-    this.boss = new BossRobot(this, data, this.diff.enemyArmor, {
+    music.play(this, data.music ?? 'boss'); // some bosses have their own song
+    this.boss = new BossRobot(this, data, this.worldDiff.enemyArmor, {
       summon: (attack, x) => this.bossSummon(attack, x),
       phaseStart: (phase, index) => {
         if (index > 0) {
@@ -414,8 +476,16 @@ export class LevelScene extends Phaser.Scene {
   }
 
   private bossSummon(attack: Extract<BossAttack, { kind: 'summon' }>, x: number): void {
+    if (this.net && !this.net.isHost) return; // in co-op the host's boss calls helpers, and tells us
     const centerX = Phaser.Math.Clamp(GAME_W - x, 200, GAME_W - 200); // helpers come in on the other side
-    this.spawnWave({ at: 0, enemy: attack.enemy, count: attack.count, formation: attack.formation, path: attack.path, x: centerX });
+    const n = this.summonCount++;
+    const { enemy, count, formation, path } = attack;
+    this.net?.send({ type: 'summon', n, enemy, count, formation, path, x: centerX });
+    this.spawnSummon(n, enemy, count, formation, path, centerX);
+  }
+
+  private spawnSummon(n: number, enemy: string, count: number, formation: Wave['formation'], path: Wave['path'], x: number): void {
+    this.spawnWave({ at: 0, enemy, count, formation, path, x }, (_copy, slot) => summonRobotId(n, slot));
   }
 
   /** The boss is beaten: a shower of scrap, and every robot left bursts too. */
@@ -439,7 +509,7 @@ export class LevelScene extends Phaser.Scene {
   /** The Magnet Crane drags your ship sideways toward it. */
   private pullTowardBoss(dt: number): void {
     const pull = this.boss?.pull ?? 0;
-    if (!pull || this.downed) return;
+    if (!pull || this.downed || this.player.destroyed) return;
     const dir = Math.sign(this.boss!.x - this.player.target.x);
     this.player.target = dragTarget(this.player.target, dir * pull * dt, 0, 1, this.bounds);
   }
@@ -456,8 +526,7 @@ export class LevelScene extends Phaser.Scene {
         for (const r of robots) {
           if (!r.active || b.hits.includes(r) || !circlesOverlap(b.x, b.y, b.radius, r.x, r.y, r.kind.hitRadius)) continue;
           this.fx.hitSpark(b.x, b.y - 6);
-          if (r.hit(b.damage)) this.scrapRobot(r);
-          else playSound(this, 'sfx-hit');
+          if (!this.hitRobot(r, b.damage)) playSound(this, 'sfx-hit');
           b.hits.push(r);
           if (--b.pierce <= 0) {
             b.kill();
@@ -469,23 +538,27 @@ export class LevelScene extends Phaser.Scene {
           b.kill();
           this.fx.hitSpark(b.x, b.y - 6);
           if (boss.vulnerable) {
-            boss.hit(b.damage);
+            this.hitBoss(b.damage);
             playSound(this, 'sfx-hit');
           }
         }
       }
     }
+    if (this.remote) this.checkRemoteShots(robots);
 
-    // Robot bullets vs us
+    // Robot bullets vs us (and, just for show, vs the co-pilot's ship)
+    const them = this.remote?.alive ? this.remote : null;
     for (const b of this.enemyBullets.live()) {
-      if (circlesOverlap(b.x, b.y, b.radius, p.x, p.y, p.hull.hitRadius)) {
+      if (!p.destroyed && circlesOverlap(b.x, b.y, b.radius, p.x, p.y, p.hull.hitRadius)) {
         b.kill();
         this.damageShip(T.BULLET_DAMAGE);
+      } else if (them && circlesOverlap(b.x, b.y, b.radius, them.x, them.y, them.ship.hull.hitRadius)) {
+        b.kill(); // their iPad decides if it hurt
       }
     }
 
     // Flying robots (and the boss) crashing into us. Ground robots drive underneath.
-    if (p.isFlashing) return;
+    if (p.isFlashing || p.destroyed) return;
     if (this.boss?.solid && circlesOverlap(this.boss.x, this.boss.y, this.boss.data.hitRadius * 0.85, p.x, p.y, p.hull.hitRadius)) {
       this.damageShip(T.CRASH_DAMAGE);
       return;
@@ -493,16 +566,55 @@ export class LevelScene extends Phaser.Scene {
     for (const r of robots) {
       if (!r.active || r.kind.ground) continue;
       if (circlesOverlap(r.x, r.y, r.kind.hitRadius * 0.8, p.x, p.y, p.hull.hitRadius)) {
-        if (r.hit(T.CRASH_HURTS_ROBOT)) this.scrapRobot(r);
+        this.hitRobot(r, T.CRASH_HURTS_ROBOT);
         this.damageShip(T.CRASH_DAMAGE);
         break;
       }
     }
   }
 
+  /** We hit a robot: it takes the damage here, and (in co-op) on the co-pilot's iPad too. Returns true if it burst. */
+  private hitRobot(r: Robot, damage: number): boolean {
+    this.net?.hits.add(r.id, damage);
+    const burst = r.hit(damage);
+    if (burst) this.scrapRobot(r);
+    return burst;
+  }
+
+  /** We hit the boss (it must be able to take hits). */
+  private hitBoss(damage: number): void {
+    if (!this.boss?.vulnerable) return;
+    if (this.net) this.net.hits.boss += damage;
+    this.boss.hit(damage);
+  }
+
+  /** The co-pilot's bullets make sparks on robots here. The real hits come from their iPad. */
+  private checkRemoteShots(robots: Robot[]): void {
+    const boss = this.boss;
+    for (const pool of [this.remoteShots, this.remoteRockets]) {
+      for (const b of pool.live()) {
+        for (const r of robots) {
+          if (!r.active || b.hits.includes(r) || !circlesOverlap(b.x, b.y, b.radius, r.x, r.y, r.kind.hitRadius)) continue;
+          this.fx.hitSpark(b.x, b.y - 6);
+          b.hits.push(r);
+          if (--b.pierce <= 0) {
+            b.kill();
+            break;
+          }
+        }
+        if (b.active && boss?.solid && circlesOverlap(b.x, b.y, b.radius, boss.x, boss.y, boss.data.hitRadius)) {
+          b.kill();
+          this.fx.hitSpark(b.x, b.y - 6);
+        }
+      }
+    }
+  }
+
   private damageShip(damage: number): void {
     if (this.player.hurt(damage) > 0) this.run.armorLost = true;
-    if (this.player.destroyed && !this.downed) this.shipDown();
+    if (!this.player.destroyed || this.downed || this.rebootIn > 0) return;
+    if (this.net) this.coopDown();
+    else this.shipDown();
   }
 
   /** A robot is destroyed: pop, bolts everywhere, and it drops its scrap. */
@@ -539,7 +651,7 @@ export class LevelScene extends Phaser.Scene {
         this.hud.floatText(r.x, r.y - 30 - lift, 'Formation bonus!', '#FFD277');
       }
     }
-    r.remove();
+    this.removeRobot(r);
   }
 
   /** Did that complete a secret? Then its secret level opens on the map, saved straight away. */
@@ -607,7 +719,21 @@ export class LevelScene extends Phaser.Scene {
         this.hud.floatText(p.x, p.y - 60, 'Spark!', '#FFD277');
         playSound(this, 'sfx-pickup-power');
         break;
+      case 'memory-chip':
+        this.collectChip(MEMORY_CHIPS[item.value]);
+        break;
     }
+  }
+
+  /** A Memory Chip is yours for good, saved straight away (like a secret). */
+  private collectChip(chip: MemoryChip | undefined): void {
+    const owned = this.profile.campaign.memoryChips;
+    if (!chip || owned.includes(chip.id)) return;
+    owned.push(chip.id);
+    commit();
+    this.hud.banner('Memory Chip!', '#FF8FD8');
+    playSound(this, 'sfx-pickup-power');
+    this.tips.say("A Memory Chip! Watch it later from the galaxy map.");
   }
 
   // --- Spark Burst ------------------------------------------------------------------
@@ -621,7 +747,7 @@ export class LevelScene extends Phaser.Scene {
 
   /** Full Spark meter: clear every robot bullet and blast every robot on screen (and the boss). */
   private sparkBurst(): void {
-    if (this.downed || !this.scene.isActive()) return;
+    if (this.downed || this.player.destroyed || !this.scene.isActive()) return;
     if (this.spark < 1) {
       playSound(this, 'sfx-ui-error');
       return;
@@ -636,10 +762,11 @@ export class LevelScene extends Phaser.Scene {
     }
     for (const r of this.liveRobots()) {
       const onScreen = r.x > 0 && r.x < GAME_W && r.y > 0 && r.y < GAME_H;
-      if (onScreen && r.hit(T.SPARK_BURST_DAMAGE)) this.scrapRobot(r);
+      if (onScreen) this.hitRobot(r, T.SPARK_BURST_DAMAGE);
     }
-    this.boss?.hit(T.SPARK_BURST_BOSS_DAMAGE);
+    this.hitBoss(T.SPARK_BURST_BOSS_DAMAGE);
     this.hud.banner('Spark Burst!', '#FFD277');
+    this.net?.send({ type: 'spark' });
   }
 
   // --- Checkpoints, winning and losing ------------------------------------------------
@@ -648,6 +775,7 @@ export class LevelScene extends Phaser.Scene {
     this.hud.banner('Checkpoint!');
     playSound(this, 'sfx-pickup-power');
     this.tips.once(this.profile, 'checkpoint');
+    if (this.net) return; // co-op checkpoints are only for this go (Missions' "Continue!" is for flying alone)
     this.profile.campaign.checkpoint = { level: this.levelId, time, armor: this.player.armor };
     commit();
   }
@@ -655,24 +783,34 @@ export class LevelScene extends Phaser.Scene {
   private checkLevelEnd(dt: number): void {
     if (this.downed) return;
     if (!this.ending) {
+      // In co-op the host decides when the level is won, and tells the guest
+      if (this.net && !this.net.isHost) return;
       const won = this.level.boss
         ? this.boss?.gone === true
         : (this.timeline.allWavesSent && this.liveRobots().length === 0) || this.timeline.time >= this.level.lengthSecs;
       if (won) {
-        this.ending = true;
-        this.endIn = T.LEVEL_END_DELAY;
-        this.enemyBullets.clear();
-        this.hud.banner('Level clear!', '#FFD277');
-        playSound(this, 'sfx-level-clear');
-        music.play(this, 'victory');
+        this.net?.send({ type: 'clear' });
+        this.winLevel();
       }
       return;
     }
     this.endIn -= dt;
     if (this.endIn <= 0 && this.pickups.live().length === 0) {
       const report: RunReport = { ...this.run, levelId: this.levelId, secs: this.timeline.time - this.startedAt };
+      if (this.coopWorld) report.partner = this.remote?.pilot.name ?? coop.partner?.name;
       this.scene.start('Results', report);
     }
+  }
+
+  private winLevel(): void {
+    if (this.ending || this.downed) return;
+    if (this.rebootIn > 0) this.finishReboot(); // nobody misses the party
+    this.ending = true;
+    this.endIn = T.LEVEL_END_DELAY;
+    this.enemyBullets.clear();
+    this.hud.banner('Level clear!', '#FFD277');
+    playSound(this, 'sfx-level-clear');
+    music.play(this, 'victory');
   }
 
   /** Out of armor. Burst into scrap, then offer to try again from the checkpoint. */
@@ -715,6 +853,189 @@ export class LevelScene extends Phaser.Scene {
     if (!this.scene.isActive() || this.downed) return;
     this.scene.pause();
     music.duck(true);
-    this.scene.launch('Pause');
+    this.net?.send({ type: 'pause' });
+    this.net?.resetClock();
+    this.scene.launch('Pause', { coop: this.net !== null });
+  }
+
+  /** The Pause screen's Resume button. In co-op, the co-pilot carries on too. */
+  resumeFromPause(): void {
+    music.duck(false);
+    this.net?.send({ type: 'resume' });
+    this.net?.resetClock();
+    this.scene.resume();
+  }
+
+  /** Co-op: leaving the mission from the Pause screen. The co-pilot keeps flying alone. */
+  leaveCoopMission(): void {
+    this.net?.send({ type: 'quit' });
+    this.bankAndQuit();
+  }
+
+  // --- Co-op ------------------------------------------------------------------------
+
+  private startCoop(): void {
+    const partner = coop.partner!;
+    this.net = new CoopLevel({
+      myShip: () => ({
+        time: Math.round(this.timeline.time * 1000) / 1000,
+        x: Math.round(this.player.x),
+        y: Math.round(this.player.y),
+        armor: Math.round(this.player.armor * 10) / 10,
+        alive: !this.player.destroyed,
+        nose: this.player.noseLevel,
+        tail: this.player.tailMode,
+      }),
+      bossHealth: () => this.boss?.healthState ?? null,
+      levelTime: () => this.timeline.time,
+      onTick: (tick) => this.partnerTick(tick),
+      onMessage: (msg) => this.partnerSays(msg),
+      onPartnerGone: () => this.partnerGone(),
+    });
+    const start = this.startSpot(coop.isHost ? 'guest' : 'host');
+    this.remote = new RemoteShip(this, partner, { shots: this.remoteShots, rockets: this.remoteRockets }, start);
+  }
+
+  /** The co-pilot's ~15-a-second update: their ship, their hits, and (from the host) the boss. */
+  private partnerTick(tick: Tick): void {
+    this.remote?.apply(tick);
+    for (const [id, damage] of tick.hits) {
+      const r = this.robotById.get(id);
+      if (r?.active) {
+        if (r.hit(damage)) this.scrapRobot(r);
+      } else {
+        this.net?.hitLater(id, damage);
+      }
+    }
+    if (tick.boss > 0) this.boss?.hit(tick.boss);
+    if (tick.bossState && this.boss && this.net && !this.net.isHost) {
+      const fix = reconcileBoss(this.boss.healthState, { phase: tick.bossState[0], armor: tick.bossState[1] });
+      if (fix) this.boss.syncTo(fix);
+    }
+  }
+
+  private partnerSays(msg: CoopMsg): void {
+    const name = this.remote?.pilot.name ?? 'Your co-pilot';
+    switch (msg.type) {
+      case 'flyer':
+        this.spawnRobot(msg.enemy, msg.x, msg.y, 'cross', msg.side, null, msg.id);
+        break;
+      case 'summon':
+        this.spawnSummon(msg.n, msg.enemy, msg.count, msg.formation, msg.path, msg.x);
+        break;
+      case 'spark':
+        // Their Spark Burst clears robot bullets on our screen too (the robot damage comes in their tick)
+        this.cameras.main.flash(250, 255, 240, 190);
+        for (const b of this.enemyBullets.live()) b.kill();
+        this.hud.banner(`${name}: Spark Burst!`, '#FFD277');
+        break;
+      case 'down':
+        if (this.remote) {
+          const { x, y } = this.remote;
+          for (let i = 0; i < 3; i++) this.time.delayedCall(i * 140, () => this.fx.burst(x + Phaser.Math.Between(-30, 30), y + Phaser.Math.Between(-30, 30), 120));
+          this.remote.down();
+          playSound(this, 'sfx-explode');
+          this.hud.banner(`${name} is rebooting!`, '#9BE7FF');
+        }
+        if (this.net?.isHost && this.rebootIn > 0) this.coopRetry(this.timeline.checkpointBefore(this.timeline.time));
+        break;
+      case 'up':
+        this.remote?.up(this.startSpot(coop.isHost ? 'guest' : 'host'));
+        break;
+      case 'pause':
+        if (this.scene.isActive()) {
+          this.scene.pause();
+          music.duck(true);
+          this.net?.resetClock();
+          this.scene.launch('Pause', { partner: name });
+        }
+        break;
+      case 'resume':
+        this.scene.stop('Pause');
+        if (this.scene.isPaused()) {
+          music.duck(false);
+          this.net?.resetClock();
+          this.scene.resume();
+        }
+        break;
+      case 'retry':
+        this.coopRetry(msg.startAt);
+        break;
+      case 'clear':
+        this.winLevel();
+        break;
+      case 'quit':
+        this.partnerGone();
+        break;
+    }
+  }
+
+  /** The co-pilot left (or lost the connection): carry on alone. */
+  private partnerGone(): void {
+    if (!this.net) return;
+    const name = this.remote?.pilot.name ?? 'Your co-pilot';
+    this.net.stop();
+    this.net = null;
+    this.remote?.destroy();
+    this.remote = null;
+    // If they left while paused, don't leave us stuck on their pause screen
+    if (this.scene.isPaused() && this.scene.isActive('Pause')) {
+      this.scene.stop('Pause');
+      music.duck(false);
+      this.scene.resume();
+    }
+    this.hud.banner(`${name} left. Keep going!`, '#9BE7FF');
+  }
+
+  /** Co-op: our ship burst. It reboots in a few seconds, unless the co-pilot is down too. */
+  private coopDown(): void {
+    const p = this.player;
+    for (let i = 0; i < 3; i++) {
+      this.time.delayedCall(i * 140, () => this.fx.burst(p.x + Phaser.Math.Between(-30, 30), p.y + Phaser.Math.Between(-30, 30), 120));
+    }
+    p.hide();
+    playSound(this, 'sfx-explode');
+    this.cameras.main.shake(400, 0.012);
+    this.rebootIn = REBOOT_SECS;
+    this.rebootText = addText(this, GAME_W / 2, this.hud.dashTop - 150, '', 36, '#9BE7FF').setDepth(60);
+    this.net?.send({ type: 'down' });
+    if (this.net?.isHost && this.remote && !this.remote.alive) this.coopRetry(this.timeline.checkpointBefore(this.timeline.time));
+  }
+
+  /** Counts down our reboot, then brings the ship back. */
+  private updateReboot(realDt: number): void {
+    if (this.rebootIn <= 0 || this.downed) return;
+    this.rebootIn -= realDt;
+    this.rebootText?.setText(`Rebooting... ${Math.max(1, Math.ceil(this.rebootIn))}`);
+    if (this.rebootIn <= 0) this.finishReboot();
+  }
+
+  private finishReboot(): void {
+    this.rebootIn = 0;
+    this.rebootText?.destroy();
+    this.rebootText = null;
+    const at = this.startSpot(this.coopWorld === null ? 'alone' : coop.isHost ? 'host' : 'guest');
+    this.player.revive(at.x, at.y, REBOOT_SAFE_SECS);
+    this.net?.send({ type: 'up' });
+    this.hud.banner('Back online!', '#9BE7FF');
+  }
+
+  /** Both ships are down: everyone back to the checkpoint (the host decides, and tells the guest). */
+  private coopRetry(startAt: number): void {
+    if (this.downed) return;
+    this.downed = true;
+    if (this.net?.isHost) this.net.send({ type: 'retry', startAt });
+    this.rebootText?.destroy();
+    this.rebootText = null;
+    this.enemyBullets.clear();
+    this.hud.banner('Both ships down! Back to the checkpoint.', '#FF9F8F');
+    const kept = scrapAfterFail(this.run.collected, this.diff.keepOnFail);
+    const carry: RunCarry = { ...this.run, collected: kept };
+    const world = this.coopWorld;
+    this.time.delayedCall(2000, () => {
+      const start: LevelStart = { levelId: this.levelId, startAt, carry };
+      if (world && coop.ready) start.coop = { world };
+      this.scene.restart(start);
+    });
   }
 }

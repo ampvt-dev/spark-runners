@@ -12,7 +12,7 @@ Every picture the game needs is listed here with its exact filename and size.
 |---|---|---|
 | 1 | 40 | 40 |
 | 2 | 94 | 49 |
-| 3 | 23 | 0 |
+| 3 | 25 | 0 |
 | 4 | 31 | 0 |
 | 4–5 | more planned (see the end) | — |
 
@@ -57,9 +57,10 @@ Every picture the game needs is listed here with its exact filename and size.
 Make the later images as edits of the first one.
 
 **Hull paint.**
-- Main panels use enamel #F6A436 plus one flat shadow tone only.
-- The code recolors that hue for paint jobs.
-- Patches use other colors.
+- Main panels use enamel #F6A436 plus one flat shadow tone only. No gradients.
+- The game repaints those two tones for paint jobs. Don't use them anywhere else (lights, trim, stripes).
+- Patches, canopy, guns and engines use other colors, not orange or strong yellow. They keep their colors under any paint.
+- Keep the middle of each wing simple: stickers go there.
 
 **Robots.**
 - Gunmetal #66557F with a light top plane #B3A3D3 on the upper-left faces, so they show up on dark lanes.
@@ -388,22 +389,41 @@ Make the later images as edits of the first one.
 | ⬜ | `backgrounds/scene-intro-2.png` | 1024×1536 | full screen | — | illustration | **solid** | Intro 2: the hero and the droid bolt the last panel onto the scrap ship. |
 | ⬜ | `backgrounds/scene-intro-3.png` | 1024×1536 | full screen | — | illustration | **solid** | Intro 3: the scrap ship blasts off through falling junk. |
 
-### Cosmetics (paint colors are made by code, no art needed)
+### Paint Shop stickers (decals): the same sticker goes on both wings
 
 | Done | File | Size | On screen | Ink | View | Alpha | Description |
 |---|---|---|---|---|---|---|---|
-| ⬜ | `decals/decal-star.png` | 128×128 | 24×24 | 11 px | top-down | yes | Decal sticker: a star. Placed on the hull. |
-| ⬜ | `decals/decal-lightning.png` | 128×128 | 24×24 | 11 px | top-down | yes | Decal sticker: a lightning bolt. Placed on the hull. |
-| ⬜ | `decals/decal-flames.png` | 128×128 | 24×24 | 11 px | top-down | yes | Decal sticker: racing flames. Placed on the hull. |
-| ⬜ | `decals/decal-smile.png` | 128×128 | 24×24 | 11 px | top-down | yes | Decal sticker: a smiley face. Placed on the hull. |
-| ⬜ | `decals/decal-checker.png` | 128×128 | 24×24 | 11 px | top-down | yes | Decal sticker: a checkered stripe. Placed on the hull. |
-| ⬜ | `decals/decal-heart.png` | 128×128 | 24×24 | 11 px | top-down | yes | Decal sticker: a heart. Placed on the hull. |
+| ⬜ | `decals/decal-star.png` | 128×128 | 20×20 | 13 px | top-down | yes | Lucky Star: a bold gold star. Round die-cut sticker: white edge, then ink. Bold and simple: it's tiny on the ship. |
+| ⬜ | `decals/decal-zap.png` | 128×128 | 20×20 | 13 px | top-down | yes | Zap Bolt: a yellow lightning bolt. Round die-cut sticker: white edge, then ink. Bold and simple: it's tiny on the ship. |
+| ⬜ | `decals/decal-gear.png` | 128×128 | 20×20 | 13 px | top-down | yes | Gear Head: a silver gear. Round die-cut sticker: white edge, then ink. Bold and simple: it's tiny on the ship. |
+| ⬜ | `decals/decal-stripes.png` | 128×128 | 20×20 | 13 px | top-down | yes | Speed Stripes: two slanted racing stripes. Round die-cut sticker: white edge, then ink. Bold and simple: it's tiny on the ship. |
+| ⬜ | `decals/decal-checker.png` | 128×128 | 20×20 | 13 px | top-down | yes | Finish Flag: a little black-and-white checkered flag. Round die-cut sticker: white edge, then ink. Bold and simple: it's tiny on the ship. |
+| ⬜ | `decals/decal-happy-bolt.png` | 128×128 | 20×20 | 13 px | top-down | yes | Happy Bolt: the hex head of a bolt, with a big smile and two dot eyes. Round die-cut sticker: white edge, then ink. Bold and simple: it's tiny on the ship. |
+| ⬜ | `decals/decal-robo-pal.png` | 128×128 | 20×20 | 13 px | top-down | yes | Robo Pal: a friendly robot face with round eyes, a smile and an antenna. Round die-cut sticker: white edge, then ink. Bold and simple: it's tiny on the ship. |
+| ⬜ | `decals/decal-spark.png` | 128×128 | 20×20 | 13 px | top-down | yes | Super Spark: the Spark Runners badge, a four-pointed gold spark with a white-hot middle. Round die-cut sticker: white edge, then ink. Bold and simple: it's tiny on the ship. |
+
+### Paint guides (optional: paint colors are made by code, which finds the amber enamel by itself)
+
+| Done | File | Size | On screen | Ink | View | Alpha | Description |
+|---|---|---|---|---|---|---|---|
+| ⬜ | `ships/hull-scrapper-1-paint.png` | 512×512 | 96×96 | — | top-down, faces UP | yes | *Code draws it; art optional:* Only if hull-scrapper-1 paints wrong: an exact copy of it with the enamel magenta #FF00FF and its shadow #CC00CC. Nothing else changed. |
+| ⬜ | `ships/hull-scrapper-2-paint.png` | 512×512 | 96×96 | — | top-down, faces UP | yes | *Code draws it; art optional:* Only if hull-scrapper-2 paints wrong: an exact copy of it with the enamel magenta #FF00FF and its shadow #CC00CC. Nothing else changed. |
+| ⬜ | `ships/hull-scrapper-3-paint.png` | 512×512 | 96×96 | — | top-down, faces UP | yes | *Code draws it; art optional:* Only if hull-scrapper-3 paints wrong: an exact copy of it with the enamel magenta #FF00FF and its shadow #CC00CC. Nothing else changed. |
+| ⬜ | `ships/hull-scrapper-4-paint.png` | 512×512 | 96×96 | — | top-down, faces UP | yes | *Code draws it; art optional:* Only if hull-scrapper-4 paints wrong: an exact copy of it with the enamel magenta #FF00FF and its shadow #CC00CC. Nothing else changed. |
+| ⬜ | `ships/hull-dune-hopper-1-paint.png` | 512×512 | 96×96 | — | top-down, faces UP | yes | *Code draws it; art optional:* Only if hull-dune-hopper-1 paints wrong: an exact copy of it with the enamel magenta #FF00FF and its shadow #CC00CC. Nothing else changed. |
+| ⬜ | `ships/hull-dune-hopper-2-paint.png` | 512×512 | 96×96 | — | top-down, faces UP | yes | *Code draws it; art optional:* Only if hull-dune-hopper-2 paints wrong: an exact copy of it with the enamel magenta #FF00FF and its shadow #CC00CC. Nothing else changed. |
+| ⬜ | `ships/hull-dune-hopper-3-paint.png` | 512×512 | 96×96 | — | top-down, faces UP | yes | *Code draws it; art optional:* Only if hull-dune-hopper-3 paints wrong: an exact copy of it with the enamel magenta #FF00FF and its shadow #CC00CC. Nothing else changed. |
+| ⬜ | `ships/hull-dune-hopper-4-paint.png` | 512×512 | 96×96 | — | top-down, faces UP | yes | *Code draws it; art optional:* Only if hull-dune-hopper-4 paints wrong: an exact copy of it with the enamel magenta #FF00FF and its shadow #CC00CC. Nothing else changed. |
+| ⬜ | `ships/hull-tin-turtle-1-paint.png` | 512×512 | 96×96 | — | top-down, faces UP | yes | *Code draws it; art optional:* Only if hull-tin-turtle-1 paints wrong: an exact copy of it with the enamel magenta #FF00FF and its shadow #CC00CC. Nothing else changed. |
+| ⬜ | `ships/hull-tin-turtle-2-paint.png` | 512×512 | 96×96 | — | top-down, faces UP | yes | *Code draws it; art optional:* Only if hull-tin-turtle-2 paints wrong: an exact copy of it with the enamel magenta #FF00FF and its shadow #CC00CC. Nothing else changed. |
+| ⬜ | `ships/hull-tin-turtle-3-paint.png` | 512×512 | 96×96 | — | top-down, faces UP | yes | *Code draws it; art optional:* Only if hull-tin-turtle-3 paints wrong: an exact copy of it with the enamel magenta #FF00FF and its shadow #CC00CC. Nothing else changed. |
+| ⬜ | `ships/hull-tin-turtle-4-paint.png` | 512×512 | 96×96 | — | top-down, faces UP | yes | *Code draws it; art optional:* Only if hull-tin-turtle-4 paints wrong: an exact copy of it with the enamel magenta #FF00FF and its shadow #CC00CC. Nothing else changed. |
 
 ### Memory Chips
 
 | Done | File | Size | On screen | Ink | View | Alpha | Description |
 |---|---|---|---|---|---|---|---|
-| ⬜ | `icons/icon-memory-chip.png` | 256×256 | 96×96 | 5 px | 3/4 view | yes | Memory Chip: a little data chip with a glowing label. Shown in the Secrets log. |
+| ⬜ | `icons/icon-memory-chip.png` | 256×256 | 96×96 | 5 px | 3/4 view | yes | Memory Chip: a little data chip with a glowing label. Shown on the Chips screen (56 units), faded until found. |
 | ⬜ | `pickups/pickup-memory-chip.png` | 128×128 | 44×44 | 6 px | top-down | yes | Memory Chip pickup, as it floats in a level. |
 
 ## Priority 4: worlds 2–6 (M6)

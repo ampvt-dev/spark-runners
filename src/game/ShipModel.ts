@@ -1,7 +1,7 @@
 /**
  * SHIP MODEL: how the player's ship looks, built from pieces.
  *
- *   shadow → glow → engine flame → hull → guns bolted on top
+ *   shadow → glow → engine flame → hull → paint → stickers → guns bolted on top
  *
  * The better the parts, the cooler it looks:
  *  - the hull picture changes with the ship's look (1 junky ... 4 high-tech),
@@ -10,14 +10,21 @@
  *  - looks 3 and 4 get a soft energy glow and a sparkly engine trail
  *    (the trail is skipped in Fast graphics, to help older iPads).
  *
+ * And it wears the pilot's paint job and sticker from the Paint Shop:
+ *  - paint is a see-through layer over the hull's enamel (src/game/paintLayer.ts),
+ *  - the sticker goes on both wings, at the hull's decal spot.
+ *
  * Used in levels (src/game/objects/Player.ts) and in the Hangar preview.
  */
 import Phaser from 'phaser';
-import type { Hull, NoseCannon, PowerCore, TailGun } from '../data/types';
+import type { Decal, Hull, NoseCannon, Paint, PowerCore, TailGun } from '../data/types';
+import { wornDecal, wornPaint } from '../systems/cosmetics';
 import { lookSprite, type ShipLook } from '../systems/shipLook';
 import { FANCY_FX } from '../config/display';
 import { addArt } from './art';
 import { makeGlowTexture } from './fxTextures';
+import { enamelColor, paintMask } from './paintLayer';
+import { activeProfile } from './session';
 
 export interface ShipModelParts {
   hull: Hull;
@@ -25,6 +32,12 @@ export interface ShipModelParts {
   nose: NoseCannon;
   tail: TailGun | null;
   power: PowerCore;
+  /**
+   * The paint job and sticker. Levels leave these out (src/scenes/LevelScene.ts
+   * builds the parts), and then the ship wears the playing pilot's own.
+   */
+  paint?: Paint;
+  decal?: Decal | null;
 }
 
 /** How big the engine flame is for each look. */
@@ -32,6 +45,8 @@ const FLAME_SIZE = [1, 1.12, 1.3, 1.5];
 /** Where the gun pictures sit, from the ship's center. */
 const NOSE_MOUNT_BACK = 10; // this far behind the muzzle
 const TAIL_MOUNT_Y = 22;
+/** How far a shimmering paint fades toward white, at its brightest (0–1). */
+const SHIMMER = 0.55;
 
 export class ShipModel {
   readonly hull: Phaser.GameObjects.Image;
@@ -40,6 +55,9 @@ export class ShipModel {
   private glow: Phaser.GameObjects.Image | null = null;
   private noseMount: Phaser.GameObjects.Image | null = null;
   private tailMount: Phaser.GameObjects.Image | null = null;
+  private paint: Phaser.GameObjects.Image | null = null;
+  private decals: Phaser.GameObjects.Image[] = [];
+  private shimmer: number | null = null; // the paint color, if it shimmers
   private trail: Phaser.GameObjects.Particles.ParticleEmitter | null = null;
   private flameScale: number;
   private time = 0;
@@ -74,6 +92,27 @@ export class ShipModel {
     if (size !== 1) {
       this.hull.setScale(this.hull.scale * size);
       this.shadow?.setScale(this.shadow.scale * size);
+    }
+
+    // The paint job and sticker: the ones passed in (the Hangar's preview), or else the playing pilot's own
+    const paint = parts.paint ?? wornPaint(activeProfile().loadout);
+    const decal = parts.paint ? (parts.decal ?? null) : wornDecal(activeProfile().loadout);
+
+    // The paint is a layer in the paint's color over the hull's enamel.
+    // If the hull is already drawn in that color (amber, the starter paint), it needs no layer.
+    const mask = paint.color === enamelColor(key) ? null : paintMask(scene, key);
+    if (mask) {
+      this.paint = scene.add.image(x, y, mask).setDepth(d + 0.1).setTint(paint.color);
+      this.paint.setDisplaySize(this.hull.displayWidth, this.hull.displayHeight);
+      if (paint.shimmer) this.shimmer = paint.color;
+    }
+
+    // The sticker, on both wings
+    if (decal) {
+      for (let i = 0; i < 2; i++) {
+        const sticker = addArt(scene, x, y, decal.art).setDepth(d + 0.2);
+        this.decals.push(sticker.setScale(sticker.scale * size));
+      }
     }
 
     // The guns you bought, bolted on top
@@ -114,6 +153,9 @@ export class ShipModel {
     this.flame.setPosition(x + thruster.x * s, y + thruster.y * s);
     this.noseMount?.setPosition(x + muzzle.x * s, y + (muzzle.y + NOSE_MOUNT_BACK) * s);
     this.tailMount?.setPosition(x, y + TAIL_MOUNT_Y * s);
+    this.paint?.setPosition(x, y);
+    const spot = this.parts.hull.decalSpot;
+    this.decals.forEach((sticker, i) => sticker.setPosition(x + (i === 0 ? -spot.x : spot.x) * s, y + spot.y * s));
     this.trail?.setPosition(x + thruster.x * s, y + (thruster.y + 14) * s);
   }
 
@@ -122,11 +164,22 @@ export class ShipModel {
     this.time += dt;
     this.flame.setScale(this.flameScale, this.flameScale * (0.75 + Math.random() * 0.5));
     if (this.glow) this.glow.setAlpha(0.28 + Math.sin(this.time * 4) * 0.1);
+    const base = this.shimmer;
+    if (this.paint && base !== null) {
+      // Shimmering paint fades toward white and back, slowly: each of red, green
+      // and blue moves part of the way to 255 (full brightness)
+      const k = ((Math.sin(this.time * 2.5) + 1) / 2) * SHIMMER;
+      const toWhite = (shift: number) => {
+        const c = (base >> shift) & 255;
+        return Math.round(c + (255 - c) * k) << shift;
+      };
+      this.paint.setTint(toWhite(16) | toWhite(8) | toWhite(0));
+    }
   }
 
   /** See-through while flashing after a hit. */
   setAlpha(a: number): void {
-    for (const part of [this.hull, this.noseMount, this.tailMount]) part?.setAlpha(a);
+    for (const part of [this.hull, this.paint, ...this.decals, this.noseMount, this.tailMount]) part?.setAlpha(a);
   }
 
   /** A quick bright flash, for power-ups. */
@@ -140,12 +193,12 @@ export class ShipModel {
   }
 
   setVisible(on: boolean): void {
-    for (const part of [this.hull, this.shadow, this.flame, this.glow, this.noseMount, this.tailMount]) part?.setVisible(on);
+    for (const part of [this.hull, this.paint, ...this.decals, this.shadow, this.flame, this.glow, this.noseMount, this.tailMount]) part?.setVisible(on);
     if (this.trail) this.trail.emitting = on;
   }
 
   destroy(): void {
-    for (const part of [this.hull, this.shadow, this.flame, this.glow, this.noseMount, this.tailMount, this.trail]) part?.destroy();
+    for (const part of [this.hull, this.paint, ...this.decals, this.shadow, this.flame, this.glow, this.noseMount, this.tailMount, this.trail]) part?.destroy();
   }
 
   /** How much bigger than normal this model is drawn (the Hangar shows it big). */

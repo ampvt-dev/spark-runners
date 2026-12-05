@@ -15,6 +15,7 @@ import { activeProfile, commit } from '../game/session';
 import { payout } from '../systems/economy';
 import { isWorldFinale, nextLevel, unlockedBy, worldOf } from '../systems/unlocks';
 import { addText, Button, fitImage, panel } from '../ui/widgets';
+import { coopHome } from './CoopScene';
 import type { RunReport } from './LevelScene';
 import { playStories } from './StoryScene';
 
@@ -43,7 +44,7 @@ export class ResultsScene extends Phaser.Scene {
     this.add.rectangle(cx, GAME_H / 2, GAME_W, GAME_H, 0x211a2b);
     panel(this, cx, 500, 640, 880);
     addText(this, cx, 128, 'Level clear!', 64, '#FFD277');
-    addText(this, cx, 190, level.name, 30, '#E8DCCB');
+    addText(this, cx, 190, report.partner ? `${level.name}, with ${report.partner}` : level.name, 30, '#E8DCCB');
 
     // The droid's line (with its portrait once the art exists)
     if (hasRealArt('portrait-droid-happy')) {
@@ -109,7 +110,13 @@ export class ResultsScene extends Phaser.Scene {
     if (isWorldFinale(level.id, WORLDS)) {
       addText(this, cx, newParts.length ? 806 : 700, `You cleared all of ${worldOf(level.id, WORLDS)?.name}!`, 26, '#FFD277');
     }
-    if (next) {
+    if (report.partner) {
+      // Co-op: the host picks the next mission on the map; the guest waits in the lobby
+      const home = coopHome();
+      const label = home === 'Coop' ? 'Co-op lobby' : 'Next mission';
+      new Button(this, cx - 150, y, 'Hangar', toHangar, { width: 270, height: 88, size: 32 });
+      new Button(this, cx + 150, y, label, () => playStories(this, [after], home), { width: 270, height: 88, size: 30, style: 'go' });
+    } else if (next) {
       new Button(this, cx - 150, y, 'Hangar', toHangar, { width: 270, height: 88, size: 32, style: newParts.length ? 'go' : 'normal' });
       new Button(this, cx + 150, y, 'Next level', () => toLevel(next), { width: 270, height: 88, size: 32, style: newParts.length ? 'normal' : 'go' });
     } else {

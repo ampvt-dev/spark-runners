@@ -12,7 +12,7 @@ code placeholders for everything, so you can compare against them in play.
 ## Mood and palette
 
 - Night, wet streets, buzzing signs, but still "Junkyard Comic": chunky ink lines, flat shading, top-left light.
-- World accent: **neon cyan #4FF3FF and neon violet #B46CFF**, with a little amber #FFC85A so the market isn't all blue. Night #1A1530, street #14121F, rooftops #3A3352. (The galaxy map's WORLD_ACCENT for Neon Bazaar is still the older amber #EAB368; see "Open questions".)
+- World accent: **neon cyan #4FF3FF and neon violet #B46CFF**, with a little amber #FFC85A so the market isn't all blue. Night #1A1530, street #14121F, rooftops #3A3352. (The galaxy map's WORLD_ACCENT for Neon Bazaar is neon cyan #4FD8E8.)
 - **THE NEON RULE: pink round discs are ONLY robot bullets.** All neon is **lines, letters, arrows and shapes**: tubes, outlines, trim, zig-zags. Never pink dots, never round pink lamps, never bulb strings.
 - Every ground keeps a **dark street down the middle**, so bullets stay easy to see. Neon belongs at the edges.
 - Null's robots keep their gunmetal (#66557F), light top plane (#B3A3D3) and ring eye (#C59BF0). Shop-robots add shop things: price tags, parcels, awnings, glass fronts, megaphones.
@@ -102,5 +102,5 @@ speaker, paid for by NUL-1. Memory Chip 11 is hidden there too.
 
 ## Open questions
 
-- `WORLD_ACCENT['neon-bazaar']` in `src/data/palette.ts` is still amber #EAB368 from the old plan. The world's look is now cyan and violet. Changing it is a one-line edit for the lead (it only colors the galaxy map and briefing art).
-- The galaxy map planet blurb in `ASSETS.md` still says "asteroid market city"; the world is now a city planet at night.
+- Settled: `WORLD_ACCENT['neon-bazaar']` in `src/data/palette.ts` is now neon cyan #4FD8E8, not the old amber #EAB368. It colors the galaxy map and briefing art.
+- Settled: the galaxy map planet row in `ASSETS.md` now says "a rainy night-market city … cyan and violet neon". The delivered `map/planet-neon-bazaar.png` is still the old asteroid market with a pink sign, so brief 10 orders a redo (Batch 19).

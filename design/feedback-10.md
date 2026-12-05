@@ -6,16 +6,16 @@
 - **Coral Deep** (World 4): an ocean planet, seen from above through clear water. Null's helper robots polish shells until they sparkle and sort pebbles into rows.
 - **Neon Bazaar** (World 5): a night-market city in the rain. This is where Null bought his crown and his very loud speaker. Now he's buying up every robot part in the market.
 
-Each world also adds three parts to the shop. This brief orders **every picture still missing for these three worlds and their shop parts**, so you can make them in one go. The game already draws a code placeholder for each one, so nothing is blocked. Your pictures replace them.
+Each world also adds three parts to the shop. This brief orders **every picture still missing for these three worlds and their shop parts**, so you can make them in one go. The game already draws a code placeholder for each one, so nothing is blocked. Your pictures replace them. At the very end there's **one redo**: the Neon Bazaar planet on the galaxy map, which was drawn for an older plan.
 
 If brief 09 (Frostline and the new weapons) isn't finished yet, send it first: Frostline comes before these worlds in the game.
 
 **How to read this brief**
 - Canvas sizes are in pixels (**px**) on the picture you deliver. On-screen sizes are in game **units**: the iPad screen is 768 units wide and 1024 tall.
-- Every number below comes from `ASSETS.md`. In a few places the game uses a picture a little differently from what `ASSETS.md` says (for example, a robot the game turns, or a gun spot on a boss). There, this brief follows the game and says so. If anything here ever seems to disagree with `ASSETS.md`, this brief wins.
+- Every number below comes from `ASSETS.md`. In a few places an older `ASSETS.md` described a picture a little differently from how the game uses it (for example, a robot the game turns, or a gun spot on a boss). We've fixed `ASSETS.md` to match the game, and this brief follows the game too. If anything here ever seems to disagree with `ASSETS.md`, this brief wins.
 - Positions like "(215, 718)" are measured on **your** canvas, from its top-left corner, at the listed canvas size.
 - "Match" names a picture you already delivered (in `public/assets/`). Use it for ink weight, shading and colors so the new one looks like part of the same game.
-- Work through the batches in order. Each batch ends with its file count. All 118 files are Priority 4.
+- Work through the batches in order. Each batch ends with its file count. All the new files are Priority 4. The planet redo (Batch 19) is Priority 3, from the galaxy map.
 
 ## The count
 
@@ -41,8 +41,9 @@ If brief 09 (Frostline and the new weapons) isn't finished yet, send it first: F
 | | 16 | Props | 14 |
 | | 17 | The secret: the OPEN letters and the Secret Shop | 6 |
 | | 18 | Shop parts | 4 |
-| | | **Neon Bazaar total** | **41** |
-| | | **Total in this order** | **118** |
+| | 19 | Redo: the Neon Bazaar planet | 1 |
+| | | **Neon Bazaar total** | **42** |
+| | | **Total in this order** | **119** |
 
 **Not in this order:**
 - The one row marked *"Code draws it; art optional"*: the Neon Noodle shot `shot-player-noodle`. Skip it.
@@ -94,7 +95,7 @@ A dark round hole with a light ring around it reads as a robot eye. Our placehol
 
 | Turned often | Turned now and then | Never turned |
 |---|---|---|
-| Leaf Blower, Row Bot, Rush Courier, Cubelet, the four Neon Letters | Snipper, Cube Bot, Buffer Fish, Puffer Bot, Price Tag | Ground tanks (their turrets aim), Hedge Trimmer, Stacker Crab, Vending Bot, Auctioneer, Jelly Drone, Seed Snatcher, Periscope Peeker |
+| Leaf Blower, Row Bot, Rush Courier, Cubelet | Snipper, Cube Bot, Buffer Fish, Puffer Bot, Price Tag | Ground tanks (their turrets aim), Hedge Trimmer, Stacker Crab, Vending Bot, Auctioneer, Jelly Drone, Seed Snatcher, Periscope Peeker, the four Neon Letters (the game keeps them upright) |
 
 The Sign Spinner spins all the time (it's "any angle").
 
@@ -253,7 +254,7 @@ All face **DOWN** unless they say otherwise. The jungle edges are bright green, 
 | Two big **stompy feet** | behind the cab, upper left and upper right | It walks. They show above the cab, since it faces down. |
 | A **hopper of leafy cubes** | on its back, top middle | The factory's work. |
 | Two long **arms ending in round saw blades** | saw centers at **(215, 718)** and **(809, 718)** | Phase 1 fires from here. The blades' outer edges reach the side padding: they're the farthest point. |
-| A **chipper chute** | low in the middle, its mouth at **(512, 855)** | Phase 3 fires a wide fan from here. (`ASSETS.md` doesn't mention it; the code fires from it.) |
+| A **chipper chute** | low in the middle, its mouth at **(512, 855)** | Phase 3 fires a wide fan from here. |
 
 - Rings and spirals of shots come from the center (512, 512).
 - The game's hit circle is about 343 px from the center, so the body fills most of the canvas.
@@ -313,7 +314,7 @@ Match for the grounds: `backgrounds/bg-canyon-far.png` and `backgrounds/bg-found
 **15. `backgrounds/bg-verdance-factory-far.png`**: THE CUBE FACTORY ground (level 4)
 - The floor of Null's factory, seen from above: riveted metal plates, **conveyor belts carrying leafy cubes** down both sides, and **glowing green sap channels**.
 - Lane: dark green-grey plates `#24302A` with low-contrast seams, never lighter. No bright spots in the lane.
-- **A glowing sap channel at about 20–23% in from each side**, right where the mid layer ends: a dark trench, lime-green sap `#7AFF6A`, a pale core. The glow stays tight to the channel. (`ASSETS.md` says "at the very edges", but the factory mid layer covers the outer 20% and would hide them. See Decisions.)
+- **A glowing sap channel at about 20–23% in from each side**, right where the mid layer ends: a dark trench, lime-green sap `#7AFF6A`, a pale core. The glow stays tight to the channel. (Not "at the very edges", as an older `ASSETS.md` said: the factory mid layer covers the outer 20% and would hide them.)
 - **A conveyor belt at about 23–29% in from each side**, carrying leafy cubes, its rollers as cross lines.
 - Under the mid layer (the outer 20%): more plates and floor grates.
 - Match: `backgrounds/bg-foundry-far.png` (the same layout, in green sap instead of molten metal).
@@ -542,7 +543,7 @@ All face **DOWN** unless they say otherwise.
 **47. `bosses/miniboss-coral-deep-octo-mop.png`**: 512 × 512 · 224 × 224 on screen · ink **7 px** · top-down, faces DOWN · transparent
 - **Octo-Mop**, the mini-boss at the end of Shipwreck Shoals: a giant robot with eight mop arms, scrubbing the old shipwreck. In phase 1 its whirlpool **pulls you in**; in phase 2 (the rinse cycle) it **pushes you away**. One picture for both.
 - A **round robot head at the center** with one big ring eye and a yellow `#FFD24A` scrub band around it.
-- **Eight long arms swirling out like a whirlpool**, all curving the same way. Six end in **fluffy cream mop heads**. **The two lower arms end in teal squirt nozzles.** (`ASSETS.md` says eight mop heads and "gun ports low on the body"; the code fires from the arm tips. See Decisions.)
+- **Eight long arms swirling out like a whirlpool**, all curving the same way. Six end in **fluffy cream mop heads**. **The two lower arms end in teal squirt nozzles.** (An older `ASSETS.md` said eight mop heads; the code fires from the arm tips. See Decisions.)
 - **Gun spots**, measured on your 512 canvas:
   - aimed shots from the two **squirt nozzles at (96, 439) and (416, 439)**, pointing down,
   - a spread of shots from a small **spray nozzle under the head at (256, 379)**.
@@ -614,7 +615,7 @@ The game lays a see-through sea-teal shade over every Coral Deep level, so make 
 
 **53. `backgrounds/bg-coral-deep-wreck-far.png`**: SHIPWRECK SHOALS ground (level 3)
 - Pale **sandy shallows** with ripples, scattered planks, a few half-buried gold coins and **neat little stacks of stones** (Null's helpers tidied them). The game tints this ground a little grey-blue.
-- Lane: **a channel of deeper water over the sand**, dusky blue-grey `#5E6E78`, **never lighter**. (`ASSETS.md` says "slightly darker sand", but pale sand would hide the bullets. See Decisions.)
+- Lane: **a channel of deeper water over the sand**, dusky blue-grey `#5E6E78`, **never lighter**. (Not "slightly darker sand", as an older `ASSETS.md` said: pale sand would hide the bullets.)
 - Edges: sand `#D8C8A0` with ripples in `#A8987A`, planks `#8A5A32`.
 - Coins are small tilted ovals in gold `#F2C230` with an ink edge, only at the edges.
 - In the game, the reef mid layer (#55, tinted the same) covers the outer 20%.
@@ -695,7 +696,7 @@ The Pearl Grotto has no ground of its own: it's the Glow Reef ground (#51), tint
 
 **72. `enemies/enemy-coral-deep-peeker.png`**: 256 × 256 · 64 × 64 on screen · ink **8 px** · top-down · transparent
 - **Periscope Peeker**: a round little spy submarine seen from above.
-- **The game never turns or spins it.** It rises **up** the screen exactly as you draw it. So give it a front at the **top**: the periscope and the nose point UP. (`ASSETS.md` says "any angle"; see Decisions.) Light from the top-left as usual.
+- **The game never turns or spins it.** It rises **up** the screen exactly as you draw it. So give it a front at the **top**: the periscope and the nose point UP. (An older `ASSETS.md` said "any angle"; see Decisions.) Light from the top-left as usual.
 - A round gunmetal hull with the lavender top plane. **A periscope** sticks up from the middle and bends forward, its head pointing up the screen, with a white glint on dark glass. Seen from above at a slight angle, so you can tell it stands up.
 - The **ring eye** on the hull, just below the periscope's base, looking up at you.
 - Little fins at the back (bottom) and a small propeller.
@@ -760,7 +761,7 @@ The Pearl Grotto has no ground of its own: it's the Glow Reef ground (#51), tint
 
 # World 5: Neon Bazaar
 
-## Neon Bazaar at a glance (Batches 13–18)
+## Neon Bazaar at a glance (Batches 13–19)
 
 - **Mood:** night, wet streets, buzzing signs, still Junkyard Comic.
 - **Palette:** neon cyan `#4FF3FF` and neon violet `#B46CFF`, with a little amber `#FFC85A` so the market isn't all blue. Night `#1A1530`, street `#14121F`, rooftops `#3A3352`.
@@ -796,7 +797,7 @@ All face **DOWN** unless they say otherwise.
 - **The game swings it to face the way it flies**, so the front (the bottom) must be obvious.
 - A **lean, pointy wedge drone pointing down**, with a cardboard parcel `#C8A070` strapped on its back (a cyan arrow sticker on the box) and **two round rotor pods** on short arms at the sides.
 - The ring eye low on the wedge. Shots leave from about y 186.
-- Speed comes from the shape. `ASSETS.md` asks for speed streaks: paint them as two short cyan stripes **on the body**, inside the outline. No loose lines behind it.
+- Speed comes from the shape, plus two short cyan stripes painted **on the body**, inside the outline. No loose speed lines behind it.
 - Match: `enemies/enemy-rustfall-swooper.png`.
 
 **80. `enemies/enemy-neon-bazaar-cart.png`**: 512 × 512 · 96 × 96 on screen · ink **11 px** · top-down, faces DOWN · transparent
@@ -990,7 +991,7 @@ In the Secret Shop, the heroes find an old receipt: one crown, one very loud spe
 - Plain sign letters with no serifs, centered on the frame.
 - A **small ring eye** on the frame's top-right corner.
 - **Two small jet pods** at the frame's left and right sides, their nozzles glowing pale cyan inside the outline.
-- **Draw each letter upright.** Heads-up: right now the game turns each letter to face where it flies. They cross the screen at a slant, left to right, so they show tipped onto their side (about 70°). We've asked for that to be fixed. Make the letters bold enough to read either way.
+- **Draw each letter upright.** The game now keeps the letters upright as they zip across the screen: it never turns them, so each letter always reads the right way up.
 - Never pink, no glow past the tube.
 - Match: `enemies/enemy-rustfall-bunker.png` (size and ink) and `enemies/enemy-rustfall-glint.png` (a secret robot kids must spot).
 
@@ -1055,7 +1056,7 @@ In the Secret Shop, the heroes find an old receipt: one crown, one very loud spe
 
 **117. `ships/mount-nose-neon-noodle.png`**: 256 × 256 · 40 × 40 (80 in the Hangar) · ink **13 px** · top-down, faces UP · transparent
 - The Neon Noodle bolted on the nose, seen from above: **a slim barrel pointing UP**, wrapped in a coil of cyan neon tube.
-- The **muzzle on the nose-tip line** (x 128, y ≈ 56–64), glowing white-cyan, with a violet band ring just behind it. (`ASSETS.md` says "a violet glowing muzzle"; see Decisions.)
+- The **muzzle on the nose-tip line** (x 128, y ≈ 56–64), glowing white-cyan, with a violet band ring just behind it. (An older `ASSETS.md` said "a violet glowing muzzle"; see Decisions.)
 - A small night-blue clamp block just below the center.
 - At higher power it fires up to four tubes side by side. The game handles that; the mount stays one barrel.
 - Keep it inside about x 65–190, y 45–200.
@@ -1072,58 +1073,80 @@ In the Secret Shop, the heroes find an old receipt: one crown, one very loud spe
 
 ---
 
+## Batch 19: Redo: the Neon Bazaar planet (1 file)
+
+The Neon Bazaar planet on the galaxy map (brief 07, #57) was drawn for an older plan: an asteroid market with amber signs and one pink sign. The world is now a **rainy night-market city of rooftops and flickering cyan and violet neon signs**, and pink is only for enemy shots. Please redraw it, as a planet that sits with the others.
+
+The galaxy map rules from brief 07 still stand. Worlds you can't reach yet show the same picture darkened to a flat dark purple with "???" on top, so the outline alone must say "Neon Bazaar".
+
+**119. `map/planet-neon-bazaar.png`** (redo): 512 × 512 · 140 × 140 on screen · ink **7 px** · 3/4 view · transparent
+- **A ball this time**, like Verdance, Coral Deep and Frostline: about 300 px across, centered (from 106 to 406). Light from the top-left. Flat cel shading: a base tone, a shadow crescent at the lower right, a small highlight at the upper left. No haze or glow outside the ink.
+- **The ball is a city at night:** dark rooftop blocks `#3A3352` on a night base `#1A1530`, with the streets between them glowing as thin cyan and violet neon lines, and a few striped stall awnings. A few short, slanted rain streaks in pale blue-white `#BCD0FF` across the ball, inside the outline.
+- **Signature feature (reaches the padding):** a little **skyline of 4–5 tall, flat-topped towers** standing up from the upper-left of the ball, in stepped heights, the tallest reaching the top padding (y 51). Give them antennas and lit window lines. Then **one big neon arrow sign** on a short mast, jutting out of the right side of the ball and pointing right, reaching the right padding (x 461). Draw it as a cyan tube arrow on a dark board.
+- The silhouette must not look like the others: Verdance has round treetops on top, Coral Deep has branching antlers at the upper left and lower right, and Frostline has crystals at the lower left. The square tower tops and the arrow are the giveaway.
+- **Keep the top-right corner empty** (x above 400, y below 110). The game pins a gold star there when a world is finished.
+- Nothing below the bottom padding (y 461): the world name sits right under the planet.
+- **Silhouette test:** fill it solid black at 140 px. You should still say "the city with the arrow".
+- Colors: world accent neon cyan `#4FD8E8` as the main glow, with neon cyan `#4FF3FF`, violet `#B46CFF` and a touch of amber `#FFC85A`. **No pink anywhere.** Neon as tubes and lines only, never dots or round lamps. Signs show shapes, no words.
+- Match: `map/planet-verdance.png` and `map/planet-coral-deep.png` (the ball size, ink and shading).
+
+**Batch 19 total: 1 file.**
+
+---
+
 ## Decisions we made for you
 
 Questions we found while writing this brief, already answered so you never have to stop and ask.
 
-1. **One order, three worlds, 118 files.** Work world by world, in batch order. It's fine to send one world at a time.
+1. **One order, three worlds, 119 files** (118 new, 1 redo). Work world by world, in batch order. It's fine to send one world at a time.
 2. **No sounds.** `ASSETS.md` lists songs for these worlds, but says sounds aren't for you.
 3. **No new story art, portraits or hulls.** Each world's story uses your existing portraits over its level 1 ground.
 4. **Phone screens need nothing extra.** The grounds and mid layers already repeat top to bottom, so a taller screen just shows more of them.
 5. **Pink is only enemy shots, in every world.** Flowers are white, corals orange, purple, teal and yellow, pearls cream, neon cyan, violet and amber.
 6. **The Neon Bazaar shield is now the Umbrella** (`icon-shield-umbrella`). It was renamed. **Bubble Wrap** (`icon-shield-bubble-wrap`) stays in Coral Deep. They must look nothing alike: the Umbrella is tall and pointed with a J handle, cyan and violet; Bubble Wrap is a squat, bumpy dome on the shield base, clear aqua, no handle, no violet. The square market umbrella prop (#101) is a third, flat thing.
-7. **Shop icons show at 104 units** (64 on the results screen), and locked ones are a dark silhouette. The Wingbot picture is also its shop icon. `ASSETS.md` doesn't say this for these worlds' parts; the game does it.
+7. **Shop icons show at 104 units** (64 on the results screen), and locked ones are a dark silhouette. The Wingbot picture is also its shop icon.
 8. **The new shop parts follow the existing families.** Shields are a dome on the riveted base (except the Umbrella, which is its own joke). Tail guns sit on the round puck of the Back Blaster icon. Nose Cannons sit on a chunky block.
 9. **Bee yellow is pale gold `#FFD277`**, not amber: Wingbots never use the hull amber.
 10. **Violet on player gear is neon accents only** (the Umbrella's panels, the Neon Noodle's band, the fireworks' stripes). Never violet or lavender plating, never a ring eye.
-11. **The Neon Noodle's muzzle glows white-cyan, with a violet band behind it.** `ASSETS.md` says "a violet glowing muzzle", but every gun's muzzle glints cyan, and a round violet glow could read as Null's eye.
+11. **The Neon Noodle's muzzle glows white-cyan, with a violet band behind it.** An older `ASSETS.md` said "a violet glowing muzzle", but every gun's muzzle glints cyan, and a round violet glow could read as Null's eye.
 12. **Turrets have no ring eye.** The body has it, low between the socket and the front. The socket sits on the exact canvas center.
 13. **Robots that swing to face their flight** have an obvious front at the bottom and no painted speed lines. The Rush Courier's "speed streaks" become two short stripes on its body.
-14. **The Cubelet tumbles sideways tipped on its side.** Keep it a simple cube that looks fine at any tilt. "Too small to shoot" in `ASSETS.md` means it never fires; one hit scraps it.
+14. **The Cubelet tumbles sideways tipped on its side.** Keep it a simple cube that looks fine at any tilt. It never fires; one hit scraps it.
 15. **The Puffer Bot is lit evenly.** The game doesn't spin it, but turns it when it crosses the screen, and its pop ring goes out in every direction.
-16. **The Periscope Peeker faces UP and is lit from the top-left.** `ASSETS.md` says "any angle", but the game never turns or spins it: it rises up the screen exactly as drawn.
+16. **The Periscope Peeker faces UP and is lit from the top-left.** An older `ASSETS.md` said "any angle", but the game never turns or spins it: it rises up the screen exactly as drawn.
 17. **The Seed Snatcher faces UP** too. It and the Peeker are the only robots that do.
-18. **The four letters are drawn upright.** The game currently tips them onto their side as they cross; we've asked for that to be fixed. Make them bold enough to read either way. The O is taller than it is wide, so it never looks like a ring eye.
+18. **The four letters are drawn upright, and the game keeps them upright.** It never turns them as they cross the screen, so draw them the right way up. The O is taller than it is wide, so it never looks like a ring eye.
 19. **The Sign Spinner's sign lies left to right** across the canvas. Its shots fly out along the sign, from both ends.
 20. **Text: only four exceptions.** The letters O, P, E and N, the "999" on the Mega Register and the "%" on the Price Tag. Everything else uses pictures: crate stamps, signs, billboards, screens, helipads.
 21. **One ring eye per robot.** The placeholder Stacker Crab has two: draw one.
 22. **Boss gun spots are exact** (copied from the code). The farthest point is the same in every pose: the Logger Walker's left saw, the Tide Dredger's floats and the Ad-Bot Blimp's side screens never change, and new things (sawdust, spray, speakers) stay inside.
-23. **Octo-Mop has six mops and two squirt nozzles.** `ASSETS.md` says eight mop heads and "gun ports low on the body", but the code fires its aimed shots from the two lower arm tips (96, 439) and (416, 439), and its phase 2 spread from just under the head (256, 379).
-24. **The Logger Walker has a chipper chute** low in the middle at (512, 855). `ASSETS.md` doesn't list it, but phase 3 fires from there.
+23. **Octo-Mop has six mops and two squirt nozzles.** An older `ASSETS.md` said eight mop heads and "gun ports low on the body", but the code fires its aimed shots from the two lower arm tips (96, 439) and (416, 439), and its phase 2 spread from just under the head (256, 379).
+24. **The Logger Walker has a chipper chute** low in the middle at (512, 855). Phase 3 fires from there.
 25. **The Ad-Bot Blimp's gondola pokes out from under the front of the balloon**, so you can see it from above.
 26. **Whirlpools, wind and sound blasts are in your art.** The game moves the player for "pull" and "push" fights but draws no effect, so the Octo-Mop's swirl, the Dredger's whirlpool and the Blimp's sound rings tell the kid what's happening.
 27. **The Mower has a grass-catcher bag**, not a patch of striped lawn behind it. The picture moves over the ground, so a lawn patch would slide around.
-28. **Ground features sit 20–27% in from each side**, just inside the mid layers (22–28% on the Kelp Forest). The Cube Factory's sap channels move in from "the very edges" (`ASSETS.md`), where the factory walls would hide them.
+28. **Ground features sit 20–27% in from each side**, just inside the mid layers (22–28% on the Kelp Forest). The Cube Factory's sap channels move in from "the very edges" (an older `ASSETS.md`), where the factory walls would hide them.
 29. **Grounds used alone** need finished edges and strong contrast: Canopy Run (story), Glow Reef (story, and the Pearl Grotto tinted purple), Rooftop Run (story), Market Lanes (the Secret Shop tinted warm).
-30. **Shipwreck Shoals has a channel of deeper water down the middle**, dusky blue-grey `#5E6E78`. `ASSETS.md` says "slightly darker sand", but pale sand would hide the bullets.
+30. **Shipwreck Shoals has a channel of deeper water down the middle**, dusky blue-grey `#5E6E78`. An older `ASSETS.md` said "slightly darker sand", but pale sand would hide the bullets.
 31. **The Hedge Maze's mowed stripes run top to bottom** and stay low contrast, so they don't flicker as the ground scrolls.
 32. **Warning beacons put their red dome on the exact canvas center**, where the game lays its blinking light (`prop-verdance-warning` and `prop-coral-deep-warning-buoy`).
 33. **Neon signs are drawn lit.** The game adds the glow (in a random neon color) and the flicker, so don't paint a big halo.
 34. **No prop has a ring eye or Null's colors.** Pools have lumpy foam rims, tube corals glow inside, the billboard's price tag has a plain hole, the sleeping cat has closed eyes.
 35. **Mist, spray, steam, splashes and bubbles are opaque inked comic shapes**, joined to what makes them. No soft haze, no loose round blobs.
 36. **Sea creatures and plants are scenery.** No faces on the starfish, nothing gets hurt.
+37. **The Neon Bazaar planet is redone.** The one you delivered was drawn for the old plan (an asteroid market with amber and pink signs). The world is now a rainy night-market city in cyan and violet, and pink is only for enemy shots. It goes in the Neon Bazaar ZIP.
 
 ---
 
 ## Before you send
 
-- [ ] **118 files**: 39 Verdance, 38 Coral Deep, 41 Neon Bazaar. Tick them off in the checklist below.
+- [ ] **119 files**: 39 Verdance, 38 Coral Deep, 42 Neon Bazaar (including the planet redo). Tick them off in the checklist below.
 - [ ] **Filenames exact:** all lowercase, hyphens, `.png`, exactly the name after the last `/` in the checklist (for example `enemy-verdance-snipper.png`). No `-final`, no `(1)`, no spaces, no extra words.
 - [ ] **Sizes:** the canvas exactly as listed. Square sprites may be 1024 × 1024 instead (then multiply every px number in this brief by 1024 ÷ the listed width). Each boss set's poses all at the same size. Grounds and mid layers exactly 1024 × 1536.
 - [ ] **Transparency:** real alpha wherever Alpha says "yes", with all four corners fully see-through. No checkerboard, no white fringe or halo. The 13 grounds have no transparency at all.
 - [ ] **Padding:** about 10% empty on every side of each sprite, and the object reaches it on its longest side. In each boss set and in the letter set, the farthest point is the same in every picture.
-- [ ] **Facing:** mounts and Wingbots face UP (tail mounts' muzzles point down). Robots and bosses face DOWN, except the **Seed Snatcher and Periscope Peeker (UP)** and the **letters (upright)**. "Any angle" pictures (the three turrets, the Puffer Bot, the Sign Spinner) are round and evenly lit.
-- [ ] **Fixed spots:** turret sockets on the center, boss gun spots as listed, warning domes on the center, the Neon Noodle muzzle on the nose-tip line (y ≈ 64), tail mounts inside the Back Blaster's footprint.
+- [ ] **Facing:** mounts and Wingbots face UP (tail mounts' muzzles point down). Robots and bosses face DOWN, except the **Seed Snatcher and Periscope Peeker (UP)** and the **letters (upright)**. "Any angle" pictures (the three turrets, the Puffer Bot, the Sign Spinner) are round and evenly lit. Shop icons and the planet are 3/4 view.
+- [ ] **Fixed spots:** turret sockets on the center, boss gun spots as listed, warning domes on the center, the Neon Noodle muzzle on the nose-tip line (y ≈ 64), tail mounts inside the Back Blaster's footprint, the planet's top-right corner empty.
 - [ ] **Light from the top-left**, no cast shadows, glows kept tight.
 - [ ] **Ink** at the width listed for each file, in `#211A2B`, as the outermost edge.
 - [ ] **Colors:** robots gunmetal + lavender top plane + one ring eye. Player gear never amber, never Null's colors. Props never ring eyes or Null's colors. **Pink nowhere in this order.** Neon as lines only.
@@ -1140,7 +1163,8 @@ Questions we found while writing this brief, already answered so you never have 
    - each boss set side by side on the same grid,
    - each ground with its mid layer on top, as two stacked copies (so we can see the seam), plus Glow Reef tinted purple and Market Lanes tinted warm brown,
    - each shop icon at 104 and at 64, and as a dark silhouette. Put the Umbrella next to Bubble Wrap.
-   - the four letters upright and tipped 70° on their side.
+   - the four letters upright, side by side, spelling OPEN,
+   - the new Neon Bazaar planet at 140 px, in color and darkened to flat purple, next to the other planets.
 3. If one reply can't hold a whole world, send its batches in order, each as `spark-runners-art-10-batch-N.zip`, with the same rules.
 
 ---
@@ -1267,7 +1291,8 @@ Questions we found while writing this brief, already answered so you never have 
 | 116 | ☐ | Neon Bazaar | `icons/icon-nose-neon-noodle.png` | 256×256 | 96×96 (104 in the shop) | 5 px | 3/4 view | yes | 18 |
 | 117 | ☐ | Neon Bazaar | `ships/mount-nose-neon-noodle.png` | 256×256 | 40×40 | 13 px | top-down, faces UP | yes | 18 |
 | 118 | ☐ | Neon Bazaar | `ships/wing-firework-pod.png` | 256×256 | 48×48 (104 as icon) | 11 px | top-down, faces UP | yes | 18 |
+| 119 | ☐ | Neon Bazaar | `map/planet-neon-bazaar.png` (redo) | 512×512 | 140×140 | 7 px | 3/4 view | yes | 19 |
 
-**Totals:** Verdance: 39. Coral Deep: 38. Neon Bazaar: 41. **All together: 118.**
+**Totals:** Verdance: 39. Coral Deep: 38. Neon Bazaar: 42 (41 new and the planet redo). **All together: 119.**
 
 **Coming next:** the finale (Null Citadel, the Junk Dimension, Supernova and the Far Rift) is being built right now. It gets its own order, brief 11.

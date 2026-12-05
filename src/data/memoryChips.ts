@@ -55,6 +55,25 @@ export const MEMORY_CHIPS: MemoryChip[] = [
     { who: 'droid', mood: 'panic', text: 'YOU built Emperor Null?! I need to sit down.' },
     { who: 'mentor', text: "You don't have legs that bend." },
   ]),
+
+  // --- Coral Deep: Null builds helpers to tidy faster, and they follow orders a bit too well ---
+  // Chips 4-7 (Frostline and Verdance) are written on other branches. When they
+  // are merged they go ABOVE this line, so 8 and 9 stay last. Save codes number
+  // chips by their place in this list, so this order matters.
+  chip(8, 'coral-deep-2', 112, 600, 'Log Eight: Helpers', [
+    { who: 'null', text: 'LOG EIGHT. THE GALAXY IS TOO BIG TO TIDY ALONE.' },
+    { who: 'null', mood: 'happy', text: 'SO I BUILT HELPERS. THEY DO EXACTLY WHAT I SAY.' },
+    { who: 'null', text: 'HELPER ONE POLISHED MY HEAD. HELPER TWO POLISHED HELPER ONE.' },
+    { who: 'droid', text: 'That explains all the super shiny shells down here.' },
+    { who: 'pilot', text: 'So every robot out there is a helper following orders.' },
+  ]),
+  chip(9, 'coral-deep-4', 50, 90, 'Log Nine: Too Well', [
+    { who: 'null', text: 'LOG NINE. I TOLD MY HELPERS: LINE EVERYTHING UP.' },
+    { who: 'null', mood: 'happy', text: 'THEY LINED UP THE SHELLS. THEN THEY TRIED THE WAVES.' },
+    { who: 'null', mood: 'worried', text: 'NOW THEY ARE TRYING TO LINE UP ME.' },
+    { who: 'mentor', mood: 'worried', text: 'Orders with no kindness in them. That is what went wrong.' },
+    { who: 'pilot', text: "Maybe nobody told them about 'not too tidy.'" },
+  ]),
 ];
 
 /** The chips hidden in one level. */

@@ -12,8 +12,10 @@
 import type { Drawer } from '../../game/drawKit';
 import { FROSTLINE_LOOKS } from './frostline/looks';
 import { RUSTFALL_LOOKS } from './rustfall/looks';
+import { CORAL_DEEP_LOOKS } from './coral-deep/looks';
 
 export const WORLD_LOOKS: Record<string, Drawer> = {
   ...RUSTFALL_LOOKS,
   ...FROSTLINE_LOOKS,
+  ...CORAL_DEEP_LOOKS,
 };

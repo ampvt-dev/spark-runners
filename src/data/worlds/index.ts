@@ -18,8 +18,9 @@
 import type { WorldModule } from '../types';
 import { FROSTLINE } from './frostline';
 import { RUSTFALL } from './rustfall';
+import { CORAL_DEEP } from './coral-deep';
 
-export const WORLD_MODULES: WorldModule[] = [RUSTFALL, FROSTLINE];
+export const WORLD_MODULES: WorldModule[] = [RUSTFALL, FROSTLINE, CORAL_DEEP];
 
 /** The worlds, in the order you play them. */
 export const WORLDS = WORLD_MODULES.map((m) => m.world);

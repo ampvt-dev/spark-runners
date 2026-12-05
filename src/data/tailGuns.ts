@@ -58,4 +58,55 @@ export const TAIL_GUNS: TailGun[] = [
       },
     ],
   },
+  {
+    // Coral Deep's Tail Gun: a WIDE spray of slower pellets, like a splash behind you.
+    // It spreads much wider than the Back Blaster, and drinks more energy to do it.
+    // (Angles below -90 are back-left, so the left and right sides match.)
+    id: 'tail.back-splash',
+    slot: 'tail',
+    name: 'Back Splash',
+    blurb: 'Sprays a wide splash of pellets behind you. Sploosh!',
+    icon: 'icon-tail-back-splash',
+    price: 1600,
+    powerPrice: 160,
+    shotSprite: 'shot-player-pellet',
+    mount: 'mount-tail-back-splash',
+    unlock: { kind: 'level', level: 'coral-deep-3' },
+    modes: [
+      {
+        label: 'Back',
+        icon: 'icon-tailmode-back',
+        levels: [
+          /*  1 */ { fireRate: 3, energyPerShot: 2, damage: 1, shots: at(760, -165, 180, 165) },
+          /*  2 */ { fireRate: 3.5, energyPerShot: 2, damage: 1, shots: at(760, -165, 180, 165) },
+          /*  3 */ { fireRate: 3.5, energyPerShot: 2, damage: 1, shots: at(760, -160, -172, 172, 160) },
+          /*  4 */ { fireRate: 4, energyPerShot: 2, damage: 1, shots: at(760, -160, -172, 172, 160) },
+          /*  5 */ { fireRate: 4, energyPerShot: 3, damage: 1, shots: at(760, -155, -167, 180, 167, 155) },
+          /*  6 */ { fireRate: 4.5, energyPerShot: 3, damage: 1, shots: at(760, -155, -167, 180, 167, 155) },
+          /*  7 */ { fireRate: 4.5, energyPerShot: 4, damage: 1, shots: at(760, -150, -162, -174, 174, 162, 150) },
+          /*  8 */ { fireRate: 5, energyPerShot: 4, damage: 1, shots: at(760, -150, -162, -174, 174, 162, 150) },
+          /*  9 */ { fireRate: 5, energyPerShot: 4, damage: 2, shots: at(760, -150, -162, -174, 174, 162, 150) },
+          /* 10 */ { fireRate: 5, energyPerShot: 5, damage: 2, shots: at(760, -145, -156, -168, 180, 168, 156, 145) },
+          /* 11 */ { fireRate: 5.5, energyPerShot: 5, damage: 2, shots: at(760, -145, -156, -168, 180, 168, 156, 145) },
+        ],
+      },
+      {
+        label: 'Sides',
+        icon: 'icon-tailmode-sides',
+        levels: [
+          /*  1 */ { fireRate: 3, energyPerShot: 2, damage: 1, shots: at(760, -100, -80, 80, 100) },
+          /*  2 */ { fireRate: 3.5, energyPerShot: 2, damage: 1, shots: at(760, -100, -80, 80, 100) },
+          /*  3 */ { fireRate: 3.5, energyPerShot: 2, damage: 1, shots: at(760, -110, -90, -70, 70, 90, 110) },
+          /*  4 */ { fireRate: 4, energyPerShot: 2, damage: 1, shots: at(760, -110, -90, -70, 70, 90, 110) },
+          /*  5 */ { fireRate: 4, energyPerShot: 3, damage: 1, shots: at(760, -120, -100, -80, -60, 60, 80, 100, 120) },
+          /*  6 */ { fireRate: 4.5, energyPerShot: 3, damage: 1, shots: at(760, -120, -100, -80, -60, 60, 80, 100, 120) },
+          /*  7 */ { fireRate: 4.5, energyPerShot: 4, damage: 1, shots: at(760, -130, -105, -80, -55, 55, 80, 105, 130) },
+          /*  8 */ { fireRate: 5, energyPerShot: 4, damage: 1, shots: at(760, -130, -105, -80, -55, 55, 80, 105, 130) },
+          /*  9 */ { fireRate: 5, energyPerShot: 4, damage: 2, shots: at(760, -130, -105, -80, -55, 55, 80, 105, 130) },
+          /* 10 */ { fireRate: 5, energyPerShot: 5, damage: 2, shots: at(760, -140, -118, -96, -74, -52, 52, 74, 96, 118, 140) },
+          /* 11 */ { fireRate: 5.5, energyPerShot: 5, damage: 2, shots: at(760, -140, -118, -96, -74, -52, 52, 74, 96, 118, 140) },
+        ],
+      },
+    ],
+  },
 ];

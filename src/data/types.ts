@@ -211,6 +211,8 @@ export interface Enemy {
   ground?: boolean; // drives on the ground: drawn under flyers, can't crash into you
   turret?: string; // a separate gun sprite that turns to aim at you
   spin?: number; // degrees per second the sprite spins (sawbot)
+  /** When it's scrapped, it POPS into a ring of shots (the Puffer Bot). Scrap it from far away! */
+  popRing?: { count: number; bulletSpeed: number };
 }
 
 // --- Bosses ---------------------------------------------------------------------
@@ -250,7 +252,9 @@ export interface Boss {
 export type Formation = 'single' | 'line' | 'v' | 'arc' | 'column' | 'box' | 'pincer' | 'circle';
 
 /** How a robot moves. See src/systems/paths.ts. */
-export type PathName = 'straight' | 'sway' | 'swoop' | 'hover' | 'zigzag' | 'cross' | 'ground' | 'dive';
+export type PathName = 'straight' | 'sway' | 'swoop' | 'hover' | 'zigzag' | 'cross' | 'ground' | 'dive'
+  | 'pulse' // swims in spurts, like a jellyfish (Coral Deep)
+  | 'rise'; // sneaks UP from below the screen, behind you (Coral Deep)
 
 /** One group of robots arriving at a set time. */
 export interface Wave {
@@ -353,7 +357,8 @@ export interface Scenery {
   props: string[]; // scenery scattered along the edges
   propTint?: number;
   clouds?: number; // how dark the drifting cloud shadows are, 0–1 (0 = none)
-  weather?: 'dust' | 'storm' | 'embers' | 'snow' | 'blizzard'; // little bits flying past, nearest of all
+  weather?: 'dust' | 'storm' | 'embers' | 'snow' | 'blizzard' // little bits flying past, nearest of all
+    | 'bubbles'; // underwater: bubbles wobbling up from the sea floor (Coral Deep)
   shade?: { color: number; alpha: number }; // a see-through color over everything, for mood
   /** Moving light: sunbeams in a canyon, lightning in a storm, a furnace glow, the northern lights. */
   light?: 'sunbeams' | 'lightning' | 'furnace' | 'aurora';

@@ -52,6 +52,7 @@ import { LevelTimeline } from '../systems/timeline';
 import { DroidTips, PART_TIPS, TIPS } from '../ui/DroidTips';
 import { Hud } from '../ui/Hud';
 import { addText } from '../ui/widgets';
+import { fireRing } from '../game/attacks';
 
 /** What carries over when you retry from a checkpoint. */
 export interface RunCarry {
@@ -706,6 +707,7 @@ export class LevelScene extends Phaser.Scene {
     const { kind } = r;
     this.fx.burst(r.x, r.y, displaySize(kind.sprite)[0]);
     playSound(this, 'sfx-explode');
+    this.pop(r);
 
     // Treasure levels pay extra scrap, until you've cleared them once
     const bonus = this.profile.campaign.levelsDone.includes(this.levelId) ? 1 : (this.level.scrapBonus ?? 1);
@@ -736,6 +738,16 @@ export class LevelScene extends Phaser.Scene {
       }
     }
     this.removeRobot(r);
+  }
+
+  /**
+   * Some robots (Coral Deep's Puffer Bot) POP into a ring of shots when scrapped.
+   * Not once the level is won or the boss is beaten: then everything just bursts.
+   */
+  private pop(r: Robot): void {
+    const ring = r.kind.popRing;
+    if (!ring || this.ending || this.boss?.dying || this.boss?.gone) return;
+    fireRing(this.enemyBullets, r, ring.bulletSpeed * this.worldDiff.bulletSpeed, ring.count);
   }
 
   /** Did that complete a secret? Then its secret level opens on the map, saved straight away. */
@@ -840,13 +852,14 @@ export class LevelScene extends Phaser.Scene {
     playSound(this, 'sfx-spark-burst');
     this.cameras.main.flash(350, 255, 240, 190);
     this.cameras.main.shake(250, 0.008);
-    for (const b of this.enemyBullets.live()) {
-      this.fx.hitSpark(b.x, b.y);
-      b.kill();
-    }
+    // Robots first, THEN the bullets, so a Puffer Bot popping can't hurt you
     for (const r of this.liveRobots()) {
       const onScreen = r.x > 0 && r.x < GAME_W && r.y > 0 && r.y < GAME_H;
       if (onScreen) this.hitRobot(r, T.SPARK_BURST_DAMAGE);
+    }
+    for (const b of this.enemyBullets.live()) {
+      this.fx.hitSpark(b.x, b.y);
+      b.kill();
     }
     this.hitBoss(T.SPARK_BURST_BOSS_DAMAGE);
     this.hud.banner('Spark Burst!', '#FFD277');

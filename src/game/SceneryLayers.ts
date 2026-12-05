@@ -17,6 +17,7 @@ import * as T from '../config/tuning';
 import type { Scenery } from '../data/types';
 import { addArt, displaySize, tex } from './art';
 import { makeBeamTexture, makeEdgeGlowTexture, makeGlowTexture, makeSpeckTextures } from './fxTextures';
+import { makeBubbleTexture } from './fxTextures';
 
 /** Depths: everything else in the level is drawn relative to these. */
 export const DEPTH = { ground: 0, mid: 2, props: 3, clouds: 5, shade: 8, light: 8.5, weather: 45 };
@@ -144,6 +145,7 @@ export class SceneryLayers {
   // --- Weather ---------------------------------------------------------------------
 
   private makeWeather(kind: NonNullable<Scenery['weather']>): void {
+    if (kind === 'bubbles') return this.makeBubbles();
     const scene = this.scene;
     makeSpeckTextures(scene);
     const area = { x: { min: -40, max: GAME_W + 40 }, y: -20 };
@@ -348,5 +350,45 @@ export class SceneryLayers {
     this.scene.tweens.add({ targets: bolt, alpha: 0, delay: 80, duration: 350 });
     // One gentle flash of the whole sky (not a strobe: kinder on the eyes)
     this.scene.tweens.add({ targets: this.flash, fillAlpha: { from: 0.18, to: 0 }, duration: 450 });
+  }
+
+  // --- Underwater bubbles (Coral Deep) ------------------------------------------------
+
+  /**
+   * Bubbles wobbling up from the sea floor. They float UNDER the robots and
+   * bullets, so they never get in the way, and they're white rings (never pink,
+   * because pink means a robot's bullet).
+   */
+  private makeBubbles(): void {
+    const scene = this.scene;
+    makeBubbleTexture(scene);
+    // Lots of tiny bubbles
+    scene.add
+      .particles(0, 0, 'px-bubble', {
+        x: { min: 0, max: GAME_W },
+        y: GAME_H + 20,
+        speedY: { min: -150, max: -60 },
+        speedX: { min: -18, max: 18 },
+        scale: { min: 0.4, max: 1.1 },
+        alpha: { start: 0.55, end: 0.1 },
+        lifespan: { min: 6000, max: 11000 },
+        frequency: 90,
+      })
+      .setDepth(DEPTH.light);
+    // Now and then a big wobbly bubble, near the edges
+    for (const [min, max] of [[10, 170], [GAME_W - 170, GAME_W - 10]]) {
+      scene.add
+        .particles(0, 0, 'px-bubble', {
+          x: { min, max },
+          y: GAME_H + 30,
+          speedY: { min: -110, max: -70 },
+          speedX: { min: -10, max: 10 },
+          scale: { min: 1.6, max: 2.6 },
+          alpha: { start: 0.45, end: 0.05 },
+          lifespan: 12000,
+          frequency: 900,
+        })
+        .setDepth(DEPTH.light);
+    }
   }
 }

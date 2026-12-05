@@ -18,7 +18,7 @@ import { LEVELS } from '../data/levels';
 import { getLevel } from '../data/registry';
 import type { World } from '../data/types';
 import { WORLDS } from '../data/worlds';
-import { addArt, hasRealArt } from '../game/art';
+import { addArt, hasRealArt, loadBigArt } from '../game/art';
 import { playSound } from '../game/audio';
 import { music } from '../game/music';
 import { coop } from '../game/coop/coopSession';
@@ -29,7 +29,7 @@ import { isSecretLevel, secretSource } from '../systems/secrets';
 import { isLevelOpen } from '../systems/unlocks';
 import type { Profile } from '../systems/save';
 import { addText, box, Button } from '../ui/widgets';
-import { drawMenuBackground } from './menuBackground';
+import { drawMenuBackground, menuBackgroundArt } from './menuBackground';
 import { playStories, replayStory } from './StoryScene';
 
 /** Where a secret level sits, if not beside its level (see secretSpot in src/systems/galaxy.ts). */
@@ -50,6 +50,11 @@ export class MissionsScene extends Phaser.Scene {
 
   constructor() {
     super('Missions');
+  }
+
+  /** Loads this screen's big background picture before it's drawn. */
+  preload(): void {
+    loadBigArt(this, menuBackgroundArt());
   }
 
   create(data: { worldId?: string } = {}): void {

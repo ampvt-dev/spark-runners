@@ -9,7 +9,8 @@
 import Phaser from 'phaser';
 import { GAME_W, GAME_H, GRAPHICS, setupCamera } from '../config/display';
 import { PALETTE, toHex } from '../data/palette';
-import { addArt, displaySize, hasRealArt, tex } from '../game/art';
+import { addArt, displaySize, hasRealArt, loadBigArt, tex } from '../game/art';
+import { ScrollingLayer } from '../game/ScrollingLayer';
 import { playSound } from '../game/audio';
 import { music } from '../game/music';
 import { musicToggle } from '../ui/musicToggle';
@@ -17,10 +18,15 @@ import { addText, Button, textButton } from '../ui/widgets';
 import { applyUpdate, isInstalled, updateReady } from '../pwa';
 
 export class TitleScene extends Phaser.Scene {
-  private ground?: Phaser.GameObjects.TileSprite;
+  private ground?: ScrollingLayer;
 
   constructor() {
     super('Title');
+  }
+
+  /** Loads this screen's big background picture before it's drawn. */
+  preload(): void {
+    loadBigArt(this, [hasRealArt('bg-title') ? 'bg-title' : 'bg-rustfall-far']);
   }
 
   create(): void {
@@ -29,13 +35,11 @@ export class TitleScene extends Phaser.Scene {
     music.play(this, 'title');
 
     // Background: the title picture once it exists, otherwise scrolling Rustfall ground
+    this.ground = undefined;
     if (hasRealArt('bg-title')) {
       addArt(this, GAME_W / 2, GAME_H / 2, 'bg-title');
     } else {
-      const key = tex(this, 'bg-rustfall-far');
-      const [w] = displaySize('bg-rustfall-far');
-      const scale = w / this.textures.get(key).getSourceImage().width;
-      this.ground = this.add.tileSprite(GAME_W / 2, GAME_H / 2, GAME_W, GAME_H, key).setTileScale(scale);
+      this.ground = new ScrollingLayer(this, tex(this, 'bg-rustfall-far'), displaySize('bg-rustfall-far')[0]);
     }
 
     // Logo
@@ -116,6 +120,6 @@ export class TitleScene extends Phaser.Scene {
   }
 
   update(_time: number, delta: number): void {
-    if (this.ground) this.ground.tilePositionY -= (delta / 1000) * 30;
+    this.ground?.scroll((delta / 1000) * 30);
   }
 }

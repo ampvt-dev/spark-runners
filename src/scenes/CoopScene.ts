@@ -21,7 +21,8 @@ import { ShipModel } from '../game/ShipModel';
 import { shipPartsFor } from '../game/shipParts';
 import { ROOM_CODE_ALPHABET, cleanRoomCode, isRoomCode } from '../net/roomCode';
 import { addText, box, Button } from '../ui/widgets';
-import { drawMenuBackground } from './menuBackground';
+import { loadBigArt } from '../game/art';
+import { drawMenuBackground, menuBackgroundArt } from './menuBackground';
 
 /** Where co-op pilots go between missions: the host to the map, the guest to this lobby. */
 export function coopHome(): 'Missions' | 'Coop' {
@@ -39,6 +40,11 @@ export class CoopScene extends Phaser.Scene {
 
   constructor() {
     super('Coop');
+  }
+
+  /** Loads this screen's big background picture before it's drawn. */
+  preload(): void {
+    loadBigArt(this, menuBackgroundArt());
   }
 
   create(data: { note?: string } = {}): void {

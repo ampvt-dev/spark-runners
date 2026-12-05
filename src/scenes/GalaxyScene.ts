@@ -12,13 +12,13 @@ import { MEMORY_CHIPS } from '../data/memoryChips';
 import { PALETTE, WORLD_ACCENT } from '../data/palette';
 import type { World } from '../data/types';
 import { WORLDS } from '../data/worlds';
-import { addArt, hasRealArt } from '../game/art';
+import { addArt, hasRealArt, loadBigArt } from '../game/art';
 import { playSound } from '../game/audio';
 import { music } from '../game/music';
 import { activeProfile } from '../game/session';
 import { galaxySpots, isWorldOpen, worldStats } from '../systems/galaxy';
 import { addText, Button } from '../ui/widgets';
-import { drawMenuBackground } from './menuBackground';
+import { drawMenuBackground, menuBackgroundArt } from './menuBackground';
 
 /** Each world's planet color on the map: its accent color (the same one the designer uses). */
 const PLANET_COLORS: Record<string, number> = WORLD_ACCENT;
@@ -28,6 +28,11 @@ export class GalaxyScene extends Phaser.Scene {
 
   constructor() {
     super('Galaxy');
+  }
+
+  /** Loads this screen's big background picture before it's drawn. */
+  preload(): void {
+    loadBigArt(this, hasRealArt('bg-galaxy-map') ? ['bg-galaxy-map'] : menuBackgroundArt());
   }
 
   create(): void {

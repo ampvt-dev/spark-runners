@@ -6,12 +6,12 @@ import Phaser from 'phaser';
 import { GAME_W, setupCamera } from '../config/display';
 import { avatarPortrait } from '../data/names';
 import { WORLDS } from '../data/worlds';
-import { addArt } from '../game/art';
+import { addArt, loadBigArt } from '../game/art';
 import { music } from '../game/music';
 import { getSave, setActiveSlot } from '../game/session';
 import type { Profile } from '../systems/save';
 import { addText, box, Button, fitImage } from '../ui/widgets';
-import { drawMenuBackground } from './menuBackground';
+import { drawMenuBackground, menuBackgroundArt } from './menuBackground';
 import { playStories } from './StoryScene';
 import { currentWorld } from '../systems/galaxy';
 
@@ -21,6 +21,11 @@ const CARD_H = 250;
 export class PilotsScene extends Phaser.Scene {
   constructor() {
     super('Pilots');
+  }
+
+  /** Loads this screen's big background picture before it's drawn. */
+  preload(): void {
+    loadBigArt(this, menuBackgroundArt());
   }
 
   create(): void {

@@ -16,7 +16,8 @@ import { commit, getSave } from '../game/session';
 import type { Profile } from '../systems/save';
 import { makeSaveCode, twoLines } from '../systems/saveCode';
 import { addText, box, Button } from '../ui/widgets';
-import { drawMenuBackground } from './menuBackground';
+import { loadBigArt } from '../game/art';
+import { drawMenuBackground, menuBackgroundArt } from './menuBackground';
 
 export interface ParentsData {
   message?: string; // a line to show at the top, e.g. "Bolt is back!"
@@ -29,6 +30,11 @@ export class ParentsScene extends Phaser.Scene {
 
   constructor() {
     super('Parents');
+  }
+
+  /** Loads this screen's big background picture before it's drawn. */
+  preload(): void {
+    loadBigArt(this, menuBackgroundArt());
   }
 
   create(data: ParentsData = {}): void {

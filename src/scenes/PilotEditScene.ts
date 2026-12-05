@@ -9,11 +9,11 @@ import { GAME_W, setupCamera } from '../config/display';
 import type { DifficultyId } from '../data/difficulty';
 import { AVATARS, CALLSIGNS, NAME_MAX, avatarPortrait } from '../data/names';
 import { PALETTE } from '../data/palette';
-import { addArt } from '../game/art';
+import { addArt, loadBigArt } from '../game/art';
 import { playSound } from '../game/audio';
 import { commit, createProfile, getSave, setActiveSlot } from '../game/session';
 import { addText, box, Button, fitImage } from '../ui/widgets';
-import { drawMenuBackground } from './menuBackground';
+import { drawMenuBackground, menuBackgroundArt } from './menuBackground';
 import { playStories } from './StoryScene';
 
 export interface PilotEditData {
@@ -34,6 +34,11 @@ export class PilotEditScene extends Phaser.Scene {
 
   constructor() {
     super('PilotEdit');
+  }
+
+  /** Loads this screen's big background picture before it's drawn. */
+  preload(): void {
+    loadBigArt(this, menuBackgroundArt());
   }
 
   create(data: PilotEditData): void {

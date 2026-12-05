@@ -22,7 +22,7 @@ import * as T from '../config/tuning';
 import { DIFFICULTY, type Difficulty, type DifficultyId } from '../data/difficulty';
 import { getBoss, getEnemy, getLevel, getNoseCannon, getScenery, getTailGun, getWingbot } from '../data/registry';
 import type { BossAttack, Level, PickupKind, Wave } from '../data/types';
-import { displaySize, tex } from '../game/art';
+import { displaySize, loadBigArt, tex } from '../game/art';
 import { playSound } from '../game/audio';
 import { Effects } from '../game/fx';
 import { music } from '../game/music';
@@ -134,6 +134,13 @@ export class LevelScene extends Phaser.Scene {
 
   constructor() {
     super('Level');
+  }
+
+  /** Loads this level's big ground pictures before the level starts. */
+  preload(): void {
+    const data = (this.sys.settings.data ?? {}) as LevelStart;
+    const scenery = getScenery(getLevel(data.levelId ?? FIRST_LEVEL).scenery);
+    loadBigArt(this, scenery.mid ? [scenery.ground, scenery.mid] : [scenery.ground]);
   }
 
   create(data: LevelStart = {}): void {

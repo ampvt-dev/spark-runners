@@ -72,7 +72,12 @@ This is good for testing gameplay. It can't install to the home screen or work o
 Older iPads can struggle. Try these, in order:
 
 1. On the title screen, tap **Settings** and pick **Fast** and **Steady (30)**, then **Save and restart**. Fast draws the screen at half the detail and skips the weather and light effects. If a level keeps lagging, the droid suggests this too.
-2. Play the GitHub Pages version (or `npm run build` then `npm run preview -- --host`, port 4173) instead of `npm run dev`. The dev server is heavier, and only the build shrinks the art to the size the game needs (about 85 MB of memory instead of 142 MB).
+2. Play the GitHub Pages version (or `npm run build` then `npm run preview -- --host`, port 4173) instead of `npm run dev`. The dev server is heavier, and only the build shrinks the art to the size the game needs.
+
+**How the game saves memory** (iPhones close a web page that uses too much, with "A problem repeatedly occurred"):
+- The build shrinks every picture to twice its on-screen size. About 80 MB of pictures load at the start; `npm run build` warns if that goes over 120 MB.
+- The big full-screen pictures (level grounds, the title, story pictures) load one screen at a time, and are let go when you leave. Each screen asks for its own in `preload()` with `loadBigArt()` (`src/game/art.ts`).
+- Scrolling backgrounds move plain copies of one picture (`src/game/ScrollingLayer.ts`) instead of Phaser's TileSprite, which makes a big extra copy of each layer.
 
 ## Install on the iPad (GitHub Pages)
 

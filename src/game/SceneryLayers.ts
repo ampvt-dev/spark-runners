@@ -16,16 +16,15 @@ import { FANCY_FX, GAME_W, GAME_H } from '../config/display';
 import * as T from '../config/tuning';
 import type { Scenery } from '../data/types';
 import { addArt, displaySize, tex } from './art';
+import { ScrollingLayer } from './ScrollingLayer';
 import { makeBeamTexture, makeEdgeGlowTexture, makeGlowTexture, makeSpeckTextures } from './fxTextures';
 
 /** Depths: everything else in the level is drawn relative to these. */
 export const DEPTH = { ground: 0, mid: 2, props: 3, clouds: 5, shade: 8, light: 8.5, weather: 45 };
 
 export class SceneryLayers {
-  private ground: Phaser.GameObjects.TileSprite;
-  private groundScale: number;
-  private mid?: Phaser.GameObjects.TileSprite;
-  private midScale = 1;
+  private ground: ScrollingLayer;
+  private mid?: ScrollingLayer;
   private props: Phaser.GameObjects.Group;
   private clouds: Phaser.GameObjects.Image[] = [];
   private propIn = { left: 1.2, right: 2.2 };
@@ -42,16 +41,12 @@ export class SceneryLayers {
     private s: Scenery,
   ) {
     // 1. Ground: the far layer
-    const key = tex(scene, s.ground);
-    this.groundScale = displaySize(s.ground)[0] / scene.textures.get(key).getSourceImage().width;
-    this.ground = scene.add.tileSprite(GAME_W / 2, GAME_H / 2, GAME_W, GAME_H, key).setTileScale(this.groundScale).setDepth(DEPTH.ground);
+    this.ground = new ScrollingLayer(scene, tex(scene, s.ground), displaySize(s.ground)[0]).setDepth(DEPTH.ground);
     if (s.tint) this.ground.setTint(s.tint);
 
     // 2. Mid layer: see-through ridges or canyon walls
     if (s.mid) {
-      const midKey = tex(scene, s.mid);
-      this.midScale = displaySize(s.mid)[0] / scene.textures.get(midKey).getSourceImage().width;
-      this.mid = scene.add.tileSprite(GAME_W / 2, GAME_H / 2, GAME_W, GAME_H, midKey).setTileScale(this.midScale).setDepth(DEPTH.mid);
+      this.mid = new ScrollingLayer(scene, tex(scene, s.mid), displaySize(s.mid)[0]).setDepth(DEPTH.mid);
       if (s.tint) this.mid.setTint(s.tint);
     }
 
@@ -80,8 +75,8 @@ export class SceneryLayers {
   }
 
   update(dt: number): void {
-    this.ground.tilePositionY -= (T.SCROLL_SPEED * dt) / this.groundScale;
-    if (this.mid) this.mid.tilePositionY -= (T.MID_SCROLL_SPEED * dt) / this.midScale;
+    this.ground.scroll(T.SCROLL_SPEED * dt);
+    this.mid?.scroll(T.MID_SCROLL_SPEED * dt);
     this.updateProps(dt);
     for (const c of this.clouds) {
       c.y += T.CLOUD_SCROLL_SPEED * dt;

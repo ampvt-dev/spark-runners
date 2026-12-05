@@ -6,6 +6,13 @@
 import Phaser from 'phaser';
 import { GAME_W, GAME_H } from '../config/display';
 import { addArt, displaySize, hasRealArt, tex } from '../game/art';
+import { ScrollingLayer } from '../game/ScrollingLayer';
+
+/** The big pictures drawMenuBackground() shows: load these in the screen's preload(). */
+export function menuBackgroundArt(hangar = false, groundKey = 'bg-rustfall-far'): string[] {
+  if (hangar) return hasRealArt('bg-hangar') ? ['bg-hangar'] : []; // otherwise the workshop is drawn by code
+  return [groundKey];
+}
 
 export function drawMenuBackground(scene: Phaser.Scene, hangar = false, groundKey = 'bg-rustfall-far'): void {
   if (hangar && hasRealArt('bg-hangar')) {
@@ -16,11 +23,9 @@ export function drawMenuBackground(scene: Phaser.Scene, hangar = false, groundKe
     drawWorkshop(scene);
     return;
   }
-  const key = tex(scene, groundKey);
-  const scale = displaySize(groundKey)[0] / scene.textures.get(key).getSourceImage().width;
-  const ground = scene.add.tileSprite(GAME_W / 2, GAME_H / 2, GAME_W, GAME_H, key).setTileScale(scale);
+  const ground = new ScrollingLayer(scene, tex(scene, groundKey), displaySize(groundKey)[0]);
   scene.add.rectangle(GAME_W / 2, GAME_H / 2, GAME_W, GAME_H, 0x140f1c, 0.55);
-  const scroll = (_t: number, delta: number) => (ground.tilePositionY -= (delta / 1000) * 20);
+  const scroll = (_t: number, delta: number) => ground.scroll((delta / 1000) * 20);
   scene.events.on(Phaser.Scenes.Events.UPDATE, scroll);
   scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => scene.events.off(Phaser.Scenes.Events.UPDATE, scroll));
 }

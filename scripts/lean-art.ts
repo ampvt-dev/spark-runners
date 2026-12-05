@@ -18,6 +18,12 @@ import { ASSETS, type ImageAsset } from '../src/data/assets';
 const ROOT = join(import.meta.dirname, '..');
 const FROM = join(ROOT, 'public');
 const TO = join(ROOT, '.lean-public');
+/**
+ * The most picture memory the game should load at the start. iPhones close the
+ * game if it uses too much, so the build warns when the start goes over this.
+ * (Big backgrounds don't count: they load one screen at a time.)
+ */
+const START_BUDGET = 120e6;
 /** Only shrink when a picture is at least this much bigger than needed (small savings aren't worth the blur risk). */
 const WORTH_IT = 1.25;
 
@@ -38,6 +44,7 @@ cpSync(FROM, TO, { recursive: true });
 
 let before = 0;
 let after = 0;
+let atStart = 0; // what loads when the game starts (everything except the big backgrounds)
 for (const a of ASSETS) {
   if (a.kind !== 'image') continue;
   const file = join(TO, a.file);
@@ -46,8 +53,10 @@ for (const a of ASSETS) {
   const { width = 0, height = 0 } = await sharp(file).metadata();
   before += width * height * 4;
   const scale = Math.min(need[0] / width, need[1] / height);
+  const big = a.file.startsWith('assets/backgrounds/');
   if (scale * WORTH_IT > 1) {
     after += width * height * 4;
+    if (!big) atStart += width * height * 4;
     continue;
   }
   const w = Math.round(width * scale);
@@ -55,6 +64,11 @@ for (const a of ASSETS) {
   const smaller = await sharp(join(FROM, a.file)).resize(w, h, { fit: 'fill' }).png({ compressionLevel: 9 }).toBuffer();
   await sharp(smaller).toFile(file);
   after += w * h * 4;
+  if (!big) atStart += w * h * 4;
 }
 const mb = (n: number) => `${Math.round(n / 1e6)} MB`;
 console.log(`Lean art: pictures use ${mb(after)} of iPad memory instead of ${mb(before)}.`);
+console.log(`Lean art: ${mb(atStart)} loads at the start; big backgrounds load one screen at a time.`);
+if (atStart > START_BUDGET) {
+  console.warn(`WARNING: that's over the ${mb(START_BUDGET)} start budget, and iPhones may close the game. Shrink some pictures.`);
+}

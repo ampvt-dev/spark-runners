@@ -14,19 +14,24 @@ import { PALETTE } from '../data/palette';
 import { getStory } from '../data/registry';
 import type { Speaker, StoryLine, StoryScene as Scene } from '../data/types';
 import { WORLDS } from '../data/worlds';
-import { addArt, hasRealArt, tex } from '../game/art';
+import { addArt, hasRealArt, loadBigArt, tex } from '../game/art';
 import { playSound } from '../game/audio';
 import { music } from '../game/music';
 import { activeProfile, commit } from '../game/session';
 import type { Profile } from '../systems/save';
 import { fillNames, portraitKey, shouldPlay, sideOf } from '../systems/story';
 import { addText, box, Button, fitImage } from '../ui/widgets';
-import { drawMenuBackground } from './menuBackground';
+import { drawMenuBackground, menuBackgroundArt } from './menuBackground';
 
 export interface StoryData {
   queue: string[]; // scene ids still to play, in order
   next: string; // the screen to go to afterwards
   nextData?: object;
+}
+
+/** The ground picture of the world a story scene happens on (none for the Hangar). */
+function backdropOf(story: Scene): string | undefined {
+  return WORLDS.find((w) => w.id === story.place)?.backdrop;
 }
 
 const NAME_COLORS: Record<Speaker, string> = {
@@ -67,6 +72,13 @@ export class StoryScene extends Phaser.Scene {
     super('Story');
   }
 
+  /** Loads the background and any story pictures before the scene is drawn. */
+  preload(): void {
+    const story = getStory((this.sys.settings.data as StoryData).queue[0]);
+    const pictures = story.lines.flatMap((line) => (line.picture ? [line.picture] : []));
+    loadBigArt(this, [...menuBackgroundArt(story.place === 'hangar', backdropOf(story)), ...pictures]);
+  }
+
   create(data: StoryData): void {
     setupCamera(this);
     this.data_ = data;
@@ -76,8 +88,7 @@ export class StoryScene extends Phaser.Scene {
     this.finished = false;
 
     // The Hangar, or the ground of the world the scene happens on
-    const world = WORLDS.find((w) => w.id === this.story.place);
-    drawMenuBackground(this, this.story.place === 'hangar', world?.backdrop);
+    drawMenuBackground(this, this.story.place === 'hangar', backdropOf(this.story));
     // A story picture (like the prologue's) goes over the background, under everything else
     this.picture = this.add.image(GAME_W / 2, GAME_H / 2, '__DEFAULT').setVisible(false);
     this.dim = this.add.rectangle(GAME_W / 2, GAME_H / 2, GAME_W, GAME_H, 0x0c0912, 0.45);

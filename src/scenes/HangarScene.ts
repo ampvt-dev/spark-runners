@@ -19,7 +19,7 @@ import { avatarPortrait } from '../data/names';
 import { PALETTE } from '../data/palette';
 import { getHull, getItem, getLevel, getNoseCannon, getPowerCore, getShieldCore, getTailGun, getWingbot } from '../data/registry';
 import type { Item, PoweredWeapon, WeaponStats, WingBehavior } from '../data/types';
-import { addArt } from '../game/art';
+import { addArt, loadBigArt } from '../game/art';
 import { playSound } from '../game/audio';
 import { music } from '../game/music';
 import { activeProfile, commit, shipLookOf, shipValueOf } from '../game/session';
@@ -48,7 +48,7 @@ import { wornDecal, wornPaint } from '../systems/cosmetics';
 import type { Profile } from '../systems/save';
 import { DroidTips, TIPS } from '../ui/DroidTips';
 import { addText, box, Button, fitImage } from '../ui/widgets';
-import { drawMenuBackground } from './menuBackground';
+import { drawMenuBackground, menuBackgroundArt } from './menuBackground';
 import { PaintShop, paintBlob } from './PaintShop';
 
 const SLOT_NAMES: Record<HangarSlot, string> = {
@@ -114,6 +114,11 @@ export class HangarScene extends Phaser.Scene {
 
   constructor() {
     super('Hangar');
+  }
+
+  /** Loads this screen's big background picture before it's drawn. */
+  preload(): void {
+    loadBigArt(this, menuBackgroundArt(true));
   }
 
   create(): void {

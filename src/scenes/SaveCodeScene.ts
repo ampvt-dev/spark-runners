@@ -12,7 +12,8 @@ import { commit, getSave } from '../game/session';
 import type { Profile } from '../systems/save';
 import { cleanCode, readSaveCode } from '../systems/saveCode';
 import { addText, box, Button } from '../ui/widgets';
-import { drawMenuBackground } from './menuBackground';
+import { loadBigArt } from '../game/art';
+import { drawMenuBackground, menuBackgroundArt } from './menuBackground';
 import type { ParentsData } from './ParentsScene';
 
 const ROWS = ['01234567', '89ABCDEF', 'GHJKMNPQ', 'RSTVWXYZ'];
@@ -27,6 +28,11 @@ export class SaveCodeScene extends Phaser.Scene {
 
   constructor() {
     super('SaveCode');
+  }
+
+  /** Loads this screen's big background picture before it's drawn. */
+  preload(): void {
+    loadBigArt(this, menuBackgroundArt());
   }
 
   create(data: { slot: 0 | 1 }): void {

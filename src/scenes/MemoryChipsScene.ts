@@ -10,12 +10,12 @@ import { GAME_W, setupCamera } from '../config/display';
 import { MEMORY_CHIPS, type MemoryChip } from '../data/memoryChips';
 import { getLevel } from '../data/registry';
 import { WORLDS } from '../data/worlds';
-import { tex } from '../game/art';
+import { loadBigArt, tex } from '../game/art';
 import { activeProfile } from '../game/session';
 import { music } from '../game/music';
 import { isLevelOpen } from '../systems/unlocks';
 import { addText, box, Button } from '../ui/widgets';
-import { drawMenuBackground } from './menuBackground';
+import { drawMenuBackground, menuBackgroundArt } from './menuBackground';
 import { replayStory } from './StoryScene';
 
 const PER_PAGE = 10; // 2 columns of 5
@@ -27,6 +27,11 @@ export class MemoryChipsScene extends Phaser.Scene {
 
   constructor() {
     super('Chips');
+  }
+
+  /** Loads this screen's big background picture before it's drawn. */
+  preload(): void {
+    loadBigArt(this, menuBackgroundArt(true));
   }
 
   create(data: { page?: number } = {}): void {

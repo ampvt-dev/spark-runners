@@ -12,7 +12,8 @@ import Phaser from 'phaser';
 import { GAME_W, GAME_H, GRAPHICS, setupCamera } from '../config/display';
 import { GRAPHICS_KEY, type FrameRate, type GraphicsSettings, type Quality } from '../systems/graphics';
 import { addText, box, Button } from '../ui/widgets';
-import { drawMenuBackground } from './menuBackground';
+import { loadBigArt } from '../game/art';
+import { drawMenuBackground, menuBackgroundArt } from './menuBackground';
 
 const QUALITY_INFO: Record<Quality, string> = {
   pretty: 'Sharp pictures, weather and light effects.',
@@ -28,6 +29,11 @@ export class SettingsScene extends Phaser.Scene {
 
   constructor() {
     super('Settings');
+  }
+
+  /** Loads this screen's big background picture before it's drawn. */
+  preload(): void {
+    loadBigArt(this, menuBackgroundArt());
   }
 
   create(): void {

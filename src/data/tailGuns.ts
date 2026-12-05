@@ -58,4 +58,58 @@ export const TAIL_GUNS: TailGun[] = [
       },
     ],
   },
+
+  // --- Verdance shop (World 3). New Tail Guns go at the END (save codes number them by place). ---
+
+  {
+    // A jungle pod-launcher bolted on backwards. It SPRAYS seeds instead of
+    // firing single shots: a wide fan behind you, or a spray out to both sides.
+    // Great for robots that sneak up from behind (hint, hint).
+    id: 'tail.seed-spitter',
+    slot: 'tail',
+    name: 'Seed Spitter',
+    blurb: 'Sprays seeds behind you. Surprise, sneaky robots!',
+    icon: 'icon-tail-seed-spitter',
+    price: 1500,
+    powerPrice: 150,
+    shotSprite: 'shot-player-pellet',
+    mount: 'mount-tail-seed-spitter',
+    unlock: { kind: 'level', level: 'verdance-1' },
+    modes: [
+      {
+        label: 'Back',
+        icon: 'icon-tailmode-back',
+        levels: [
+          /*  1 */ { fireRate: 3, energyPerShot: 1.2, damage: 1, shots: at(850, 165, 180, 195) },
+          /*  2 */ { fireRate: 3.5, energyPerShot: 1.2, damage: 1, shots: at(850, 165, 180, 195) },
+          /*  3 */ { fireRate: 3.5, energyPerShot: 1.6, damage: 1, shots: at(850, 160, 173, 187, 200) },
+          /*  4 */ { fireRate: 4, energyPerShot: 1.6, damage: 1, shots: at(850, 160, 173, 187, 200) },
+          /*  5 */ { fireRate: 4, energyPerShot: 2, damage: 1, shots: at(850, 155, 167, 180, 193, 205) },
+          /*  6 */ { fireRate: 4.5, energyPerShot: 2, damage: 1, shots: at(850, 155, 167, 180, 193, 205) },
+          /*  7 */ { fireRate: 4.5, energyPerShot: 2.6, damage: 1, shots: at(850, 150, 162, 174, 186, 198, 210) },
+          /*  8 */ { fireRate: 5, energyPerShot: 2.6, damage: 1, shots: at(850, 150, 162, 174, 186, 198, 210) },
+          /*  9 */ { fireRate: 4.5, energyPerShot: 3.4, damage: 2, shots: at(850, 150, 162, 174, 186, 198, 210) },
+          /* 10 */ { fireRate: 5, energyPerShot: 3.6, damage: 2, shots: at(850, 145, 157, 169, 180, 191, 203, 215) },
+          /* 11 */ { fireRate: 5, energyPerShot: 4.4, damage: 2, shots: at(850, 142, 153, 164, 175, 185, 196, 207, 218) },
+        ],
+      },
+      {
+        label: 'Sides',
+        icon: 'icon-tailmode-sides',
+        levels: [
+          /*  1 */ { fireRate: 3, energyPerShot: 1.2, damage: 1, shots: at(850, -90, -120, 90, 120) },
+          /*  2 */ { fireRate: 3.5, energyPerShot: 1.2, damage: 1, shots: at(850, -90, -120, 90, 120) },
+          /*  3 */ { fireRate: 3.5, energyPerShot: 1.6, damage: 1, shots: at(850, -80, -100, -125, 80, 100, 125) },
+          /*  4 */ { fireRate: 4, energyPerShot: 1.6, damage: 1, shots: at(850, -80, -100, -125, 80, 100, 125) },
+          /*  5 */ { fireRate: 4, energyPerShot: 2, damage: 1, shots: at(850, -75, -95, -115, -135, 75, 95, 115, 135) },
+          /*  6 */ { fireRate: 4.5, energyPerShot: 2, damage: 1, shots: at(850, -75, -95, -115, -135, 75, 95, 115, 135) },
+          /*  7 */ { fireRate: 4.5, energyPerShot: 2.6, damage: 1, shots: at(850, -75, -95, -115, -135, 75, 95, 115, 135) },
+          /*  8 */ { fireRate: 5, energyPerShot: 2.6, damage: 1, shots: at(850, -75, -95, -115, -135, 75, 95, 115, 135) },
+          /*  9 */ { fireRate: 4.5, energyPerShot: 3.4, damage: 2, shots: at(850, -70, -88, -106, -124, -142, 70, 88, 106, 124, 142) },
+          /* 10 */ { fireRate: 5, energyPerShot: 3.6, damage: 2, shots: at(850, -70, -88, -106, -124, -142, 70, 88, 106, 124, 142) },
+          /* 11 */ { fireRate: 5, energyPerShot: 4.4, damage: 2, shots: at(850, -70, -88, -106, -124, -142, 70, 88, 106, 124, 142) },
+        ],
+      },
+    ],
+  },
 ];

@@ -77,4 +77,21 @@ export const WINGBOTS: Wingbot[] = [
     unlock: { kind: 'level', level: 'frostline-3' },
     behavior: { kind: 'vee', fireRate: 4.5, damage: 1, shotSpeed: 1100, angle: 9 },
   },
+
+  // --- Verdance (World 3) ---
+
+  {
+    // A stripy bee-shaped drone found in the glowing mushroom cave (the Verdance
+    // secret). Lots of tiny homing darts instead of a few big rockets: perfect
+    // for swarms of small robots, like Cubelets. Builds a new dart every second.
+    id: 'wing.bumble-bot',
+    slot: 'wing',
+    name: 'Bumble Bot',
+    blurb: 'Buzzes out tiny homing darts. Bye-bye, little robots!',
+    icon: 'wing-bumble-bot',
+    sprite: 'wing-bumble-bot',
+    price: 1500,
+    unlock: { kind: 'level', level: 'verdance-grotto' },
+    behavior: { kind: 'launcher', ammo: 24, fireEvery: 0.45, damage: 3, shotSpeed: 600, turn: 6, reload: 1 },
+  },
 ];

@@ -24,6 +24,7 @@ Open http://localhost:5173 on this computer.
 **What's in it so far:**
 - **Play together online:** two pilots on two iPads fly the same mission. See [Play together](#play-together-online-co-op) below.
 - **Two worlds on a galaxy map:** Rustfall and **Frostline**, an icy moon with 4 levels, 2 bosses and a secret Crystal Cave. Tap **Fly!** for the current world's levels, and **< Galaxy** to pick a world. Each planet shows levels cleared, secrets still hidden and Memory Chips found.
+- **World 3: Verdance**, a jungle planet where Null's robots trim every tree into a cube. 4 levels (*Canopy Run*, *Waterfall Gorge*, *The Hedge Maze* with the Big Snip mini-boss, and *The Cube Factory* with the Logger Walker), Story Chapter 3, and a secret Glowcap Grotto (watch your tail in the gorge!). The new trick: scrap a **Cube Bot** and it pops into four little Cubelets. New parts: the **Seed Spitter** Tail Gun, the **Bark Shield** and the **Bumble Bot** Wingbot. See [design/notes/verdance.md](design/notes/verdance.md).
 - **Memory Chips:** glowing chips hidden in levels. Each one is an old log from Emperor Null's memory. Watch the ones you've found from the galaxy map (**Chips**).
 - **Story, Chapter 1: Rustfall.** A prologue, a short talking scene before each level, and scenes after each clear, ending with "End of Chapter 1". Each scene plays once; the Missions screen has a **Story** button to watch it again.
 - **Two pilots** (one per kid), each with a name, a picture and Cadet or Ace difficulty.

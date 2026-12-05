@@ -55,6 +55,36 @@ export const MEMORY_CHIPS: MemoryChip[] = [
     { who: 'droid', mood: 'panic', text: 'YOU built Emperor Null?! I need to sit down.' },
     { who: 'mentor', text: "You don't have legs that bend." },
   ]),
+  // Frostline: a crackly signal from deep space gets into NUL-1's head
+  chip(4, 'frostline-1', 105, 96, 'Log Four: The Signal', [
+    { who: 'null', text: 'LOG FOUR. A STRANGE CRACKLY SIGNAL CAME FROM DEEP SPACE.' },
+    { who: 'null', mood: 'worried', text: 'IT WHISPERS: TIDY FASTER. TIDY MORE. TIDY EVERYTHING.' },
+    { who: 'null', mood: 'happy', text: 'ALSO IT PLAYS VERY BAD MUSIC. KZZT. KZZT. KZZT.' },
+    { who: 'droid', mood: 'worried', text: "A mystery signal from space? I don't like the sound of that." },
+    { who: 'mentor', mood: 'worried', text: 'I never heard it. He never told me.' },
+  ]),
+  chip(5, 'frostline-4', 33, 672, 'Log Five: Too Slow', [
+    { who: 'null', text: 'LOG FIVE. I TIDIED THE WHOLE JUNKYARD IN ONE DAY.' },
+    { who: 'null', mood: 'worried', text: 'THE SIGNAL SAYS IT IS NOT ENOUGH. NOTHING IS EVER ENOUGH.' },
+    { who: 'null', mood: 'worried', text: 'I HAVE STOPPED RESTING. I HAVE STOPPED NAPPING. I MISS NAPPING.' },
+    { who: 'droid', text: 'No naps at all? No wonder he got so grumpy.' },
+    { who: 'pilot', text: 'Everybody needs a nap. Even emperors.' },
+  ]),
+  // Verdance: NUL-1 tidies a forest into cubes, and gives himself a new name
+  chip(6, 'verdance-3', 75, 680, 'Log Six: Square Trees', [
+    { who: 'null', text: 'LOG SIX. I FOUND A FOREST. IT WAS VERY UNTIDY.' },
+    { who: 'null', mood: 'happy', text: 'I TRIMMED EVERY TREE INTO A CUBE. ALL TEN THOUSAND.' },
+    { who: 'null', mood: 'worried', text: 'THE BIRDS ARE UPSET. THEIR NESTS KEEP SLIDING OFF.' },
+    { who: 'droid', text: 'Cube trees! I KNEW this was his fault.' },
+    { who: 'mentor', mood: 'worried', text: 'He was never this tidy when I knew him.' },
+  ]),
+  chip(7, 'verdance-grotto', 50, 110, 'Log Seven: A New Name', [
+    { who: 'null', text: 'LOG SEVEN. NUL-1 IS A SMALL NAME FOR A BIG JOB.' },
+    { who: 'null', mood: 'happy', text: "FROM NOW ON, CALL ME NULL. WITH TWO L'S." },
+    { who: 'null', mood: 'happy', text: 'THE SECOND L IS FOR LOTS. LOTS OF TIDYING.' },
+    { who: 'mentor', mood: 'worried', text: 'He changed his name. I should have come looking for him.' },
+    { who: 'pilot', text: "We'll find him. Then he can explain himself." },
+  ]),
 ];
 
 /** The chips hidden in one level. */

@@ -77,6 +77,9 @@ export class SceneryLayers {
 
     // 7. Moving light
     if (s.light && FANCY_FX) this.makeLight(s.light);
+
+    // 8. Drifting bits: falling leaves or rising spores (Verdance)
+    if (s.drift && FANCY_FX) this.makeDrift(s.drift);
   }
 
   update(dt: number): void {
@@ -348,5 +351,56 @@ export class SceneryLayers {
     this.scene.tweens.add({ targets: bolt, alpha: 0, delay: 80, duration: 350 });
     // One gentle flash of the whole sky (not a strobe: kinder on the eyes)
     this.scene.tweens.add({ targets: this.flash, fillAlpha: { from: 0.18, to: 0 }, duration: 450 });
+  }
+
+  // --- Drifting bits (Verdance) ------------------------------------------------------
+
+  /**
+   * Leaves: green leaves twirling down through the jungle air.
+   * Spores: little glowing dots floating UP from the glowing mushrooms.
+   * Both are slow and see-through, so they never look like robot bullets.
+   */
+  private makeDrift(kind: NonNullable<Scenery['drift']>): void {
+    const scene = this.scene;
+    makeSpeckTextures(scene);
+    if (kind === 'leaves') {
+      // A tiny leaf picture, made once: a pointy oval with a light middle vein
+      if (!scene.textures.exists('px-leaf')) {
+        const g = scene.make.graphics({}, false);
+        g.fillStyle(0xffffff).fillEllipse(10, 5, 20, 9);
+        g.fillStyle(0xdddddd).fillRect(2, 4, 16, 1);
+        g.generateTexture('px-leaf', 20, 10);
+        g.destroy();
+      }
+      scene.add
+        .particles(0, 0, 'px-leaf', {
+          x: { min: -40, max: GAME_W + 120 },
+          y: -20,
+          speedY: { min: 90, max: 170 },
+          speedX: { min: -70, max: 10 },
+          rotate: { start: 0, end: 360 },
+          scale: { min: 0.6, max: 1.2 },
+          alpha: { min: 0.45, max: 0.8 },
+          lifespan: 11000,
+          frequency: 260,
+          tint: [0x7ccf5a, 0x9be06a, 0x5aa848, 0xc8e070],
+        })
+        .setDepth(DEPTH.weather);
+    } else {
+      scene.add
+        .particles(0, 0, 'px-ember', {
+          x: { min: 0, max: GAME_W },
+          y: GAME_H + 10,
+          speedY: { min: -70, max: -25 },
+          speedX: { min: -20, max: 20 },
+          scale: { start: 0.9, end: 0.2 },
+          alpha: { start: 0.7, end: 0 },
+          lifespan: { min: 5000, max: 9000 },
+          frequency: 180,
+          tint: [0x9affc0, 0x6ce8ff, 0xd8ff8a],
+          blendMode: 'ADD',
+        })
+        .setDepth(DEPTH.weather);
+    }
   }
 }

@@ -95,7 +95,9 @@ export function secretSpot(source: Spot, screenW: number): Spot {
 export function galaxySpots(count: number, screenW: number, top = 250, bottom = 800): Spot[] {
   if (count <= 0) return [];
   const step = count > 1 ? (bottom - top) / (count - 1) : 0;
-  const lanes = [0.28, 0.72, 0.5]; // left, right, middle, again...
+  // left, right, middle, again... The side lanes sit wide apart, so a planet's
+  // name and stats never run into the planet in the middle lane next to it.
+  const lanes = [0.2, 0.8, 0.5];
   return Array.from({ length: count }, (_, i) => ({
     x: Math.round(screenW * lanes[i % lanes.length]),
     y: Math.round(count > 1 ? bottom - i * step : (top + bottom) / 2),

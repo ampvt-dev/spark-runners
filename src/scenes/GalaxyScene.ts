@@ -17,7 +17,7 @@
  * Emperor Null is beaten in Supernova).
  */
 import Phaser from 'phaser';
-import { GAME_W, isSmallScreen, setupCamera } from '../config/display';
+import { GAME_W, setupCamera } from '../config/display';
 import { LEVELS } from '../data/levels';
 import { MEMORY_CHIPS } from '../data/memoryChips';
 import { PALETTE, WORLD_ACCENT } from '../data/palette';
@@ -28,7 +28,7 @@ import { playSound } from '../game/audio';
 import { music } from '../game/music';
 import { activeProfile, commit } from '../game/session';
 import { isPlaying, needsSupernovaIntro, progressOf, setPlaying, worldsFor } from '../systems/supernova';
-import { galaxySpots, isWorldOpen, worldStats } from '../systems/galaxy';
+import { galaxySpots, isWorldOpen, worldStats, type Spot } from '../systems/galaxy';
 import { secretsToGo } from '../systems/unlocks';
 import { pinBottom, pinTop, spread, type MenuLayout } from '../systems/screenLayout';
 import { fullScreenPicture } from '../ui/screenFill';
@@ -38,8 +38,10 @@ import { drawMenuBackground, menuBackgroundArt } from './menuBackground';
 /** Each world's planet color on the map: its accent color (the same one the designer uses). */
 const PLANET_COLORS: Record<string, number> = WORLD_ACCENT;
 
+
 export class GalaxyScene extends Phaser.Scene {
   private note?: Phaser.GameObjects.Text;
+  private labels: Phaser.Geom.Rectangle[] = []; // where each planet's name and stats are written
   private m!: MenuLayout; // where things go on this screen (see setupCamera)
 
   constructor() {
@@ -72,9 +74,16 @@ export class GalaxyScene extends Phaser.Scene {
     new Button(this, GAME_W - 100, pinTop(m, 60), 'Chips', () => this.scene.start('Chips'), { width: 170, height: 60, size: 22 });
 
     this.drawStars();
-    const spots = galaxySpots(worlds.length, GAME_W, spread(m, 250), spread(m, 800));
-    // The flight path between the worlds (hidden worlds are off the path)
+    const spots = galaxySpots(worlds.length, GAME_W, spread(m, 235), spread(m, 815));
+    // The flight path between the worlds (hidden worlds are off the path).
+    // It's drawn first so it sits under the planets, but its dots go on after
+    // them, so they can leave a gap round every planet and every label.
     const g = this.add.graphics();
+    this.labels = [];
+    worlds.forEach((world, i) => {
+      const before = worlds.slice(0, i).filter((w) => !w.hidden).pop(); // the world before it on the path
+      this.planet(world, spots[i].x, spots[i].y, before);
+    });
     const onPath: number[] = []; // the places (in `worlds`) of the worlds on the path
     worlds.forEach((world, i) => {
       if (!world.hidden) onPath.push(i);
@@ -86,17 +95,23 @@ export class GalaxyScene extends Phaser.Scene {
       for (let s = 1; s < 14; s++) {
         const x = a.x + ((b.x - a.x) * s) / 14;
         const y = a.y + ((b.y - a.y) * s) / 14;
-        // Leave a gap round each planet and the name under it
-        const nearA = Math.hypot(x - a.x, y - a.y) < 80;
-        const nearB = Math.hypot(x - b.x, y - b.y) < 80 || (Math.abs(x - b.x) < 140 && y > b.y && y < b.y + 150);
-        if (!nearA && !nearB) g.fillCircle(x, y, 4);
+        if (!this.onPlanetOrLabel(x, y, spots)) g.fillCircle(x, y, 4);
       }
     }
-    worlds.forEach((world, i) => {
-      const before = worlds.slice(0, i).filter((w) => !w.hidden).pop(); // the world before it on the path
-      this.planet(world, spots[i].x, spots[i].y, before);
-    });
     this.note = addText(this, cx, pinBottom(m, 960), '', 24, '#FF9F8F');
+  }
+
+  /** True when (x, y) is on a planet, or on the writing under one: a dot there would be in the way. */
+  private onPlanetOrLabel(x: number, y: number, spots: Spot[]): boolean {
+    const onDisc = spots.some((spot) => Math.hypot(x - spot.x, y - spot.y) < 80);
+    const onLabel = this.labels.some((box) => Phaser.Geom.Rectangle.Contains(box, x, y));
+    return onDisc || onLabel;
+  }
+
+  /** Writes a planet's label, and remembers where it is (so the path's dots go round it). */
+  private label(x: number, y: number, text: string, size: number, color: string, originY = 0.5): void {
+    const t = addText(this, x, y, text, size, color).setOrigin(0.5, originY);
+    this.labels.push(Phaser.Geom.Rectangle.Inflate(t.getBounds(), 10, 6));
   }
 
   /**
@@ -151,15 +166,15 @@ export class GalaxyScene extends Phaser.Scene {
     if (!open) {
       addText(this, x, y, '???', 34, world.hidden ? '#D8C4FF' : '#7D7290');
       // A hidden world whispers how to find it
-      if (world.hidden) addText(this, x, y + r + 26, this.secretsHint(world), 20, '#B9AECB');
+      if (world.hidden) this.label(x, y + r + 26, this.secretsHint(world), 20, '#B9AECB');
     } else {
-      addText(this, x, y + r + 26, world.name, 28, '#FFFFFF');
+      this.label(x, y + r + 26, world.name, 28, '#FFFFFF');
       const bits = [`${stats.done}/${stats.total} levels`];
       if (stats.secretsLeft > 0) bits.push(`${stats.secretsLeft} secret${stats.secretsLeft === 1 ? '' : 's'} left`);
       if (stats.chipsTotal > 0) bits.push(`${stats.chipsFound}/${stats.chipsTotal} chips`);
-      // On a phone the text is bigger, so it goes on two lines to fit beside the other planets
-      const line = isSmallScreen() ? `${bits[0]}\n${bits.slice(1).join(' · ')}` : bits.join(' · ');
-      addText(this, x, y + r + 58, line.trim(), 18, '#B9AECB').setOrigin(0.5, isSmallScreen() ? 0.25 : 0.5);
+      // Two short lines, so the stats fit beside the other planets
+      const line = `${bits[0]}\n${bits.slice(1).join(' · ')}`;
+      this.label(x, y + r + 58, line.trim(), 18, '#B9AECB', 0.25);
     }
 
     disc.setInteractive({ useHandCursor: true }).on('pointerup', () => {

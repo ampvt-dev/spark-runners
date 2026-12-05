@@ -11,10 +11,10 @@ Every picture the game needs is listed here with its exact filename and size.
 | Priority | Designer files | Delivered |
 |---|---|---|
 | 1 | 40 | 40 |
-| 2 | 103 | 99 |
+| 2 | 106 | 99 |
 | 3 | 25 | 25 |
-| 4 | 238 | 158 |
-| 5 | 39 | 0 |
+| 4 | 251 | 198 |
+| 5 | 41 | 0 |
 | 4–5 | more planned (see the end) | — |
 
 ## Rules for every picture
@@ -332,6 +332,14 @@ Make the later images as edits of the first one.
 | ✅ | `bosses/boss-rustfall-scrapjaw-attack.png` | 1024×1024 | 448×448 | 7 px | top-down, faces DOWN | yes | Scrapjaw, jaws wide open. Make it as an edit of the base pose so it lines up exactly. |
 | ✅ | `bosses/boss-rustfall-scrapjaw-damaged.png` | 1024×1024 | 448×448 | 7 px | top-down, faces DOWN | yes | Scrapjaw, battered: dents, loose panels, sparks. Same pose and canvas as the base. |
 
+### Rustfall boss parts
+
+| Done | File | Size | On screen | Ink | View | Alpha | Description |
+|---|---|---|---|---|---|---|---|
+| ⬜ | `bosses/bosspart-rustfall-scrapjaw-plate.png` | 512×512 | 88×88 | 17 px | top-down, faces DOWN | yes | Scrapjaw's jaw armor plate (a WEAK POINT): a chunky steel plate shaped like a shield, bolted over his LEFT orange jaw, with caution stripes and rust. The game mirrors it for the right jaw. Shoot both off before his middle can be hurt. |
+| ⬜ | `bosses/bosspart-rustfall-scrapjaw-chomper.png` | 512×512 | 104×104 | 15 px | top-down, faces DOWN | yes | Scrapjaw's chomper: a small pair of orange scoop jaws snapped shut (like his big ones), teeth in the middle, a steel ring at the TOP where the chain hooks on. He fires it at you on a chain and reels it back. Faces down. |
+| ⬜ | `bosses/bosspart-rustfall-junk.png` | 256×256 | 64×64 | 12 px | top-down, faces DOWN | yes | A lump of junk Scrapjaw drops: a round ball of scrap and gears with a bent pipe, and a caution-yellow light on top (the game blinks it before it pops into shots). Round and evenly lit; NOT pink. |
+
 ### Rustfall secrets (clues should be noticeable, not obvious)
 
 | Done | File | Size | On screen | Ink | View | Alpha | Description |
@@ -524,6 +532,12 @@ Make the later images as edits of the first one.
 |---|---|---|---|---|---|---|---|
 | ✅ | `enemies/enemy-frostline-jammer.png` | 512×512 | 96×96 | 11 px | top-down, faces DOWN | yes | Signal Jammer (SECRET): a squat radio tower on a little ice base, seen from above: an antenna mast with a red light on top, hazard stripes, Null's purple and a ring eye. It sits at the very edge of Frozen Lake and never shoots. It must read as something to SHOOT, not scenery. |
 
+### Frostline boss parts
+
+| Done | File | Size | On screen | Ink | View | Alpha | Description |
+|---|---|---|---|---|---|---|---|
+| ⬜ | `bosses/bosspart-frostline-cryo-cannon.png` | 512×512 | 84×84 | 18 px | top-down, faces DOWN | yes | The Cryo Sentinel's LEFT shoulder cannon (a WEAK POINT): a round icy mount with frost crystals behind it, a steel barrel pointing DOWN at you, and a cold cyan glow in the muzzle. The game mirrors it for the right shoulder. Shoot both off before its middle can be hurt. |
+
 ### Verdance robots
 
 | Done | File | Size | On screen | Ink | View | Alpha | Description |
@@ -597,6 +611,12 @@ Make the later images as edits of the first one.
 | ✅ | `icons/icon-shield-bark-shield.png` | 256×256 | 96×96 | 5 px | 3/4 view | yes | Shield Core "Bark Shield": a round shield dome made of thick tree bark rings, with a glowing cyan edge. Shown about 104 units wide on shop cards and 64 on the results screen; while locked, the game tints it dark grey. |
 | ✅ | `ships/wing-bumble-bot.png` | 256×256 | 48×48 | 11 px | top-down, faces UP | yes | Bumble Bot (Wingbot): a round little bee-shaped drone with pale gold (not amber) and dark stripes, two glassy wings painted solid, and a cyan eye, nose up. Fires tiny homing darts. Same style as the hero ship. Fits either side. Also its own shop icon (about 104 units). |
 
+### Verdance boss parts
+
+| Done | File | Size | On screen | Ink | View | Alpha | Description |
+|---|---|---|---|---|---|---|---|
+| ⬜ | `bosses/bosspart-verdance-saw-arm.png` | 512×512 | 96×96 | 16 px | top-down, faces DOWN | yes | The Logger Walker's LEFT saw arm (a WEAK POINT that shoots out on a chain): a green arm bracket at the TOP holding a round steel tree-trimming saw with chunky blunt teeth and a yellow hub. The game mirrors it for the right arm. Friendly tool, not scary. |
+
 ### Coral Deep robots
 
 | Done | File | Size | On screen | Ink | View | Alpha | Description |
@@ -668,6 +688,14 @@ Make the later images as edits of the first one.
 | ✅ | `icons/icon-tail-back-splash.png` | 256×256 | 96×96 | 5 px | 3/4 view | yes | Tail Gun "Back Splash": a chunky backwards-facing nozzle gun with a wide spray head, water splashing out. Shown about 104 units wide on shop cards and 64 on the results screen; while locked, the game tints it dark grey. |
 | ✅ | `ships/mount-tail-back-splash.png` | 256×256 | 36×36 | 14 px | top-down, faces UP | yes | Back Splash, bolted onto the back of the ship: a short wide nozzle pointing DOWN (backwards), with a fan-shaped spray head. |
 | ✅ | `ships/wing-torpedo-pup.png` | 256×256 | 48×48 | 11 px | top-down, faces UP | yes | Torpedo Pup (Wingbot): a little round robot-puppy submarine with floppy fin ears and a torpedo tube on its nose, nose up. Same style as the hero ship. Fits either side. Also its own shop icon (about 104 units). |
+
+### Coral Deep boss parts
+
+| Done | File | Size | On screen | Ink | View | Alpha | Description |
+|---|---|---|---|---|---|---|---|
+| ⬜ | `bosses/bosspart-coral-deep-mop.png` | 512×512 | 96×96 | 16 px | top-down, faces DOWN | yes | Octo-Mop's mop head (it flings it out on a chain): a steel ring at the TOP for the chain, a short handle, a sea-teal cuff and a floppy bunch of soapy pale blue-grey strands hanging DOWN. |
+| ⬜ | `bosses/bosspart-coral-deep-claw.png` | 512×512 | 88×88 | 17 px | top-down, faces DOWN | yes | The Tide Dredger's LEFT claw scoop (a WEAK POINT): a yellow digging bucket facing DOWN with a teal hinge on top and blunt steel teeth along the bottom. The game mirrors it for the right claw. Shoot both off before its middle can be hurt. |
+| ⬜ | `bosses/bosspart-coral-deep-barnacle.png` | 256×256 | 64×64 | 12 px | top-down, faces DOWN | yes | A barnacle mine (the Tide Dredger dumps them, and Emperor Null borrows them): a teal ball covered in little cream barnacle shells, with a caution-yellow light on top (the game blinks it before it pops into shots). Round, evenly lit; NOT pink. |
 
 ### Neon Bazaar robots (shop-robots: they shout sales as they fly in)
 
@@ -745,17 +773,25 @@ Make the later images as edits of the first one.
 | ⬜ | `bullets/shot-player-noodle.png` | 128×128 | 8×44 | — | top-down, faces UP | yes | *Code draws it; art optional:* Neon Noodle shot, pointing UP: a long, thin cyan neon tube with a white-hot core and rounded ends. Goes through several robots. |
 | ✅ | `ships/wing-firework-pod.png` | 256×256 | 48×48 | 11 px | top-down, faces UP | yes | Firework Pod (Wingbot): a little drone with a bundle of striped firework rockets on its back, nose up. Same style as the hero ship. Fits either side. Also its own shop icon (about 104 units). |
 
+### Neon Bazaar boss parts
+
+| Done | File | Size | On screen | Ink | View | Alpha | Description |
+|---|---|---|---|---|---|---|---|
+| ⬜ | `bosses/bosspart-neon-bazaar-drawer.png` | 512×512 | 96×96 | 16 px | top-down, faces DOWN | yes | The Mega Register's cash drawer (KA-CHING! it shoots out on a chain): a dark box with neon cyan trim, four trays of gold coins and a handle at the front (bottom), with a steel ring at the TOP for the chain. |
+| ⬜ | `bosses/bosspart-neon-bazaar-coin-bag.png` | 256×256 | 64×64 | 12 px | top-down, faces DOWN | yes | A coin bag that falls and pops into shots (the Register's sale, the Blimp's bargain bags): a tied canvas money sack with a gold star on the front and a caution-yellow light on the knot. NOT pink. |
+| ⬜ | `bosses/bosspart-neon-bazaar-screen.png` | 512×512 | 88×88 | 17 px | top-down, faces DOWN | yes | The Ad-Bot Blimp's LEFT side screen (a WEAK POINT): a dark frame holding a bright cyan ad with violet and amber bars of 'text' (no real words), a speaker grille under it and a bolt in each corner. The game mirrors it for the right side. |
+
 ### Null Citadel robots (office robots: they keep everything tidy)
 
 | Done | File | Size | On screen | Ink | View | Alpha | Description |
 |---|---|---|---|---|---|---|---|
-| ⬜ | `enemies/enemy-null-citadel-tidy.png` | 256×256 | 64×64 | 8 px | top-down, faces DOWN | yes | Tidy-Bot: a small round cleaning robot with a feather duster for a tail and a little bow tie. Ring eye in the middle. Swarms in neat formations; fires single shots. |
-| ⬜ | `enemies/enemy-null-citadel-stapler.png` | 256×256 | 64×64 | 8 px | top-down, faces DOWN | yes | Stapler: a flying office stapler, lid open like a beak, with two tiny jet nozzles and speed streaks. Ring eye on the lid. Lean and pointy so it reads as FAST. Fires two staples. |
-| ⬜ | `enemies/enemy-null-citadel-cabinet.png` | 512×512 | 96×96 | 11 px | top-down, faces DOWN | yes | Cabinet Tank: a grey filing cabinet on tank treads, seen from above, with neat drawer handles and little label tabs. Body only: the turret is a separate picture on top, so leave the top drawer plain. |
-| ⬜ | `enemies/enemy-null-citadel-cabinet-turret.png` | 256×256 | 64×64 | 8 px | top-down, any angle | yes | Cabinet Tank turret: a round desk-lamp dome with a short triple barrel. The code spins it to aim at you, so make it round and evenly lit. |
-| ⬜ | `enemies/enemy-null-citadel-cog.png` | 512×512 | 96×96 | 11 px | top-down, any angle | yes | Cog Spinner: a big brass gear with chunky teeth and a ring eye in its hub, three teeth fitted with little gun barrels. The code spins it, so it must look right at any angle. |
-| ⬜ | `enemies/enemy-null-citadel-crawler.png` | 256×256 | 64×64 | 8 px | top-down, faces DOWN | yes | Belt Crawler: a little cardboard-box robot on tiny treads, a neat label and tape on top, a ring eye peeking out of the flaps. They ride the conveyor belts in perfect lines. |
-| ⬜ | `enemies/enemy-null-citadel-alarm.png` | 512×512 | 128×128 | 8 px | top-down, faces DOWN | yes | Alarm Clock: a big wind-up alarm clock robot: a round clock face (the ring eye is the middle of the hands), two brass bells on top with a striker between them, little feet. Tough; it moves in clockwork steps, and its bells RING out circles of shots. |
+| ✅ | `enemies/enemy-null-citadel-tidy.png` | 256×256 | 64×64 | 8 px | top-down, faces DOWN | yes | Tidy-Bot: a small round cleaning robot with a feather duster for a tail and a little bow tie. Ring eye in the middle. Swarms in neat formations; fires single shots. |
+| ✅ | `enemies/enemy-null-citadel-stapler.png` | 256×256 | 64×64 | 8 px | top-down, faces DOWN | yes | Stapler: a flying office stapler, lid open like a beak, with two tiny jet nozzles and speed streaks. Ring eye on the lid. Lean and pointy so it reads as FAST. Fires two staples. |
+| ✅ | `enemies/enemy-null-citadel-cabinet.png` | 512×512 | 96×96 | 11 px | top-down, faces DOWN | yes | Cabinet Tank: a grey filing cabinet on tank treads, seen from above, with neat drawer handles and little label tabs. Body only: the turret is a separate picture on top, so leave the top drawer plain. |
+| ✅ | `enemies/enemy-null-citadel-cabinet-turret.png` | 256×256 | 64×64 | 8 px | top-down, any angle | yes | Cabinet Tank turret: a round desk-lamp dome with a short triple barrel. The code spins it to aim at you, so make it round and evenly lit. |
+| ✅ | `enemies/enemy-null-citadel-cog.png` | 512×512 | 96×96 | 11 px | top-down, any angle | yes | Cog Spinner: a big brass gear with chunky teeth and a ring eye in its hub, three teeth fitted with little gun barrels. The code spins it, so it must look right at any angle. |
+| ✅ | `enemies/enemy-null-citadel-crawler.png` | 256×256 | 64×64 | 8 px | top-down, faces DOWN | yes | Belt Crawler: a little cardboard-box robot on tiny treads, a neat label and tape on top, a ring eye peeking out of the flaps. They ride the conveyor belts in perfect lines. |
+| ✅ | `enemies/enemy-null-citadel-alarm.png` | 512×512 | 128×128 | 8 px | top-down, faces DOWN | yes | Alarm Clock: a big wind-up alarm clock robot: a round clock face (the ring eye is the middle of the hands), two brass bells on top with a striker between them, little feet. Tough; it moves in clockwork steps, and its bells RING out circles of shots. |
 
 ### Null Citadel ground targets (things on the ground to blow up)
 
@@ -770,55 +806,63 @@ Make the later images as edits of the first one.
 
 | Done | File | Size | On screen | Ink | View | Alpha | Description |
 |---|---|---|---|---|---|---|---|
-| ⬜ | `bosses/miniboss-null-citadel-cuckoo-clock.png` | 512×512 | 224×224 | 7 px | top-down, faces DOWN | yes | Cuckoo Clock mini-boss: a giant carved clock seen from above: a pointy roof at the top, a big clock face with a ring eye in the middle, a little closed door above the face, and a brass pendulum hanging below (bottom middle, where its shots come from). |
-| ⬜ | `bosses/miniboss-null-citadel-cuckoo-clock-cuckoo.png` | 512×512 | 224×224 | 7 px | top-down, faces DOWN | yes | Cuckoo Clock, CUCKOO!: the same clock with the little door open and a silly wooden robot bird popping out on a spring, beak wide open. Make it as an edit of the base picture so it lines up exactly. |
-| ⬜ | `bosses/boss-null-citadel-emperor-null.png` | 1024×1024 | 448×448 | 7 px | top-down, faces DOWN | yes | Emperor Null, phase 1 TIDY UP: Null's huge body seen from above: a sleek gunmetal dome with his giant ring eye in the middle, a gold crown a bit too big for him, a violet cape, and two long arms holding a mop and a feather duster (about 130 units out from the middle). Same canvas and size as the base picture, so they line up. Everything perfectly neat and lined up. Funny, never scary. |
-| ⬜ | `bosses/boss-null-citadel-emperor-null-snip.png` | 1024×1024 | 448×448 | 7 px | top-down, faces DOWN | yes | Emperor Null, phase 2 SNIP SNIP: the same, but both arms hold giant hedge clippers, and little cube-trimmed leaves float around him (a Verdance joke). Same canvas and size as the base picture, so they line up. Everything perfectly neat and lined up. Funny, never scary. |
-| ⬜ | `bosses/boss-null-citadel-emperor-null-helpers.png` | 1024×1024 | 448×448 | 7 px | top-down, faces DOWN | yes | Emperor Null, phase 3 HELPERS: the same, with a big magnet glowing on his front and little hatches open all round his edge, where helper robots come out (a Coral Deep joke). Same canvas and size as the base picture, so they line up. Everything perfectly neat and lined up. Funny, never scary. |
-| ⬜ | `bosses/boss-null-citadel-emperor-null-loud.png` | 1024×1024 | 448×448 | 7 px | top-down, faces DOWN | yes | Emperor Null, phase 4 ATTENTION!: the same, with his VERY loud speaker raised on a pole and sound rings coming out of it (a Neon Bazaar joke). Same canvas and size as the base picture, so they line up. Everything perfectly neat and lined up. Funny, never scary. |
-| ⬜ | `bosses/boss-null-citadel-emperor-null-glitch.png` | 1024×1024 | 448×448 | 7 px | top-down, faces DOWN | yes | Emperor Null, phase 5 KZZT: the same, glitching: his crown slipped sideways, static stripes across him, a spring poking out, his ring eye flickering. Silly, not scary. Same canvas and size as the base picture, so they line up. Everything perfectly neat and lined up. Funny, never scary. |
+| ✅ | `bosses/miniboss-null-citadel-cuckoo-clock.png` | 512×512 | 224×224 | 7 px | top-down, faces DOWN | yes | Cuckoo Clock mini-boss: a giant carved clock seen from above: a pointy roof at the top, a big clock face with a ring eye in the middle, a little closed door above the face, and a brass pendulum hanging below (bottom middle, where its shots come from). |
+| ✅ | `bosses/miniboss-null-citadel-cuckoo-clock-cuckoo.png` | 512×512 | 224×224 | 7 px | top-down, faces DOWN | yes | Cuckoo Clock, CUCKOO!: the same clock with the little door open and a silly wooden robot bird popping out on a spring, beak wide open. Make it as an edit of the base picture so it lines up exactly. |
+| ✅ | `bosses/boss-null-citadel-emperor-null.png` | 1024×1024 | 448×448 | 7 px | top-down, faces DOWN | yes | Emperor Null, phase 1 TIDY UP: Null's huge body seen from above: a sleek gunmetal dome with his giant ring eye in the middle, a gold crown a bit too big for him, a violet cape, and two long arms holding a mop and a feather duster (about 130 units out from the middle). Same canvas and size as the base picture, so they line up. Everything perfectly neat and lined up. Funny, never scary. |
+| ✅ | `bosses/boss-null-citadel-emperor-null-snip.png` | 1024×1024 | 448×448 | 7 px | top-down, faces DOWN | yes | Emperor Null, phase 2 SNIP SNIP: the same, but both arms hold giant hedge clippers, and little cube-trimmed leaves float around him (a Verdance joke). Same canvas and size as the base picture, so they line up. Everything perfectly neat and lined up. Funny, never scary. |
+| ✅ | `bosses/boss-null-citadel-emperor-null-helpers.png` | 1024×1024 | 448×448 | 7 px | top-down, faces DOWN | yes | Emperor Null, phase 3 HELPERS: the same, with a big magnet glowing on his front and little hatches open all round his edge, where helper robots come out (a Coral Deep joke). Same canvas and size as the base picture, so they line up. Everything perfectly neat and lined up. Funny, never scary. |
+| ✅ | `bosses/boss-null-citadel-emperor-null-loud.png` | 1024×1024 | 448×448 | 7 px | top-down, faces DOWN | yes | Emperor Null, phase 4 ATTENTION!: the same, with his VERY loud speaker raised on a pole and sound rings coming out of it (a Neon Bazaar joke). Same canvas and size as the base picture, so they line up. Everything perfectly neat and lined up. Funny, never scary. |
+| ✅ | `bosses/boss-null-citadel-emperor-null-glitch.png` | 1024×1024 | 448×448 | 7 px | top-down, faces DOWN | yes | Emperor Null, phase 5 KZZT: the same, glitching: his crown slipped sideways, static stripes across him, a spring poking out, his ring eye flickering. Silly, not scary. Same canvas and size as the base picture, so they line up. Everything perfectly neat and lined up. Funny, never scary. |
 
 ### The ending: NUL-1 (Emperor Null after his reboot)
 
 | Done | File | Size | On screen | Ink | View | Alpha | Description |
 |---|---|---|---|---|---|---|---|
-| ⬜ | `portraits/portrait-nul1-happy.png` | 1024×1024 | 320×320 | 6 px | 3/4 view | yes | NUL-1, happy: a small, round, friendly tidy-up robot with a big curious eye that is a soft violet ring (not a scary one), a tiny feather duster, and Emperor Null's crown far too big for him, slipping over his eye. |
-| ⬜ | `portraits/portrait-nul1-worried.png` | 1024×1024 | 320×320 | 6 px | 3/4 view | yes | NUL-1, worried and sorry: the same little robot, eye looking down, holding his duster shyly. Same canvas as the happy one. |
+| ✅ | `portraits/portrait-nul1-happy.png` | 1024×1024 | 320×320 | 6 px | 3/4 view | yes | NUL-1, happy: a small, round, friendly tidy-up robot with a big curious eye that is a soft violet ring (not a scary one), a tiny feather duster, and Emperor Null's crown far too big for him, slipping over his eye. |
+| ✅ | `portraits/portrait-nul1-worried.png` | 1024×1024 | 320×320 | 6 px | 3/4 view | yes | NUL-1, worried and sorry: the same little robot, eye looking down, holding his duster shyly. Same canvas as the happy one. |
 
 ### Null Citadel backgrounds: a clockwork space station, everything lined up
 
 | Done | File | Size | On screen | Ink | View | Alpha | Description |
 |---|---|---|---|---|---|---|---|
-| ⬜ | `backgrounds/bg-null-citadel-far.png` | 1024×1536 | 768×1152 | — | top-down | **solid** | POLISHED HALLS ground (level 1, also behind the Null Citadel story scenes). Shiny checker floor tiles in pale lavender along both edges, with reflections, and a long DARK violet carpet with a thin gold trim down the middle. Everything perfectly neat and lined up. Funny, never scary. Must tile top-to-bottom. |
-| ⬜ | `backgrounds/bg-null-citadel-conveyor-far.png` | 1024×1536 | 768×1152 | — | top-down | **solid** | CONVEYOR WORKS ground (level 2). Conveyor belts running down both edges, loaded with neat boxes, rollers and yellow-and-black edge stripes. A dark metal walkway down the middle. Tiles top-to-bottom. |
-| ⬜ | `backgrounds/bg-null-citadel-clock-far.png` | 1024×1536 | 768×1152 | — | top-down | **solid** | THE CLOCK TOWER ground (level 3). Looking down through a glass floor at giant brass gears and clock springs along the edges. The middle is a dark violet carpet bridge over the clockwork. Tiles top-to-bottom. |
-| ⬜ | `backgrounds/bg-null-citadel-throne-far.png` | 1024×1536 | 768×1152 | — | top-down | **solid** | THE THRONE ROOM ground (level 4). A grand hall: marble floor with gold inlay squares along the edges, and the widest, darkest violet carpet of all down the middle, with gold trim. Everything perfectly neat and lined up. Funny, never scary. Tiles top-to-bottom. |
-| ⬜ | `backgrounds/bg-null-citadel-mid.png` | 1024×1536 | 768×1152 | 3 px | top-down | yes | Null Citadel MIDDLE layer, transparent: rows of polished pillars and velvet-rope railings hugging both edges (outer 20% each side), seen from above, perfectly spaced. Middle fully see-through. Tiles top-to-bottom. |
-| ⬜ | `backgrounds/bg-null-citadel-clock-mid.png` | 1024×1536 | 768×1152 | 3 px | top-down | yes | THE CLOCK TOWER middle layer, transparent: huge brass gear edges and clock hands poking in from both sides (outer 20% each side). Middle fully see-through. Tiles top-to-bottom. |
-| ⬜ | `props/prop-null-citadel-cabinet.png` | 512×512 | 192×192 | 5 px | top-down | yes | A tall grey filing cabinet from above, its drawers in a neat row, one drawer open showing tidy folders. |
-| ⬜ | `props/prop-null-citadel-potted-cube.png` | 512×512 | 192×192 | 5 px | top-down | yes | A plant in a pot, trimmed into a PERFECT cube (a Verdance joke). |
-| ⬜ | `props/prop-null-citadel-sign-tidy.png` | 512×512 | 192×192 | 5 px | top-down | yes | A sign with a big violet check mark in a box, lit by a violet tube (the game makes it glow). |
-| ⬜ | `props/prop-null-citadel-mop-bucket.png` | 512×512 | 192×192 | 5 px | top-down | yes | A mop bucket on little wheels with a mop standing in it, perfectly straight. |
-| ⬜ | `props/prop-null-citadel-water-cooler.png` | 512×512 | 192×192 | 5 px | top-down | yes | An office water cooler from above: a round blue bottle on a white stand, with a neat stack of cups. |
-| ⬜ | `props/prop-null-citadel-box.png` | 512×512 | 192×192 | 5 px | top-down | yes | Conveyor Works: a cardboard box with tape and a label that just says BOX. |
-| ⬜ | `props/prop-null-citadel-robot-arm.png` | 512×512 | 192×192 | 5 px | top-down | yes | Conveyor Works: a yellow factory robot arm from above, its claw holding a box. |
-| ⬜ | `props/prop-null-citadel-cog.png` | 512×512 | 192×192 | 5 px | top-down | yes | A brass cog with chunky teeth (the game turns it slowly). Round, so it looks right at any angle. |
-| ⬜ | `props/prop-null-citadel-cog-big.png` | 512×512 | 192×192 | 5 px | top-down | yes | A BIG brass cog with spokes and a bolt in the middle (the game turns it slowly). Round. |
-| ⬜ | `props/prop-null-citadel-sign-arrow.png` | 512×512 | 192×192 | 5 px | top-down | yes | Conveyor Works: an arrow sign made of a violet tube, pointing along the belts (the game makes it glow). |
-| ⬜ | `props/prop-null-citadel-pendulum.png` | 512×512 | 192×192 | 5 px | top-down | yes | The Clock Tower: a brass pendulum with a round weight, seen from above, on a long rod. |
-| ⬜ | `props/prop-null-citadel-bell.png` | 512×512 | 192×192 | 5 px | top-down | yes | The Clock Tower: a big brass bell from above, with its clapper showing. |
-| ⬜ | `props/prop-null-citadel-banner.png` | 512×512 | 192×192 | 5 px | top-down | yes | The Throne Room: a long violet banner on a pole with a gold crown stitched on it. |
-| ⬜ | `props/prop-null-citadel-statue.png` | 512×512 | 192×192 | 5 px | top-down | yes | The Throne Room: a little statue of Emperor Null striking a grand pose, pointing at nothing in particular. |
+| ✅ | `backgrounds/bg-null-citadel-far.png` | 1024×1536 | 768×1152 | — | top-down | **solid** | POLISHED HALLS ground (level 1, also behind the Null Citadel story scenes). Shiny checker floor tiles in pale lavender along both edges, with reflections, and a long DARK violet carpet with a thin gold trim down the middle. Everything perfectly neat and lined up. Funny, never scary. Must tile top-to-bottom. |
+| ✅ | `backgrounds/bg-null-citadel-conveyor-far.png` | 1024×1536 | 768×1152 | — | top-down | **solid** | CONVEYOR WORKS ground (level 2). Conveyor belts running down both edges, loaded with neat boxes, rollers and yellow-and-black edge stripes. A dark metal walkway down the middle. Tiles top-to-bottom. |
+| ✅ | `backgrounds/bg-null-citadel-clock-far.png` | 1024×1536 | 768×1152 | — | top-down | **solid** | THE CLOCK TOWER ground (level 3). Looking down through a glass floor at giant brass gears and clock springs along the edges. The middle is a dark violet carpet bridge over the clockwork. Tiles top-to-bottom. |
+| ✅ | `backgrounds/bg-null-citadel-throne-far.png` | 1024×1536 | 768×1152 | — | top-down | **solid** | THE THRONE ROOM ground (level 4). A grand hall: marble floor with gold inlay squares along the edges, and the widest, darkest violet carpet of all down the middle, with gold trim. Everything perfectly neat and lined up. Funny, never scary. Tiles top-to-bottom. |
+| ✅ | `backgrounds/bg-null-citadel-mid.png` | 1024×1536 | 768×1152 | 3 px | top-down | yes | Null Citadel MIDDLE layer, transparent: rows of polished pillars and velvet-rope railings hugging both edges (outer 20% each side), seen from above, perfectly spaced. Middle fully see-through. Tiles top-to-bottom. |
+| ✅ | `backgrounds/bg-null-citadel-clock-mid.png` | 1024×1536 | 768×1152 | 3 px | top-down | yes | THE CLOCK TOWER middle layer, transparent: huge brass gear edges and clock hands poking in from both sides (outer 20% each side). Middle fully see-through. Tiles top-to-bottom. |
+| ✅ | `props/prop-null-citadel-cabinet.png` | 512×512 | 192×192 | 5 px | top-down | yes | A tall grey filing cabinet from above, its drawers in a neat row, one drawer open showing tidy folders. |
+| ✅ | `props/prop-null-citadel-potted-cube.png` | 512×512 | 192×192 | 5 px | top-down | yes | A plant in a pot, trimmed into a PERFECT cube (a Verdance joke). |
+| ✅ | `props/prop-null-citadel-sign-tidy.png` | 512×512 | 192×192 | 5 px | top-down | yes | A sign with a big violet check mark in a box, lit by a violet tube (the game makes it glow). |
+| ✅ | `props/prop-null-citadel-mop-bucket.png` | 512×512 | 192×192 | 5 px | top-down | yes | A mop bucket on little wheels with a mop standing in it, perfectly straight. |
+| ✅ | `props/prop-null-citadel-water-cooler.png` | 512×512 | 192×192 | 5 px | top-down | yes | An office water cooler from above: a round blue bottle on a white stand, with a neat stack of cups. |
+| ✅ | `props/prop-null-citadel-box.png` | 512×512 | 192×192 | 5 px | top-down | yes | Conveyor Works: a cardboard box with tape and a label that just says BOX. |
+| ✅ | `props/prop-null-citadel-robot-arm.png` | 512×512 | 192×192 | 5 px | top-down | yes | Conveyor Works: a yellow factory robot arm from above, its claw holding a box. |
+| ✅ | `props/prop-null-citadel-cog.png` | 512×512 | 192×192 | 5 px | top-down | yes | A brass cog with chunky teeth (the game turns it slowly). Round, so it looks right at any angle. |
+| ✅ | `props/prop-null-citadel-cog-big.png` | 512×512 | 192×192 | 5 px | top-down | yes | A BIG brass cog with spokes and a bolt in the middle (the game turns it slowly). Round. |
+| ✅ | `props/prop-null-citadel-sign-arrow.png` | 512×512 | 192×192 | 5 px | top-down | yes | Conveyor Works: an arrow sign made of a violet tube, pointing along the belts (the game makes it glow). |
+| ✅ | `props/prop-null-citadel-pendulum.png` | 512×512 | 192×192 | 5 px | top-down | yes | The Clock Tower: a brass pendulum with a round weight, seen from above, on a long rod. |
+| ✅ | `props/prop-null-citadel-bell.png` | 512×512 | 192×192 | 5 px | top-down | yes | The Clock Tower: a big brass bell from above, with its clapper showing. |
+| ✅ | `props/prop-null-citadel-banner.png` | 512×512 | 192×192 | 5 px | top-down | yes | The Throne Room: a long violet banner on a pole with a gold crown stitched on it. |
+| ✅ | `props/prop-null-citadel-statue.png` | 512×512 | 192×192 | 5 px | top-down | yes | The Throne Room: a little statue of Emperor Null striking a grand pose, pointing at nothing in particular. |
 
 ### Null Citadel shop items (Brass Bell, Cog Cannon, Cuckoo)
 
 | Done | File | Size | On screen | Ink | View | Alpha | Description |
 |---|---|---|---|---|---|---|---|
-| ⬜ | `icons/icon-shield-brass-bell.png` | 256×256 | 96×96 | 5 px | 3/4 view | yes | Shield Core "Brass Bell": a shiny brass bell with a violet ribbon, little ring-ring lines around it. The quickest shield to refill. |
-| ⬜ | `icons/icon-nose-cog-cannon.png` | 256×256 | 96×96 | 5 px | 3/4 view | yes | Nose Cannon "Cog Cannon": a chunky gun with a drum of brass cogs on top, one cog loaded at the muzzle. |
-| ⬜ | `ships/mount-nose-cog-cannon.png` | 256×256 | 40×40 | 13 px | top-down, faces UP | yes | Cog Cannon, bolted onto the nose: a short brass barrel pointing UP with a little drum of cogs. Sits over the nose tip (center of canvas = 10 units behind the tip). |
+| ✅ | `icons/icon-shield-brass-bell.png` | 256×256 | 96×96 | 5 px | 3/4 view | yes | Shield Core "Brass Bell": a shiny brass bell with a violet ribbon, little ring-ring lines around it. The quickest shield to refill. |
+| ✅ | `icons/icon-nose-cog-cannon.png` | 256×256 | 96×96 | 5 px | 3/4 view | yes | Nose Cannon "Cog Cannon": a chunky gun with a drum of brass cogs on top, one cog loaded at the muzzle. |
+| ✅ | `ships/mount-nose-cog-cannon.png` | 256×256 | 40×40 | 13 px | top-down, faces UP | yes | Cog Cannon, bolted onto the nose: a short brass barrel pointing UP with a little drum of cogs. Sits over the nose tip (center of canvas = 10 units behind the tip). |
 | ⬜ | `bullets/shot-player-cog.png` | 128×128 | 18×18 | — | top-down, any angle | yes | *Code draws it; art optional:* Cog Cannon shot: a small cog with chunky teeth, bright cyan (like every player shot) with a white-hot middle. Goes through a couple of robots. |
-| ⬜ | `ships/wing-cuckoo.png` | 256×256 | 48×48 | 11 px | top-down, faces UP | yes | Cuckoo (Wingbot): the little wooden robot bird from the Cuckoo Clock, now on YOUR side, flapping, beak pointing up. Same style as the hero ship. Fits either side. |
+| ✅ | `ships/wing-cuckoo.png` | 256×256 | 48×48 | 11 px | top-down, faces UP | yes | Cuckoo (Wingbot): the little wooden robot bird from the Cuckoo Clock, now on YOUR side, flapping, beak pointing up. Same style as the hero ship. Fits either side. |
+
+### Null Citadel boss parts
+
+| Done | File | Size | On screen | Ink | View | Alpha | Description |
+|---|---|---|---|---|---|---|---|
+| ⬜ | `bosses/bosspart-null-citadel-mop.png` | 512×512 | 84×84 | 18 px | top-down, faces DOWN | yes | Emperor Null's LEFT mop arm end (a WEAK POINT that shoots out on a chain): a steel ring at the TOP, a short handle, a royal violet cuff and floppy pale strands hanging DOWN. The game mirrors it for the right arm. |
+| ⬜ | `bosses/bosspart-null-citadel-megaphone.png` | 512×512 | 100×100 | 15 px | top-down, faces DOWN | yes | Emperor Null's megaphone (phase 4's WEAK POINT: his rings of sound come out of it): a brass horn with two violet stripes pointing DOWN at you, widening to a big round opening, with a violet handle on top. |
+| ⬜ | `bosses/bosspart-null-citadel-cuckoo.png` | 512×512 | 96×96 | 16 px | top-down, faces DOWN | yes | The Cuckoo Clock's bird (it springs out at you): a carved-wood robot bird on a yellow coiled spring (the spring at the TOP), wings out, bolt eyes and an open brass beak pointing DOWN. Silly, not scary. |
 
 ### Junk Dimension robots (the secret world)
 
@@ -859,6 +903,13 @@ Make the later images as edits of the first one.
 |---|---|---|---|---|---|---|---|
 | ⬜ | `icons/icon-shield-couch-cushion.png` | 256×256 | 96×96 | 5 px | 3/4 view | yes | Shield Core "Couch Cushion": a big puffy purple couch cushion with gold piping and button dimples, with a soft gold shield glow around it. |
 | ⬜ | `ships/wing-vac-pup.png` | 256×256 | 48×48 | 11 px | top-down, faces UP | yes | Vac Pup (Wingbot): a little round robot-vacuum puppy in the hero's amber paint, floppy ears, a cockpit-glass face (no ring eye: it's on your side), and a gold sweeping brush at its front, nose up. Same style as the hero ship. It spins as it nibbles robots. |
+
+### Junk Dimension boss parts
+
+| Done | File | Size | On screen | Ink | View | Alpha | Description |
+|---|---|---|---|---|---|---|---|
+| ⬜ | `bosses/bosspart-junk-dimension-brush.png` | 256×256 | 60×60 | 13 px | top-down, faces DOWN | yes | One of Sir Lintsalot's spinning side brushes (a WEAK POINT): a little steel hub with six tufts of dusty cream bristles sticking out all round, like a robot vacuum's. The game spins and mirrors it. |
+| ⬜ | `bosses/bosspart-junk-dimension-lint.png` | 256×256 | 64×64 | 12 px | top-down, faces DOWN | yes | A lint ball that falls out of Sir Lintsalot's burst dust bag and pops into shots: a fluffy grey-lilac ball with fluff bumps all round and a caution-yellow light on top. NOT pink. |
 
 ## Priority 5: Supernova Mode (M7)
 
@@ -936,6 +987,13 @@ Make the later images as edits of the first one.
 | ⬜ | `ships/hull-rift-runner-2.png` | 512×512 | 96×96 | 11 px | top-down, faces UP | yes | Rift Runner, LOOK 2: wingtip cannons and a second engine, the gold trim line now runs down both wings. |
 | ⬜ | `ships/hull-rift-runner-3.png` | 512×512 | 96×96 | 11 px | top-down, faces UP | yes | Rift Runner, LOOK 3: glowing blue-violet rift crystals set into the wings, longer, sharper outline. |
 | ⬜ | `ships/hull-rift-runner-4.png` | 512×512 | 96×96 | 11 px | top-down, faces UP | yes | Rift Runner, LOOK 4 "Legend": polished white-and-gold armor, three engines, crystal wingtip lights. The coolest ship in the whole game. |
+
+### Far Rift boss parts
+
+| Done | File | Size | On screen | Ink | View | Alpha | Description |
+|---|---|---|---|---|---|---|---|
+| ⬜ | `bosses/bosspart-far-rift-knob.png` | 512×512 | 72×72 | 21 px | top-down, faces DOWN | yes | One of Static Prime's volume knobs (a WEAK POINT: turn it down!): a dark old-TV knob with grippy ridges round the rim, tick marks round the outside and a yellow pointer turned all the way UP. The game mirrors it for the other knob. |
+| ⬜ | `bosses/bosspart-far-rift-static.png` | 256×256 | 64×64 | 12 px | top-down, faces DOWN | yes | A blob of static Static Prime drops (it pops into shots): a grey blob with white static dashes and a caution-yellow light on top. Spooky-silly, NOT pink. |
 
 ## Priorities 4–5: planned
 
@@ -1023,6 +1081,13 @@ Exact filenames get added here when we reach these milestones. The patterns show
 | ⬜ | `audio/music-map.mp3` | 60–120, loops | yes | Galaxy map: wonder and adventure. |
 | ⬜ | `audio/music-story.mp3` | 60–120, loops | yes | Cutscenes: light, comic. |
 | ⬜ | `audio/sfx-power-stall.mp3` | 0.5 | no | Power Core runs dry: a sad engine sputter going down (plays rarely). |
+
+### Sounds: boss parts and signature moves
+
+| Done | File | Seconds | Loops | Description |
+|---|---|---|---|---|
+| ⬜ | `audio/sfx-boss-clink.mp3` | 0.1 | no | A shot bounces off a boss whose weak points are still on: a tiny bright metal "clink!" (plays a lot, so keep it quiet). |
+| ⬜ | `audio/sfx-boss-move.mp3` | 0.4 | no | A boss winds up its signature move: a rising "here it comes!" whoop. Exciting, not scary. |
 
 ### Sounds: Frostline
 

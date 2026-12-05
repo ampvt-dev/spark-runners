@@ -9,6 +9,7 @@
  *   props.ts    crystals, broken TVs, dishes and little tears along the edges
  *   robots.ts   the glitchy robots
  *   bosses.ts   the Loading Wheel and Static Prime
+ *   parts.ts    boss parts: Static Prime's volume knobs and static blobs
  *   extras.ts   Static Prime's portraits and the Supernova Hangar parts
  */
 import type { Drawer } from '../../../../game/drawKit';
@@ -18,6 +19,7 @@ import { drawBufferGround, drawRiftMid, drawSignalGround, drawSnowGround, drawTe
 import { FAR_RIFT_PROPS } from './props';
 import { drawBlip, drawEcho, drawHum, drawRabbitEars, drawRabbitEarsTurret, drawScrambler, drawSparkPlug } from './robots';
 import { FAR_RIFT_GROUND_LOOKS } from './groundTargets';
+import { FAR_RIFT_PART_LOOKS } from './parts';
 
 /** Each prop's asset key is "prop-far-rift-" plus its name. */
 const propLooks = Object.fromEntries(Object.entries(FAR_RIFT_PROPS).map(([name, draw]) => [`prop-far-rift-${name}`, draw]));
@@ -56,4 +58,6 @@ export const FAR_RIFT_LOOKS: Record<string, Drawer> = {
   'shot-player-star': drawStarShot,
   'icon-shield-halo': drawHaloIcon,
   'wing-twinkle': drawTwinkle,
+  // Boss parts (and the pieces bosses throw)
+  ...FAR_RIFT_PART_LOOKS,
 };

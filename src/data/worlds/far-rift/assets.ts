@@ -7,7 +7,7 @@
  * Rules for every picture (canvas, ink, light, facing) are in ASSETS.md.
  * The big ideas are in design/notes/far-rift.md and design/notes/supernova.md.
  */
-import { edgeLayer, farLayer, img, music, prop, robot, section } from '../../assetKit';
+import { bossPart, edgeLayer, farLayer, img, music, prop, robot, section } from '../../assetKit';
 import { groundArt } from '../groundArt';
 import { PALETTE, WORLD_ACCENT } from '../../palette';
 
@@ -121,5 +121,11 @@ export const FAR_RIFT_ASSETS = [
     music('buffer-zone', 'Buffer Zone: stop-start, like something that will not finish loading.'),
     music('the-signal', 'The Signal: a slow, big march toward the end of everything.'),
     music('static-prime', 'Static Prime boss fight: loud, heroic and a little silly. The last fight of the game.'),
+  ]),
+  ...section(5, 'Far Rift boss parts', [
+    bossPart('bosspart-far-rift-knob', 72,
+      "One of Static Prime's volume knobs (a WEAK POINT: turn it down!): a dark old-TV knob with grippy ridges round the rim, tick marks round the outside and a yellow pointer turned all the way UP. The game mirrors it for the other knob."),
+    bossPart('bosspart-far-rift-static', 64,
+      'A blob of static Static Prime drops (it pops into shots): a grey blob with white static dashes and a caution-yellow light on top. Spooky-silly, NOT pink.'),
   ]),
 ];

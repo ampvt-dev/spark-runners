@@ -28,6 +28,7 @@ import { VERDANCE_PROPS } from './draw/props';
 import { drawBlower, drawCube, drawCubelet, drawMower, drawMowerTurret, drawSnatcher, drawSnipper, drawTrimmer } from './draw/robots';
 import { drawBarkShieldIcon, drawBumbleBot, drawSeedSpitterIcon, drawSeedSpitterMount } from './draw/shop';
 import { VERDANCE_GROUND_LOOKS } from './draw/groundTargets';
+import { VERDANCE_PART_LOOKS } from './draw/parts';
 
 /** The props, under their full asset keys (like 'prop-verdance-fern'). */
 const props: Record<string, Drawer> = {};
@@ -67,4 +68,6 @@ export const VERDANCE_LOOKS: Record<string, Drawer> = {
   'mount-tail-seed-spitter': drawSeedSpitterMount,
   'icon-shield-bark-shield': drawBarkShieldIcon,
   'wing-bumble-bot': drawBumbleBot,
+  // Boss parts (and the pieces bosses throw)
+  ...VERDANCE_PART_LOOKS,
 };

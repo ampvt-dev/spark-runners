@@ -80,6 +80,16 @@ Static Prime's last phase starts behind a shield that bullets bounce off.
 - If the meter still isn't full, the mentor **beams a Spark shard down** every few seconds ("catch!"), and the droid reminds you what to do now and then.
 - In co-op, the partner's Spark Burst breaks it too.
 
+**Signature moves and weak points.** The Loading Wheel sends a **loading bar**
+sweeping down with one gap. Static Prime's two **volume knobs** are weak
+points in phase 1, while a **scan line** rolls down the screen; in phase 2 it
+**charges** down its lane, and in phase 3 it drops **static blobs** that land,
+blink and pop. The Spark shield phase has no weak points or moves, so the
+Spark Burst stays the star. Weak points are separate pictures, drawn on top of
+the boss at fixed spots (see "Far Rift boss parts" in ASSETS.md). When one is
+shot off it bursts into bolts, and the game draws a broken, sparking stub
+where it was, so the boss's own pictures can keep showing it.
+
 ## The story and the true ending
 
 Chapter 7 has a scene before and after each level, an opening scene (the rip

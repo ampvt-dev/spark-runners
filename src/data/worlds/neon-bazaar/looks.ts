@@ -26,6 +26,7 @@ import { PALETTE } from '../../palette';
 import { type Drawer, type G, type Point, INK, darken, hazard, lighten, seeded, turnedRect, v, wrapY } from '../../../game/drawKit';
 import { NEON_AMBER, NEON_CYAN, NEON_VIOLET, NIGHT, ROOF, STREET } from './colors';
 import { NEON_BAZAAR_GROUND_LOOKS } from './groundTargetLooks';
+import { NEON_BAZAAR_PART_LOOKS } from './partLooks';
 
 // More Neon Bazaar colors
 const SIDEWALK = 0x231e36; // the market's paving
@@ -1073,4 +1074,6 @@ export const NEON_BAZAAR_LOOKS: Record<string, Drawer> = {
   'icon-nose-neon-noodle': drawNoodleIcon,
   'icon-shield-umbrella': drawUmbrellaIcon,
   'wing-firework-pod': drawFireworkPod,
+  // Boss parts (and the pieces bosses throw)
+  ...NEON_BAZAAR_PART_LOOKS,
 };

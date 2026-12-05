@@ -6,7 +6,7 @@
  * (src/data/worlds/coral-deep/looks/), so nothing is blocked.
  * Rules for every picture (canvas, ink, light, facing) are in ASSETS.md.
  */
-import { edgeLayer, farLayer, img, music, prop, robot, section } from '../../assetKit';
+import { bossPart, edgeLayer, farLayer, img, music, prop, robot, section } from '../../assetKit';
 import { groundArt } from '../groundArt';
 import { PALETTE, WORLD_ACCENT } from '../../palette';
 
@@ -117,5 +117,13 @@ export const CORAL_DEEP_ASSETS = [
     music('shipwreck', 'Shipwreck Shoals: a jaunty sea-adventure tune.'),
     music('trench', 'The Bubbling Vents: a slow, deep march toward the boss.'),
     music('dredger', 'Tide Dredger boss fight: big, fast and heroic.'),
+  ]),
+  ...section(4, 'Coral Deep boss parts', [
+    bossPart('bosspart-coral-deep-mop', 96,
+      "Octo-Mop's mop head (it flings it out on a chain): a steel ring at the TOP for the chain, a short handle, a sea-teal cuff and a floppy bunch of soapy pale blue-grey strands hanging DOWN."),
+    bossPart('bosspart-coral-deep-claw', 88,
+      "The Tide Dredger's LEFT claw scoop (a WEAK POINT): a yellow digging bucket facing DOWN with a teal hinge on top and blunt steel teeth along the bottom. The game mirrors it for the right claw. Shoot both off before its middle can be hurt."),
+    bossPart('bosspart-coral-deep-barnacle', 64,
+      'A barnacle mine (the Tide Dredger dumps them, and Emperor Null borrows them): a teal ball covered in little cream barnacle shells, with a caution-yellow light on top (the game blinks it before it pops into shots). Round, evenly lit; NOT pink.'),
   ]),
 ];

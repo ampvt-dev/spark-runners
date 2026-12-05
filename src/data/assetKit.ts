@@ -126,6 +126,16 @@ export function robot(
   });
 }
 
+/**
+ * A BOSS PART (an armor plate, an arm cannon...) or a piece a boss throws
+ * (a jaw on a chain, a mine). Small pictures that sit ON the boss, so they
+ * share its thick ink. `display` is how many units wide it is on screen.
+ */
+export function bossPart(key: string, display: number, desc: string, color: number = PALETTE.nullGunmetal): Base {
+  const size = display <= 64 ? 256 : 512;
+  return img(key, 'bosses', size, [display, display], 'top-down-down', desc, { shape: 'robot', color }, { big: true });
+}
+
 /** Scenery scattered along the edges of a level, seen from above. */
 export const prop = (world: string, id: string, desc: string, color: number) =>
   img(`prop-${world}-${id}`, 'props', 512, [192, 192], 'top-down', desc, { shape: 'rect', color });

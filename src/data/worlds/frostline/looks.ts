@@ -39,6 +39,7 @@ import {
   wrapY,
 } from '../../../game/drawKit';
 import { FROSTLINE_GROUND_LOOKS } from './groundTargetLooks';
+import { FROSTLINE_PART_LOOKS } from './partLooks';
 
 // Frostline colors
 const SNOW = 0xe8f0fa;
@@ -826,4 +827,6 @@ export const FROSTLINE_LOOKS: Record<string, Drawer> = {
   'boss-frostline-cryo-sentinel': (g, w, h, ink) => drawSentinel(g, w, h, ink, 'base'),
   'boss-frostline-cryo-sentinel-attack': (g, w, h, ink) => drawSentinel(g, w, h, ink, 'attack'),
   'boss-frostline-cryo-sentinel-damaged': (g, w, h, ink) => drawSentinel(g, w, h, ink, 'damaged'),
+  // Boss parts (and the pieces bosses throw)
+  ...FROSTLINE_PART_LOOKS,
 };

@@ -11,7 +11,7 @@
  * villain. The middle lane is always a long DARK violet carpet, so the pink
  * robot shots stand out. No round pink lamps or dots anywhere.
  */
-import { edgeLayer, farLayer, img, music, prop, robot, section } from '../../assetKit';
+import { bossPart, edgeLayer, farLayer, img, music, prop, robot, section } from '../../assetKit';
 import { groundArt } from '../groundArt';
 import { PALETTE } from '../../palette';
 import { BRASS, CARPET, FLOOR, STEEL, VIOLET } from './colors';
@@ -132,5 +132,13 @@ export const NULL_CITADEL_ASSETS = [
     music('clock-tower', 'The Clock Tower: tick-tock, a little mysterious.'),
     music('throne-room', 'The Throne Room: a grand royal march.'),
     music('emperor-null', 'Emperor Null, the final fight: fast, heroic and huge.'),
+  ]),
+  ...section(4, 'Null Citadel boss parts', [
+    bossPart('bosspart-null-citadel-mop', 84,
+      "Emperor Null's LEFT mop arm end (a WEAK POINT that shoots out on a chain): a steel ring at the TOP, a short handle, a royal violet cuff and floppy pale strands hanging DOWN. The game mirrors it for the right arm."),
+    bossPart('bosspart-null-citadel-megaphone', 100,
+      "Emperor Null's megaphone (phase 4's WEAK POINT: his rings of sound come out of it): a brass horn with two violet stripes pointing DOWN at you, widening to a big round opening, with a violet handle on top."),
+    bossPart('bosspart-null-citadel-cuckoo', 96,
+      "The Cuckoo Clock's bird (it springs out at you): a carved-wood robot bird on a yellow coiled spring (the spring at the TOP), wings out, bolt eyes and an open brass beak pointing DOWN. Silly, not scary."),
   ]),
 ];

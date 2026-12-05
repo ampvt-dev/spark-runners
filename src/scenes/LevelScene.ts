@@ -44,6 +44,7 @@ import type { CoopMsg } from '../game/coop/protocol';
 import { RemoteShip } from '../game/coop/RemoteShip';
 import { shipPartsFor } from '../game/shipParts';
 import { BossRobot } from '../game/objects/Boss';
+import { BossFight } from '../game/BossFight';
 import { Bullet, BulletPool } from '../game/objects/Bullet';
 import { Pickup, PickupPool } from '../game/objects/Pickup';
 import { Player } from '../game/objects/Player';
@@ -130,6 +131,7 @@ export class LevelScene extends Phaser.Scene {
   private enemyBullets!: BulletPool;
   private robots!: Phaser.GameObjects.Group;
   private boss: BossRobot | null = null;
+  private bossFight: BossFight | null = null; // the boss's parts and signature moves (src/game/BossFight.ts)
   private pickups!: PickupPool;
   private fx!: Effects;
   private hud!: Hud;
@@ -200,6 +202,7 @@ export class LevelScene extends Phaser.Scene {
     this.ending = false;
     this.downed = false;
     this.boss = null;
+    this.bossFight = null;
     this.robotById.clear();
     this.flyerCount = 0;
     this.summonCount = 0;
@@ -465,6 +468,7 @@ export class LevelScene extends Phaser.Scene {
   private targets(): Point[] {
     const list: Point[] = this.liveRobots().filter((r) => r.y > 0 && r.y < GAME_H && !r.kind.ground);
     if (this.boss?.vulnerable) list.push(this.boss);
+    for (const part of this.boss?.liveParts ?? []) list.push(part); // weak points and arm cannons
     return list;
   }
 
@@ -591,6 +595,7 @@ export class LevelScene extends Phaser.Scene {
       },
       defeated: (x, y) => this.bossDefeated(x, y),
     });
+    this.bossFight = new BossFight(this, this.boss, { fx: this.fx, tips: this.tips, hud: this.hud, net: () => this.net, floor: this.bounds.maxY });
   }
 
   private bossSummon(attack: Extract<BossAttack, { kind: 'summon' }>, x: number): void {
@@ -687,6 +692,12 @@ export class LevelScene extends Phaser.Scene {
             break;
           }
         }
+        // A boss's parts (armor plates, arm cannons) are hit before its core
+        if (b.active && this.bossFight?.shotPart(b, true)) {
+          if (b.missile) this.missileBoom(b, robots, true, true);
+          b.kill();
+          continue;
+        }
         const boss = this.boss;
         if (b.active && boss?.solid && circlesOverlap(b.x, b.y, b.radius, boss.x, boss.y, boss.data.hitRadius)) {
           if (b.missile) this.missileBoom(b, robots, true, true);
@@ -695,6 +706,8 @@ export class LevelScene extends Phaser.Scene {
           if (boss.vulnerable) {
             this.hitBoss(b.damage);
             playSound(this, 'sfx-hit');
+          } else if (boss.guarded) {
+            this.bossFight?.clink(b.x, b.y); // a weak point is still on: it bounces off
           }
         }
       }
@@ -718,6 +731,12 @@ export class LevelScene extends Phaser.Scene {
     if (p.isFlashing || p.destroyed) return;
     if (this.boss?.solid && circlesOverlap(this.boss.x, this.boss.y, this.boss.data.hitRadius * 0.85, p.x, p.y, p.hull.hitRadius)) {
       this.damageShip(T.CRASH_DAMAGE);
+      return;
+    }
+    // A boss's signature move (a lunging jaw, a sweeping beam) bonks us
+    const bonk = this.bossFight?.touchesShip(p.x, p.y, p.hull.hitRadius) ?? 0;
+    if (bonk > 0) {
+      this.damageShip(bonk);
       return;
     }
     for (const r of robots) {
@@ -761,6 +780,11 @@ export class LevelScene extends Phaser.Scene {
             break;
           }
         }
+        if (b.active && this.bossFight?.shotPart(b, false)) {
+          if (b.missile) this.missileBoom(b, robots, false, true);
+          b.kill();
+          continue;
+        }
         if (b.active && boss?.solid && circlesOverlap(b.x, b.y, b.radius, boss.x, boss.y, boss.data.hitRadius)) {
           if (b.missile) this.missileBoom(b, robots, false, true);
           b.kill();
@@ -790,6 +814,7 @@ export class LevelScene extends Phaser.Scene {
     if (!hitBossHeadOn && boss?.vulnerable && circlesOverlap(b.x, b.y, m.blastRadius, boss.x, boss.y, boss.data.hitRadius)) {
       this.hitBoss(m.blastDamage);
     }
+    this.bossFight?.blast(b, m.blastRadius, m.blastDamage); // and the boss's parts
   }
 
   /**
@@ -812,6 +837,7 @@ export class LevelScene extends Phaser.Scene {
         if (onBoss && boss) {
           this.fx.hitSpark(blade.x, blade.y - blade.radius * 0.7);
           if (mine) this.hitBoss(blade.damage);
+          this.bossFight?.bite(blade, mine); // and the boss's parts
         }
         if (mine) playSound(this, 'sfx-saw-bite');
       }
@@ -1024,6 +1050,7 @@ export class LevelScene extends Phaser.Scene {
     }
     // Static Prime's Spark shield: a Spark Burst is the only thing that breaks it
     if (this.boss?.breakShield()) this.shieldBroken();
+    this.bossFight?.spark(T.SPARK_BURST_BOSS_DAMAGE); // it knocks the boss's parts too
     this.hitBoss(T.SPARK_BURST_BOSS_DAMAGE);
     if (!this.boss?.shielded) this.hud.banner('Spark Burst!', '#FFD277');
     this.net?.send({ type: 'spark' });
@@ -1170,8 +1197,9 @@ export class LevelScene extends Phaser.Scene {
       }
     }
     if (tick.boss > 0) this.boss?.hit(tick.boss);
+    this.bossFight?.partnerHits(tick.partHits);
     if (tick.bossState && this.boss && this.net && !this.net.isHost) {
-      const fix = reconcileBoss(this.boss.healthState, { phase: tick.bossState[0], armor: tick.bossState[1] });
+      const fix = reconcileBoss(this.boss.healthState, { phase: tick.bossState[0], armor: tick.bossState[1], parts: tick.bossParts });
       if (fix) this.boss.syncTo(fix);
     }
   }
@@ -1184,6 +1212,10 @@ export class LevelScene extends Phaser.Scene {
         break;
       case 'summon':
         this.spawnSummon(msg.n, msg.enemy, msg.count, msg.formation, msg.path, msg.x);
+        break;
+      case 'bossMove':
+        // The host's boss started a signature move: ours does the same (a little late, by half a round trip)
+        this.boss?.followMove(msg.phase, msg.slot, { at: msg.at, pace: msg.pace }, coop.rttMs / 2000);
         break;
       case 'spark':
         // Their Spark Burst clears robot bullets on our screen too (the robot damage comes in their tick)
@@ -1239,6 +1271,7 @@ export class LevelScene extends Phaser.Scene {
     const name = this.remote?.pilot.name ?? 'Your co-pilot';
     this.net.stop();
     this.net = null;
+    if (this.boss) this.boss.follower = false; // our boss picks its own signature moves now
     this.remote?.destroy();
     this.remote = null;
     // If they left while paused, don't leave us stuck on their pause screen

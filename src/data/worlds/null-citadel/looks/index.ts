@@ -9,6 +9,7 @@
  *   props.ts    the cabinets, cogs, bells and banners along the edges
  *   robots.ts   Null's office robots
  *   bosses.ts   the Cuckoo Clock and Emperor Null (five phases)
+ *   parts.ts    boss parts: Null's mops and megaphone, the cuckoo bird
  *   items.ts    NUL-1's portraits and the shop items
  */
 import type { Drawer } from '../../../../game/drawKit';
@@ -18,6 +19,7 @@ import { drawBrassBellIcon, drawCogCannonIcon, drawCogMount, drawCogShot, drawCu
 import { NULL_CITADEL_PROPS } from './props';
 import { drawAlarm, drawCabinetTank, drawCabinetTurret, drawCogSpinner, drawCrawler, drawStapler, drawTidy } from './robots';
 import { NULL_CITADEL_GROUND_LOOKS } from './groundTargets';
+import { NULL_CITADEL_PART_LOOKS } from './parts';
 
 /** Each prop's asset key is "prop-null-citadel-" plus its name. */
 const propLooks = Object.fromEntries(Object.entries(NULL_CITADEL_PROPS).map(([name, draw]) => [`prop-null-citadel-${name}`, draw]));
@@ -58,4 +60,6 @@ export const NULL_CITADEL_LOOKS: Record<string, Drawer> = {
   'mount-nose-cog-cannon': drawCogMount,
   'shot-player-cog': drawCogShot,
   'wing-cuckoo': drawCuckooWing,
+  // Boss parts (and the pieces bosses throw)
+  ...NULL_CITADEL_PART_LOOKS,
 };

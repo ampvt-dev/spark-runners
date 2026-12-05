@@ -69,6 +69,17 @@ same canvas:
 Shot positions are fixed in code, so keep the claw scoops about 29% out from
 the middle and a little below center, and the nozzle low in the middle.
 
+**Signature moves and weak points.** Octo-Mop flings a **mop arm** out on a
+chain (a lunge; the mop head is its own picture). The Tide Dredger's two
+**claw scoops** are weak points in phase 1 (each fires its own fan of shots),
+and it dumps **barnacle mines** that land, blink, then pop into a ring of
+shots (a drop). In phase 2 a **wall of bubbles** sweeps down with one gap, and
+in phase 3 it **charges** down its lane. Weak points are separate pictures,
+drawn on top of the boss at fixed spots (see "Coral Deep boss parts" in
+ASSETS.md). When one is shot off it bursts into bolts, and the game draws a
+broken, sparking stub where it was, so the boss's own pictures can keep
+showing it.
+
 ## The secret (noticeable, not obvious)
 
 In the Kelp Forest, three **Periscope Peekers** sneak UP from behind the

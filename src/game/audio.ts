@@ -43,6 +43,8 @@ const SYNTHS: Record<string, Synth> = {
   'sfx-saw-bite': { wave: 'sawtooth', from: 260, to: 150, secs: 0.06, vol: 0.06, minGap: 0.06 },
   'sfx-missile-launch': { wave: 'noise', from: 500, to: 2600, secs: 0.22, vol: 0.12, minGap: 0.08 },
   'sfx-boom': { wave: 'noise', from: 1800, to: 90, secs: 0.3, vol: 0.28, minGap: 0.05 },
+  'sfx-boss-clink': { wave: 'square', from: 2400, to: 2100, secs: 0.05, vol: 0.04, minGap: 0.08 }, // a shot bounces off a guarded boss
+  'sfx-boss-move': { wave: 'triangle', from: 520, to: 880, secs: 0.35, vol: 0.12, minGap: 0.3 }, // a boss winds up a signature move
 };
 
 const lastPlayed = new Map<string, number>();

@@ -10,7 +10,7 @@
  * (src/data/worlds/junk-dimension/looks/), so nothing is blocked.
  * Rules for every picture (canvas, ink, light, facing) are in ASSETS.md.
  */
-import { edgeLayer, farLayer, img, music, prop, robot, section } from '../../assetKit';
+import { bossPart, edgeLayer, farLayer, img, music, prop, robot, section } from '../../assetKit';
 import { groundArt } from '../groundArt';
 import { PALETTE, WORLD_ACCENT } from '../../palette';
 
@@ -72,5 +72,11 @@ export const JUNK_DIMENSION_ASSETS = [
     music('junk-drawer', 'The Odd Sock Drawer and the Lost and Found: a fast, bouncy scrap rush.'),
     music('junk-night', 'Topsy-Turvy Night: sneaky and silly, in a minor key. Never scary.'),
     music('lintsalot', "Sir Lintsalot's boss fight: big, fast and heroic, with a bit of a wink."),
+  ]),
+  ...section(4, 'Junk Dimension boss parts', [
+    bossPart('bosspart-junk-dimension-brush', 60,
+      "One of Sir Lintsalot's spinning side brushes (a WEAK POINT): a little steel hub with six tufts of dusty cream bristles sticking out all round, like a robot vacuum's. The game spins and mirrors it."),
+    bossPart('bosspart-junk-dimension-lint', 64,
+      "A lint ball that falls out of Sir Lintsalot's burst dust bag and pops into shots: a fluffy grey-lilac ball with fluff bumps all round and a caution-yellow light on top. NOT pink."),
   ]),
 ];

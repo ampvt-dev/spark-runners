@@ -7,7 +7,7 @@
  * Rules for every picture (canvas, ink, light, facing) are in ASSETS.md.
  * The feel of the world is in design/notes/verdance.md.
  */
-import { edgeLayer, farLayer, img, music, prop, robot, section } from '../../assetKit';
+import { bossPart, edgeLayer, farLayer, img, music, prop, robot, section } from '../../assetKit';
 import { groundArt } from '../groundArt';
 import { PALETTE, WORLD_ACCENT } from '../../palette';
 
@@ -119,5 +119,9 @@ export const VERDANCE_ASSETS = [
     music('hedge-maze', 'The Hedge Maze: a neat, plinky robot march. Very tidy.'),
     music('cube-factory', 'The Cube Factory: clanky and serious, machines thumping.'),
     music('logger', 'Logger Walker boss fight: big, stompy and heroic.'),
+  ]),
+  ...section(4, 'Verdance boss parts', [
+    bossPart('bosspart-verdance-saw-arm', 96,
+      "The Logger Walker's LEFT saw arm (a WEAK POINT that shoots out on a chain): a green arm bracket at the TOP holding a round steel tree-trimming saw with chunky blunt teeth and a yellow hub. The game mirrors it for the right arm. Friendly tool, not scary."),
   ]),
 ];

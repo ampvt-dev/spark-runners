@@ -25,6 +25,7 @@ import {
   type Maker,
   type PlannedGroup,
   type View,
+  bossPart,
   farLayer,
   img,
   music,
@@ -352,6 +353,15 @@ const priority2 = [
     robot('boss-rustfall-scrapjaw-attack', 'boss', 'Scrapjaw, jaws wide open. Make it as an edit of the base pose so it lines up exactly.'),
     robot('boss-rustfall-scrapjaw-damaged', 'boss', 'Scrapjaw, battered: dents, loose panels, sparks. Same pose and canvas as the base.'),
   ]),
+  // Boss parts (D8, G2): separate pictures the game bolts onto a boss, or that a boss throws
+  ...section(2, 'Rustfall boss parts', [
+    bossPart('bosspart-rustfall-scrapjaw-plate', 88,
+      "Scrapjaw's jaw armor plate (a WEAK POINT): a chunky steel plate shaped like a shield, bolted over his LEFT orange jaw, with caution stripes and rust. The game mirrors it for the right jaw. Shoot both off before his middle can be hurt."),
+    bossPart('bosspart-rustfall-scrapjaw-chomper', 104,
+      "Scrapjaw's chomper: a small pair of orange scoop jaws snapped shut (like his big ones), teeth in the middle, a steel ring at the TOP where the chain hooks on. He fires it at you on a chain and reels it back. Faces down."),
+    bossPart('bosspart-rustfall-junk', 64,
+      'A lump of junk Scrapjaw drops: a round ball of scrap and gears with a bent pipe, and a caution-yellow light on top (the game blinks it before it pops into shots). Round and evenly lit; NOT pink.'),
+  ]),
   ...section(2, 'Rustfall secrets (clues should be noticeable, not obvious)', [
     robot('enemy-rustfall-drone-odd', 'small', 'Odd Drone: the normal drone in unusual teal and gold. Shoot it before it escapes to open a warp.', 'top-down-down', PALETTE.canopy),
     prop('rustfall', 'cracked-wall', 'Cracked scrap wall with a dark gap you could just fly through.', RF),
@@ -496,6 +506,10 @@ const sounds = [
     music('map', 'Galaxy map: wonder and adventure.'),
     music('story', 'Cutscenes: light, comic.'),
     sfx('power-stall', '0.5', 'Power Core runs dry: a sad engine sputter going down (plays rarely).'),
+  ]),
+  ...section(3, 'Sounds: boss parts and signature moves', [
+    sfx('boss-clink', '0.1', 'A shot bounces off a boss whose weak points are still on: a tiny bright metal "clink!" (plays a lot, so keep it quiet).'),
+    sfx('boss-move', '0.4', 'A boss winds up its signature move: a rising "here it comes!" whoop. Exciting, not scary.'),
   ]),
 ];
 

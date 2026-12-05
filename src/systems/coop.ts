@@ -73,6 +73,7 @@ export function hostTimeNow(sentTime: number, rttMs: number, secsSinceArrival: n
 export interface BossHealth {
   phase: number; // which phase (0 = first); equal to the number of phases once it's beaten
   armor: number; // armor left in this phase
+  parts?: number[]; // armor left on each of this phase's parts, in order (0 = shot off). See src/systems/bossParts.ts
 }
 
 /**
@@ -85,8 +86,28 @@ export interface BossHealth {
  */
 export function reconcileBoss(mine: BossHealth, host: BossHealth): BossHealth | null {
   if (host.phase > mine.phase) return { ...host };
-  if (host.phase === mine.phase && host.armor < mine.armor) return { ...host };
-  return null;
+  if (host.phase === mine.phase && host.armor < mine.armor) return withParts({ ...host }, mine.parts, host.parts);
+  // Same phase, same armor: maybe the host shot off more of a part
+  const parts = host.phase === mine.phase ? reconcileParts(mine.parts, host.parts) : null;
+  return parts ? { ...mine, parts } : null;
+}
+
+/** Adds the matched-up parts to a fix (only if the boss has parts). */
+function withParts(fix: BossHealth, mine?: number[], host?: number[]): BossHealth {
+  const parts = reconcileParts(mine, host) ?? mine;
+  if (parts) fix.parts = parts;
+  else delete fix.parts;
+  return fix;
+}
+
+/**
+ * Boss parts, the same way: each part's armor can only go DOWN to the host's.
+ * Returns the fixed list, or null if nothing needs fixing.
+ */
+export function reconcileParts(mine?: number[], host?: number[]): number[] | null {
+  if (!mine || !host || mine.length !== host.length) return null;
+  const fixed = mine.map((armor, i) => Math.min(armor, host[i]));
+  return fixed.some((armor, i) => armor !== mine[i]) ? fixed : null;
 }
 
 // --- Hits ---------------------------------------------------------------------------------
@@ -94,20 +115,27 @@ export function reconcileBoss(mine: BossHealth, host: BossHealth): BossHealth | 
 /** Adds up this tick's hits, one entry per robot, ready to send. */
 export class HitBatch {
   private hits = new Map<string, number>();
+  private parts = new Map<string, number>(); // hits on boss parts, by part name (see partKey in bossParts.ts)
   boss = 0; // damage to the boss this tick
 
   add(robotId: string, damage: number): void {
     this.hits.set(robotId, (this.hits.get(robotId) ?? 0) + damage);
   }
 
+  /** A hit on one of the boss's parts (an armor plate, an arm cannon...). */
+  addPart(partName: string, damage: number): void {
+    this.parts.set(partName, (this.parts.get(partName) ?? 0) + damage);
+  }
+
   get empty(): boolean {
-    return this.hits.size === 0 && this.boss === 0;
+    return this.hits.size === 0 && this.boss === 0 && this.parts.size === 0;
   }
 
   /** Hands over everything collected and starts again. */
-  take(): { hits: [string, number][]; boss: number } {
-    const out = { hits: [...this.hits.entries()], boss: this.boss };
+  take(): { hits: [string, number][]; boss: number; parts: [string, number][] } {
+    const out = { hits: [...this.hits.entries()], boss: this.boss, parts: [...this.parts.entries()] };
     this.hits.clear();
+    this.parts.clear();
     this.boss = 0;
     return out;
   }

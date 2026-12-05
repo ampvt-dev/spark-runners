@@ -33,6 +33,7 @@ import {
   wrapY,
 } from '../../../game/drawKit';
 import { RUSTFALL_GROUND_LOOKS } from './groundTargetLooks';
+import { RUSTFALL_PART_LOOKS } from './partLooks';
 
 const STEEL = 0x8a8f96;
 
@@ -509,4 +510,5 @@ export const RUSTFALL_LOOKS: Record<string, Drawer> = {
   ...propKeys('canyon', canyonProps),
   ...propKeys('storm', stormProps),
   ...propKeys('foundry', foundryProps),
+  ...RUSTFALL_PART_LOOKS, // Scrapjaw's jaw plates, chomper and junk (partLooks.ts)
 };

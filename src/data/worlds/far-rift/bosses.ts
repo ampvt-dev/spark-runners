@@ -15,10 +15,28 @@
  * Static Prime gets no extra Supernova phase (`supernovaPhase: 'none'`).
  * The Loading Wheel gets the usual one (src/systems/elites.ts).
  *
+ * SIGNATURE MOVES (src/systems/bossMoves.ts) and PARTS (src/systems/bossParts.ts):
+ *   Loading Wheel: a giant loading bar SWEEPS down the lanes.
+ *   Static Prime: its two volume knobs are WEAK POINTS: shoot them off
+ *     before it can be hurt. A scan line SWEEPS down the screen, then it
+ *     CHARGES at you, then it DROPS blobs of static that pop. Its last phase
+ *     (the Spark shield) has no move: there's enough to do already.
+ *
  * A boss arrives when its level's waves are done (at the level's lengthSecs).
- * Gun spots (`at`) are measured from the boss's middle; +y is down, toward you.
+ * Gun spots (`at`) and parts are measured from the boss's middle; +y is down, toward you.
  */
-import type { Boss } from '../../types';
+import type { Boss, BossPart } from '../../types';
+
+/** The Loading Wheel's loading bar: "please wait" blue. */
+const LOADING_BAR = 0x8fd8ff;
+/** Static Prime's scan line: crackly lilac. */
+const SCAN_LINE = 0xc9b8ff;
+
+/** Static Prime's volume knobs, under its screen. Weak points: they guard it. Turn it down! */
+const VOLUME_KNOBS: BossPart[] = [
+  { id: 'knob-left', sprite: 'bosspart-far-rift-knob', x: -112, y: 145, hitRadius: 34, share: 0.12, weakPoint: true, stub: true },
+  { id: 'knob-right', sprite: 'bosspart-far-rift-knob', x: 112, y: 145, hitRadius: 34, share: 0.12, weakPoint: true, stub: true, flip: true },
+];
 
 export const FAR_RIFT_BOSSES: Boss[] = [
   {
@@ -38,6 +56,8 @@ export const FAR_RIFT_BOSSES: Boss[] = [
           { kind: 'spiral', every: [0.24, 0.24], bulletSpeed: 190, arms: 3, turn: 21 },
           { kind: 'aimed', every: [1.3, 1.7], bulletSpeed: 330, at: [{ x: -60, y: 60 }, { x: 60, y: 60 }] },
           { kind: 'summon', every: [9, 11], enemy: 'far-rift-blip', count: 4, formation: 'v', path: 'glitch' },
+          // Signature move: a giant loading bar sweeps down every lane, with one gap
+          { kind: 'sweep', every: [7, 9], gap: 210, color: LOADING_BAR, say: 'A loading bar sweeps down! Fly through the gap!' },
         ],
       },
       {
@@ -50,6 +70,7 @@ export const FAR_RIFT_BOSSES: Boss[] = [
           { kind: 'spiral', every: [0.2, 0.2], bulletSpeed: 200, arms: 4, turn: 15 },
           { kind: 'ring', every: [2.6, 3.2], bulletSpeed: 180, count: 16 },
           { kind: 'summon', every: [11, 13], enemy: 'far-rift-echo', count: 1, formation: 'single', path: 'sway' },
+          { kind: 'sweep', every: [6, 7.5], gap: 190, color: LOADING_BAR },
         ],
       },
     ],
@@ -69,11 +90,14 @@ export const FAR_RIFT_BOSSES: Boss[] = [
         armor: 260,
         sprite: 'boss-far-rift-static-prime-1',
         move: { y: 180, range: 150, rate: 0.5 },
-        line: "It's tuning in! Dodge the static and shoot back!",
+        line: 'Turn it down! Shoot its volume knobs off first!',
+        parts: VOLUME_KNOBS, // weak points: they guard it
         attacks: [
           { kind: 'spread', every: [1.7, 2.2], bulletSpeed: 270, count: 4, angle: 13, at: [{ x: -120, y: 40 }, { x: 120, y: 40 }] },
           { kind: 'aimed', every: [1.1, 1.5], bulletSpeed: 340, at: [{ x: 0, y: 140 }] },
           { kind: 'summon', every: [9, 11], enemy: 'far-rift-blip', count: 4, formation: 'v', path: 'glitch' },
+          // Signature move: a scan line rolls down the screen, with one gap
+          { kind: 'sweep', every: [8, 10], gap: 200, color: SCAN_LINE, say: 'A scan line rolls down the screen! Find the gap!' },
         ],
       },
       {
@@ -86,6 +110,8 @@ export const FAR_RIFT_BOSSES: Boss[] = [
           { kind: 'spiral', every: [0.21, 0.21], bulletSpeed: 195, arms: 4, turn: 17 },
           { kind: 'ring', every: [2.6, 3.2], bulletSpeed: 180, count: 16 },
           { kind: 'summon', every: [10, 12], enemy: 'far-rift-scrambler', count: 4, formation: 'v', path: 'swoop' },
+          // It flips to the "coming at you" channel: it charges down, then back
+          { kind: 'charge', every: [7, 9], say: 'Here it comes! Get out of its lane!' },
         ],
       },
       {
@@ -99,6 +125,8 @@ export const FAR_RIFT_BOSSES: Boss[] = [
           { kind: 'ring', every: [2.0, 2.5], bulletSpeed: 185, count: 20 },
           { kind: 'spiral', every: [0.19, 0.19], bulletSpeed: 200, arms: 3, turn: 23 },
           { kind: 'summon', every: [12, 14], enemy: 'far-rift-echo', count: 1, formation: 'single', path: 'sway' },
+          // Blobs of static fall, blink, and pop into shots
+          { kind: 'drop', every: [8, 10], sprite: 'bosspart-far-rift-static', count: 3, shots: 6, say: 'Static blobs! They pop, so keep your distance!' },
         ],
       },
       {

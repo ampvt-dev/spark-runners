@@ -16,10 +16,73 @@
  *     He shouts each phase's name over the loudspeaker (`shout`). He's never
  *     destroyed: beaten, he reboots as little NUL-1 (see story.ts).
  *
+ * SIGNATURE MOVES (src/systems/bossMoves.ts) and PARTS (src/systems/bossParts.ts):
+ *   Cuckoo Clock: its pendulum SWEEPS down the lanes, then CUCKOO! the bird
+ *     springs out at you on its spring (a LUNGE).
+ *   Emperor Null borrows a move for each phase, too:
+ *     1. his mop arms are WEAK POINTS, and each one shoots out on a chain (LUNGE)
+ *     2. he CHARGES at you with the hedge clippers
+ *     3. he DROPS barnacle mines, like the Tide Dredger
+ *     4. his megaphone is a WEAK POINT (it makes the rings of sound), and he
+ *        SWEEPS a wall of noise down the lanes
+ *     5. a glitchy scan line SWEEPS down the screen
+ *
  * A boss arrives when its level's waves are done (at the level's lengthSecs).
- * Gun spots (`at`) are measured from the boss's middle; +y is down, toward you.
+ * Gun spots (`at`) and parts are measured from the boss's middle; +y is down, toward you.
  */
-import type { Boss } from '../../types';
+import type { Boss, BossPart } from '../../types';
+
+/** The Cuckoo Clock's swinging pendulum: polished brass. */
+const PENDULUM = 0xd9a441;
+/** Emperor Null's wall of noise: loudspeaker orange. */
+const NOISE_WALL = 0xffb347;
+/** Emperor Null's glitchy scan line: crackly lilac (the Far Rift's signal). */
+const GLITCH_LINE = 0xc9b8ff;
+
+/** Emperor Null's mop arms. Weak points: they guard his middle. Each can shoot out on a chain. */
+const MOP_ARMS: BossPart[] = [
+  {
+    id: 'mop-left',
+    sprite: 'bosspart-null-citadel-mop',
+    x: -128,
+    y: 92,
+    hitRadius: 38,
+    share: 0.15,
+    weakPoint: true,
+    stub: true, // its picture is on the boss too: leave a broken stub
+    attack: { kind: 'lunge', every: [6, 8], reach: 540, say: 'His mop arm shoots out on a chain! Dodge!' },
+  },
+  {
+    id: 'mop-right',
+    sprite: 'bosspart-null-citadel-mop',
+    x: 128,
+    y: 92,
+    hitRadius: 38,
+    share: 0.15,
+    weakPoint: true,
+    stub: true, // its picture is on the boss too: leave a broken stub
+    flip: true,
+    attack: { kind: 'lunge', every: [6, 8], reach: 540 },
+  },
+];
+
+/**
+ * Emperor Null's megaphone (phase 4). A weak point: it guards his middle,
+ * and it blasts the rings of sound, so shooting it off makes it quieter.
+ */
+const MEGAPHONE: BossPart[] = [
+  {
+    id: 'megaphone',
+    sprite: 'bosspart-null-citadel-megaphone',
+    x: 0,
+    y: 165,
+    hitRadius: 44,
+    share: 0.2,
+    weakPoint: true,
+    stub: true, // its picture is on the boss too: leave a broken stub
+    attack: { kind: 'ring', every: [2.1, 2.6], bulletSpeed: 190, count: 18 },
+  },
+];
 
 export const NULL_CITADEL_BOSSES: Boss[] = [
   {
@@ -39,6 +102,8 @@ export const NULL_CITADEL_BOSSES: Boss[] = [
           { kind: 'spread', every: [1.3, 1.8], bulletSpeed: 280, count: 5, angle: 12, at: [{ x: 0, y: 100 }] },
           { kind: 'aimed', every: [1.0, 1.4], bulletSpeed: 340, at: [{ x: -70, y: 40 }, { x: 70, y: 40 }] },
           { kind: 'summon', every: [9, 11], enemy: 'null-citadel-tidy', count: 4, formation: 'v', path: 'sway' },
+          // Signature move: the pendulum swings down across every lane, with one gap
+          { kind: 'sweep', every: [7, 9], gap: 210, color: PENDULUM, say: 'The pendulum swings down! Fly through the gap!' },
         ],
       },
       {
@@ -52,6 +117,8 @@ export const NULL_CITADEL_BOSSES: Boss[] = [
           { kind: 'spiral', every: [0.15, 0.15], bulletSpeed: 205, arms: 2, turn: 24 },
           { kind: 'ring', every: [3.0, 3.6], bulletSpeed: 180, count: 12 },
           { kind: 'summon', every: [11, 13], enemy: 'null-citadel-alarm', count: 1, formation: 'single', path: 'tick' },
+          // CUCKOO! The bird springs out at you, then back into its little door
+          { kind: 'lunge', every: [5, 7], reach: 540, sprite: 'bosspart-null-citadel-cuckoo', from: { x: 0, y: -60 }, say: 'Cuckoo! The bird springs out at us! Dodge!' },
         ],
       },
     ],
@@ -69,8 +136,9 @@ export const NULL_CITADEL_BOSSES: Boss[] = [
         armor: 170,
         sprite: 'boss-null-citadel-emperor-null',
         move: { y: 180, range: 170, rate: 0.5 },
-        line: 'Watch out for his mop arms! Shoot his middle!',
+        line: 'Shoot off his mop arms first! Then his middle!',
         shout: 'TIME TO TIDY UP!',
+        parts: MOP_ARMS, // weak points: they guard his middle, and they lunge on chains
         attacks: [
           { kind: 'spread', every: [1.6, 2.1], bulletSpeed: 270, count: 4, angle: 12, at: [{ x: -130, y: 80 }, { x: 130, y: 80 }] },
           { kind: 'aimed', every: [1.1, 1.5], bulletSpeed: 340, at: [{ x: 0, y: 120 }] },
@@ -88,6 +156,8 @@ export const NULL_CITADEL_BOSSES: Boss[] = [
           { kind: 'spiral', every: [0.22, 0.22], bulletSpeed: 200, arms: 4, turn: 15 },
           { kind: 'spread', every: [2.0, 2.6], bulletSpeed: 290, count: 3, angle: 10, at: [{ x: -90, y: 120 }, { x: 90, y: 120 }] },
           { kind: 'summon', every: [10, 12], enemy: 'verdance-cube', count: 2, formation: 'line', path: 'sway' },
+          // Big Snip's trick: he runs down at you, clippers first
+          { kind: 'charge', every: [7, 9], say: "He's charging with the clippers! Out of the lane!" },
         ],
       },
       {
@@ -103,6 +173,8 @@ export const NULL_CITADEL_BOSSES: Boss[] = [
           { kind: 'aimed', every: [1.2, 1.6], bulletSpeed: 330, at: [{ x: -100, y: 100 }, { x: 100, y: 100 }] },
           { kind: 'summon', every: [8, 10], enemy: 'coral-deep-buffer', count: 5, formation: 'v', path: 'sway' },
           { kind: 'summon', every: [13, 15], enemy: 'coral-deep-puffer', count: 1, formation: 'single', path: 'sway' },
+          // The Tide Dredger's trick: barnacle mines that land, blink, and pop
+          { kind: 'drop', every: [8, 10], sprite: 'bosspart-coral-deep-barnacle', count: 3, shots: 6, say: 'Barnacle mines, like the Tide Dredger! Keep back!' },
         ],
       },
       {
@@ -111,12 +183,14 @@ export const NULL_CITADEL_BOSSES: Boss[] = [
         sprite: 'boss-null-citadel-emperor-null-loud',
         move: { y: 190, range: 210, rate: 0.75 },
         pull: -70, // negative: the blast pushes you AWAY
-        line: "Too loud! It's pushing us back! Fly in close!",
+        line: 'Too loud! Shoot his megaphone off first, then fly in close!',
         shout: 'ATTENTION! ATTENTION! ATTENTION!',
+        parts: MEGAPHONE, // a weak point: his rings of sound come from it
         attacks: [
-          { kind: 'ring', every: [2.1, 2.6], bulletSpeed: 190, count: 18 },
           { kind: 'spiral', every: [0.22, 0.22], bulletSpeed: 200, arms: 3, turn: 19 },
           { kind: 'summon', every: [10, 12], enemy: 'neon-bazaar-tag', count: 5, formation: 'v', path: 'sway' },
+          // A wall of noise rolls down the lanes, with one quiet gap
+          { kind: 'sweep', every: [8, 10], gap: 210, color: NOISE_WALL, say: 'A wall of noise! Fly through the quiet gap!' },
         ],
       },
       {
@@ -131,6 +205,8 @@ export const NULL_CITADEL_BOSSES: Boss[] = [
           { kind: 'spiral', every: [0.18, 0.18], bulletSpeed: 200, arms: 5, turn: 13 },
           { kind: 'spread', every: [2.4, 3.0], bulletSpeed: 270, count: 7, angle: 12, at: [{ x: 0, y: 140 }] },
           { kind: 'summon', every: [11, 13], enemy: 'frostline-flurry', count: 4, formation: 'v', path: 'sway' },
+          // KZZT! A glitchy scan line rolls down the screen
+          { kind: 'sweep', every: [6, 8], gap: 200, color: GLITCH_LINE, say: 'A glitchy scan line! Fly through the gap!' },
         ],
       },
     ],

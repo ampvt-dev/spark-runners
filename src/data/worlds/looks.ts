@@ -10,8 +10,10 @@
  * To add a world: import its looks below and add them to WORLD_LOOKS.
  */
 import type { Drawer } from '../../game/drawKit';
+import { FROSTLINE_LOOKS } from './frostline/looks';
 import { RUSTFALL_LOOKS } from './rustfall/looks';
 
 export const WORLD_LOOKS: Record<string, Drawer> = {
   ...RUSTFALL_LOOKS,
+  ...FROSTLINE_LOOKS,
 };

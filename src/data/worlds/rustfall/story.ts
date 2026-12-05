@@ -142,9 +142,10 @@ export const RUSTFALL_STORY: StoryScene[] = [
       { who: 'null', mood: 'worried', text: 'MY BEST JUNKYARD ROBOT... BEATEN BY A TAPE SHIP?' },
       { who: 'null', text: 'ENJOY YOUR LITTLE PLANET. THE REST OF THE GALAXY IS MINE.' },
       { who: 'droid', mood: 'worried', text: 'The REST of the galaxy? That sounds like a lot.' },
-      { who: 'mentor', text: "Then keep upgrading that ship. Null's armada is waiting." },
+      { who: 'mentor', text: "Then we chase him. First stop: the ice moon, Frostline." },
+      { who: 'droid', mood: 'worried', text: 'Ice moon? Nobody told me to pack a scarf!' },
     ],
-    ending: 'End of Chapter 1\nMore planets coming soon!',
+    ending: 'End of Chapter 1\nNext stop: Frostline!',
   },
   {
     id: 'rustfall-vault-before',

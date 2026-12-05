@@ -4,8 +4,9 @@
  * Far things scroll slowly and near things scroll fast. That's parallax,
  * and it's what makes a flat screen feel deep. From far to near:
  *   ground → mid layer → edge props → cloud shadows → weather
- * Some levels also have moving light: sunbeams, lightning or a furnace glow.
- * The list of layers for each level is in src/data/scenery.ts.
+ * Some levels also have moving light: sunbeams, lightning, a furnace glow or
+ * the northern lights. The layers for each level are listed in each world's
+ * scenery file, like src/data/worlds/frostline/scenery.ts.
  *
  * In Fast graphics (Settings), the cloud shadows, weather and moving light
  * are left out, so older iPads have less to draw.
@@ -32,6 +33,7 @@ export class SceneryLayers {
   private time = 0;
   private beams: Phaser.GameObjects.Image[] = [];
   private furnaceGlow: Phaser.GameObjects.Image[] = [];
+  private aurora: Phaser.GameObjects.Image[] = [];
   private flash?: Phaser.GameObjects.Rectangle;
   private bolt?: Phaser.GameObjects.Graphics;
 
@@ -187,6 +189,49 @@ export class SceneryLayers {
           tint: 0x8a8f96,
         })
         .setDepth(DEPTH.shade);
+    } else if (kind === 'snow') {
+      // Snow: soft flakes drifting down, a little slower than the ground scrolls
+      scene.add
+        .particles(0, 0, 'px-dust', {
+          ...area,
+          speedY: { min: 110, max: 210 },
+          speedX: { min: -35, max: 35 },
+          scale: { min: 0.3, max: 0.9 },
+          alpha: { min: 0.35, max: 0.8 },
+          lifespan: 10000,
+          frequency: 110,
+          tint: 0xf4f8ff,
+        })
+        .setDepth(DEPTH.weather);
+    } else if (kind === 'blizzard') {
+      // Blizzard: lots of snow blowing sideways, fast
+      scene.add
+        .particles(0, 0, 'px-dust', {
+          x: { min: 0, max: GAME_W + 500 },
+          y: -20,
+          speedY: { min: 480, max: 700 },
+          speedX: { min: -420, max: -260 },
+          scale: { min: 0.35, max: 1 },
+          alpha: { min: 0.3, max: 0.7 },
+          lifespan: 2600,
+          frequency: 24,
+          tint: 0xf4f8ff,
+        })
+        .setDepth(DEPTH.weather);
+      // Big soft white gusts rolling past, under the robots so they stay easy to see
+      scene.add
+        .particles(0, 0, 'px-dust', {
+          x: { min: 0, max: GAME_W + 300 },
+          y: -80,
+          speedY: { min: 280, max: 400 },
+          speedX: { min: -260, max: -160 },
+          scale: { min: 10, max: 18 },
+          alpha: { start: 0.1, end: 0 },
+          lifespan: 4000,
+          frequency: 320,
+          tint: 0xe8f0ff,
+        })
+        .setDepth(DEPTH.shade);
     } else {
       // Embers: glowing sparks floating up from Scrapjaw's furnaces
       scene.add
@@ -215,7 +260,7 @@ export class SceneryLayers {
       makeBeamTexture(scene);
       for (let i = 0; i < 4; i++) {
         const beam = scene.add.image((i + 0.5) * (GAME_W / 4), GAME_H / 2, 'px-beam').setDepth(DEPTH.light);
-        beam.setBlendMode(Phaser.BlendModes.ADD).setTint(0xffd9a0).setAngle(-24);
+        beam.setBlendMode(Phaser.BlendModes.ADD).setTint(this.s.lightColor ?? 0xffd9a0).setAngle(-24);
         beam.setScale(Phaser.Math.FloatBetween(1.6, 3.2), (GAME_H * 1.4) / 8);
         beam.setData({ speed: Phaser.Math.FloatBetween(6, 14), phase: Math.random() * Math.PI * 2 });
         this.beams.push(beam);
@@ -225,12 +270,24 @@ export class SceneryLayers {
       this.flash = scene.add.rectangle(GAME_W / 2, GAME_H / 2, GAME_W, GAME_H, 0xdfe8ff, 0).setDepth(DEPTH.weather - 1);
       this.bolt = scene.add.graphics().setDepth(DEPTH.light).setBlendMode(Phaser.BlendModes.ADD);
       this.nextLightning();
+    } else if (kind === 'aurora') {
+      // The northern lights: soft green and purple ribbons waving across the sky,
+      // up near the top, where they don't hide the robots
+      makeBeamTexture(scene);
+      const colors = this.s.lightColor ? [this.s.lightColor, 0x9a7cff, this.s.lightColor] : [0x5cffb0, 0x9a7cff, 0x6cf0ff];
+      colors.forEach((color, i) => {
+        const band = scene.add.image(GAME_W / 2, 90 + i * 85, 'px-beam').setDepth(DEPTH.light);
+        band.setBlendMode(Phaser.BlendModes.ADD).setTint(color).setAngle(90);
+        band.setScale(1.6 + i * 0.4, (GAME_W * 1.6) / 8);
+        band.setData({ y: band.y, phase: i * 2.1 });
+        this.aurora.push(band);
+      });
     } else {
       // Scrapjaw's Den: the molten metal along the sides glows and throbs
       makeEdgeGlowTexture(scene);
       for (const side of [0, 1]) {
         const glow = scene.add.image(side === 0 ? 0 : GAME_W, GAME_H / 2, 'px-edge-glow').setOrigin(0, 0.5).setDepth(DEPTH.light);
-        glow.setBlendMode(Phaser.BlendModes.ADD).setTint(0xff6a20).setScale(1.8, GAME_H / 8);
+        glow.setBlendMode(Phaser.BlendModes.ADD).setTint(this.s.lightColor ?? 0xff6a20).setScale(1.8, GAME_H / 8);
         if (side === 1) glow.setFlipX(true).setOrigin(1, 0.5);
         this.furnaceGlow.push(glow);
       }
@@ -246,6 +303,13 @@ export class SceneryLayers {
       beam.setAlpha(0.11 + 0.06 * Math.sin(t * 0.6 + beam.getData('phase')));
     }
     for (const glow of this.furnaceGlow) glow.setAlpha(0.2 + 0.08 * Math.sin(t * 2.1) + 0.04 * Math.sin(t * 5.3));
+    // The aurora ribbons sway, tilt and slowly brighten and fade
+    for (const band of this.aurora) {
+      const p = band.getData('phase');
+      band.setAngle(90 + 5 * Math.sin(t * 0.35 + p));
+      band.y = band.getData('y') + 18 * Math.sin(t * 0.25 + p);
+      band.setAlpha(0.1 + 0.07 * Math.sin(t * 0.5 + p));
+    }
     // Warning beacons blink on and off
     const on = Math.sin(t * 6) > 0;
     for (const prop of this.props.getChildren() as Phaser.GameObjects.Image[]) {

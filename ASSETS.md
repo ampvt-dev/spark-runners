@@ -13,7 +13,8 @@ Every picture the game needs is listed here with its exact filename and size.
 | 1 | 40 | 40 |
 | 2 | 94 | 49 |
 | 3 | 23 | 0 |
-| 4–5 | planned (see the end) | — |
+| 4 | 31 | 0 |
+| 4–5 | more planned (see the end) | — |
 
 ## Rules for every picture
 
@@ -405,6 +406,59 @@ Make the later images as edits of the first one.
 | ⬜ | `icons/icon-memory-chip.png` | 256×256 | 96×96 | 5 px | 3/4 view | yes | Memory Chip: a little data chip with a glowing label. Shown in the Secrets log. |
 | ⬜ | `pickups/pickup-memory-chip.png` | 128×128 | 44×44 | 6 px | top-down | yes | Memory Chip pickup, as it floats in a level. |
 
+## Priority 4: worlds 2–6 (M6)
+
+### Frostline robots
+
+| Done | File | Size | On screen | Ink | View | Alpha | Description |
+|---|---|---|---|---|---|---|---|
+| ⬜ | `enemies/enemy-frostline-flurry.png` | 256×256 | 64×64 | 8 px | top-down, faces DOWN | yes | Flurry: a small six-armed snowflake drone, one ring eye in the middle, frosty white-blue tips on gunmetal arms. Swarms in formations; fires single ice pellets. |
+| ⬜ | `enemies/enemy-frostline-skater.png` | 256×256 | 64×64 | 8 px | top-down, faces DOWN | yes | Skater: a sleek wedge-shaped robot riding on two long ice-skate blades. The fastest swooper on Frostline. Lean and pointy so it reads as FAST. |
+| ⬜ | `enemies/enemy-frostline-plow.png` | 512×512 | 96×96 | 11 px | top-down, faces DOWN | yes | Snowplow: a chunky ground tank with treads and a wide V-shaped plow blade at the front (the bottom of the canvas). Body only: the turret is a separate picture on top, so leave the middle plain. |
+| ⬜ | `enemies/enemy-frostline-plow-turret.png` | 256×256 | 64×64 | 8 px | top-down, any angle | yes | Snowplow turret: a round dome with a short twin barrel. The code spins it to aim at you, so make it round and evenly lit. |
+| ⬜ | `enemies/enemy-frostline-icebreaker.png` | 512×512 | 128×128 | 8 px | top-down, faces DOWN | yes | Icebreaker: a heavy hovering robot with a huge drill-shaped ice-breaker prow pointing down at you, frosted armor plates and side thrusters. Fires a wide fan of shots. |
+| ⬜ | `enemies/enemy-frostline-mine.png` | 512×512 | 96×96 | 11 px | top-down, any angle | yes | Frost Mine: a round floating mine with stubby icicle spikes all around and a ring eye in the middle. The code spins it while it drifts, then it pops out a ring of ice shots. Round and evenly lit. |
+
+### Frostline bosses
+
+| Done | File | Size | On screen | Ink | View | Alpha | Description |
+|---|---|---|---|---|---|---|---|
+| ⬜ | `bosses/miniboss-frostline-blizzard-blower.png` | 512×512 | 224×224 | 7 px | top-down, faces DOWN | yes | Blizzard Blower mini-boss: a hovering robot built around ONE giant fan facing you (big round blades in a cage), with snow-cannon nozzles on both sides. Its wind pushes the player away. The code can't spin the blades, so draw them mid-spin with motion lines. |
+| ⬜ | `bosses/boss-frostline-cryo-sentinel.png` | 1024×1024 | 448×448 | 7 px | top-down, faces DOWN | yes | Cryo Sentinel: a towering old ice-guard robot seen from above. Broad frosted shoulders with a cannon on each (about 27% out from the middle, a bit below center), a helmet with one big ring eye, a sealed chest plate. Base pose. |
+| ⬜ | `bosses/boss-frostline-cryo-sentinel-attack.png` | 1024×1024 | 448×448 | 7 px | top-down, faces DOWN | yes | Cryo Sentinel, chest plate swung open to show a glowing cyan frost core (it breathes in and pulls you closer). Make it as an edit of the base pose so it lines up exactly. |
+| ⬜ | `bosses/boss-frostline-cryo-sentinel-damaged.png` | 1024×1024 | 448×448 | 7 px | top-down, faces DOWN | yes | Cryo Sentinel, battered: cracked ice armor, a missing shoulder plate, frosty sparks. Same pose and canvas as the base. |
+
+### Frostline backgrounds: every level is its own place
+
+| Done | File | Size | On screen | Ink | View | Alpha | Description |
+|---|---|---|---|---|---|---|---|
+| ⬜ | `backgrounds/bg-frostline-far.png` | 1024×1536 | 768×1152 | — | top-down | **solid** | CRACKLE PLAINS ground (level 1, also behind the Frostline story scenes). Snowfields on an icy blue moon seen from above, split by long jagged canyon cracks that glow pale blue inside, near the edges. Wind ripples in the snow. Calm, darker blue-grey middle lane. Must tile top-to-bottom. |
+| ⬜ | `backgrounds/bg-frostline-lake-far.png` | 1024×1536 | 768×1152 | — | top-down | **solid** | FROZEN LAKE ground (level 2). Smooth dark-blue lake ice seen from above: white crack lines, frozen bubbles, snow dusting the edges, a snowy shore down both sides. A very calm, dark middle lane. Tiles top-to-bottom. |
+| ⬜ | `backgrounds/bg-frostline-storm-far.png` | 1024×1536 | 768×1152 | — | top-down | **solid** | WHITEOUT ground (level 3). The snowfield lost in a blizzard: blown snow streaks, half-buried rocks, soft drifts. Grey-white and low contrast, but keep the middle lane a bit darker so pink bullets still stand out. Tiles top-to-bottom. |
+| ⬜ | `backgrounds/bg-frostline-fortress-far.png` | 1024×1536 | 768×1152 | — | top-down | **solid** | ICE FORTRESS ground (level 4). The floor of Null's fortress carved from blue ice: big ice-brick tiles, metal grates, and glowing cyan coolant channels running top to bottom along both sides (not the middle lane). Tiles top-to-bottom. |
+| ⬜ | `backgrounds/bg-frostline-mid.png` | 1024×1536 | 768×1152 | 3 px | top-down | yes | Frostline MIDDLE layer, transparent: jagged ice-canyon cliff edges and snow ridges hugging both edges (outer 20% each side), deep blue shadow in the cracks. Middle fully see-through. Tiles top-to-bottom. |
+| ⬜ | `backgrounds/bg-frostline-fortress-mid.png` | 1024×1536 | 768×1152 | 3 px | top-down | yes | ICE FORTRESS middle layer, transparent: ice walls, battlements and frozen pipes along both edges (outer 20% each side), seen from above. Middle fully see-through. Tiles top-to-bottom. |
+| ⬜ | `props/prop-frostline-ice-rock.png` | 512×512 | 192×192 | 5 px | top-down | yes | A blue-grey boulder with a snowy cap and a few icicles. |
+| ⬜ | `props/prop-frostline-crystals.png` | 512×512 | 192×192 | 5 px | top-down | yes | A cluster of pale blue ice crystals poking out of the snow. |
+| ⬜ | `props/prop-frostline-wreck.png` | 512×512 | 192×192 | 5 px | top-down | yes | A wrecked Null scout ship, frozen solid under the snow. |
+| ⬜ | `props/prop-frostline-geyser.png` | 512×512 | 192×192 | 5 px | top-down | yes | A frost geyser: a hole in the ice puffing cold white vapor. |
+| ⬜ | `props/prop-frostline-drift.png` | 512×512 | 192×192 | 5 px | top-down | yes | A big wind-shaped snowdrift with a sharp crest and a blue shadow. |
+| ⬜ | `props/prop-frostline-hole.png` | 512×512 | 192×192 | 5 px | top-down | yes | Lake: a round fishing hole in the ice, dark water inside, cracks around it. |
+| ⬜ | `props/prop-frostline-floe.png` | 512×512 | 192×192 | 5 px | top-down | yes | Lake: a flat chunk of broken ice floating on dark water. |
+| ⬜ | `props/prop-frostline-snowbot.png` | 512×512 | 192×192 | 5 px | top-down | yes | Lake: a snowman made to look like a robot (bucket head, bolt buttons, twig antenna). Silly. |
+| ⬜ | `props/prop-frostline-pylon.png` | 512×512 | 192×192 | 5 px | top-down | yes | Whiteout: a tall marker pylon with a frozen orange flag, leaning in the wind. |
+| ⬜ | `props/prop-frostline-sled.png` | 512×512 | 192×192 | 5 px | top-down | yes | Whiteout: an abandoned cargo sled with a tarp and crates, dusted with snow. |
+| ⬜ | `props/prop-frostline-pillar.png` | 512×512 | 192×192 | 5 px | top-down | yes | Fortress: a thick six-sided ice pillar with a metal cap. |
+| ⬜ | `props/prop-frostline-cannon.png` | 512×512 | 192×192 | 5 px | top-down | yes | Fortress: a frost cannon on the wall (just decoration, it never shoots). |
+| ⬜ | `props/prop-frostline-vent.png` | 512×512 | 192×192 | 5 px | top-down | yes | Fortress: a coolant vent grate puffing cold cyan mist. |
+| ⬜ | `props/prop-frostline-warning.png` | 512×512 | 192×192 | 5 px | top-down | yes | Fortress: a red warning beacon on an ice post (the game makes it blink). |
+
+### Frostline secret (clues should be noticeable, not obvious)
+
+| Done | File | Size | On screen | Ink | View | Alpha | Description |
+|---|---|---|---|---|---|---|---|
+| ⬜ | `enemies/enemy-frostline-jammer.png` | 512×512 | 96×96 | 11 px | top-down, faces DOWN | yes | Signal Jammer (SECRET): a squat radio tower on a little ice base, seen from above: an antenna mast with a red light on top, hazard stripes, Null's purple and a ring eye. It sits at the very edge of Frozen Lake and never shoots. It must read as something to SHOOT, not scenery. |
+
 ## Priorities 4–5: planned
 
 Exact filenames get added here when we reach these milestones. The patterns show the naming.
@@ -413,9 +467,9 @@ Exact filenames get added here when we reach these milestones. The patterns show
 
 | Group | Filename pattern | How many | Size | Notes |
 |---|---|---|---|---|
-| Worlds 2–6: robots | `enemy-{world}-{role}.png` | 5 per world × 5 worlds | 256–512, as Rustfall | You name them and give each a one-line gimmick (your deliverable 4). Cover the same roles as Rustfall: swarmer, swooper, ground turret, spinner, heavy. One new trick per world. |
-| Worlds 2–6: mini-bosses and bosses | `miniboss-{world}-{name}.png, boss-{world}-{name}[-attack|-damaged].png` | 1 mini-boss + 3 boss poses per world | 512 / 1024 | Bosses: Cryo Sentinel (Frostline), Logger Walker (Verdance), Tide Dredger (Coral Deep), Ad-Bot Blimp (Neon Bazaar). Emperor Null gets one sprite per phase instead of poses. |
-| Worlds 2–6: backgrounds and props | `bg-{world}-far.png, prop-{world}-{name}.png, bg-{world}-secret-far.png` | 1 far + 6 props + 1–2 secret backgrounds per world | 1024×1536 / 512 | Dark, calm center lane in every world; bright color at the edges. Include one secret clue prop per world. |
+| Worlds 3–6: robots | `enemy-{world}-{role}.png` | 5 per world × 4 worlds | 256–512, as Rustfall | You name them and give each a one-line gimmick (your deliverable 4). Cover the same roles as Rustfall: swarmer, swooper, ground turret, spinner, heavy. One new trick per world. |
+| Worlds 3–6: mini-bosses and bosses | `miniboss-{world}-{name}.png, boss-{world}-{name}[-attack|-damaged].png` | 1 mini-boss + 3 boss poses per world | 512 / 1024 | Bosses: Logger Walker (Verdance), Tide Dredger (Coral Deep), Ad-Bot Blimp (Neon Bazaar). Emperor Null gets one sprite per phase instead of poses. |
+| Worlds 3–6: backgrounds and props | `bg-{world}-far.png, prop-{world}-{name}.png, bg-{world}-secret-far.png` | 1 far + 6 props + 1–2 secret backgrounds per world | 1024×1536 / 512 | Dark, calm center lane in every world; bright color at the edges. Include one secret clue prop per world. |
 | Worlds 2–6: hulls and shop icons | `hull-{name}-{1|2|3}.png, icon-{slot}-{name}.png, wing-{name}.png` | 4 hulls × 3 stages, ~15 item icons, ~4 Wingbots | 512 / 256 | One new hull each for Frostline, Verdance, Coral Deep and Neon Bazaar. Names come from your deliverable 8. |
 | Junk Dimension and endings | `bg-junk-dimension-far.png, prop-junk-dimension-{name}.png, enemy-junk-dimension-{role}.png, scene-ending-{1-3}.png` | 1 far + 6 props + 3 robots + 3 story pictures | as above | Where Null dumps "deleted" things. Ending: the hero reboots Null; every robot wakes up free. |
 | Hero avatar expressions | `portrait-hero-{1-6}-{happy|worried}.png` | 12 | 1024 | Nice to have. Edits of each neutral avatar. |
@@ -477,3 +531,13 @@ Exact filenames get added here when we reach these milestones. The patterns show
 | ⬜ | `audio/music-title.mp3` | 60–120, loops | yes | Title theme: epic and fun. |
 | ⬜ | `audio/music-map.mp3` | 60–120, loops | yes | Galaxy map: wonder and adventure. |
 | ⬜ | `audio/music-story.mp3` | 60–120, loops | yes | Cutscenes: light, comic. |
+
+### Sounds: Frostline
+
+| Done | File | Seconds | Loops | Description |
+|---|---|---|---|---|
+| ⬜ | `audio/music-frostline.mp3` | 60–120, loops | yes | Crackle Plains: bright, chilly adventure with ringing arpeggios. |
+| ⬜ | `audio/music-frost-lake.mp3` | 60–120, loops | yes | Frozen Lake (and the Crystal Cave): calm and glittery, the northern lights. |
+| ⬜ | `audio/music-blizzard.mp3` | 60–120, loops | yes | Whiteout: fast and stormy, wind howling. |
+| ⬜ | `audio/music-ice-fortress.mp3` | 60–120, loops | yes | The Ice Fortress: a slow, cold march toward the boss. |
+| ⬜ | `audio/music-cryo.mp3` | 60–120, loops | yes | Cryo Sentinel boss fight: big, icy and heroic. |

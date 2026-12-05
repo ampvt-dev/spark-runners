@@ -431,21 +431,21 @@ const sounds = [
 
 export const PLANNED: PlannedGroup[] = [
   {
-    priority: 4, group: 'Worlds 2–6: robots',
+    priority: 4, group: 'Worlds 3–6: robots',
     pattern: 'enemy-{world}-{role}.png',
-    count: '5 per world × 5 worlds',
+    count: '5 per world × 4 worlds',
     size: '256–512, as Rustfall',
     desc: 'You name them and give each a one-line gimmick (your deliverable 4). Cover the same roles as Rustfall: swarmer, swooper, ground turret, spinner, heavy. One new trick per world.',
   },
   {
-    priority: 4, group: 'Worlds 2–6: mini-bosses and bosses',
+    priority: 4, group: 'Worlds 3–6: mini-bosses and bosses',
     pattern: 'miniboss-{world}-{name}.png, boss-{world}-{name}[-attack|-damaged].png',
     count: '1 mini-boss + 3 boss poses per world',
     size: '512 / 1024',
-    desc: 'Bosses: Cryo Sentinel (Frostline), Logger Walker (Verdance), Tide Dredger (Coral Deep), Ad-Bot Blimp (Neon Bazaar). Emperor Null gets one sprite per phase instead of poses.',
+    desc: 'Bosses: Logger Walker (Verdance), Tide Dredger (Coral Deep), Ad-Bot Blimp (Neon Bazaar). Emperor Null gets one sprite per phase instead of poses.',
   },
   {
-    priority: 4, group: 'Worlds 2–6: backgrounds and props',
+    priority: 4, group: 'Worlds 3–6: backgrounds and props',
     pattern: 'bg-{world}-far.png, prop-{world}-{name}.png, bg-{world}-secret-far.png',
     count: '1 far + 6 props + 1–2 secret backgrounds per world',
     size: '1024×1536 / 512',

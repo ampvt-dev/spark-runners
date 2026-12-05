@@ -47,8 +47,11 @@ describe('all the worlds together', () => {
 
   it('keep the save-code order: new levels and secrets only ever go at the END', () => {
     // Add new ids to the END of these lists when you add levels or secrets.
-    const knownLevels = ['rustfall-1', 'rustfall-2', 'rustfall-3', 'rustfall-4', 'rustfall-vault'];
-    const knownSecrets = ['rustfall-2-glints'];
+    const knownLevels = [
+      'rustfall-1', 'rustfall-2', 'rustfall-3', 'rustfall-4', 'rustfall-vault',
+      'frostline-1', 'frostline-2', 'frostline-3', 'frostline-4', 'frostline-cave',
+    ];
+    const knownSecrets = ['rustfall-2-glints', 'frostline-2-jammers'];
     expect(LEVELS.map((l) => l.id).slice(0, knownLevels.length)).toEqual(knownLevels);
     expect(CATALOG.levels.slice(0, knownLevels.length)).toEqual(knownLevels);
     expect(CATALOG.secrets.slice(0, knownSecrets.length)).toEqual(knownSecrets);

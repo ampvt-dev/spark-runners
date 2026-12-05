@@ -223,11 +223,11 @@ export interface Level {
   waves: Wave[];
   flyers: Flyers;
   boss?: string; // a boss id: it arrives at lengthSecs, and beating it ends the level
-  scenery: string; // the background layers and weather: see src/data/scenery.ts
+  scenery: string; // the background layers and weather: see the world's scenery.ts
   music: string; // the song: see src/data/music.ts
   intro: string; // what the droid says as the level starts (12 words or fewer)
   clearLine: string; // what the droid says on the results screen (12 words or fewer)
-  /** Story scenes (ids from src/data/story.ts), each shown the first time only. */
+  /** Story scenes (ids from the world's story.ts), each shown the first time only. */
   story?: { before?: string; after?: string };
   /** Hidden ways into secret levels. */
   secrets?: SecretTrigger[];
@@ -295,7 +295,7 @@ export interface Scenery {
   shade?: { color: number; alpha: number }; // a see-through color over everything, for mood
   /** Moving light: sunbeams in a canyon, lightning in a storm, a furnace glow, the northern lights. */
   light?: 'sunbeams' | 'lightning' | 'furnace' | 'aurora';
-  /** Changes the moving light's color, like cold blue sunbeams or a cyan furnace glow. */
+  /** Changes the moving light's color (sunbeams, furnace glow or aurora), like a cyan furnace glow. */
   lightColor?: number;
 }
 

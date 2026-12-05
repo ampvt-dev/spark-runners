@@ -93,11 +93,12 @@ line('## Progress');
 line();
 line('| Priority | Designer files | Delivered |');
 line('|---|---|---|');
-for (const p of [1, 2, 3] as Priority[]) {
+for (const p of [1, 2, 3, 4, 5] as Priority[]) {
   const list = forDesigner.filter((a) => a.priority === p);
+  if (p > 3 && list.length === 0) continue; // later worlds only get rows once their art is listed
   line(`| ${p} | ${list.length} | ${list.filter((a) => delivered(a.file)).length} |`);
 }
-line(`| 4–5 | planned (see the end) | — |`);
+line(`| 4–5 | more planned (see the end) | — |`);
 line();
 
 // ---- Rules ----
@@ -172,11 +173,13 @@ for (const [name, value] of Object.entries(PALETTE)) line(`| ${name} | ${toHex(v
 for (const [name, value] of Object.entries(WORLD_ACCENT)) line(`| accent: ${name} | ${toHex(value)} |`);
 line();
 
-// ---- Image tables ----
-for (const p of [1, 2, 3] as Priority[]) {
+// ---- Image tables (priorities 4–5 show up as soon as a world lists its art) ----
+for (const p of [1, 2, 3, 4, 5] as Priority[]) {
+  const inPriority = images.filter((a) => a.priority === p);
+  if (inPriority.length === 0) continue;
   line(`## ${PRIORITY_TITLE[p]}`);
   line();
-  for (const [group, list] of groupsOf(images.filter((a) => a.priority === p))) {
+  for (const [group, list] of groupsOf(inPriority)) {
     line(`### ${group}`);
     line();
     line('| Done | File | Size | On screen | Ink | View | Alpha | Description |');

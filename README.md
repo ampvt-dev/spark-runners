@@ -97,11 +97,12 @@ Files already at the right size can go straight into `public/assets/` instead. A
 
 | Folder | What's in it |
 |---|---|
-| `src/data/` | All game content: hulls, weapons, cores, robots, bosses, levels, songs, scenery, **the story** (`story.ts`), the droid and mentor names (`names.ts`), the asset list. Safe to edit! |
+| `src/data/` | All game content: hulls, weapons, cores, songs, the droid and mentor names (`names.ts`), the asset list. Safe to edit! |
+| `src/data/worlds/` | **One folder per world** (`rustfall/`, `frostline/`...): its levels, robots, bosses, story chapter, scenery, songs, art list and code-drawn looks. `worlds/index.ts` puts them together in play order |
 | `src/config/` | Tuning numbers (speeds, spawn rates) and screen settings |
 | `src/systems/` | Pure game rules with no Phaser, covered by the tests: saving, **save codes** (`saveCode.ts`), **secrets** (`secrets.ts`), energy, scrap, the shop, unlocks, ship looks, graphics settings, story rules, music notes, formations, paths, the level timeline |
 | `src/game/` | Things that live in the game world: the ship (`ShipModel.ts`), robots, bosses, bullets, effects, scenery layers and lights, the music player, and the code-drawn placeholder art |
 | `src/scenes/` | One file per screen: title, pilots, hangar, missions, story, level, pause, settings, the grown-ups area (`ParentsScene.ts`) and its code keyboard (`SaveCodeScene.ts`)... |
 | `src/ui/` | The cockpit dashboard, droid tips, buttons and text |
 | `public/assets/` | The designer's art and sounds |
-| `design/` | Design reviews and feedback for the designer |
+| `design/` | Design reviews and feedback for the designer, plus notes on each world (`design/notes/`) |

@@ -417,7 +417,7 @@ const PLANETS: [string, string][] = [
   ['frostline', 'Frostline: icy blue moon with canyon cracks.'],
   ['verdance', 'Verdance: green jungle planet with giant trees.'],
   ['coral-deep', 'Coral Deep: ocean planet with coral reef islands.'],
-  ['neon-bazaar', 'Neon Bazaar: asteroid market city covered in signs.'],
+  ['neon-bazaar', 'Neon Bazaar: a rainy night-market city of rooftops and flickering cyan and violet neon signs.'],
   ['null-citadel', 'Null Citadel: Emperor Null\'s clockwork space station.'],
   ['junk-dimension', 'Junk Dimension: a swirling pile of "deleted" things (hidden world).'],
   ['far-rift', 'The Far Rift: a crackling tear in space (Supernova only).'],

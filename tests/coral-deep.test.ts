@@ -303,10 +303,11 @@ describe('Chapter 4: Coral Deep', () => {
 });
 
 describe('the Coral Deep shop parts', () => {
-  it('go at the END of their lists (save codes number them by place)', () => {
-    expect(CATALOG.shields[CATALOG.shields.length - 1]).toBe('shield.bubble-wrap');
-    expect(CATALOG.wings[CATALOG.wings.length - 1]).toBe('wing.torpedo-pup');
-    expect(CATALOG.tails[CATALOG.tails.length - 1]).toBe('tail.back-splash');
+  it('go after the older worlds\' parts in their lists (save codes number them by place)', () => {
+    // Verdance (World 3) came before Coral Deep, so its parts sit just before these
+    expect(CATALOG.shields.indexOf('shield.bubble-wrap')).toBe(CATALOG.shields.indexOf('shield.bark-shield') + 1);
+    expect(CATALOG.wings.indexOf('wing.torpedo-pup')).toBe(CATALOG.wings.indexOf('wing.bumble-bot') + 1);
+    expect(CATALOG.tails.indexOf('tail.back-splash')).toBe(CATALOG.tails.indexOf('tail.seed-spitter') + 1);
     // ...and still fit in a save code (5 bits each, with 0 meaning "none" for tails and wings)
     expect(CATALOG.tails.length).toBeLessThanOrEqual(31);
     expect(CATALOG.wings.length).toBeLessThanOrEqual(31);
@@ -390,7 +391,9 @@ describe('Memory Chips 8 and 9: the helpers', () => {
   it('are hidden in Coral Deep levels, after the chips already there', () => {
     expect(chips.map((c) => c.id)).toEqual(['chip-8', 'chip-9']);
     expect(chips.map((c) => c.levelId)).toEqual(['coral-deep-2', 'coral-deep-4']);
-    expect(CATALOG.chips.slice(-2)).toEqual(['chip-8', 'chip-9']);
+    // Save codes number chips by place, so chip 8 must be 8th and chip 9 must be 9th
+    expect(CATALOG.chips.indexOf('chip-8')).toBe(7);
+    expect(CATALOG.chips.indexOf('chip-9')).toBe(8);
   });
 
   it('tell how Null built helpers that follow orders a bit too well', () => {

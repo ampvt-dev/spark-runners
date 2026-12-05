@@ -13,7 +13,7 @@ Every picture the game needs is listed here with its exact filename and size.
 | 1 | 40 | 40 |
 | 2 | 99 | 94 |
 | 3 | 25 | 25 |
-| 4 | 117 | 0 |
+| 4 | 158 | 0 |
 | 4–5 | more planned (see the end) | — |
 
 ## Rules for every picture
@@ -100,7 +100,7 @@ Make the later images as edits of the first one.
 | accent: frostline | #A1C7EF |
 | accent: verdance | #85BE6A |
 | accent: coral-deep | #49B4A7 |
-| accent: neon-bazaar | #EAB368 |
+| accent: neon-bazaar | #4FD8E8 |
 | accent: null-citadel | #AF92EC |
 | accent: junk-dimension | #B1A565 |
 | accent: far-rift | #8897FF |
@@ -384,7 +384,7 @@ Make the later images as edits of the first one.
 | ✅ | `map/planet-frostline.png` | 512×512 | 140×140 | 7 px | 3/4 view | yes | Frostline: icy blue moon with canyon cracks. |
 | ✅ | `map/planet-verdance.png` | 512×512 | 140×140 | 7 px | 3/4 view | yes | Verdance: green jungle planet with giant trees. |
 | ✅ | `map/planet-coral-deep.png` | 512×512 | 140×140 | 7 px | 3/4 view | yes | Coral Deep: ocean planet with coral reef islands. |
-| ✅ | `map/planet-neon-bazaar.png` | 512×512 | 140×140 | 7 px | 3/4 view | yes | Neon Bazaar: asteroid market city covered in signs. |
+| ✅ | `map/planet-neon-bazaar.png` | 512×512 | 140×140 | 7 px | 3/4 view | yes | Neon Bazaar: a rainy night-market city of rooftops and flickering cyan and violet neon signs. |
 | ✅ | `map/planet-null-citadel.png` | 512×512 | 140×140 | 7 px | 3/4 view | yes | Null Citadel: Emperor Null's clockwork space station. |
 | ✅ | `map/planet-junk-dimension.png` | 512×512 | 140×140 | 7 px | 3/4 view | yes | Junk Dimension: a swirling pile of "deleted" things (hidden world). |
 | ✅ | `map/planet-far-rift.png` | 512×512 | 140×140 | 7 px | 3/4 view | yes | The Far Rift: a crackling tear in space (Supernova only). |
@@ -632,6 +632,73 @@ Make the later images as edits of the first one.
 | ⬜ | `ships/mount-tail-back-splash.png` | 256×256 | 36×36 | 14 px | top-down, faces UP | yes | Back Splash, bolted onto the back of the ship: a short wide nozzle pointing DOWN (backwards), with a fan-shaped spray head. |
 | ⬜ | `ships/wing-torpedo-pup.png` | 256×256 | 48×48 | 11 px | top-down, faces UP | yes | Torpedo Pup (Wingbot): a little round robot-puppy submarine with floppy fin ears and a torpedo tube on its nose, nose up. Same style as the hero ship. Fits either side. |
 
+### Neon Bazaar robots (shop-robots: they shout sales as they fly in)
+
+| Done | File | Size | On screen | Ink | View | Alpha | Description |
+|---|---|---|---|---|---|---|---|
+| ⬜ | `enemies/enemy-neon-bazaar-tag.png` | 256×256 | 64×64 | 8 px | top-down, faces DOWN | yes | Price Tag: a flying price tag robot, a pointed tag shape with a round hole (the eye socket holds a ring eye) and a string tail flapping behind. A "%" sign drawn on it in cyan. Swarms in formations; fires single shots. |
+| ⬜ | `enemies/enemy-neon-bazaar-courier.png` | 256×256 | 64×64 | 8 px | top-down, faces DOWN | yes | Rush Courier: a fast delivery drone carrying a box with a cyan arrow sticker, two little rotor pods and speed streaks. Lean and pointy so it reads as FAST. Fires a pair of shots. |
+| ⬜ | `enemies/enemy-neon-bazaar-cart.png` | 512×512 | 96×96 | 11 px | top-down, faces DOWN | yes | Cart Tank: a hover food-cart on a tank base: a striped violet-and-white awning over the back, steaming soup pots, chunky treads. Body only: the turret is a separate picture on top, so leave the middle plain. |
+| ⬜ | `enemies/enemy-neon-bazaar-cart-turret.png` | 256×256 | 64×64 | 8 px | top-down, any angle | yes | Cart Tank turret: a round ladle-dome with a short triple barrel. The code spins it to aim at you, so make it round and evenly lit. |
+| ⬜ | `enemies/enemy-neon-bazaar-spinner.png` | 512×512 | 96×96 | 11 px | top-down, any angle | yes | Sign Spinner: a hovering drone holding a long arrow sign (like the ones people twirl on street corners) that it spins round and round. Ring eye in the hub. The code spins it, so it must look right at any angle. Neon as tubes and lines only (cyan, violet, a little amber), never round pink lamps. |
+| ⬜ | `enemies/enemy-neon-bazaar-vendor.png` | 512×512 | 128×128 | 8 px | top-down, faces DOWN | yes | Vending Bot: a big boxy flying vending machine: a glass front with rows of little cans and snacks, a coin slot, a prize chute at the bottom, a ring eye in the top panel, cyan trim lines. Tough; scrapping it pays out prizes. |
+| ⬜ | `enemies/enemy-neon-bazaar-auctioneer.png` | 512×512 | 128×128 | 8 px | top-down, faces DOWN | yes | Auctioneer: a broad hovering robot behind a podium, banging a gavel, with a megaphone horn on each shoulder and a bow tie. Very loud. Fires quick fans of shots. The toughest shop-robot. |
+
+### Neon Bazaar bosses
+
+| Done | File | Size | On screen | Ink | View | Alpha | Description |
+|---|---|---|---|---|---|---|---|
+| ⬜ | `bosses/miniboss-neon-bazaar-mega-register.png` | 512×512 | 224×224 | 7 px | top-down, faces DOWN | yes | Mega Register mini-boss: a giant flying cash register seen from above: a big number display along the top (showing "999"), rows of chunky keys, a cash drawer sliding out at the bottom (the coin cannon, at the bottom middle) and a coin chute on each side lower down. A ring eye in the display. |
+| ⬜ | `bosses/boss-neon-bazaar-ad-bot-blimp.png` | 1024×1024 | 448×448 | 7 px | top-down, faces DOWN | yes | Ad-Bot Blimp: Null's huge advertising blimp seen from above: a fat violet balloon with tail fins at the top of the canvas, a big screen on each side showing Null's face (about 29% out from the middle, a bit below center), and a gondola underneath (bottom middle) with a ring eye. Neon as tubes and lines only (cyan, violet, a little amber), never round pink lamps. Base pose. |
+| ⬜ | `bosses/boss-neon-bazaar-ad-bot-blimp-attack.png` | 1024×1024 | 448×448 | 7 px | top-down, faces DOWN | yes | Ad-Bot Blimp, loudspeakers swung out on arms all around it, blasting sound rings (they push you away). Make it as an edit of the base pose so it lines up exactly. |
+| ⬜ | `bosses/boss-neon-bazaar-ad-bot-blimp-damaged.png` | 1024×1024 | 448×448 | 7 px | top-down, faces DOWN | yes | Ad-Bot Blimp, leaking: patched with tape, one screen cracked and fuzzy, the balloon a bit saggy, a puff of air hissing out. Same pose and canvas as the base. |
+
+### Neon Bazaar backgrounds: every level is its own place, always at night
+
+| Done | File | Size | On screen | Ink | View | Alpha | Description |
+|---|---|---|---|---|---|---|---|
+| ⬜ | `backgrounds/bg-neon-bazaar-far.png` | 1024×1536 | 768×1152 | — | top-down | **solid** | ROOFTOP RUN ground (level 1, also behind the Neon Bazaar story scenes). A night-market city seen from above: flat rooftops with vents and skylights along both edges, roof trim lit by cyan and violet neon LINES, and a DARK street far below down the middle. Wet and shiny from drizzle. Neon as tubes and lines only (cyan, violet, a little amber), never round pink lamps. Must tile top-to-bottom. |
+| ⬜ | `backgrounds/bg-neon-bazaar-lanes-far.png` | 1024×1536 | 768×1152 | — | top-down | **solid** | MARKET LANES ground (level 2, and the Secret Shop with a warm tint). Crowded market lanes from above: rows of striped stall awnings and crates down both edges, painted lane lines and neon reflections in puddles. A dark street in the middle. Tiles top-to-bottom. |
+| ⬜ | `backgrounds/bg-neon-bazaar-plaza-far.png` | 1024×1536 | 768×1152 | — | top-down | **solid** | MIDNIGHT MADNESS ground (level 3). The big market plaza in a rainstorm: wet tiles in a big pattern, giant screens glowing on the plaza edges, rain ripples everywhere. The middle stays a dark wet street so bullets stand out. Tiles top-to-bottom. |
+| ⬜ | `backgrounds/bg-neon-bazaar-towers-far.png` | 1024×1536 | 768×1152 | — | top-down | **solid** | BILLBOARD SKY ground (level 4). Looking far down between tall towers: tower tops with aircraft-warning stripes and rooftop billboards, the city street a tiny dark canyon in the middle. A violet glow rising from below. Tiles top-to-bottom. |
+| ⬜ | `backgrounds/bg-neon-bazaar-mid.png` | 1024×1536 | 768×1152 | 3 px | top-down | yes | Neon Bazaar MIDDLE layer, transparent: building edges and rooftop parapets hugging both edges (outer 20% each side), with zig-zag neon tube trim and hanging sign boxes. Middle fully see-through. Neon as tubes and lines only (cyan, violet, a little amber), never round pink lamps. Tiles top-to-bottom. |
+| ⬜ | `backgrounds/bg-neon-bazaar-towers-mid.png` | 1024×1536 | 768×1152 | 3 px | top-down | yes | BILLBOARD SKY middle layer, transparent: the tops of skyscrapers along both edges (outer 20% each side), with ladders, antenna masts and big billboard frames, seen from above. Middle fully see-through. Tiles top-to-bottom. |
+| ⬜ | `props/prop-neon-bazaar-ac-unit.png` | 512×512 | 192×192 | 5 px | top-down | yes | Rooftop: a big air-conditioner box with a round fan grille, dripping a little. |
+| ⬜ | `props/prop-neon-bazaar-water-tank.png` | 512×512 | 192×192 | 5 px | top-down | yes | Rooftop: a round wooden water tank on stilts, seen from above, with a ladder. |
+| ⬜ | `props/prop-neon-bazaar-antenna.png` | 512×512 | 192×192 | 5 px | top-down | yes | Rooftop: a TV antenna mast with crossbars and a cyan tip line. |
+| ⬜ | `props/prop-neon-bazaar-sign-arrow.png` | 512×512 | 192×192 | 5 px | top-down | yes | A neon ARROW sign on a pole: a bent cyan tube arrow (the game makes it glow and flicker). Neon as tubes and lines only (cyan, violet, a little amber), never round pink lamps. |
+| ⬜ | `props/prop-neon-bazaar-sign-soda.png` | 512×512 | 192×192 | 5 px | top-down | yes | A neon sign shaped like a soda bottle, violet tube outline on a dark box (the game makes it glow and flicker). Neon as tubes and lines only (cyan, violet, a little amber), never round pink lamps. |
+| ⬜ | `props/prop-neon-bazaar-stall.png` | 512×512 | 192×192 | 5 px | top-down | yes | Lanes: a market stall with a striped violet-and-white awning, a counter of fruit-shaped robot parts. |
+| ⬜ | `props/prop-neon-bazaar-umbrella.png` | 512×512 | 192×192 | 5 px | top-down | yes | Lanes: a big square stall umbrella from above, stripes in cyan and dark blue, wet and shiny. |
+| ⬜ | `props/prop-neon-bazaar-crates.png` | 512×512 | 192×192 | 5 px | top-down | yes | Lanes: a stack of crates stamped with silly brand-free labels (arrows, bolts, a fish). |
+| ⬜ | `props/prop-neon-bazaar-handcart.png` | 512×512 | 192×192 | 5 px | top-down | yes | Lanes: a parked handcart full of glowing jars, two wheels and long handles. |
+| ⬜ | `props/prop-neon-bazaar-sign-gear.png` | 512×512 | 192×192 | 5 px | top-down | yes | A neon sign shaped like a gear, amber and violet tube outline (the game makes it glow and flicker). Neon as tubes and lines only (cyan, violet, a little amber), never round pink lamps. |
+| ⬜ | `props/prop-neon-bazaar-puddle.png` | 512×512 | 192×192 | 5 px | top-down | yes | A rain puddle with cyan and violet neon reflections as wobbly LINES (not dots), and a ripple ring. |
+| ⬜ | `props/prop-neon-bazaar-screen.png` | 512×512 | 192×192 | 5 px | top-down | yes | Plaza: a giant outdoor screen on legs, seen from above at an angle, showing static stripes. |
+| ⬜ | `props/prop-neon-bazaar-billboard.png` | 512×512 | 192×192 | 5 px | top-down | yes | Billboard Sky: a rooftop billboard frame from above, its panel showing a giant price tag. |
+| ⬜ | `props/prop-neon-bazaar-dish.png` | 512×512 | 192×192 | 5 px | top-down | yes | Billboard Sky: a satellite dish on a tower top, pointing up and away. |
+| ⬜ | `props/prop-neon-bazaar-shelf.png` | 512×512 | 192×192 | 5 px | top-down | yes | Secret Shop: a dusty wooden shelf from above with old jars, a teapot and one tiny crown-shaped box. |
+| ⬜ | `props/prop-neon-bazaar-cushion.png` | 512×512 | 192×192 | 5 px | top-down | yes | Secret Shop: a round rug with a cushion and a sleeping robot cat (dot eyes, no ring eye). |
+
+### Neon Bazaar secret (clues should be noticeable, not obvious)
+
+| Done | File | Size | On screen | Ink | View | Alpha | Description |
+|---|---|---|---|---|---|---|---|
+| ⬜ | `enemies/enemy-neon-bazaar-letter-o.png` | 512×512 | 96×96 | 11 px | top-down | yes | Neon Letter "O" (SECRET): one big chunky letter O from a shop sign, made of bent cyan neon tube on a dark metal frame, with a tiny jet underneath and a small ring eye on the frame. It zips sideways across the screen and never shoots. Must read as the letter at a glance, and as something to SHOOT. |
+| ⬜ | `enemies/enemy-neon-bazaar-letter-p.png` | 512×512 | 96×96 | 11 px | top-down | yes | Neon Letter "P" (SECRET): one big chunky letter P from a shop sign, made of bent cyan neon tube on a dark metal frame, with a tiny jet underneath and a small ring eye on the frame. It zips sideways across the screen and never shoots. Must read as the letter at a glance, and as something to SHOOT. |
+| ⬜ | `enemies/enemy-neon-bazaar-letter-e.png` | 512×512 | 96×96 | 11 px | top-down | yes | Neon Letter "E" (SECRET): one big chunky letter E from a shop sign, made of bent cyan neon tube on a dark metal frame, with a tiny jet underneath and a small ring eye on the frame. It zips sideways across the screen and never shoots. Must read as the letter at a glance, and as something to SHOOT. |
+| ⬜ | `enemies/enemy-neon-bazaar-letter-n.png` | 512×512 | 96×96 | 11 px | top-down | yes | Neon Letter "N" (SECRET): one big chunky letter N from a shop sign, made of bent cyan neon tube on a dark metal frame, with a tiny jet underneath and a small ring eye on the frame. It zips sideways across the screen and never shoots. Must read as the letter at a glance, and as something to SHOOT. |
+
+### Neon Bazaar shop items (Umbrella, Neon Noodle, Firework Pod)
+
+| Done | File | Size | On screen | Ink | View | Alpha | Description |
+|---|---|---|---|---|---|---|---|
+| ⬜ | `icons/icon-shield-umbrella.png` | 256×256 | 96×96 | 5 px | 3/4 view | yes | Shield Core "Umbrella": a neon umbrella with cyan and violet panels and a hooked handle, glowing softly, with raindrops bouncing off. The biggest, fastest-refilling shield so far. |
+| ⬜ | `icons/icon-nose-neon-noodle.png` | 256×256 | 96×96 | 5 px | 3/4 view | yes | Nose Cannon "Neon Noodle": a long gun made from a bent cyan neon tube, coiled like a noodle around a dark barrel, with a violet glowing tip. |
+| ⬜ | `ships/mount-nose-neon-noodle.png` | 256×256 | 40×40 | 13 px | top-down, faces UP | yes | Neon Noodle, bolted onto the nose: a slim barrel pointing UP wrapped in a coil of cyan neon tube, a violet glowing muzzle. Sits over the nose tip (center of canvas = 10 units behind the tip). |
+| ⬜ | `bullets/shot-player-noodle.png` | 128×128 | 8×44 | — | top-down, faces UP | yes | *Code draws it; art optional:* Neon Noodle shot, pointing UP: a long, thin cyan neon tube with a white-hot core and rounded ends. Goes through several robots. |
+| ⬜ | `ships/wing-firework-pod.png` | 256×256 | 48×48 | 11 px | top-down, faces UP | yes | Firework Pod (Wingbot): a little drone with a bundle of striped firework rockets on its back, nose up. Same style as the hero ship. Fits either side. |
+
 ## Priorities 4–5: planned
 
 Exact filenames get added here when we reach these milestones. The patterns show the naming.
@@ -748,3 +815,13 @@ Exact filenames get added here when we reach these milestones. The patterns show
 | ⬜ | `audio/music-shipwreck.mp3` | 60–120, loops | yes | Shipwreck Shoals: a jaunty sea-adventure tune. |
 | ⬜ | `audio/music-trench.mp3` | 60–120, loops | yes | The Bubbling Vents: a slow, deep march toward the boss. |
 | ⬜ | `audio/music-dredger.mp3` | 60–120, loops | yes | Tide Dredger boss fight: big, fast and heroic. |
+
+### Sounds: Neon Bazaar
+
+| Done | File | Seconds | Loops | Description |
+|---|---|---|---|---|
+| ⬜ | `audio/music-neon-bazaar.mp3` | 60–120, loops | yes | Rooftop Run: bouncy night-market city pop with jazzy chords. |
+| ⬜ | `audio/music-bazaar-lanes.mp3` | 60–120, loops | yes | Market Lanes (and the Secret Shop): a laid-back walking-bass shuffle, like haggling. |
+| ⬜ | `audio/music-midnight-sale.mp3` | 60–120, loops | yes | Midnight Madness: fast and frantic, rain and a ticking clock. |
+| ⬜ | `audio/music-billboard-sky.mp3` | 60–120, loops | yes | Billboard Sky: a big bright march high above the city. |
+| ⬜ | `audio/music-ad-bot.mp3` | 60–120, loops | yes | Ad-Bot Blimp boss fight: a catchy advert jingle gone wrong, big and loud. |

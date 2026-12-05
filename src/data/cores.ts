@@ -65,6 +65,22 @@ export const SHIELD_CORES: ShieldCore[] = [
     energyPerPoint: 4,
     rechargeDelay: 1.0,
   },
+  {
+    // Neon Bazaar's shop (World 5): the biggest shield yet, and the quickest to refill.
+    // Refilling flat out drinks about 16 energy a second (4.5 points × 3.5),
+    // so a hungry gun still turns the meter yellow.
+    id: 'shield.umbrella',
+    slot: 'shield',
+    name: 'Umbrella',
+    blurb: 'Pops open over your ship. Rain or robots, stay dry!',
+    icon: 'icon-shield-umbrella',
+    price: 2200,
+    unlock: { kind: 'level', level: 'neon-bazaar-1' },
+    capacity: 22,
+    rechargePerSec: 4.5,
+    energyPerPoint: 3.5,
+    rechargeDelay: 1.0,
+  },
 ];
 
 export const POWER_CORES: PowerCore[] = [

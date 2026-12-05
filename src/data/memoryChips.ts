@@ -102,6 +102,22 @@ export const MEMORY_CHIPS: MemoryChip[] = [
     { who: 'mentor', mood: 'worried', text: 'Orders with no kindness in them. That is what went wrong.' },
     { who: 'pilot', text: "Maybe nobody told them about 'not too tidy.'" },
   ]),
+
+  // --- Neon Bazaar (World 5): Null buys a crown and a very loud speaker ---
+  chip(10, 'neon-bazaar-2', 125, 680, 'Log Ten: The Crown', [
+    { who: 'null', text: 'LOG TEN. MY HELPERS TIDY. BUT NOBODY LISTENS TO ME.' },
+    { who: 'null', mood: 'worried', text: 'NOBODY OBEYS A ROBOT WITHOUT A HAT.' },
+    { who: 'null', mood: 'happy', text: 'SO I BOUGHT A CROWN AT THE NEON BAZAAR. SPARKLY!' },
+    { who: 'droid', text: 'He bought his crown at a market? Was it on sale?' },
+    { who: 'mentor', mood: 'worried', text: "A crown doesn't make a king. Just a robot in a hat." },
+  ]),
+  chip(11, 'neon-bazaar-shop', 40, 384, 'Log Eleven: Very Loud', [
+    { who: 'null', text: 'LOG ELEVEN. THE CROWN WORKS. BUT NOBODY CAN HEAR ME.' },
+    { who: 'null', mood: 'happy', text: 'SO I BOUGHT A VERY LOUD SPEAKER. THE LOUDEST ONE.' },
+    { who: 'null', mood: 'happy', text: 'ATTENTION, GALAXY! I AM EMPEROR NULL! TIDY UP OR ELSE!' },
+    { who: 'droid', mood: 'panic', text: "So THAT'S why he always talks in capital letters!" },
+    { who: 'pilot', text: "Next time, I'm bringing earmuffs." },
+  ]),
 ];
 
 /** The chips hidden in one level. */

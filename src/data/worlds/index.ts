@@ -20,8 +20,9 @@ import { FROSTLINE } from './frostline';
 import { RUSTFALL } from './rustfall';
 import { VERDANCE } from './verdance';
 import { CORAL_DEEP } from './coral-deep';
+import { NEON_BAZAAR } from './neon-bazaar';
 
-export const WORLD_MODULES: WorldModule[] = [RUSTFALL, FROSTLINE, VERDANCE, CORAL_DEEP];
+export const WORLD_MODULES: WorldModule[] = [RUSTFALL, FROSTLINE, VERDANCE, CORAL_DEEP, NEON_BAZAAR];
 
 /** The worlds, in the order you play them. */
 export const WORLDS = WORLD_MODULES.map((m) => m.world);

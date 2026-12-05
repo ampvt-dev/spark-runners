@@ -28,7 +28,7 @@ export const WORLD_ACCENT = {
   frostline: 0xa1c7ef,
   verdance: 0x85be6a,
   'coral-deep': 0x49b4a7,
-  'neon-bazaar': 0xeab368,
+  'neon-bazaar': 0x4fd8e8, // neon cyan (its signs are cyan and violet)
   'null-citadel': 0xaf92ec,
   'junk-dimension': 0xb1a565,
   'far-rift': 0x8897ff,

@@ -12,6 +12,10 @@
  * On a tall phone the title goes to the top edge, the bottom buttons to the
  * bottom edge, the rest spreads out, and the code keyboard gets bigger keys
  * (src/systems/screenLayout.ts).
+ *
+ * Play time: a guest whose time for today is used up tells the host "not
+ * ready" (so no new mission can launch for them) and sees "That's all for
+ * today!". Its Hangar button leaves the game, like Leave.
  */
 import Phaser from 'phaser';
 import { GAME_W, currentMenuLayout, isSmallScreen, setupCamera } from '../config/display';
@@ -21,10 +25,12 @@ import { hostCoop, joinCoop, joinProblem } from '../game/coop/connect';
 import { coop, myPilotCard } from '../game/coop/coopSession';
 import type { PilotCard } from '../game/coop/protocol';
 import { music } from '../game/music';
+import { PLAY_TIME_UP, timeIsUpNow } from '../game/playClock';
 import { ShipModel } from '../game/ShipModel';
 import { shipPartsFor } from '../game/shipParts';
 import { ROOM_CODE_ALPHABET, cleanRoomCode, isRoomCode } from '../net/roomCode';
 import { pinBottom, pinTop, spread } from '../systems/screenLayout';
+import { showAllDoneCard } from '../ui/playTimeCards';
 import { addText, box, Button } from '../ui/widgets';
 import { loadBigArt } from '../game/art';
 import { drawMenuBackground, menuBackgroundArt } from './menuBackground';
@@ -42,6 +48,7 @@ export class CoopScene extends Phaser.Scene {
   private note = '';
   private busy = false;
   private stops: (() => void)[] = [];
+  private cardUp = false; // "That's all for today!" is showing (see playTimeUp)
 
   constructor() {
     super('Coop');
@@ -58,6 +65,7 @@ export class CoopScene extends Phaser.Scene {
     this.note = data.note ?? '';
     this.code = '';
     this.busy = false;
+    this.cardUp = false;
     this.view = coop.active ? 'together' : 'menu';
     this.stops = [
       coop.onStatus((status) => this.statusChanged(status)),
@@ -69,19 +77,26 @@ export class CoopScene extends Phaser.Scene {
         }
       }),
     ];
+    // A guest's play time can run out while waiting here
+    const timeUp = () => {
+      this.sayReady();
+      this.draw();
+    };
+    this.game.events.on(PLAY_TIME_UP, timeUp);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       if (coop.active && !coop.isHost) coop.send({ type: 'ready', ready: false });
       for (const stop of this.stops) stop();
       this.stops = [];
+      this.game.events.off(PLAY_TIME_UP, timeUp);
     });
     this.sayReady();
     coop.refreshHello(); // in case we bought parts since last time
     this.draw();
   }
 
-  /** The guest tells the host "I'm here, you can launch". */
+  /** The guest tells the host "I'm here, you can launch" (but not once today's play time is used up). */
   private sayReady(): void {
-    if (coop.active && !coop.isHost) coop.send({ type: 'ready', ready: true });
+    if (coop.active && !coop.isHost) coop.send({ type: 'ready', ready: !timeIsUpNow() });
   }
 
   private statusChanged(status: string): void {
@@ -102,12 +117,32 @@ export class CoopScene extends Phaser.Scene {
   // --- Drawing -------------------------------------------------------------------
 
   private draw(): void {
+    if (this.cardUp) return; // (drawn again when the card closes)
     this.children.removeAll(true);
     drawMenuBackground(this, false);
     addText(this, GAME_W / 2, pinTop(currentMenuLayout(), 70), 'Play together', 54, '#FFD277');
     if (this.view === 'menu') this.drawMenu();
     else if (this.view === 'joining') this.drawJoining();
     else this.drawTogether();
+    if (this.view === 'together' && !coop.isHost && timeIsUpNow()) this.playTimeUp();
+  }
+
+  /**
+   * A guest whose play time is used up: "That's all for today!" The Hangar
+   * button leaves the co-op game. If a grown-up adds 15 minutes, the guest
+   * is ready again.
+   */
+  private playTimeUp(): void {
+    this.cardUp = true;
+    showAllDoneCard(
+      this,
+      () => this.scene.start('Hangar'),
+      () => {
+        this.cardUp = false;
+        this.sayReady();
+        this.draw();
+      },
+    );
   }
 
   private drawMenu(): void {

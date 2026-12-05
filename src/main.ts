@@ -20,11 +20,13 @@ import { MissionsScene } from './scenes/MissionsScene';
 import { StoryScene } from './scenes/StoryScene';
 import { SettingsScene } from './scenes/SettingsScene';
 import { ParentsScene } from './scenes/ParentsScene';
+import { PlayTimeScene } from './scenes/PlayTimeScene';
 import { SaveCodeScene } from './scenes/SaveCodeScene';
 import { CoopScene } from './scenes/CoopScene';
 import { MemoryChipsScene } from './scenes/MemoryChipsScene';
 import { GalaxyScene } from './scenes/GalaxyScene';
 import { getSave, initSession } from './game/session';
+import { startPlayClock } from './game/playClock';
 import { music } from './game/music';
 import { initPwa } from './pwa';
 import { watchScreen } from './ui/screenWatch';
@@ -57,6 +59,7 @@ const game = new Phaser.Game({
     StoryScene,
     SettingsScene,
     ParentsScene,
+    PlayTimeScene,
     SaveCodeScene,
     CoopScene,
     MemoryChipsScene,
@@ -70,6 +73,7 @@ const game = new Phaser.Game({
 
 initPwa();
 watchScreen(game); // phones turned sideways, iPad split screens, resized windows
+startPlayClock(game); // counts real play time, for break reminders and daily limits
 
 // Handy for poking at the game from the browser console while developing.
 if (import.meta.env.DEV) (window as unknown as { game: Phaser.Game }).game = game;

@@ -14,6 +14,7 @@
  * No Phaser in here: the storage is passed in, so tests can use a fake one.
  */
 import { DIFFICULTY, type DifficultyId } from '../data/difficulty';
+import { DEFAULT_BREAK_MINS, newPlayTime, type PlayTime } from './playTime';
 
 export const SAVE_VERSION = 1;
 export const SAVE_KEY = 'spark-runners.save';
@@ -70,12 +71,17 @@ export interface Profile {
   shopSeen: string[]; // parts this pilot has already seen in the shop (the rest get a NEW badge)
   storySeen: string[]; // story scenes this pilot has watched (each plays once; Missions can replay them)
   stats: { playSecs: number; robotsScrapped: number };
+  playTime: PlayTime; // today's play and the daily limit (on this iPad only, never in save codes; see playTime.ts)
 }
 
 export interface SaveFile {
   version: number;
   profiles: [Profile | null, Profile | null];
-  settings: { music: number; sfx: number };
+  settings: {
+    music: number;
+    sfx: number;
+    breakEveryMins: number; // a stretch reminder after this many minutes of play; 0 = off (see playTime.ts)
+  };
 }
 
 /** What happened when we loaded, so the game can tell the player if needed. */
@@ -119,11 +125,12 @@ export function newProfile(slot: 1 | 2, name: string, avatar: string, difficulty
     shopSeen: [],
     storySeen: [],
     stats: { playSecs: 0, robotsScrapped: 0 },
+    playTime: newPlayTime(),
   };
 }
 
 export function newSaveFile(): SaveFile {
-  return { version: SAVE_VERSION, profiles: [null, null], settings: { music: 0.7, sfx: 0.8 } };
+  return { version: SAVE_VERSION, profiles: [null, null], settings: { music: 0.7, sfx: 0.8, breakEveryMins: DEFAULT_BREAK_MINS } };
 }
 
 // --- Migrations -------------------------------------------------------------------

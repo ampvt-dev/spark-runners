@@ -1,12 +1,16 @@
 /**
  * PARENT AREA: for grown-ups. Open it by holding the logo on the title
- * screen for 3 seconds (little fingers rarely hold that long).
+ * screen for 3 seconds (little fingers rarely hold that long) and answering
+ * a grown-up question.
  *
  * For each pilot:
  *  - their SAVE CODE, to write down or copy (see src/systems/saveCode.ts),
  *  - Restore: bring a pilot back from a code (on this iPad or a new one),
  *  - switch between Cadet and Ace,
  *  - delete the pilot (tap twice, to be sure).
+ *
+ * At the bottom: Graphics (src/scenes/SettingsScene.ts), Play time (break
+ * reminders and daily limits: src/scenes/PlayTimeScene.ts) and Done.
  *
  * On a tall phone the title and buttons move to the screen's edges and the
  * cards spread out (src/systems/screenLayout.ts).
@@ -69,8 +73,10 @@ export class ParentsScene extends Phaser.Scene {
     const save = getSave();
     ([0, 1] as const).forEach((slot) => this.pilotCard(slot, save.profiles[slot], spread(m, 300 + slot * 300)));
 
-    new Button(this, cx - 160, pinBottom(m, 940), 'Graphics', () => this.scene.start('Settings'), { width: 260, height: 76, size: 26, style: 'quiet' });
-    new Button(this, cx + 160, pinBottom(m, 940), 'Done', () => this.scene.start('Title'), { width: 260, height: 76, size: 30 });
+    const by = pinBottom(m, 940);
+    new Button(this, cx - 245, by, 'Graphics', () => this.scene.start('Settings'), { width: 225, height: 76, size: 26, style: 'quiet' });
+    new Button(this, cx, by, 'Play time', () => this.scene.start('PlayTime'), { width: 225, height: 76, size: 26 });
+    new Button(this, cx + 245, by, 'Done', () => this.scene.start('Title'), { width: 225, height: 76, size: 30 });
   }
 
   private pilotCard(slot: 0 | 1, p: Profile | null, y: number): void {

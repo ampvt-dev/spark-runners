@@ -6,7 +6,7 @@
  * (src/data/worlds/coral-deep/looks/), so nothing is blocked.
  * Rules for every picture (canvas, ink, light, facing) are in ASSETS.md.
  */
-import { bossPart, edgeLayer, farLayer, img, music, prop, robot, section } from '../../assetKit';
+import { bossPart, bossStub, edgeLayer, farLayer, img, music, prop, robot, section } from '../../assetKit';
 import { groundArt } from '../groundArt';
 import { PALETTE, WORLD_ACCENT } from '../../palette';
 
@@ -120,9 +120,11 @@ export const CORAL_DEEP_ASSETS = [
   ]),
   ...section(4, 'Coral Deep boss parts', [
     bossPart('bosspart-coral-deep-mop', 96,
-      "Octo-Mop's mop head (it flings it out on a chain): a steel ring at the TOP for the chain, a short handle, a sea-teal cuff and a floppy bunch of soapy pale blue-grey strands hanging DOWN."),
-    bossPart('bosspart-coral-deep-claw', 88,
-      "The Tide Dredger's LEFT claw scoop (a WEAK POINT): a yellow digging bucket facing DOWN with a teal hinge on top and blunt steel teeth along the bottom. The game mirrors it for the right claw. Shoot both off before its middle can be hurt."),
+      "Octo-Mop's mop head (it flings it out on a chain): a steel ring at the TOP for the chain, a short violet-grey handle, a sea-teal cuff and a big fluffy cream-white mop head with pale teal shading hanging DOWN (like the mop heads on its arms, only bigger)."),
+    bossPart('bosspart-coral-deep-claw', 82,
+      "The Tide Dredger's LEFT claw scoop (a WEAK POINT), redrawn to sit exactly on the claw already painted on the boss: a dark violet hooded scoop opening DOWN, a teal-blue glass window inside, and three pale blunt steel teeth along the bottom. The game mirrors it for the right claw. Shoot both off before its middle can be hurt."),
+    bossStub('bosspart-coral-deep-claw', 82,
+      "What's left of the LEFT claw once it's shot off: a torn, dented violet hood with the window gone (just a dark hole), no teeth, bent hinge bolts, scorch marks and a few bubbles. The game mirrors it."),
     bossPart('bosspart-coral-deep-barnacle', 64,
       'A barnacle mine (the Tide Dredger dumps them, and Emperor Null borrows them): a teal ball covered in little cream barnacle shells, with a caution-yellow light on top (the game blinks it before it pops into shots). Round, evenly lit; NOT pink.'),
   ]),

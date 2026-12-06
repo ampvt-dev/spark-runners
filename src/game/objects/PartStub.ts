@@ -7,10 +7,25 @@
  * Only for parts marked `stub: true` (see BossPart in src/data/types.ts).
  * It also shows while the part is out on a lunge (the part left its socket).
  * It goes away when the boss moves on to its next phase.
+ *
+ * If the designer drew this part's stub (the part's picture key + '-stub',
+ * like 'bosspart-verdance-saw-arm-stub'), that picture is used instead of the
+ * code-drawn socket. It's the same size as the part and sits in the same
+ * spot, so it covers the part drawn on the boss. The sparks crackle on top.
  */
 import Phaser from 'phaser';
 import { PALETTE } from '../../data/palette';
+import { addArt } from '../art';
 import { INK, seeded } from '../drawKit';
+
+/** The designer's picture of a stub: its key, and whether to mirror it (like its part). */
+export interface StubArt {
+  key: string;
+  flip: boolean;
+}
+
+/** The stub picture's key for a part's picture key. */
+export const stubKey = (partSprite: string): string => `${partSprite}-stub`;
 
 const SOCKET = 0x3a3346; // scorched dark metal
 const HOLE = 0x1b1527; // the dark hole where it was bolted on
@@ -18,7 +33,7 @@ const WIRE = 0x8a8f96; // bent steel wires
 const SPARK = 0xffd23f; // caution-yellow sparks (never pink)
 
 export class PartStub {
-  private socket: Phaser.GameObjects.Graphics;
+  private socket: Phaser.GameObjects.Graphics | Phaser.GameObjects.Image;
   private sparks: Phaser.GameObjects.Graphics;
   private t = 0;
   private nextSpark = 0;
@@ -29,11 +44,17 @@ export class PartStub {
     private radius: number,
     depth: number,
     key: string, // the part's name, so each stub is broken its own way
+    art: StubArt | null = null, // the designer's stub picture, if there is one
   ) {
     this.rand = seeded(key);
-    this.socket = scene.add.graphics().setDepth(depth);
+    if (art) {
+      this.socket = addArt(scene, 0, 0, art.key).setDepth(depth).setFlipX(art.flip);
+    } else {
+      const socket = scene.add.graphics().setDepth(depth);
+      this.socket = socket;
+      this.drawSocket(socket);
+    }
     this.sparks = scene.add.graphics().setDepth(depth + 0.01);
-    this.drawSocket();
     this.socket.setVisible(false);
     this.sparks.setVisible(false);
   }
@@ -57,8 +78,7 @@ export class PartStub {
   }
 
   /** The broken socket: a jagged dark ring, a hole in the middle, and bent wires sticking out. */
-  private drawSocket(): void {
-    const g = this.socket;
+  private drawSocket(g: Phaser.GameObjects.Graphics): void {
     const r = this.radius;
     const jagged: Phaser.Math.Vector2[] = [];
     for (let i = 0; i < 12; i++) {

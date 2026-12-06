@@ -288,7 +288,8 @@ export interface BossPart {
   /**
    * When it pops off, a broken, sparking STUB stays where it was. Use it when
    * the boss's own picture shows this part too (the Logger Walker's saws), so
-   * you can see it's really gone.
+   * you can see it's really gone. Its picture is the part's key + '-stub'
+   * (code draws a socket until the designer's picture arrives).
    */
   stub?: boolean;
 }

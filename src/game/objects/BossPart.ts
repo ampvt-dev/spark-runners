@@ -6,7 +6,8 @@
  *  - At half armor it cracks; near the end it cracks a lot and wobbles.
  *  - At zero it pops off (src/game/BossFight.ts does the burst of bolts).
  *    A part marked `stub` leaves a broken, sparking stub behind (PartStub.ts),
- *    and shows it while it's out on a lunge too.
+ *    and shows it while it's out on a lunge too. The stub is the designer's
+ *    '-stub' picture once it arrives, or a code-drawn socket until then.
  *  - A WEAK POINT wears a pulsing yellow target ring while the boss's core
  *    is guarded, so you know where to shoot.
  *
@@ -15,9 +16,9 @@
 import Phaser from 'phaser';
 import type { BossPart } from '../../data/types';
 import { crackStage } from '../../systems/bossParts';
-import { addArt, displaySize } from '../art';
+import { addArt, displaySize, hasRealArt } from '../art';
 import { seeded } from '../drawKit';
-import { PartStub } from './PartStub';
+import { PartStub, stubKey } from './PartStub';
 
 /** The target ring around a weak point: caution yellow. */
 const RING_COLOR = 0xffd23f;
@@ -50,7 +51,8 @@ export class BossPartSprite {
     this.image = addArt(scene, 0, 0, data.sprite).setDepth(depth).setFlipX(data.flip === true);
     this.cracks = scene.add.graphics().setDepth(depth + 0.01);
     if (data.weakPoint) this.ring = this.makeRing(depth + 0.02);
-    this.stub = data.stub ? new PartStub(scene, data.hitRadius, depth - 0.005, key) : null;
+    const stubArt = hasRealArt(stubKey(data.sprite)) ? { key: stubKey(data.sprite), flip: data.flip === true } : null;
+    this.stub = data.stub ? new PartStub(scene, data.hitRadius, depth - 0.005, key, stubArt) : null;
     this.restoreTint();
   }
 

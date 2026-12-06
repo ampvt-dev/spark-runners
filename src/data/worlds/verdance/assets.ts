@@ -7,7 +7,7 @@
  * Rules for every picture (canvas, ink, light, facing) are in ASSETS.md.
  * The feel of the world is in design/notes/verdance.md.
  */
-import { bossPart, edgeLayer, farLayer, img, music, prop, robot, section } from '../../assetKit';
+import { bossPart, bossStub, edgeLayer, farLayer, img, music, prop, robot, section } from '../../assetKit';
 import { groundArt } from '../groundArt';
 import { PALETTE, WORLD_ACCENT } from '../../palette';
 
@@ -121,7 +121,9 @@ export const VERDANCE_ASSETS = [
     music('logger', 'Logger Walker boss fight: big, stompy and heroic.'),
   ]),
   ...section(4, 'Verdance boss parts', [
-    bossPart('bosspart-verdance-saw-arm', 96,
-      "The Logger Walker's LEFT saw arm (a WEAK POINT that shoots out on a chain): a green arm bracket at the TOP holding a round steel tree-trimming saw with chunky blunt teeth and a yellow hub. The game mirrors it for the right arm. Friendly tool, not scary."),
+    bossPart('bosspart-verdance-saw-arm', 118,
+      "The Logger Walker's LEFT saw (a WEAK POINT that shoots out on a chain), redrawn to sit exactly on the saw already painted on the boss: a round pale-steel tree-trimming blade seen flat from above, chunky blunt teeth, and a violet hexagon hub with a slotted bolt. No arm and no chain (the game draws the chain). The game mirrors it for the right arm. Friendly tool, not scary."),
+    bossStub('bosspart-verdance-saw-arm', 118,
+      "What's left on the LEFT arm once the saw is gone: the bare, bent axle mount where the blade was, a dark empty round socket, a snapped bolt and scorch marks. The game mirrors it."),
   ]),
 ];

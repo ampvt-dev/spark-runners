@@ -58,14 +58,6 @@ export interface SoundAsset {
 }
 
 /** Art we know we'll need later, but whose exact names aren't decided yet. */
-export interface PlannedGroup {
-  priority: Priority;
-  group: string;
-  pattern: string;
-  count: string;
-  size: string;
-  desc: string;
-}
 
 export type Asset = ImageAsset | SoundAsset;
 
@@ -134,6 +126,20 @@ export function robot(
 export function bossPart(key: string, display: number, desc: string, color: number = PALETTE.nullGunmetal): Base {
   const size = display <= 64 ? 256 : 512;
   return img(key, 'bosses', size, [display, display], 'top-down-down', desc, { shape: 'robot', color }, { big: true });
+}
+
+/**
+ * A boss part's STUB: what's left on the boss after the part is shot off (or
+ * while it's out on a chain). Same canvas, center and size as the part, so it
+ * hides the part drawn on the boss. Code draws a plain socket until it arrives
+ * (src/game/objects/PartStub.ts).
+ */
+/** Goes on every portrait row: the story scene shows them at 300, in a round frame (src/scenes/StoryScene.ts). */
+export const STORY_FRAME = "Shown 300 wide in the story's round frame: keep the character inside the circle.";
+
+export function bossStub(part: string, display: number, desc: string): Base {
+  return bossPart(`${part}-stub`, display,
+    `${desc} Same canvas, center and on-screen size as the part, and it covers every bit of the part drawn on the boss. Reads as EMPTY and broken (it also shows while the part is out on its chain). The game adds the sparks.`);
 }
 
 /** Scenery scattered along the edges of a level, seen from above. */

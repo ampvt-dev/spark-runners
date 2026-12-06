@@ -32,25 +32,25 @@ const SHOULDER_CANNONS: BossPart[] = [
   {
     id: 'cannon-left',
     sprite: 'bosspart-frostline-cryo-cannon',
-    x: -120,
-    y: 100,
+    x: -119, // on the cannon drawn on its left shoulder
+    y: 64,
     hitRadius: 38,
     share: 0.15,
     weakPoint: true,
     stub: true, // its picture is on the boss too: leave a broken stub
-    attack: { kind: 'spread', every: [1.8, 2.4], bulletSpeed: 240, count: 3, angle: 14 },
+    attack: { kind: 'spread', every: [1.8, 2.4], bulletSpeed: 240, count: 3, angle: 14, at: [{ x: 0, y: 36 }] }, // from the barrel's mouth
   },
   {
     id: 'cannon-right',
     sprite: 'bosspart-frostline-cryo-cannon',
-    x: 120,
-    y: 100,
+    x: 119,
+    y: 64,
     hitRadius: 38,
     share: 0.15,
     weakPoint: true,
     stub: true, // its picture is on the boss too: leave a broken stub
     flip: true,
-    attack: { kind: 'spread', every: [1.8, 2.4], bulletSpeed: 240, count: 3, angle: 14 },
+    attack: { kind: 'spread', every: [1.8, 2.4], bulletSpeed: 240, count: 3, angle: 14, at: [{ x: 0, y: 36 }] }, // from the barrel's mouth
   },
 ];
 

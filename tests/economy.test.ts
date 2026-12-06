@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CLEAR_BONUS, NO_HIT_BONUS, payout, powerLevelCost, refund, scrapAfterFail, scrapPickups, shopPrice } from '../src/systems/economy';
+import { CLEAR_BONUS, NO_HIT_BONUS, payout, powerLevelCost, scrapAfterFail, scrapPickups, shopPrice } from '../src/systems/economy';
 
 describe('scrap', () => {
   it('splits a robot\'s scrap into pickups', () => {
@@ -39,11 +39,5 @@ describe('prices', () => {
     for (let i = 1; i < costs.length; i++) expect(costs[i]).toBeGreaterThan(costs[i - 1]);
     expect(() => powerLevelCost(100, 12, 1)).toThrow();
     expect(() => powerLevelCost(100, 1, 1)).toThrow();
-  });
-
-  it('refunds 75% of what was paid, rounded down', () => {
-    expect(refund(400)).toBe(300);
-    expect(refund(375)).toBe(281);
-    expect(refund(0)).toBe(0);
   });
 });

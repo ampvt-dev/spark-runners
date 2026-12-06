@@ -151,7 +151,7 @@ describe('save codes with the new parts', () => {
     if (!back.ok) return;
     expect(back.profile.loadout).toEqual(p.loadout);
     expect(back.profile.loadout.noseLevel).toBe(6);
-    expect(back.profile.paid).toEqual(p.paid);
+    expect([...back.profile.partsOwned].sort()).toEqual([...p.partsOwned].sort()); // the garage comes back too
   });
 });
 

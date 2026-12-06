@@ -8,8 +8,9 @@
  *    and stickers as often as you like, for free. They can't be sold back.
  *  - You can only wear what you own. A ship always has a paint; a sticker
  *    is optional (null = no sticker).
- *  - Cosmetics aren't parts, so they don't go in profile.paid and don't
- *    change the ship's look (src/systems/shipLook.ts).
+ *  - Cosmetics aren't parts, so they don't change the ship's look
+ *    (src/systems/shipLook.ts). Ship parts work the same way, in a garage
+ *    of their own (src/systems/hangar.ts).
  *
  * No Phaser in here, so tests/cosmetics.test.ts can check every rule.
  * Every function changes the profile only if it returns ok: true.

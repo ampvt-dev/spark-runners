@@ -8,6 +8,7 @@
  * Two pilots can each have their own save: pick one on the Pilots screen.
  */
 import { DIFFICULTY, type DifficultyId } from '../data/difficulty';
+import { shipCost } from '../systems/hangar';
 import { shipLook, shipValue, type ShipLook } from '../systems/shipLook';
 import { loadSave, newProfile, writeSave, type KeyValueStore, type LoadStatus, type Profile, type SaveFile } from '../systems/save';
 
@@ -80,9 +81,9 @@ export function commit(): void {
   }
 }
 
-/** How much this pilot's ship parts are worth (at Ace prices), which picks its look. */
+/** How much the parts on this pilot's ship are worth (at Ace prices), which picks its look. */
 export function shipValueOf(profile: Profile): number {
-  return shipValue(profile.paid, DIFFICULTY[profile.difficulty].priceMult);
+  return shipValue(shipCost(profile.loadout, profile.difficulty), DIFFICULTY[profile.difficulty].priceMult);
 }
 
 /** This pilot's ship look, 1 (junky) to 4 (high-tech). */

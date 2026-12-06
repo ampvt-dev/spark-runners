@@ -126,3 +126,73 @@ describe('save manager', () => {
     expect(() => migrate({ version: 1 }, 3, {})).toThrow(/No migration/);
   });
 });
+
+describe('the garage in saves', () => {
+  /** A save from before the garage: only the parts on the ship, and the old "paid" list for trade-ins. */
+  function saveFromBeforeTheGarage(): string {
+    const old = newSaveFile() as unknown as Record<string, unknown>;
+    const p = newProfile(1, 'Mo', 'hero-2', 'ace') as unknown as Record<string, unknown>;
+    p.loadout = {
+      hull: 'hull.scrapper',
+      nose: 'nose.bolt-driver',
+      noseLevel: 4,
+      tail: 'tail.back-blaster',
+      tailLevel: 2,
+      shield: 'shield.tin-dome',
+      power: 'power.battery-can',
+      wingL: 'wing.buzz-drone',
+      wingR: null,
+    };
+    p.paid = { nose: 1100, 'nose+2': 180, tail: 900 };
+    delete p.partsOwned;
+    delete p.gunLevels;
+    old.profiles = [p, null];
+    return JSON.stringify(old);
+  }
+
+  it('loads an old save without a version bump: the parts on the ship become owned', () => {
+    expect(SAVE_VERSION).toBe(1); // the new fields fill in by themselves, no migration needed
+    const { save, status } = loadSave(fakeStore({ [SAVE_KEY]: saveFromBeforeTheGarage() }));
+    const p = save.profiles[0]!;
+    expect(status).toBe('loaded');
+    for (const id of ['hull.scrapper', 'nose.bolt-driver', 'tail.back-blaster', 'shield.tin-dome', 'power.battery-can', 'wing.buzz-drone']) {
+      expect(p.partsOwned).toContain(id);
+    }
+    expect(p.partsOwned).not.toContain(null); // the empty right wing isn't a part
+    expect(p.loadout.noseLevel).toBe(4); // power levels kept
+    expect(p.loadout.tailLevel).toBe(2);
+    expect(p.gunLevels).toEqual({});
+    expect('paid' in p).toBe(false); // the old trade-in list is gone
+  });
+
+  it('tidies broken garage power levels', () => {
+    const save = newSaveFile();
+    const p = newProfile(1, 'Ada', 'hero-1', 'ace');
+    p.loadout.nose = 'nose.scatter-pipe';
+    p.partsOwned.push('nose.scatter-pipe', 7 as unknown as string);
+    p.gunLevels = {
+      'nose.rivet-blaster': 5, // fine: resting in the garage at power 5
+      'nose.scatter-pipe': 3, // that gun is on the ship, so its level lives in the loadout
+      'nose.bolt-driver': 1, // power 1 is the starting level, nothing to remember
+      'tail.back-blaster': 99, // impossible
+      'tail.back-splash': 6.8, // whole levels only
+    };
+    save.profiles[0] = p;
+    const loaded = loadSave(fakeStore({ [SAVE_KEY]: JSON.stringify(save) })).save.profiles[0]!;
+    expect(loaded.gunLevels).toEqual({ 'nose.rivet-blaster': 5, 'tail.back-splash': 6 });
+    expect(loaded.partsOwned.every((id) => typeof id === 'string')).toBe(true);
+  });
+
+  it('keeps the garage when saved and loaded', () => {
+    const store = fakeStore();
+    const save = newSaveFile();
+    const p = newProfile(2, 'Ada', 'hero-1', 'cadet');
+    p.partsOwned.push('nose.scatter-pipe', 'tail.back-blaster', 'wing.buzz-drone');
+    p.gunLevels = { 'nose.scatter-pipe': 3, 'tail.back-blaster': 7 };
+    save.profiles[1] = p;
+    writeSave(store, save);
+    const loaded = loadSave(store);
+    expect(loaded.status).toBe('loaded');
+    expect(loaded.save).toEqual(save);
+  });
+});

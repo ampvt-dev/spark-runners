@@ -3,6 +3,7 @@ import { COSMETICS, DECALS, getCosmetic, PAINTS, STARTER_PAINT } from '../src/da
 import { getAsset } from '../src/data/assets';
 import { HULLS } from '../src/data/hulls';
 import { newProfile } from '../src/systems/save';
+import { shipCost } from '../src/systems/hangar';
 import {
   buyCosmetic,
   canAffordCosmetic,
@@ -122,7 +123,8 @@ describe('buying paint and stickers', () => {
     const p = ace();
     p.scrap = 1000;
     buyCosmetic(p, getCosmetic('paint.snowcap'), 1);
-    expect(p.paid).toEqual({});
+    expect(shipCost(p.loadout, p.difficulty)).toEqual({});
+    expect(p.partsOwned).not.toContain('paint.snowcap'); // paint isn't a ship part
   });
 });
 

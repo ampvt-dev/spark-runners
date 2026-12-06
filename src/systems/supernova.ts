@@ -70,7 +70,8 @@ export function unlockSupernova(p: Profile, carryOver: boolean = SUPERNOVA_CARRY
   if (carryOver) return;
   const fresh = newProfile(p.slot, p.name, p.avatar, p.difficulty);
   p.scrap = 0;
-  p.paid = {};
+  p.partsOwned = fresh.partsOwned; // the garage starts over too
+  p.gunLevels = {};
   p.loadout = { ...fresh.loadout, paint: p.loadout.paint, decal: p.loadout.decal };
 }
 

@@ -9,7 +9,7 @@ import { SHIP_LOOK_STEPS } from '../config/tuning';
 
 export type ShipLook = 1 | 2 | 3 | 4;
 
-/** The scrap value of the ship's parts, at Ace prices. `paid` is profile.paid. */
+/** The scrap value of the ship's parts, at Ace prices. `paid` is what they cost (shipCost in src/systems/hangar.ts). */
 export function shipValue(paid: Record<string, number>, priceMult: number): number {
   const total = Object.values(paid).reduce((sum, scrap) => sum + scrap, 0);
   return Math.round(total / priceMult);

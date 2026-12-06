@@ -77,8 +77,6 @@ export const BOSS_ENTER_SECS = 3;
 export const BOSS_PHASE_SECS = 1.4;
 
 // --- Hangar shop ------------------------------------------------------------------------
-/** Selling gives back this share of what you actually paid. */
-export const SELL_BACK_RATE = 0.75;
 /**
  * Power level prices: a weapon's powerPrice × this number.
  * POWER_CURVE[5] is the price of going from level 4 to level 5. It gets steep near 11!

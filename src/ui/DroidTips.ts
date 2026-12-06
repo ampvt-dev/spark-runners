@@ -32,7 +32,8 @@ export const TIPS = {
   spark: 'Spark meter full! Tap the glowing button. Kaboom!',
   powerUp: 'Power-up! A stronger cannon, no extra energy, all level long.',
   tailGun: 'Tap the arrow button to point your Tail Gun!',
-  hangar: 'Welcome to the Hangar! Tap a part to go shopping.',
+  hangar: 'Welcome to the Hangar! Tap a part to shop. You keep everything!',
+  garage: 'Parts you own swap for free. Each gun keeps its power!',
   energyRed: 'Too hungry! Get a bigger Power Core, or guns stall.',
   powerStall: 'Out of juice! Guns and shield stop till it refills.',
   checkpoint: 'Checkpoint! If we crash, we start again from here.',
@@ -78,6 +79,7 @@ export class DroidTips {
   constructor(
     private scene: Phaser.Scene,
     private y: number, // where the bubble sits
+    private depth = 160, // in front of most things; a screen with panels on top (the Hangar's shop) asks for more
   ) {}
 
   say(text: string, opts: TipOptions = {}): void {
@@ -112,12 +114,12 @@ export class DroidTips {
     const face = addArt(scene, -w / 2 + 50, 0, `portrait-droid-${opts.mood ?? 'happy'}`);
     face.setScale(76 / face.width);
     const line = addText(scene, -w / 2 + 100, 0, text, 23).setOrigin(0, 0.5).setWordWrapWidth(w - 124).setAlign('left');
-    const bubble = scene.add.container(GAME_W / 2, this.y, [bg, face, line]).setDepth(160).setScale(0.6).setAlpha(0);
+    const bubble = scene.add.container(GAME_W / 2, this.y, [bg, face, line]).setDepth(this.depth).setScale(0.6).setAlpha(0);
 
     let arrow: Phaser.GameObjects.Triangle | undefined;
     if (opts.pointAt) {
       const { x, y } = opts.pointAt;
-      arrow = scene.add.triangle(x, y - 92, 0, 0, 44, 0, 22, 34, PALETTE.supernovaGold).setStrokeStyle(4, PALETTE.outline).setDepth(161);
+      arrow = scene.add.triangle(x, y - 92, 0, 0, 44, 0, 22, 34, PALETTE.supernovaGold).setStrokeStyle(4, PALETTE.outline).setDepth(this.depth + 1);
       scene.tweens.add({ targets: arrow, y: y - 76, duration: 300, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
     }
 

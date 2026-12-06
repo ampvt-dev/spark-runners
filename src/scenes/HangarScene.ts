@@ -1,7 +1,12 @@
 /**
  * THE HANGAR: your ship on the workbench, its seven slots, and the shop.
  *
- *  - Tap a slot to open its shop: buy parts, sell parts, buy power levels.
+ *  - Tap a slot to open its shop. Every part you buy stays in your garage,
+ *    so each card says one of three things:
+ *      Owned:   it's yours. Tap Equip to bolt it on, free, as often as you like.
+ *      Buy 500: the price, for parts you haven't bought yet.
+ *      Locked:  clear a level (or beat a boss) to unlock it.
+ *    Guns also have power levels to buy, and each gun keeps its own.
  *    If a slot has more parts than fit, the shop has pages (the < and > buttons).
  *  - Tap Paint (beside the Hull) for the Paint Shop: paint jobs and stickers
  *    (src/scenes/PaintShop.ts).
@@ -11,7 +16,7 @@
  *    (src/systems/power.ts). The galaxy map compares it with each planet.
  *  - "Fly!" goes to the mission list.
  *
- * The shop rules (prices, trade-ins, refunds) live in src/systems/hangar.ts.
+ * The shop rules (prices, owning, swapping, power levels) live in src/systems/hangar.ts.
  *
  * On a tall phone the top and bottom bars move to the screen's edges, the
  * rest spreads out, and the shop's cards get taller to fit bigger text
@@ -41,15 +46,15 @@ import { readMeter, type MeterColor, type MeterReading } from '../systems/energy
 import {
   buyItem,
   buyPowerLevel,
+  equipItem,
+  gunLevel,
   itemSlotFor,
   MAX_POWER,
   nextPowerCost,
-  powerSellValue,
-  sellItem,
-  sellPowerLevel,
-  tradeInValue,
+  ownsPart,
   REQUIRED,
   SLOTS,
+  unequipItem,
   type HangarSlot,
   type ShopResult,
   type WeaponSlot,
@@ -115,6 +120,10 @@ const QUIPS = [
   'Bolted on tight. Probably.',
   'Our ship looks tougher already!',
 ];
+/** What the droid sometimes says when you swap to a part from the garage. */
+const SWAP_QUIPS = ['Swapped! Swaps are always free.', 'Click, clunk, done. Back to the garage, old part!', 'Good as new. Well, good as old.'];
+/** Card edges: gold = on the ship, green = owned (in the garage), amber = for sale, grey = locked. */
+const CARD_EDGES = { onShip: PALETTE.supernovaGold, owned: 0x9be27a, forSale: PALETTE.heroEnamel, locked: 0x4a4058 };
 
 export class HangarScene extends Phaser.Scene {
   private profile!: Profile;
@@ -171,7 +180,9 @@ export class HangarScene extends Phaser.Scene {
 
     new Button(this, GAME_W / 2, pinBottom(m, 952), 'Fly!', () => this.scene.start('Missions'), { width: 420, height: 100, size: 46, style: 'go' });
 
-    this.tips = new DroidTips(this, spread(m, 150)); // over the top of the workbench, clear of the slots
+    // Over the top of the workbench, clear of the slots, and in front of the shop panel (depth 300) so
+    // the droid can talk while you shop
+    this.tips = new DroidTips(this, spread(m, 150), 400);
     this.lastMeter = this.energyUse().color;
     this.lastLook = shipLookOf(this.profile);
     this.lastPower = shipPowerOf(this.profile.loadout).total;
@@ -444,6 +455,7 @@ export class HangarScene extends Phaser.Scene {
     const show = firstNew >= 0 ? firstNew : Math.max(0, equipped);
     this.shopPage = Math.floor(show / perPage);
     this.drawShop();
+    this.tips.once(this.profile, 'garage'); // the first time any shop opens (pilots from before the garage hear it too)
   }
 
   /** Where the first card goes: lower when the power level panel is showing. */
@@ -549,16 +561,10 @@ export class HangarScene extends Phaser.Scene {
     for (let i = 0; i < MAX_POWER; i++) {
       g.fillStyle(i < level ? PALETTE.playerShot : 0x24484c, 1).fillRoundedRect(cx - 11 * 15 + i * 30, y - 22, 24, 20, 4);
     }
-    const sell = powerSellValue(p, slot);
-    const sellBtn = new Button(this, cx - 170, y + 36, sell === null ? 'Power down' : `Power down +${sell}`, () => this.confirmThen(sellBtn, () => sellPowerLevel(p, slot), 'sell'), {
-      width: 320,
-      height: 58,
-      size: 22,
-      style: 'danger',
-      depth,
-    });
-    sellBtn.setEnabled(sell !== null);
-    keep(sellBtn.container);
+    // Power levels belong to the gun, so say so: swapping guns never loses them
+    // (short, so it fits on two lines even with the bigger phone letters)
+    const note = addText(this, cx - 330, y + 36, 'Each gun keeps its own power.', 19, '#B9AECB');
+    keep(note.setOrigin(0, 0.5).setAlign('left').setWordWrapWidth(310).setDepth(depth));
     const buyBtn = new Button(this, cx + 170, y + 36, cost === null ? 'Max power!' : `Power up ${cost}`, () => this.act(buyPowerLevel(p, slot, weapon, this.priceMult)), {
       width: 320,
       height: 58,
@@ -577,10 +583,12 @@ export class HangarScene extends Phaser.Scene {
     const w = 700;
     const look = this.card;
     const h = look.h;
-    const owned = p.loadout[slot] === item.id;
+    const onShip = p.loadout[slot] === item.id;
+    const owned = ownsPart(p, item);
     const unlocked = this.isOpen(item);
+    const edge = !unlocked ? CARD_EDGES.locked : onShip ? CARD_EDGES.onShip : owned ? CARD_EDGES.owned : CARD_EDGES.forSale;
 
-    keep(box(this, cx, y, w, h, owned ? PALETTE.supernovaGold : unlocked ? PALETTE.heroEnamel : 0x4a4058).setDepth(depth));
+    keep(box(this, cx, y, w, h, edge).setDepth(depth));
     const icon = keep(fitImage(addArt(this, cx - w / 2 + 70, y, item.icon), 104).setDepth(depth));
     if (!unlocked) icon.setTint(0x333333);
     const name = keep(addText(this, cx - w / 2 + 136, y + look.nameY, item.name, 28, unlocked ? '#FFFFFF' : '#7D7290').setOrigin(0, 0.5).setDepth(depth));
@@ -597,37 +605,47 @@ export class HangarScene extends Phaser.Scene {
       if (item.slot === 'wing') keep(addText(this, cx - w / 2 + look.wingNoteX, y + look.statY, 'Uses no energy!', 16, '#9BE27A').setOrigin(0, 0.5).setDepth(depth));
     }
 
-    // The button on the right (a little higher on a phone, so the stats fit underneath)
+    // The button on the right (a little higher on a phone, so the stats fit underneath),
+    // a word above it (Equipped, Owned or NEW!) and a note under it
     const bx = cx + w / 2 - 105;
     const by = y + look.buttonY;
     const opts = { width: 190, height: 64, size: 22, depth };
+    const above = (words: string, color: string) => keep(addText(this, bx, by - 50, words, 18, color).setDepth(depth));
+    const below = (words: string, color: string) => keep(addText(this, bx, by + look.noteY, words, 18, color).setDepth(depth));
+    const gunPower = slot === 'nose' || slot === 'tail' ? `Power ${gunLevel(p, slot, item.id)}` : null;
+
     if (!unlocked) {
       keep(new Button(this, bx, by, 'Locked', () => {}, { ...opts, style: 'locked' }).setEnabled(false).container);
       return;
     }
-    if (owned) {
-      if (REQUIRED.includes(slot)) {
-        keep(new Button(this, bx, by, 'Equipped', () => {}, { ...opts, style: 'quiet' }).container);
-      } else {
-        const back = tradeInValue(p, slot);
-        const sell: Button = new Button(this, bx, by, `Sell +${back}`, () => this.confirmThen(sell, () => sellItem(p, slot), 'sell'), { ...opts, style: 'danger' });
-        keep(sell.container);
-        keep(addText(this, bx, by - 50, 'Equipped', 18, '#FFD277').setDepth(depth));
-      }
+    if (onShip) {
+      // On the ship. The Tail Gun and Wingbots can come off (they stay in the garage).
+      if (REQUIRED.includes(slot)) keep(new Button(this, bx, by, 'Equipped', () => {}, { ...opts, style: 'quiet' }).container);
+      else keep(new Button(this, bx, by, 'Take off', () => this.act(unequipItem(p, slot), 'off'), { ...opts, style: 'quiet' }).container);
+      above('Equipped', '#FFD277');
+      if (gunPower) below(gunPower, '#8FF3FF');
       return;
     }
-    if (this.shopNew.has(item.id)) keep(addText(this, bx, by - 52, 'NEW!', 20, '#FFD277').setDepth(depth));
+    if (owned) {
+      // In the garage: one tap bolts it on, for free
+      keep(new Button(this, bx, by, 'Equip (free)', () => this.act(equipItem(p, slot, item), 'equip'), { ...opts, style: 'go' }).container);
+      above('Owned', '#9BE27A');
+      const otherWing = slot === 'wingL' ? 'wingR' : slot === 'wingR' ? 'wingL' : null;
+      if (gunPower) below(gunPower, '#8FF3FF');
+      else if (otherWing && p.loadout[otherWing] === item.id) below(otherWing === 'wingL' ? 'On left wing' : 'On right wing', '#B9AECB');
+      return;
+    }
+    // For sale: two taps to buy, so a slip of the finger can't spend scrap
+    if (this.shopNew.has(item.id)) above('NEW!', '#FFD277');
     const cost = shopPrice(item.price, this.priceMult);
-    const tradeIn = p.loadout[slot] ? tradeInValue(p, slot) : 0;
-    const canAfford = p.scrap + tradeIn >= cost;
-    const buy: Button = new Button(this, bx, by, cost === 0 ? 'Swap (free)' : `Buy ${cost}`, () => this.confirmThen(buy, () => buyItem(p, slot, item, this.priceMult), 'buy'), {
+    const canAfford = p.scrap >= cost;
+    const buy: Button = new Button(this, bx, by, `Buy ${cost}`, () => this.confirmThen(buy, () => buyItem(p, slot, item, this.priceMult)), {
       ...opts,
-      style: 'go',
+      style: 'normal',
     });
     buy.setEnabled(canAfford);
     keep(buy.container);
-    if (tradeIn > 0) keep(addText(this, bx, by + look.noteY, `Trade-in +${tradeIn}`, 18, '#9BE27A').setDepth(depth));
-    else if (!canAfford) keep(addText(this, bx, by + look.noteY, `Need ${cost - p.scrap} more`, 18, '#FF9F8F').setDepth(depth));
+    if (!canAfford) below(`Need ${cost - p.scrap} more`, '#FF9F8F');
   }
 
   /** Two or three little stat bars, so kids can compare parts at a glance. */
@@ -644,14 +662,14 @@ export class HangarScene extends Phaser.Scene {
     });
   }
 
-  // --- Buying and selling ---------------------------------------------------------------
+  // --- Buying and swapping ---------------------------------------------------------------
 
-  /** Buying and selling take two taps, so a slip of the finger can't spend scrap. */
-  private confirmThen(button: Button, action: () => ShopResult, kind: 'buy' | 'sell'): void {
+  /** Buying takes two taps, so a slip of the finger can't spend scrap. (Swapping is free, so it takes one.) */
+  private confirmThen(button: Button, action: () => ShopResult): void {
     if (this.confirm?.button === button) {
       this.confirm.timer?.remove();
       this.confirm = null;
-      this.act(action(), kind);
+      this.act(action(), 'buy');
       return;
     }
     if (this.confirm) this.resetConfirm();
@@ -667,13 +685,14 @@ export class HangarScene extends Phaser.Scene {
     this.confirm = null;
   }
 
-  private act(result: ShopResult, kind: 'buy' | 'sell' = 'buy'): void {
+  /** After buying, swapping ('equip') or taking a part off ('off'): sounds, the droid, and a fresh shop. */
+  private act(result: ShopResult, kind: 'buy' | 'equip' | 'off' = 'buy'): void {
     if (!result.ok) {
       playSound(this, 'sfx-ui-error');
       if (result.reason === 'scrap') this.tips.say('Not enough scrap yet. Time to fly!', { mood: 'worried' });
       return;
     }
-    playSound(this, kind === 'buy' ? 'sfx-ui-buy' : 'sfx-ui-sell');
+    playSound(this, kind === 'off' ? 'sfx-ui-sell' : 'sfx-ui-buy');
     commit();
     const lookNow = shipLookOf(this.profile);
     if (lookNow > this.lastLook) {
@@ -681,6 +700,8 @@ export class HangarScene extends Phaser.Scene {
       this.tips.say(LOOK_QUIPS[lookNow - 2], { mood: 'happy' });
     } else if (kind === 'buy' && Math.random() < 0.5) {
       this.tips.say(Phaser.Utils.Array.GetRandom(QUIPS));
+    } else if (kind === 'equip' && Math.random() < 0.3) {
+      this.tips.say(Phaser.Utils.Array.GetRandom(SWAP_QUIPS));
     }
     this.lastLook = lookNow;
 

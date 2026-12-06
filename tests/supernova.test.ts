@@ -375,8 +375,8 @@ describe('save codes, version 3', () => {
     return result.profile;
   }
 
-  it('is version 3', () => {
-    expect(CODE_VERSION).toBe(3);
+  it('is version 4 (the garage came after Supernova)', () => {
+    expect(CODE_VERSION).toBe(4);
   });
 
   it('brings back Supernova progress, the Far Rift and the true ending', () => {

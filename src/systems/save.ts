@@ -10,6 +10,8 @@
  *    thrown away, and the game starts fresh.
  *  - Missing fields are filled in with defaults, so a slightly old save
  *    still loads.
+ *  - Saves from before the garage (December 2026) only knew the parts on the
+ *    ship. Those parts become owned when the save loads (see repairProfile).
  *
  * No Phaser in here: the storage is passed in, so tests can use a fake one.
  */
@@ -62,7 +64,8 @@ export interface Profile {
   difficulty: DifficultyId;
   scrap: number;
   loadout: Loadout;
-  paid: Record<string, number>; // scrap actually paid per equipped item (for refunds)
+  partsOwned: string[]; // every part in this pilot's garage, the ones on the ship too (src/systems/hangar.ts)
+  gunLevels: Record<string, number>; // power levels of guns resting in the garage, by part id (the guns on the ship keep theirs in the loadout)
   cosmeticsOwned: string[];
   campaign: Progress;
   supernova: Progress & { unlocked: boolean; farRiftUnlocked: boolean; trueEnding: boolean; playing: boolean };
@@ -97,27 +100,29 @@ function newProgress(): Progress {
 }
 
 export function newProfile(slot: 1 | 2, name: string, avatar: string, difficulty: DifficultyId): Profile {
+  const loadout: Loadout = {
+    hull: 'hull.scrapper',
+    nose: 'nose.rivet-blaster',
+    noseLevel: 1,
+    tail: null,
+    tailLevel: 1,
+    tailMode: 0,
+    shield: 'shield.tin-dome',
+    power: DIFFICULTY[difficulty].startPowerCore,
+    wingL: null,
+    wingR: null,
+    paint: 'paint.amber',
+    decal: null,
+  };
   return {
     slot,
     name,
     avatar,
     difficulty,
     scrap: 0,
-    loadout: {
-      hull: 'hull.scrapper',
-      nose: 'nose.rivet-blaster',
-      noseLevel: 1,
-      tail: null,
-      tailLevel: 1,
-      tailMode: 0,
-      shield: 'shield.tin-dome',
-      power: DIFFICULTY[difficulty].startPowerCore,
-      wingL: null,
-      wingR: null,
-      paint: 'paint.amber',
-      decal: null,
-    },
-    paid: {},
+    loadout,
+    partsOwned: [loadout.hull, loadout.nose, loadout.shield, loadout.power], // the starter ship is yours
+    gunLevels: {},
     cosmeticsOwned: [],
     campaign: newProgress(),
     supernova: { ...newProgress(), levelsOpen: [], unlocked: false, farRiftUnlocked: false, trueEnding: false, playing: false },
@@ -189,7 +194,33 @@ function repairProfile(raw: unknown, slot: 1 | 2): Profile | null {
   profile.loadout.noseLevel = Math.min(11, Math.max(1, Math.floor(profile.loadout.noseLevel)));
   profile.loadout.tailLevel = Math.min(11, Math.max(1, Math.floor(profile.loadout.tailLevel)));
   profile.loadout.tailMode = profile.loadout.tailMode === 1 ? 1 : 0;
+  repairGarage(profile);
   return profile;
+}
+
+/**
+ * Keeps the garage tidy, and moves old saves over to it:
+ *  - Every part on the ship is owned. (Before the garage, a save only knew
+ *    what was on the ship, so this is how an old pilot's parts become theirs.
+ *    Their power levels are already in the loadout.)
+ *  - gunLevels only keeps whole numbers from 2 to 11, and never the guns on
+ *    the ship (the loadout has those).
+ *  - The old record of what was paid for each part (profile.paid) isn't
+ *    needed any more: nothing is sold back now.
+ */
+function repairGarage(profile: Profile): void {
+  const l = profile.loadout;
+  profile.partsOwned = profile.partsOwned.filter((id) => typeof id === 'string');
+  for (const id of [l.hull, l.nose, l.tail, l.shield, l.power, l.wingL, l.wingR]) {
+    if (id && !profile.partsOwned.includes(id)) profile.partsOwned.push(id);
+  }
+  for (const [id, value] of Object.entries(profile.gunLevels)) {
+    const level = Math.floor(Number(value));
+    const onShip = id === l.nose || id === l.tail;
+    if (onShip || !(level >= 2 && level <= 11)) delete profile.gunLevels[id];
+    else profile.gunLevels[id] = level;
+  }
+  delete (profile as unknown as Record<string, unknown>).paid;
 }
 
 /** Checks and repairs an already-migrated save. Throws if it isn't a save at all. */

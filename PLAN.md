@@ -255,6 +255,7 @@ Refunds are based on what you *actually paid*. So a Cadet who bought at Cadet pr
 **Selling**
 - `refund = floor(paid × SELL_BACK_RATE)`, starting at 0.75.
 - Buying into an occupied slot auto-sells the old item: Tyrian-style trade-in, shown on the card as "Trade-in +120". See decision D5.
+- *Replaced by the garage on Dec 6, 2026 (see D5): nothing is sold or traded in, and swapping parts you own is free.*
 
 **Scrap earned**
 - Robots: `enemy.scrap × scrapMult`. Bigger robots drop more.
@@ -409,6 +410,7 @@ At load time, any file that's missing is drawn as its placeholder shape under th
   - Mentor ideas: keep *Old Kestrel*, or *Granny Rivet, Captain Mags.*
 - **D4 — Supernova carry-over:** **Keep gear + scrap**, as the bible says. It's one switch, so you can flip it after playtesting.
 - **D5 — Shop model:** **Tyrian-style:** one item per slot, and buying a replacement trades in the old one at 75%. The alternative is a "garage" that keeps everything you've bought, so you can swap freely. That's friendlier for experimenting, but it weakens the scrap economy.
+  - **Switched to the garage after playtesting (Dec 6, 2026).** Playtester note 10: "I was scared to try different weapons... it looked like I would lose scrap to trade in weapons." Now you keep every part you buy, swapping between owned parts is free, nothing is sold back (so trying a part never loses scrap), each Nose and Tail gun keeps its own power level, and one Wingbot can ride on either wing or both. Ship looks and Ship Power count only the parts on the ship. Save code version 4 stores the garage. See `src/systems/hangar.ts`.
 - **D6 — After the finale (decided Dec 5, 2026):** first **4-player online co-op**, then an **Endless mode** (unlocks after the Far Rift; keeps getting harder until you're knocked out) with a **world leaderboard** on Cloudflare, separate from the co-op relay. Leaderboard names are **made-up callsigns** like "Turbo Otter", never a pilot's real name, so nothing personal goes online.
   - **No typing, ever.** A callsign is one word from a fixed, hand-checked list of friendly adjectives plus one from a list of friendly nouns ("Turbo" + "Otter"). Kids pick or re-roll; there is no text box.
   - **The server only stores two numbers** (which adjective, which noun) and rejects anything else, so even a hand-made request can't save a word that isn't on the lists. The leaderboard shows names built from the server's own copy of the lists.

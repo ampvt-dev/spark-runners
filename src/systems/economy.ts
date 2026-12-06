@@ -1,9 +1,12 @@
 /**
  * ECONOMY: scrap in, scrap out (PLAN.md 3.4).
  *  - Earning: scrap pickups, bonuses, and what you keep when your ship goes down.
- *  - Spending: shop prices, power level prices, and refunds.
+ *  - Spending: shop prices and power level prices.
+ *
+ * All your scrap goes in one pile. Parts you buy are kept in your garage for
+ * good (src/systems/hangar.ts), so nothing is ever sold back or traded in.
  */
-import { POWER_CURVE, SELL_BACK_RATE } from '../config/tuning';
+import { POWER_CURVE } from '../config/tuning';
 
 export const SCRAP_SMALL = 5; // a small scrap pickup is worth this
 export const SCRAP_BIG = 25; // a big scrap crate is worth this
@@ -57,9 +60,4 @@ export function shopPrice(basePrice: number, priceMult: number): number {
 export function powerLevelCost(powerPrice: number, level: number, priceMult: number): number {
   if (level < 2 || level >= POWER_CURVE.length) throw new Error(`No power level ${level}`);
   return shopPrice(powerPrice * POWER_CURVE[level], priceMult);
-}
-
-/** Scrap you get back for something you paid `paid` for. */
-export function refund(paid: number): number {
-  return Math.floor(paid * SELL_BACK_RATE);
 }

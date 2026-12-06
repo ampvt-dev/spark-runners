@@ -7,11 +7,12 @@
  *
  * What's in a code: name, picture, Cadet or Ace, scrap, the parts on the ship
  * (with power levels), cleared levels, secrets found, paint and stickers
- * (worn and owned), Memory Chips found, and Supernova progress (version 3:
+ * (worn and owned), Memory Chips found, Supernova progress (version 3:
  * beaten the campaign?, Supernova levels, secrets and chips, the Far Rift and
- * the true ending). Everything else is
- * worked out again when the code is read (what you paid for parts, which
- * story scenes you've seen...). Play time and checkpoints aren't kept.
+ * the true ending), and the garage (version 4: every part you own, and the
+ * power level of each gun resting there). Everything else is worked out
+ * again when the code is read (which story scenes you've seen...).
+ * Play time and checkpoints aren't kept.
  *
  * How it works:
  *  1. Every piece becomes a few bits (0s and 1s). An item is stored as its
@@ -24,7 +25,6 @@
  * at the END of their lists, or old codes will read wrong. The tests check this.
  */
 import { DECALS, PAINTS, STARTER_PAINT } from '../data/cosmetics';
-import { DIFFICULTY } from '../data/difficulty';
 import { HULLS } from '../data/hulls';
 import { ITEMS } from '../data/items';
 import { LEVELS } from '../data/levels';
@@ -33,12 +33,9 @@ import { AVATARS, NAME_MAX } from '../data/names';
 import { NOSE_CANNONS } from '../data/noseCannons';
 import { POWER_CORES, SHIELD_CORES } from '../data/cores';
 import { TAIL_GUNS } from '../data/tailGuns';
-import type { PoweredWeapon } from '../data/types';
 import { WINGBOTS } from '../data/wingbots';
 import { WORLDS } from '../data/worlds';
-import { powerLevelCost, shopPrice } from './economy';
 import { secretSaveOrder } from './secrets';
-import { SLOTS, equipped } from './hangar';
 import { FIRST_LEVEL, newProfile, type Loadout, type Profile } from './save';
 import { updateCampaignBeaten } from './unlocks';
 import { supernovaOpenExtras } from './supernova';
@@ -54,8 +51,12 @@ import { supernovaOpenExtras } from './supernova';
  *       1 bit   true ending?
  *       flags   Supernova levels cleared (7-bit count), secrets (6), Memory Chips (6)
  *     A pilot without Supernova only adds 2 bits.
+ *  4: adds the garage (at the very end again, so everything before reads
+ *     like version 3): every part you own, and the power level of each gun
+ *     resting there. See writeGarage below for the layout. A pilot with
+ *     nothing in the garage besides the starter ship only adds 1 bit.
  */
-export const CODE_VERSION = 3;
+export const CODE_VERSION = 4;
 const ALPHABET = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
 const MAX_SCRAP = 2 ** 20 - 1; // about a million: more than anyone will hold
 
@@ -83,10 +84,11 @@ const COUNT_BITS = {
   1: { levels: 6, secrets: 5 },
   2: { levels: 7, secrets: 6, paints: 5, decals: 5, chips: 6 },
   3: { levels: 7, secrets: 6, paints: 5, decals: 5, chips: 6 },
+  4: { levels: 7, secrets: 6, paints: 5, decals: 5, chips: 6 },
 } as const;
 
 /** The code versions this game can write (the newest is the usual one; tests write the old ones too). */
-export type CodeVersion = 1 | 2 | 3;
+export type CodeVersion = 1 | 2 | 3 | 4;
 
 export type CodeResult = { ok: true; profile: Profile } | { ok: false; reason: 'empty' | 'typo' | 'newer' };
 
@@ -124,6 +126,7 @@ export function makeSaveCode(p: Profile, version: CodeVersion = CODE_VERSION): s
     writeFlags(out, CATALOG.chips, p.campaign.memoryChips, bits.chips);
   }
   if (version >= 3) writeSupernova(out, p, COUNT_BITS[3]);
+  if (version >= 4) writeGarage(out, p);
 
   // In front: the code version and a checksum of everything after it.
   // The total is padded to a whole number of letters (5 bits each).
@@ -172,7 +175,7 @@ export function readSaveCode(code: string, slot: 1 | 2): CodeResult {
     l.power = pick(CATALOG.powers, r.read(5));
     l.wingL = pickOrNone(CATALOG.wings, r.read(5));
     l.wingR = pickOrNone(CATALOG.wings, r.read(5));
-    const bits = COUNT_BITS[version === 1 ? 1 : version === 2 ? 2 : 3];
+    const bits = COUNT_BITS[version as CodeVersion];
     profile.campaign.levelsDone = readFlags(r, CATALOG.levels, bits.levels);
     profile.campaign.secretsFound = readFlags(r, CATALOG.secrets, bits.secrets);
     if ('paints' in bits) {
@@ -183,6 +186,7 @@ export function readSaveCode(code: string, slot: 1 | 2): CodeResult {
       profile.campaign.memoryChips = readFlags(r, CATALOG.chips, bits.chips);
     }
     if (version >= 3) readSupernova(r, profile, COUNT_BITS[3]);
+    if (version >= 4) readGarage(r, profile);
     fillInTheRest(profile);
     return { ok: true, profile };
   } catch {
@@ -201,7 +205,8 @@ export function cleanCode(code: string): string {
 
 /**
  * Works out everything a code doesn't store:
- *  - what you paid for each part (for trade-in prices), at your difficulty's prices,
+ *  - the parts on the ship are in the garage (a code from before version 4
+ *    only knew those, so that's how an old pilot's parts become theirs),
  *  - the secret levels you've opened,
  *  - the story scenes you've seen (the ones for levels you've cleared),
  *  - the shop: everything already seen (no wall of NEW badges).
@@ -212,33 +217,16 @@ function fillInTheRest(p: Profile): void {
   const sn = p.supernova;
   const snFound = LEVELS.flatMap((l) => l.secrets ?? []).filter((s) => sn.secretsFound.includes(s.id));
   sn.levelsOpen = sn.unlocked ? [...supernovaOpenExtras(sn), ...snFound.map((s) => s.destination)] : [];
-  p.paid = paidFor(p.loadout, p.difficulty);
+  const l = p.loadout;
+  for (const id of [l.hull, l.nose, l.tail, l.shield, l.power, l.wingL, l.wingR]) {
+    if (id && !p.partsOwned.includes(id)) p.partsOwned.push(id);
+  }
   const found = LEVELS.flatMap((l) => l.secrets ?? []).filter((s) => p.campaign.secretsFound.includes(s.id));
   p.campaign.levelsOpen = [FIRST_LEVEL, ...found.map((s) => s.destination)];
   const done = LEVELS.filter((l) => p.campaign.levelsDone.includes(l.id) || sn.levelsDone.includes(l.id));
   p.storySeen = ['prologue', ...done.flatMap((l) => [l.story?.before, l.story?.after]).filter((s): s is string => !!s)];
   p.shopSeen = ITEMS.map((i) => i.id);
   updateCampaignBeaten(p);
-}
-
-/** What the parts on the ship would have cost. Parts every pilot starts with were free. */
-export function paidFor(loadout: Loadout, difficulty: Profile['difficulty']): Record<string, number> {
-  const mult = DIFFICULTY[difficulty].priceMult;
-  const starter = newProfile(1, '', '', difficulty).loadout;
-  const paid: Record<string, number> = {};
-  for (const slot of SLOTS) {
-    const id = equipped(loadout, slot);
-    if (!id || id === equipped(starter, slot)) continue;
-    const item = ITEMS.find((i) => i.id === id);
-    if (item) paid[slot] = shopPrice(item.price, mult);
-  }
-  for (const slot of ['nose', 'tail'] as const) {
-    const weapon = ITEMS.find((i) => i.id === loadout[slot]) as PoweredWeapon | undefined;
-    const level = slot === 'nose' ? loadout.noseLevel : loadout.tailLevel;
-    if (!weapon) continue;
-    for (let n = 2; n <= level; n++) paid[`${slot}+${n}`] = powerLevelCost(weapon.powerPrice, n, mult);
-  }
-  return paid;
 }
 
 // --- Version 3: Supernova --------------------------------------------------------------
@@ -269,6 +257,121 @@ function readSupernova(r: BitReader, p: Profile, bits: FlagBits): void {
   sn.levelsDone = readFlags(r, CATALOG.levels, bits.levels);
   sn.secretsFound = readFlags(r, CATALOG.secrets, bits.secrets);
   sn.memoryChips = readFlags(r, CATALOG.chips, bits.chips);
+}
+
+// --- Version 4: the garage -------------------------------------------------------------
+
+/**
+ * The parts lists, in the order the garage is written, with the slots each
+ * list fills. `starter`: the FIRST part of this list is a starter part that
+ * every pilot owns (the lists only grow at the end, so that never changes).
+ */
+type GarageList = { list: keyof typeof CATALOG; slots: (keyof Loadout)[]; starter: boolean; gun?: boolean };
+const GARAGE: GarageList[] = [
+  { list: 'hulls', slots: ['hull'], starter: true },
+  { list: 'noses', slots: ['nose'], starter: true, gun: true },
+  { list: 'tails', slots: ['tail'], starter: false, gun: true },
+  { list: 'shields', slots: ['shield'], starter: true },
+  { list: 'powers', slots: ['power'], starter: true },
+  { list: 'wings', slots: ['wingL', 'wingR'], starter: false },
+];
+/** Room for 31 parts in each list (the parts on the ship already need fewer than 32). */
+const GARAGE_COUNT_BITS = 5;
+
+/**
+ * Writes the garage:
+ *   1 bit    anything in it besides the starter ship and what's on the ship?
+ *   ...and only if there is, for each parts list (hulls, noses, tails,
+ *   shields, powers, wings, in that order):
+ *     1 bit    anything to say about this list?   ...and only if there is:
+ *     5 bits   how far down the list to go (past there: not yours, or a gun at power 1)
+ *     1 bit    do you own ALL the parts that far down? (then no yes/no bits are needed)
+ *     then for each part that far down the list:
+ *       - on the ship, or the list's first part (a starter): no bit, it's yours.
+ *       - any other part: 1 bit, yours or not (left out if you own them all).
+ *       - a gun that's yours but not on the ship: its power level, as 1 bit
+ *         "powered up?" and, only if it is, 4 bits (power level - 1).
+ * So a pilot with nothing extra in the garage adds just 1 bit.
+ */
+function writeGarage(out: BitWriter, p: Profile): void {
+  const blocks = GARAGE.map((g) => garageBlock(p, g));
+  const anything = blocks.some((block) => block !== null);
+  out.write(anything ? 1 : 0, 1);
+  if (!anything) return;
+  for (const block of blocks) {
+    out.write(block ? 1 : 0, 1);
+    if (block) out.bits.push(...block.bits);
+  }
+}
+
+/** The bits for one parts list (see writeGarage), or null if there's nothing to say. */
+function garageBlock(p: Profile, g: GarageList): BitWriter | null {
+  const list = CATALOG[g.list];
+  const parts = list.map((id, i) => garagePart(p, g, i, p.partsOwned.includes(id)));
+  const level = (i: number) => p.gunLevels[list[i]] ?? 1;
+  const worthWriting = (i: number) => (parts[i].needsBit && parts[i].owned) || (parts[i].hasLevel && level(i) > 1);
+  // How far down the list there's something to say (the rest are left off)
+  let count = parts.length;
+  while (count > 0 && !worthWriting(count - 1)) count--;
+  if (count === 0) return null;
+
+  const block = new BitWriter();
+  block.write(count, GARAGE_COUNT_BITS);
+  const ownsAll = parts.slice(0, count).every((part) => !part.needsBit || part.owned);
+  block.write(ownsAll ? 1 : 0, 1);
+  for (let i = 0; i < count; i++) {
+    if (parts[i].needsBit && !ownsAll) block.write(parts[i].owned ? 1 : 0, 1);
+    if (parts[i].hasLevel) writeLevel(block, level(i));
+  }
+  return block;
+}
+
+/** Reads the garage back (see writeGarage). Parts from a newer game are skipped. */
+function readGarage(r: BitReader, p: Profile): void {
+  if (r.read(1) === 0) return; // nothing extra in the garage
+  for (const g of GARAGE) {
+    if (r.read(1) === 0) continue;
+    const list = CATALOG[g.list];
+    const count = r.read(GARAGE_COUNT_BITS);
+    const ownsAll = r.read(1) === 1;
+    for (let i = 0; i < count; i++) {
+      const id = list[i]; // undefined for a part this game doesn't know yet
+      const sure = garagePart(p, g, i, false); // on the ship, or a starter? Then it's yours, no bit needed
+      const bought = sure.needsBit && (ownsAll || r.read(1) === 1);
+      const part = garagePart(p, g, i, bought);
+      if (part.owned && id && !p.partsOwned.includes(id)) p.partsOwned.push(id);
+      if (part.hasLevel) {
+        const level = readLevel(r);
+        if (id && level > 1) p.gunLevels[id] = level;
+      }
+    }
+  }
+}
+
+/**
+ * What the code needs to know about part number `i` of a garage list.
+ * `bought` says if it's in the pilot's garage (parts on the ship and starter parts are theirs anyway).
+ */
+function garagePart(p: Profile, g: GarageList, i: number, bought: boolean) {
+  const id = CATALOG[g.list][i];
+  const onShip = id !== undefined && g.slots.some((slot) => p.loadout[slot] === id);
+  const starter = g.starter && i === 0;
+  const owned = onShip || starter || bought;
+  return {
+    owned,
+    needsBit: !onShip && !starter, // the code has to say if it's yours
+    hasLevel: !!g.gun && owned && !onShip, // a gun resting in the garage
+  };
+}
+
+function writeLevel(out: BitWriter, level: number): void {
+  const powered = level > 1;
+  out.write(powered ? 1 : 0, 1);
+  if (powered) out.write(Math.min(11, level) - 1, 4);
+}
+function readLevel(r: BitReader): number {
+  if (r.read(1) === 0) return 1;
+  return range(r.read(4) + 1, 1, 11);
 }
 
 // --- Little helpers ------------------------------------------------------------------
@@ -328,12 +431,22 @@ function fromLetters(text: string): number[] | null {
   return bits;
 }
 
-/** "ABCD-EFGH-JKMN-PQRS-TVWX-YZ01" → two shorter lines, so a long code fits on screen. */
-export function twoLines(code: string): string {
+/** The most groups of 4 letters that fit on one line of the grown-ups screen. */
+const GROUPS_PER_LINE = 8;
+
+/**
+ * "ABCD-EFGH-JKMN-PQRS-TVWX-YZ01" → shorter lines of about the same length,
+ * so a long code fits on screen: one line for a short code, two for most,
+ * three for a long late-game code with a big garage.
+ */
+export function codeLines(code: string): string {
   const groups = code.split('-');
   if (groups.length <= 5) return code;
-  const half = Math.ceil(groups.length / 2);
-  return `${groups.slice(0, half).join('-')}\n${groups.slice(half).join('-')}`;
+  const lines = Math.max(2, Math.ceil(groups.length / GROUPS_PER_LINE));
+  const perLine = Math.ceil(groups.length / lines);
+  const out: string[] = [];
+  for (let i = 0; i < groups.length; i += perLine) out.push(groups.slice(i, i + perLine).join('-'));
+  return out.join('\n');
 }
 
 /** "ABCDEFGHJ" → "ABCD-EFGH-J", easier to read out and copy. */

@@ -1,5 +1,6 @@
 /**
- * SEATS: who sits where in a room. A room has two seats, host and guest.
+ * SEATS: who sits where in a room. A room has four seats, numbered 0 to 3.
+ * Seat 0 is the host's (the first player in); seats 1, 2 and 3 are guests'.
  *
  * A seat is one of:
  *   live  – a player is connected in it
@@ -10,12 +11,18 @@
  * and they reconnect with the ticket, they get the same seat back. Someone
  * without the right ticket can only take a free seat.
  *
+ * Versions: every game says which version it is when it connects. Everyone in
+ * a room must have the same version as the host, or their games would muddle
+ * each other's messages. A game older than MIN_GAME_VERSION is always turned
+ * away (it doesn't know about four seats).
+ *
  * These are plain functions with no Cloudflare code, so the tests can check
  * the rules directly. room.ts does the actual connecting.
  */
-import { CLOSE, REJOIN_MS, type Role } from './protocol';
+import { CLOSE, HOST_SEAT, MAX_PLAYERS, MIN_GAME_VERSION, REJOIN_MS, type Role } from './protocol';
 
-export const ROLES: readonly Role[] = ['host', 'guest'];
+/** Every seat number: [0, 1, 2, 3]. */
+export const SEAT_NUMBERS: readonly number[] = Array.from({ length: MAX_PLAYERS }, (_, i) => i);
 
 export interface Seat {
   /** The secret that gets this seat back after a drop. */
@@ -24,12 +31,20 @@ export interface Seat {
   socketId: string | null;
   /** When a dropped player's seat stops being kept for them. */
   heldUntil: number | null;
+  /** The player's game version (see MIN_GAME_VERSION). */
+  version: number;
 }
 
-export type Seats = Partial<Record<Role, Seat>>;
+/** The seats, by number. A missing number is a free seat. */
+export type Seats = Partial<Record<number, Seat>>;
 
 /** Answers "is this connection still open?" (room.ts knows; these rules don't). */
 export type IsLive = (socketId: string) => boolean;
+
+/** Seat 0 is the host; the rest are guests. */
+export function roleOf(seat: number): Role {
+  return seat === HOST_SEAT ? 'host' : 'guest';
+}
 
 export function seatState(seat: Seat | undefined, isLive: IsLive, now: number): 'live' | 'held' | 'free' {
   if (!seat) return 'free';
@@ -43,15 +58,15 @@ export function seatState(seat: Seat | undefined, isLive: IsLive, now: number): 
  *   1. Showing a seat's ticket gets you that seat back (even if the old
  *      connection still looks open: it's probably a dead connection we haven't
  *      noticed yet, and room.ts will close it).
- *   2. Otherwise you get the first free seat. Host first, so the first player in
- *      is the host.
+ *   2. Otherwise you get the lowest free seat. Seat 0 first, so the first
+ *      player in is the host.
  */
-export function chooseSeat(seats: Seats, ticket: string | null, isLive: IsLive, now: number): Role | null {
+export function chooseSeat(seats: Seats, ticket: string | null, isLive: IsLive, now: number): number | null {
   if (ticket) {
-    const mine = ROLES.find((role) => seats[role]?.ticket === ticket);
-    if (mine) return mine;
+    const mine = SEAT_NUMBERS.find((n) => seats[n]?.ticket === ticket);
+    if (mine !== undefined) return mine;
   }
-  return ROLES.find((role) => seatState(seats[role], isLive, now) === 'free') ?? null;
+  return SEAT_NUMBERS.find((n) => seatState(seats[n], isLive, now) === 'free') ?? null;
 }
 
 /**
@@ -59,19 +74,44 @@ export function chooseSeat(seats: Seats, ticket: string | null, isLive: IsLive, 
  * anything else (Wi-Fi dropped, app closed) holds it for REJOIN_MS.
  * Returns false if that connection had already been replaced, so nothing changed.
  */
-export function leaveSeat(seats: Seats, role: Role, socketId: string, closeCode: number, now: number): boolean {
-  const seat = seats[role];
-  if (!seat || seat.socketId !== socketId) return false;
+export function leaveSeat(seats: Seats, seat: number, socketId: string, closeCode: number, now: number): boolean {
+  const s = seats[seat];
+  if (!s || s.socketId !== socketId) return false;
   if (closeCode === CLOSE.LEAVING) {
-    delete seats[role];
+    delete seats[seat];
   } else {
-    seat.socketId = null;
-    seat.heldUntil = now + REJOIN_MS;
+    s.socketId = null;
+    s.heldUntil = now + REJOIN_MS;
   }
   return true;
 }
 
-/** The other seat. */
-export function otherRole(role: Role): Role {
-  return role === 'host' ? 'guest' : 'host';
+/**
+ * Reads the version a game sent (`?v=3`). Null if there isn't one, or it isn't
+ * a whole number: that's a game from before versions were sent.
+ */
+export function readVersion(text: string | null): number | null {
+  if (text === null || !/^\d{1,6}$/.test(text)) return null;
+  return Number(text);
+}
+
+/**
+ * The host's version, if the host's seat is taken (live, or held for them).
+ * Null when there's no host yet: then whoever comes in next becomes the host.
+ */
+export function hostVersion(seats: Seats, isLive: IsLive, now: number): number | null {
+  const host = seats[HOST_SEAT];
+  return host && seatState(host, isLive, now) !== 'free' ? host.version : null;
+}
+
+/**
+ * Can a game of this version play in this room?
+ *   'old-game' – it's older than the relay needs, or older than the host's game
+ *   'old-host' – it's newer than the host's game (the host should update)
+ *   null       – yes
+ */
+export function versionProblem(version: number | null, host: number | null): 'old-game' | 'old-host' | null {
+  if (version === null || version < MIN_GAME_VERSION) return 'old-game';
+  if (host === null || version === host) return null;
+  return version < host ? 'old-game' : 'old-host';
 }

@@ -24,7 +24,7 @@ Open http://localhost:5173 on this computer.
 - On a computer you can also use the arrow keys or WASD, B for Spark Burst, T to switch the Tail Gun, and P to pause.
 
 **What's in it so far:**
-- **Play together online:** two pilots on two iPads fly the same mission. See [Play together](#play-together-online-co-op) below.
+- **Play together online:** up to four pilots on four iPads fly the same mission, with robots that get tougher for each extra pilot. See [Play together](#play-together-online-co-op) below.
 - **Worlds on a galaxy map:** Rustfall, then **Frostline**, an icy moon with 4 levels, 2 bosses and a secret Crystal Cave, then Verdance, Coral Deep, Neon Bazaar and the Null Citadel, plus the secret Junk Dimension and, in Supernova, the Far Rift (below). Tap **Fly!** for the current world's levels, and **< Galaxy** to pick a world. Each planet shows levels cleared, secrets still hidden and Memory Chips found.
 - **World 3: Verdance**, a jungle planet where Null's robots trim every tree into a cube. 4 levels (*Canopy Run*, *Waterfall Gorge*, *The Hedge Maze* with the Big Snip mini-boss, and *The Cube Factory* with the Logger Walker), Story Chapter 3, and a secret Glowcap Grotto (watch your tail in the gorge!). The new trick: scrap a **Cube Bot** and it pops into four little Cubelets. New parts: the **Seed Spitter** Tail Gun, the **Bark Shield** and the **Bumble Bot** Wingbot. See [design/notes/verdance.md](design/notes/verdance.md).
 - **Coral Deep (World 4):** an ocean planet of glowing reefs, kelp, shipwrecks and bubbling vents. 4 levels, the Octo-Mop mini-boss, the Tide Dredger boss, a secret Pearl Grotto, Chapter 4 of the story and Memory Chips 8–9. New robots include the Puffer Bot (it pops into a ring of shots, so scrap it from far away) and the Jelly Drone (swims in spurts). New parts: the **Bubble Wrap** shield, the **Torpedo Pup** Wingbot and the **Back Splash** Tail Gun. See [design/notes/coral-deep.md](design/notes/coral-deep.md).
@@ -101,15 +101,17 @@ It's a gentle house rule, not a lock. **For a hard lock, use Screen Time in the 
 
 ## Play together (online co-op)
 
-Two pilots, two iPads, one mission. Both iPads need the internet; they don't need the same Wi-Fi.
+Up to four pilots, each on their own iPad, one mission. Every iPad needs the internet; they don't need the same Wi-Fi.
 
-1. On the Missions map, both players tap **Together**.
-2. One taps **Host a game** and reads out the 4-letter code. The other taps **Join a game** and types it.
-3. The host picks any level they have open and taps **Launch together!**
+1. On the Missions map, everyone taps **Together**.
+2. One taps **Host a game** and reads out the 4-letter code. The others (up to three) tap **Join a game** and type it. The lobby shows each pilot's picture, name, ship, and whether they're ready.
+3. The host picks any level they have open and taps **Launch together!** Everyone waiting in the lobby goes; anyone still in the Hangar catches the next mission.
 
-You fight the same robots; each pilot keeps their own scrap. If a Cadet and an Ace play together, the robots go easy (Cadet). If one ship goes down, it reboots in 5 seconds. If both go down, you both go back to the last checkpoint. Pausing pauses both iPads. If someone leaves, the other keeps flying alone.
+You fight the same robots; each pilot keeps their own scrap. Each ship has a name tag in its pilot's color, and small bars in the top-left corner show how your co-pilots are doing. With more pilots the robots get tougher: armor ×1.4 for two pilots, ×1.8 for three, ×2.2 for four (on top of the world's toughness and Cadet or Ace). If anyone is a Cadet, the robots go easy (Cadet). A ship that goes down reboots in 5 seconds; only when every ship is down at once does everyone go back to the last checkpoint. Anyone can pause, and that pauses everyone; the game goes on once nobody is pausing. If a guest leaves, everyone else keeps flying. If the host leaves, everyone keeps their scrap and finishes the level alone.
 
-Only someone with your code can join, and a room holds two players. The games meet through a small relay server (`relay/`, on Cloudflare's free plan); it passes messages along and keeps nothing.
+Only someone with your code can join, and a room holds four players (a fifth is told the game is full). Both games must be the same version: an older one is asked to tap **Update game** first. The games meet through a small relay server (`relay/`, on Cloudflare's free plan); it passes messages along and keeps nothing.
+
+Testing on one computer: open tabs at `http://localhost:5173/?link=local` and they pass messages to each other, no relay needed (`src/net/localLink.ts`). Tabs share one save (two pilot slots), so for four different pilots use the local relay instead: run `npx wrangler dev` in `relay/`, then open the game in four browsers or private windows, which each keep their own save.
 
 ## Test on the iPad (same Wi-Fi)
 

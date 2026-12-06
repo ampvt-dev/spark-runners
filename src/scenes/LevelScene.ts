@@ -9,10 +9,11 @@
  * In a boss level, the boss arrives when the waves are done, and beating
  * it ends the level.
  *
- * CO-OP: with a co-pilot (src/game/coop/), both iPads run this same level.
- * The co-pilot's ship flies here too, hits are shared, a downed ship reboots
- * after a few seconds, and only when both are down does everyone go back to
- * the checkpoint. The host picks loose flyers and boss helpers and sends them.
+ * CO-OP: with up to three co-pilots (src/game/coop/), every iPad runs this
+ * same level. The co-pilots' ships fly here too, hits are shared, a downed
+ * ship reboots after a few seconds, and only when every ship is down does
+ * everyone go back to the checkpoint. The host picks loose flyers and boss
+ * helpers and sends them. Robots get tougher with more pilots (crewToughness).
  *
  * Every way of hurting a robot (bullets, missile blasts, saw bites, crashes,
  * Spark Bursts) goes through hitRobot() and hitBoss(), which also tell the
@@ -53,10 +54,11 @@ import { SceneryLayers } from '../game/SceneryLayers';
 import { SecretSpots } from '../game/SecretSpots';
 import { activeProfile, commit, shipLookOf } from '../game/session';
 import { PLAY_TIME_NEARLY_UP, PLAY_TIME_UP, nearlyUpNow, timeIsUpNow } from '../game/playClock';
-import { CoopLevel, type Tick } from '../game/coop/CoopLevel';
+import { CoopLevel, type CutOff, type Tick } from '../game/coop/CoopLevel';
 import { coop } from '../game/coop/coopSession';
 import type { CoopMsg } from '../game/coop/protocol';
-import { RemoteShip } from '../game/coop/RemoteShip';
+import { Crew } from '../game/coop/Crew';
+import type { RemoteShip } from '../game/coop/RemoteShip';
 import { shipPartsFor } from '../game/shipParts';
 import { BossRobot } from '../game/objects/Boss';
 import { BossFight } from '../game/BossFight';
@@ -67,7 +69,7 @@ import { Robot, WaveGroup, setGroundTint } from '../game/objects/Robot';
 import { SCRAP_BIG, SCRAP_SMALL, scrapAfterFail, scrapPickups } from '../systems/economy';
 import { formationSlots, mirrorX } from '../systems/formations';
 import { LagMeter, isLightest } from '../systems/graphics';
-import { REBOOT_SAFE_SECS, REBOOT_SECS, closestShip, flyerRobotId, reconcileBoss, summonRobotId, waveRobotId } from '../systems/coop';
+import { HOST_SEAT, PauseVotes, REBOOT_SAFE_SECS, REBOOT_SECS, allDown, bossFixFromTick, closestShip, crewLine, flyerRobotId, outOfStep, startOffset, summonRobotId, waveRobotId, withCrewToughness } from '../systems/coop';
 import { clueText, newlyFoundSecrets, secretNews } from '../systems/secrets';
 import { blastHits } from '../systems/missiles';
 import { bladeTouches, type Blade } from '../systems/saw';
@@ -119,7 +121,7 @@ export interface LevelStart {
   levelId?: string;
   startAt?: number;
   carry?: RunCarry;
-  coop?: { world: DifficultyId }; // playing with a co-pilot; `world` is how tough the robots are
+  coop?: { world: DifficultyId; crew: number[] }; // playing with co-pilots; `world` is how tough the robots are, `crew` the seats flying
   stars?: number; // a Star level (1–3) picked in Missions; ignored in co-op (src/systems/stars.ts)
 }
 
@@ -127,7 +129,7 @@ export interface LevelStart {
 export interface RunReport extends RunCarry {
   levelId: string;
   secs: number;
-  partner?: string; // the co-pilot's name, in co-op
+  partner?: string; // the co-pilots' names, in co-op ("Ann, Bo and Cy")
   stars?: number; // the Star level just cleared (0 = a normal go)
 }
 
@@ -188,8 +190,13 @@ export class LevelScene extends Phaser.Scene {
 
   // Co-op (null when flying alone)
   private net: CoopLevel | null = null;
-  private remote: RemoteShip | null = null;
-  private remoteShots!: BulletPool; // the co-pilot's bullets: just for show
+  private crew: Crew | null = null; // the co-pilots' ships
+  private crewSeats: number[] = []; // every seat flying this level, ours too (empty when alone)
+  private mySeat = HOST_SEAT;
+  private flewWith: string[] = []; // the co-pilots' names, for the results screen
+  private pauses = new PauseVotes(); // who is pausing (anyone pausing pauses everyone)
+  private pauseShown: 'mine' | number | null = null; // the pause screen that's up (see showPauseScreen)
+  private remoteShots!: BulletPool; // the co-pilots' bullets: just for show
   private remoteRockets!: BulletPool;
   private coopWorld: DifficultyId | null = null;
   private rebootIn = 0; // seconds until our downed ship comes back (co-op)
@@ -219,7 +226,9 @@ export class LevelScene extends Phaser.Scene {
     this.level = this.endless?.level ?? levelFor(getLevel(this.levelId), this.supernova); // Supernova adds its extra waves
     this.diff = difficultyFor(this.profile.difficulty, this.supernova);
     this.coopWorld = data.coop && coop.ready && !this.endless ? data.coop.world : null; // (Endless is solo only)
+    this.crewSeats = this.coopWorld && data.coop ? [...data.coop.crew] : [];
     this.worldDiff = difficultyFor(this.coopWorld ?? this.profile.difficulty, this.supernova);
+    if (this.coopWorld) this.worldDiff = withCrewToughness(this.worldDiff, this.crewSeats.length); // more pilots, tougher robots
     this.stars = this.coopWorld ? 0 : starsToPlay(progressOf(this.profile), this.levelId, data.stars); // (solo only, for now)
     this.diff = withStars(this.diff, this.stars);
     this.worldDiff = withStars(this.worldDiff, this.stars);
@@ -242,7 +251,11 @@ export class LevelScene extends Phaser.Scene {
     this.flyerCount = 0;
     this.summonCount = 0;
     this.net = null;
-    this.remote = null;
+    this.crew = null;
+    this.mySeat = coop.seat;
+    this.flewWith = [];
+    this.pauses.clear();
+    this.pauseShown = null;
     this.rebootIn = 0;
     this.rebootText = null;
 
@@ -254,8 +267,8 @@ export class LevelScene extends Phaser.Scene {
     this.playerBullets = new BulletPool(this, 'shot-player-dash', 6, 260, 15);
     this.rockets = new BulletPool(this, 'shot-rocket', 9, 40, 15); // homing rockets and Boom Tube missiles
     this.enemyBullets = new BulletPool(this, 'shot-enemy-disc', 8, 420, 50);
-    this.remoteShots = new BulletPool(this, 'shot-player-dash', 6, 200, 14);
-    this.remoteRockets = new BulletPool(this, 'shot-rocket', 9, 30, 14);
+    this.remoteShots = new BulletPool(this, 'shot-player-dash', 6, 400, 14); // (enough for three co-pilots)
+    this.remoteRockets = new BulletPool(this, 'shot-rocket', 9, 60, 14);
     this.robots = this.add.group({ classType: Robot, maxSize: 80 });
     this.pickups = new PickupPool(this);
     this.fx = new Effects(this);
@@ -300,6 +313,8 @@ export class LevelScene extends Phaser.Scene {
       this.boss = null;
       this.net?.stop();
       this.net = null;
+      this.crew?.destroy();
+      this.crew = null;
     });
     this.events.on(Phaser.Scenes.Events.RESUME, () => (this.dragPointerId = null));
   }
@@ -308,14 +323,14 @@ export class LevelScene extends Phaser.Scene {
 
   private createPlayer(): void {
     this.bounds = { ...T.SHIP_BOUNDS, maxY: this.hud.dashTop - T.SHIP_ABOVE_DASH };
-    const start = this.startSpot(this.coopWorld === null ? 'alone' : coop.isHost ? 'host' : 'guest');
+    const start = this.startSpot(this.mySeat);
     const parts = shipPartsFor(this.profile.loadout, shipLookOf(this.profile), this.diff.bonusShield);
     this.player = new Player(this, start.x, start.y, parts, { shots: this.playerBullets, rockets: this.rockets });
   }
 
-  /** Where a ship starts (and reboots): the middle, or side by side in co-op (the host on the left). */
-  private startSpot(who: 'alone' | 'host' | 'guest'): Point {
-    const x = who === 'alone' ? GAME_W / 2 : GAME_W / 2 + (who === 'host' ? -120 : 120);
+  /** Where a seat's ship starts (and reboots): the middle, or side by side in co-op in seat order (the host on the left). */
+  private startSpot(seat: number): Point {
+    const x = GAME_W / 2 + startOffset(Math.max(0, this.crewSeats.indexOf(seat)), this.crewSeats.length);
     return { x, y: this.hud.dashTop - T.SHIP_START_ABOVE_DASH };
   }
 
@@ -421,7 +436,7 @@ export class LevelScene extends Phaser.Scene {
     const targets = this.targets();
     this.pullTowardBoss(dt);
     this.player.update(dt, targets);
-    this.remote?.update(dt, targets);
+    this.crew?.update(dt, targets);
     this.updateReboot(realDt);
 
     if (!this.downed && !this.ending) this.runTimeline(dt);
@@ -453,8 +468,7 @@ export class LevelScene extends Phaser.Scene {
   /** Robots shoot at the closest ship that's still flying. */
   private aimFor(from: Point): Point {
     const mine = this.player.destroyed ? null : this.player;
-    const theirs = this.remote?.alive ? this.remote : null;
-    return closestShip<Point>(from, [mine, theirs]) ?? this.player;
+    return closestShip<Point>(from, [mine, ...(this.crew?.living() ?? [])]) ?? this.player;
   }
 
   private updateHud(dt: number): void {
@@ -773,15 +787,15 @@ export class LevelScene extends Phaser.Scene {
     }
     // Saws: the Wrench Saw and Saw Bots bite whatever they touch
     this.chew(p.blades(), robots, true);
-    if (this.remote) this.checkRemoteShots(robots);
+    if (this.crew) this.checkRemoteShots(robots);
 
-    // Robot bullets vs us (and, just for show, vs the co-pilot's ship)
-    const them = this.remote?.alive ? this.remote : null;
+    // Robot bullets vs us (and, just for show, vs the co-pilots' ships)
+    const them = this.crew?.living() ?? [];
     for (const b of this.enemyBullets.live()) {
       if (!p.destroyed && circlesOverlap(b.x, b.y, b.radius, p.x, p.y, p.hull.hitRadius)) {
         b.kill();
         this.damageShip(T.BULLET_DAMAGE);
-      } else if (them && circlesOverlap(b.x, b.y, b.radius, them.x, them.y, them.ship.hull.hitRadius)) {
+      } else if (them.some((s) => circlesOverlap(b.x, b.y, b.radius, s.x, s.y, s.ship.hull.hitRadius))) {
         b.kill(); // their iPad decides if it hurt
       }
     }
@@ -824,7 +838,7 @@ export class LevelScene extends Phaser.Scene {
     this.boss.hit(damage);
   }
 
-  /** The co-pilot's bullets (and saws) make sparks on robots here. The real hits come from their iPad. */
+  /** The co-pilots' bullets (and saws) make sparks on robots here. The real hits come from their iPads. */
   private checkRemoteShots(robots: Robot[]): void {
     const boss = this.boss;
     for (const pool of [this.remoteShots, this.remoteRockets]) {
@@ -851,7 +865,7 @@ export class LevelScene extends Phaser.Scene {
         }
       }
     }
-    if (this.remote?.alive) this.chew(this.remote.ship.blades(), robots, false);
+    for (const them of this.crew?.living() ?? []) this.chew(them.ship.blades(), robots, false);
   }
 
   /**
@@ -1163,7 +1177,7 @@ export class LevelScene extends Phaser.Scene {
     this.endIn -= dt;
     if (this.endIn <= 0 && this.pickups.live().length === 0) {
       const report: RunReport = { ...this.run, levelId: this.levelId, secs: this.timeline.time - this.startedAt, stars: this.stars };
-      if (this.coopWorld) report.partner = this.remote?.pilot.name ?? coop.partner?.name;
+      if (this.coopWorld && this.flewWith.length > 0) report.partner = crewLine(this.flewWith);
       this.scene.start('Results', report);
     }
   }
@@ -1227,23 +1241,61 @@ export class LevelScene extends Phaser.Scene {
   // --- Pause ----------------------------------------------------------------------
 
   pauseGame(): void {
-    if (!this.scene.isActive() || this.downed) return;
-    this.scene.pause();
-    music.duck(true);
+    if (this.downed || this.pauses.has(this.mySeat)) return;
+    if (!this.pauses.paused && !this.scene.isActive()) return; // (another screen has the level paused)
     this.net?.send({ type: 'pause' });
-    this.net?.resetClock();
-    this.scene.launch('Pause', { coop: this.net !== null });
+    this.changePauses(() => this.pauses.pause(this.mySeat));
   }
 
-  /** The Pause screen's Resume button. In co-op, the co-pilot carries on too. */
+  /**
+   * The Pause screen's Resume button. In co-op, the co-pilots carry on too,
+   * unless one of them is still pausing: then we wait for them.
+   * (The Pause screen closes itself first, so it can open again as "<name> paused".)
+   */
   resumeFromPause(): void {
-    music.duck(false);
+    this.pauseShown = null; // (it closed itself)
     this.net?.send({ type: 'resume' });
-    this.net?.resetClock();
-    this.scene.resume();
+    this.changePauses(() => this.pauses.resume(this.mySeat));
   }
 
-  /** Co-op: leaving the mission from the Pause screen. The co-pilot keeps flying alone. */
+  /**
+   * Someone started or stopped pausing (us, or a co-pilot): pause, resume, or
+   * change the pause screen to match. The level is paused exactly while
+   * anyone is pausing.
+   *
+   * Phaser pauses, resumes and opens screens at the start of the next frame,
+   * in the order we asked. So we go by who's pausing, never by whether the
+   * scene looks paused yet: a co-pilot can pause and leave in the same moment.
+   */
+  private changePauses(change: () => void): void {
+    const before = this.pauses.paused;
+    change();
+    const after = this.pauses.paused;
+    if (!before && after) {
+      this.scene.pause();
+      music.duck(true);
+      this.net?.resetClock();
+    }
+    if (after) this.showPauseScreen();
+    if (before && !after) {
+      this.scene.stop('Pause');
+      this.pauseShown = null;
+      music.duck(false);
+      this.net?.resetClock();
+      this.scene.resume();
+    }
+  }
+
+  /** Opens the right pause screen (our own, or "<name> paused"), unless it's already showing. */
+  private showPauseScreen(): void {
+    const screen = this.pauses.screenFor(this.mySeat);
+    if (screen === null || screen === this.pauseShown) return;
+    this.pauseShown = screen;
+    if (screen === 'mine') this.scene.launch('Pause', { coop: this.net !== null, others: this.crew?.size });
+    else this.scene.launch('Pause', { partner: this.nameOf(screen) });
+  }
+
+  /** Co-op: leaving the mission from the Pause screen. The co-pilots keep flying. */
   leaveCoopMission(): void {
     this.net?.send({ type: 'quit' });
     this.bankAndQuit();
@@ -1252,7 +1304,7 @@ export class LevelScene extends Phaser.Scene {
   // --- Co-op ------------------------------------------------------------------------
 
   private startCoop(): void {
-    const partner = coop.partner!;
+    this.mySeat = coop.seat;
     this.net = new CoopLevel({
       myShip: () => ({
         time: Math.round(this.timeline.time * 1000) / 1000,
@@ -1265,17 +1317,30 @@ export class LevelScene extends Phaser.Scene {
       }),
       bossHealth: () => this.boss?.healthState ?? null,
       levelTime: () => this.timeline.time,
-      onTick: (tick) => this.partnerTick(tick),
-      onMessage: (msg) => this.partnerSays(msg),
-      onPartnerGone: () => this.partnerGone(),
+      onTick: (tick, from) => this.partnerTick(tick, from),
+      onMessage: (msg, from) => this.partnerSays(msg, from),
+      onPilotGone: (seat) => this.pilotGone(seat),
+      onCutOff: (why) => this.flyAlone(why),
     });
-    const start = this.startSpot(coop.isHost ? 'guest' : 'host');
-    this.remote = new RemoteShip(this, partner, { shots: this.remoteShots, rockets: this.remoteRockets }, start);
+    // Every co-pilot's ship, side by side with ours
+    this.crew = new Crew(this, { shots: this.remoteShots, rockets: this.remoteRockets }, (seat) => this.startSpot(seat), this.layout);
+    for (const seat of this.crewSeats) {
+      const card = coop.card(seat);
+      if (seat !== this.mySeat && card) this.crew.add(seat, card);
+    }
+    this.flewWith = this.crew.names();
   }
 
-  /** The co-pilot's ~15-a-second update: their ship, their hits, and (from the host) the boss. */
-  private partnerTick(tick: Tick): void {
-    this.remote?.apply(tick);
+  /** A co-pilot's name, for banners. */
+  private nameOf(seat: number): string {
+    return this.crew?.get(seat)?.pilot.name ?? coop.card(seat)?.name ?? 'Your co-pilot';
+  }
+
+  /** A co-pilot's ~15-a-second update: their ship, their hits, and (from the host) the boss. */
+  private partnerTick(tick: Tick, from: number): void {
+    const ship = this.crew?.get(from) ?? this.welcomeBack(from, tick.time);
+    if (!ship) return; // not flying this level with us
+    ship.apply(tick);
     for (const [id, damage] of tick.hits) {
       const r = this.robotById.get(id);
       if (r?.active) {
@@ -1286,14 +1351,25 @@ export class LevelScene extends Phaser.Scene {
     }
     if (tick.boss > 0) this.boss?.hit(tick.boss);
     this.bossFight?.partnerHits(tick.partHits);
-    if (tick.bossState && this.boss && this.net && !this.net.isHost) {
-      const fix = reconcileBoss(this.boss.healthState, { phase: tick.bossState[0], armor: tick.bossState[1], parts: tick.bossParts });
-      if (fix) this.boss.syncTo(fix);
-    }
+    const fix = this.boss && this.net ? bossFixFromTick(from, this.net.isHost, this.boss.healthState, tick) : null;
+    if (fix) this.boss?.syncTo(fix);
   }
 
-  private partnerSays(msg: CoopMsg): void {
-    const name = this.remote?.pilot.name ?? 'Your co-pilot';
+  /**
+   * A tick from a co-pilot whose ship isn't here: they dropped out for a
+   * moment and came back. They fly with us again if they started this level
+   * with us and their clock is still with ours.
+   */
+  private welcomeBack(seat: number, time: number): RemoteShip | null {
+    const card = coop.card(seat);
+    if (!this.crew || !card || !this.crewSeats.includes(seat) || outOfStep(time - this.timeline.time)) return null;
+    if (!this.flewWith.includes(card.name)) this.flewWith.push(card.name);
+    this.hud.banner(`${card.name} is back!`, '#9BE7FF');
+    return this.crew.add(seat, card);
+  }
+
+  private partnerSays(msg: CoopMsg, from: number): void {
+    const name = this.nameOf(from);
     switch (msg.type) {
       case 'flyer':
         this.spawnRobot(msg.enemy, msg.x, msg.y, 'cross', msg.side, null, msg.id);
@@ -1312,73 +1388,96 @@ export class LevelScene extends Phaser.Scene {
         this.hud.banner(`${name}: Spark Burst!`, '#FFD277');
         if (this.boss?.breakShield()) this.shieldBroken(); // it breaks Static Prime's shield on our screen too
         break;
-      case 'down':
-        if (this.remote) {
-          const { x, y } = this.remote;
+      case 'down': {
+        const ship = this.crew?.get(from);
+        if (ship?.alive) {
+          const { x, y } = ship;
           for (let i = 0; i < 3; i++) this.time.delayedCall(i * 140, () => this.fx.burst(x + Phaser.Math.Between(-30, 30), y + Phaser.Math.Between(-30, 30), 120));
-          this.remote.down();
+          ship.down();
           playSound(this, 'sfx-explode');
           this.hud.banner(`${name} is rebooting!`, '#9BE7FF');
         }
-        if (this.net?.isHost && this.rebootIn > 0) this.coopRetry(this.timeline.checkpointBefore(this.timeline.time));
+        this.checkAllDown();
         break;
+      }
       case 'up':
-        this.remote?.up(this.startSpot(coop.isHost ? 'guest' : 'host'));
+        this.crew?.get(from)?.up(this.startSpot(from));
         break;
       case 'pause':
-        if (this.scene.isActive()) {
-          this.scene.pause();
-          music.duck(true);
-          this.net?.resetClock();
-          this.scene.launch('Pause', { partner: name });
-        }
+        // (If we paused too, at the same moment, we keep our own pause screen: it has the Resume button)
+        this.changePauses(() => this.pauses.pause(from));
         break;
       case 'resume':
-        this.scene.stop('Pause');
-        if (this.scene.isPaused()) {
-          music.duck(false);
-          this.net?.resetClock();
-          this.scene.resume();
-        }
+        this.changePauses(() => this.pauses.resume(from));
         break;
       case 'retry':
-        this.coopRetry(msg.startAt);
+        this.coopRetry(msg.startAt, msg.crew);
         break;
       case 'clear':
         this.winLevel();
         break;
       case 'quit':
-        this.partnerGone();
+        // The host leaving the mission ends it for everyone (the host keeps the clock); anyone else just goes
+        if (from === HOST_SEAT) this.flyAlone('host-quit');
+        else this.pilotGone(from);
         break;
       case 'boost':
         // Their rare power-up only changes their ship. Ours copies it, to draw it right (the shimmer, the speed).
-        if (this.remote) {
-          this.remote.ship.startBoost(msg.kind);
-          this.hud.floatText(this.remote.x, this.remote.y - 60, `${name}: ${BOOSTS[msg.kind].name}!`, toHex(BOOSTS[msg.kind].color));
+        {
+          const them = this.crew?.get(from); // whichever co-pilot grabbed it
+          if (them) {
+            them.ship.startBoost(msg.kind);
+            this.hud.floatText(them.x, them.y - 60, `${name}: ${BOOSTS[msg.kind].name}!`, toHex(BOOSTS[msg.kind].color));
+          }
         }
         break;
     }
   }
 
-  /** The co-pilot left (or lost the connection): carry on alone. */
-  private partnerGone(): void {
+  /** A co-pilot left the mission (or dropped out): their ship goes, and everyone else keeps flying. */
+  private pilotGone(seat: number): void {
+    const ship = this.crew?.remove(seat);
+    if (!ship) return;
+    this.hud.banner(`${ship.pilot.name} left. Keep going!`, '#9BE7FF');
+    this.changePauses(() => this.pauses.resume(seat)); // don't leave us stuck on their pause screen
+    this.checkAllDown(); // maybe everyone still here is down
+  }
+
+  /**
+   * We can't fly together any more: carry on alone, keeping our scrap.
+   *   host-left / lost  – the co-op game is over (the host hung up, or our connection is gone)
+   *   host-quit         – the host left this mission (they're back on the map: next mission together)
+   *   alone             – (host) every co-pilot left
+   *   out-of-step       – our clock drifted too far from the host's to catch up
+   */
+  private flyAlone(why: CutOff | 'host-quit'): void {
     if (!this.net) return;
-    const name = this.remote?.pilot.name ?? 'Your co-pilot';
+    const host = this.nameOf(HOST_SEAT);
+    const told = why === 'alone' && this.crew?.size === 0; // "Sam left. Keep going!" is already up
+    if (why === 'out-of-step') this.net.send({ type: 'quit' }); // so the others take our ship away
     this.net.stop();
     this.net = null;
     if (this.boss) this.boss.follower = false; // our boss picks its own signature moves now
-    this.remote?.destroy();
-    this.remote = null;
-    // If they left while paused, don't leave us stuck on their pause screen
-    if (this.scene.isPaused() && this.scene.isActive('Pause')) {
-      this.scene.stop('Pause');
-      music.duck(false);
-      this.scene.resume();
-    }
-    this.hud.banner(`${name} left. Keep going!`, '#9BE7FF');
+    this.crew?.destroy();
+    this.crew = null;
+    if (why === 'host-left' || why === 'lost') coop.leave();
+    // If the others' pauses were holding us, don't leave us stuck on their pause screen (ours stays)
+    this.changePauses(() => {
+      const mine = this.pauses.has(this.mySeat);
+      this.pauses.clear();
+      if (mine) this.pauses.pause(this.mySeat);
+    });
+    const lines = {
+      'host-left': `${host} left. Keep going!`,
+      'host-quit': `${host} left the mission. Keep going!`,
+      lost: 'Lost the connection. Keep going!',
+      alone: 'Everyone left. Keep going!',
+      'out-of-step': `Lost track of ${host}. Keep going!`,
+    };
+    if (!told) this.hud.banner(lines[why], '#9BE7FF');
   }
 
-  /** Co-op: our ship burst. It reboots in a few seconds, unless the co-pilot is down too. */
+  /** Co-op: our ship burst. It reboots in a few seconds, unless everyone else is down too. */
   private coopDown(): void {
     const p = this.player;
     for (let i = 0; i < 3; i++) {
@@ -1390,7 +1489,15 @@ export class LevelScene extends Phaser.Scene {
     this.rebootIn = REBOOT_SECS;
     this.rebootText = addText(this, GAME_W / 2, this.hud.dashTop - 150, '', 36, '#9BE7FF').setDepth(60);
     this.net?.send({ type: 'down' });
-    if (this.net?.isHost && this.remote && !this.remote.alive) this.coopRetry(this.timeline.checkpointBefore(this.timeline.time));
+    this.checkAllDown();
+  }
+
+  /** Host: is every ship down at once? Then everyone goes back to the checkpoint. */
+  private checkAllDown(): void {
+    if (!this.net?.isHost || !this.crew || this.crew.size === 0) return;
+    const meAlive = this.rebootIn <= 0 && !this.player.destroyed;
+    if (!allDown(meAlive, this.crew.all().map((ship) => ship.alive))) return;
+    this.coopRetry(this.timeline.checkpointBefore(this.timeline.time), [this.mySeat, ...this.crew.seats()]);
   }
 
   /** Counts down our reboot, then brings the ship back. */
@@ -1405,27 +1512,32 @@ export class LevelScene extends Phaser.Scene {
     this.rebootIn = 0;
     this.rebootText?.destroy();
     this.rebootText = null;
-    const at = this.startSpot(this.coopWorld === null ? 'alone' : coop.isHost ? 'host' : 'guest');
+    const at = this.startSpot(this.mySeat);
     this.player.revive(at.x, at.y, REBOOT_SAFE_SECS);
     this.net?.send({ type: 'up' });
     this.hud.banner('Back online!', '#9BE7FF');
   }
 
-  /** Both ships are down: everyone back to the checkpoint (the host decides, and tells the guest). */
-  private coopRetry(startAt: number): void {
+  /**
+   * Every ship is down: everyone back to the checkpoint (the host decides, and
+   * tells everyone). `crew` is who's still flying; robots there are as tough
+   * as that many pilots need.
+   */
+  private coopRetry(startAt: number, crew: number[]): void {
     if (this.downed) return;
     this.downed = true;
-    if (this.net?.isHost) this.net.send({ type: 'retry', startAt });
+    if (this.net?.isHost) this.net.send({ type: 'retry', startAt, crew });
     this.rebootText?.destroy();
     this.rebootText = null;
     this.enemyBullets.clear();
-    this.hud.banner('Both ships down! Back to the checkpoint.', '#FF9F8F');
+    this.hud.banner(crew.length > 2 ? 'Everyone is down! Back to the checkpoint.' : 'Both ships down! Back to the checkpoint.', '#FF9F8F');
     const kept = scrapAfterFail(this.run.collected, this.diff.keepOnFail);
     const carry: RunCarry = { ...this.run, collected: kept };
     const world = this.coopWorld;
+    const flying = crew.includes(this.mySeat);
     this.time.delayedCall(2000, () => {
       const start: LevelStart = { levelId: this.levelId, startAt, carry };
-      if (world && coop.ready) start.coop = { world };
+      if (world && flying && coop.ready) start.coop = { world, crew };
       this.scene.restart(start);
     });
   }

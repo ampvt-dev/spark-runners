@@ -2,12 +2,14 @@
  * ROOM: one co-op game, living in its own Cloudflare "Durable Object".
  *
  * Every room code (like K7QD) gets its own Room. Cloudflare makes sure there is
- * only ever one Room per code in the whole world, so both players' connections
- * end up in the same place. The Room:
+ * only ever one Room per code in the whole world, so every player's connection
+ * ends up in the same place. The Room:
  *   - remembers that the code was handed out, and when (so unknown codes are refused)
- *   - seats the first player as host and the second as guest (seats.ts)
- *   - passes every message from one player to the other, without reading it
- *   - tells each player when the other arrives or leaves
+ *   - seats up to four players: the first is the host (seat 0), the rest are
+ *     guests (seats 1 to 3). A fifth is turned away (seats.ts)
+ *   - turns away games that are too old, or a different version from the host's
+ *   - passes every message from one player to all the others, without reading it
+ *   - tells everyone when a player arrives or leaves, and which seat
  *   - cleans itself up after 2 hours with nobody in it
  *
  * Saving money: the Room uses Cloudflare's "hibernation" sockets. When nobody
@@ -27,10 +29,10 @@ import {
   MAX_MESSAGE_CHARS,
   MESSAGES_PER_SECOND,
   ROOM_IDLE_MS,
-  type Role,
+  type SysMessage,
 } from './protocol';
 import { TokenBucket } from './rateLimit';
-import { chooseSeat, leaveSeat, otherRole, type Seats } from './seats';
+import { chooseSeat, hostVersion, leaveSeat, readVersion, roleOf, versionProblem, type Seats } from './seats';
 import { OPEN, safeClose, safeSend, sayBye, sendSys } from './sockets';
 
 /** What the Room saves in its storage. */
@@ -43,9 +45,12 @@ interface RoomState {
 
 /** What each socket remembers about itself (this survives the Room sleeping). */
 interface SocketInfo {
-  role: Role;
+  seat: number;
   socketId: string;
 }
+
+/** Every player's socket carries this tag (sockets being turned away don't). */
+const PLAYER = 'player';
 
 /** Abnormal close codes that can't be sent back, so we answer with a plain goodbye. */
 const NO_STATUS = 1005;
@@ -77,16 +82,26 @@ export class Room extends DurableObject<Env> {
     if (!room) return this.refuse(CLOSE.NO_ROOM, 'no such room');
 
     const now = Date.now();
-    const ticket = new URL(request.url).searchParams.get('ticket');
-    const role = chooseSeat(room.seats, ticket, (id) => this.socketById(id) !== null, now);
-    if (!role) return this.refuse(CLOSE.FULL, 'room full');
+    const params = new URL(request.url).searchParams;
+    const ticket = params.get('ticket');
+    const version = readVersion(params.get('v'));
+    const isLive = (id: string) => this.socketById(id) !== null;
+
+    // Too old, or a different version from the host's game? Say which one should update.
+    const problem = versionProblem(version, hostVersion(room.seats, isLive, now));
+    if (problem === 'old-game') return this.refuse(CLOSE.OLD_GAME, 'update the game');
+    if (problem === 'old-host') return this.refuse(CLOSE.OLD_HOST, "update the host's game");
+
+    const seat = chooseSeat(room.seats, ticket, isLive, now);
+    if (seat === null) return this.refuse(CLOSE.FULL, 'room full');
 
     // Coming back with your ticket keeps it; a new player gets a new one.
-    const oldSeat = room.seats[role];
+    const oldSeat = room.seats[seat];
     const keptTicket = ticket && oldSeat?.ticket === ticket ? ticket : crypto.randomUUID();
     const oldSocket = oldSeat?.socketId ? this.socketById(oldSeat.socketId) : null;
     const socketId = crypto.randomUUID();
-    room.seats[role] = { ticket: keptTicket, socketId, heldUntil: null };
+    // (version can't be null here: versionProblem turns away games that don't send one)
+    room.seats[seat] = { ticket: keptTicket, socketId, heldUntil: null, version: version ?? 0 };
     room.lastActive = now;
     await this.save(room);
 
@@ -96,26 +111,24 @@ export class Room extends DurableObject<Env> {
     const pair = new WebSocketPair();
     const client = pair[0];
     const server = pair[1];
-    this.ctx.acceptWebSocket(server, [role]);
-    server.serializeAttachment({ role, socketId } satisfies SocketInfo);
+    const peers = this.seatsHere().filter((n) => n !== seat); // who's here already
+    this.ctx.acceptWebSocket(server, [PLAYER]);
+    server.serializeAttachment({ seat, socketId } satisfies SocketInfo);
 
-    const partner = this.openSocket(otherRole(role));
-    sendSys(server, { type: '_sys', event: 'welcome', role, partner: partner !== null, ticket: keptTicket });
-    if (partner) sendSys(partner, { type: '_sys', event: 'partner-joined' });
+    sendSys(server, { type: '_sys', event: 'welcome', role: roleOf(seat), seat, peers, ticket: keptTicket });
+    this.tellOthers(server, { type: '_sys', event: 'player-joined', seat });
     return new Response(null, { status: 101, webSocket: client });
   }
 
-  /** A message from one player: pass it to the other, unread. */
+  /** A message from one player: pass it to everyone else, unread. */
   async webSocketMessage(ws: WebSocket, message: string | ArrayBuffer): Promise<void> {
     if (typeof message !== 'string') return; // text only
     if (message.length > MAX_MESSAGE_CHARS) return; // too big
     // Only the relay may send "_sys" messages, so players can't pretend to be it
     if (message.startsWith('{"type":"_sys"')) return;
-    const me = ws.deserializeAttachment() as SocketInfo | null;
-    if (!me) return; // a socket we're turning away
+    if (!infoOf(ws)) return; // a socket we're turning away
     if (!this.bucketFor(ws).take(Date.now())) return; // too many, too fast
-    const partner = this.openSocket(otherRole(me.role));
-    if (partner) safeSend(partner, message);
+    for (const other of this.playerSockets()) if (other !== ws) safeSend(other, message);
   }
 
   async webSocketClose(ws: WebSocket, code: number): Promise<void> {
@@ -154,10 +167,10 @@ export class Room extends DurableObject<Env> {
    * Why not just answer "404"? A browser hides the HTTP answer from the page if
    * a WebSocket fails to open, so the game couldn't tell "wrong code" from "no
    * internet". Opening the socket and closing it straight away with a code
-   * (4004 = no such room, 4001 = room full) lets the game say the right thing.
-   * It's opened the hibernation way, like players' sockets (the plain way
-   * makes Cloudflare report an error when the player hangs up). It gets no
-   * seat tag, so it never counts as a player.
+   * (4004 = no such room, 4001 = room full, 4002 = update your game...) lets
+   * the game say the right thing. It's opened the hibernation way, like
+   * players' sockets (the plain way makes Cloudflare report an error when the
+   * player hangs up). It gets no player tag, so it never counts as a player.
    */
   private refuse(code: number, reason: string): Response {
     const pair = new WebSocketPair();
@@ -168,33 +181,42 @@ export class Room extends DurableObject<Env> {
 
   /** How many players are connected (sockets being turned away don't count). */
   private playersOnline(): number {
-    return this.ctx.getWebSockets('host').length + this.ctx.getWebSockets('guest').length;
+    return this.ctx.getWebSockets(PLAYER).length;
   }
 
-  /** A player's connection ended: hold or free their seat, and tell the other player. */
+  /** Every player's socket that's open right now. */
+  private playerSockets(): WebSocket[] {
+    return this.ctx.getWebSockets(PLAYER).filter((ws) => ws.readyState === OPEN);
+  }
+
+  /** The seat numbers of the players connected right now, smallest first. */
+  private seatsHere(): number[] {
+    const seats = this.playerSockets().map((ws) => infoOf(ws)?.seat);
+    return [...new Set(seats.filter((n): n is number => n !== undefined))].sort((a, b) => a - b);
+  }
+
+  /** Tells every other player something. */
+  private tellOthers(me: WebSocket, msg: SysMessage): void {
+    for (const other of this.playerSockets()) if (other !== me) sendSys(other, msg);
+  }
+
+  /** A player's connection ended: hold or free their seat, and tell the others. */
   private async playerGone(ws: WebSocket, code: number): Promise<void> {
     this.buckets.delete(ws);
-    const me = ws.deserializeAttachment() as SocketInfo | null;
+    const me = infoOf(ws);
     const room = await this.load();
     if (!me || !room) return;
     const now = Date.now();
-    if (!leaveSeat(room.seats, me.role, me.socketId, code, now)) return; // already replaced
+    if (!leaveSeat(room.seats, me.seat, me.socketId, code, now)) return; // already replaced
     room.lastActive = now;
     await this.save(room);
-    const partner = this.openSocket(otherRole(me.role));
-    if (partner) sendSys(partner, { type: '_sys', event: 'partner-left' });
-  }
-
-  /** The open socket in a seat, if there is one. */
-  private openSocket(role: Role): WebSocket | null {
-    return this.ctx.getWebSockets(role).find((ws) => ws.readyState === OPEN) ?? null;
+    this.tellOthers(ws, { type: '_sys', event: 'player-left', seat: me.seat });
   }
 
   /** Finds an open socket by the id it was given when it connected. */
   private socketById(socketId: string): WebSocket | null {
-    for (const ws of this.ctx.getWebSockets()) {
-      const info = ws.deserializeAttachment() as SocketInfo | null;
-      if (info?.socketId === socketId && ws.readyState === OPEN) return ws;
+    for (const ws of this.ctx.getWebSockets(PLAYER)) {
+      if (infoOf(ws)?.socketId === socketId && ws.readyState === OPEN) return ws;
     }
     return null;
   }
@@ -215,4 +237,10 @@ export class Room extends DurableObject<Env> {
   private save(room: RoomState): Promise<void> {
     return this.ctx.storage.put('room', room);
   }
+}
+
+/** What a socket remembers about itself (null for a socket we're turning away). */
+function infoOf(ws: WebSocket): SocketInfo | null {
+  const info = ws.deserializeAttachment() as Partial<SocketInfo> | null;
+  return typeof info?.seat === 'number' && typeof info.socketId === 'string' ? (info as SocketInfo) : null;
 }

@@ -1,22 +1,27 @@
 /**
- * LOCAL LINK: a NetLink between two tabs of the same browser, with no relay
- * and no internet. It's for testing co-op on one computer:
+ * LOCAL LINK: a NetLink between tabs of the same browser, with no relay and
+ * no internet. It's for testing co-op on one computer:
  *
  *   tab 1:  const link = await hostLocal();         // link.code is, say, K7QD
  *   tab 2:  const link = await joinLocal('K7QD');
+ *   tab 3, tab 4: the same (up to four tabs in a game)
  *
  * It uses BroadcastChannel, which lets tabs of the same website pass each
- * other messages. It behaves like the relay: the host waits, a guest joins, a
- * third tab is told the room is full ('full'), and joining a code nobody is
- * hosting fails with 'no-room'.
+ * other messages. The host's tab plays the relay: it hands out seats (0 is
+ * the host, 1 to 3 are guests), tells everyone who arrives and leaves, and
+ * turns away a fifth tab ('full') and a tab whose game is a different
+ * version ('old-game' or 'old-host'). Joining a code nobody is hosting fails
+ * with 'no-room'.
  *
- * A tab that's closed can't always say goodbye, so both tabs send a heartbeat
- * every 2 seconds. If the partner is silent for 6 seconds, they count as gone
- * ('partner-left'). There's no reconnecting: a closed tab is gone for good.
- * Only host each code in one tab at a time (two hosts on one code get muddled).
+ * A closed tab can't always say goodbye, so every tab sends a heartbeat every
+ * 2 seconds. The host counts a guest that's silent for 6 seconds as gone (and
+ * tells the other guests); each guest watches the host the same way. There's
+ * no reconnecting: a closed tab is gone for good. Only host each code in one
+ * tab at a time (two hosts on one code get muddled).
  */
 import { LinkCore } from './linkCore';
 import { JoinError, isFinished, type GameMessage, type JoinFailure, type NetLink, type Role } from './link';
+import { HOST_SEAT, MAX_PLAYERS } from './protocol';
 import { cleanRoomCode, isRoomCode, makeRoomCode } from './roomCode';
 
 /** The parts of BroadcastChannel we use. Tests pass in a pretend one. */
@@ -29,27 +34,34 @@ export type ChannelMaker = new (name: string) => ChannelLike;
 
 export interface LocalOptions {
   BroadcastChannel?: ChannelMaker;
+  /** The game's co-op version. The host turns away tabs with a different one. */
+  version?: number;
 }
 
 /** How long a joining tab waits for the host to answer. */
 const JOIN_WAIT_MS = 1000;
-/** A partner silent for this long has closed their tab (or it froze). */
+/** A tab silent for this long has been closed (or it froze). */
 const SILENCE_LIMIT_MS = 6000;
 
-/** What tabs say to each other on the channel. `from`/`to` are each tab's random id. */
+/**
+ * What tabs say to each other on the channel. `from`/`to` are each tab's
+ * random id. Only the host sends welcome, refuse, joined and left.
+ */
 type Post =
-  | { kind: 'join'; from: string }
-  | { kind: 'welcome'; from: string; to: string }
-  | { kind: 'full'; to: string }
+  | { kind: 'join'; from: string; v?: number }
+  | { kind: 'welcome'; from: string; to: string; seat: number; peers: number[] }
+  | { kind: 'refuse'; to: string; reason: JoinFailure }
+  | { kind: 'joined'; seat: number }
+  | { kind: 'left'; seat: number }
   | { kind: 'beat'; from: string }
   | { kind: 'bye'; from: string }
-  | { kind: 'msg'; from: string; to: string; text: string };
+  | { kind: 'msg'; from: string; text: string };
 
 /** Hosts a game in this tab. With no code, a random one is made. */
 export function hostLocal<M extends GameMessage>(code?: string, options: LocalOptions = {}): Promise<NetLink<M>> {
   const clean = cleanRoomCode(code ?? makeRoomCode());
   if (!isRoomCode(clean)) return Promise.reject(new JoinError('no-room'));
-  return Promise.resolve(new LocalLink<M>('host', clean, channelMaker(options), null));
+  return Promise.resolve(new LocalLink<M>('host', clean, channelMaker(options), options.version ?? null, null));
 }
 
 /** Joins a game another tab is hosting. */
@@ -57,7 +69,7 @@ export function joinLocal<M extends GameMessage>(code: string, options: LocalOpt
   const clean = cleanRoomCode(code);
   if (!isRoomCode(clean)) return Promise.reject(new JoinError('no-room'));
   return new Promise((resolve, reject) => {
-    const link: LocalLink<M> = new LocalLink<M>('guest', clean, channelMaker(options), (failure) => {
+    const link: LocalLink<M> = new LocalLink<M>('guest', clean, channelMaker(options), options.version ?? null, (failure) => {
       if (failure) reject(new JoinError(failure));
       else resolve(link);
     });
@@ -68,11 +80,24 @@ function channelMaker(options: LocalOptions): ChannelMaker {
   return options.BroadcastChannel ?? (globalThis.BroadcastChannel as unknown as ChannelMaker);
 }
 
+/**
+ * Can a tab with game version `theirs` join a host with version `mine`?
+ * (A host with no version lets anyone in.) Same rule as the relay's.
+ */
+export function joinVersionProblem(theirs: number | undefined, mine: number | null): JoinFailure | null {
+  if (mine === null || theirs === mine) return null;
+  return theirs === undefined || theirs < mine ? 'old-game' : 'old-host';
+}
+
 class LocalLink<M extends GameMessage> extends LinkCore<M> {
   /** This tab's random id, so tabs can tell each other apart. */
   private readonly me = Math.random().toString(36).slice(2);
-  private partner: string | null = null;
-  private lastHeard = 0;
+  /** Host only: which tab sits in each guest seat. */
+  private guests = new Map<number, string>();
+  /** Guest only: the host's tab. */
+  private hostId: string | null = null;
+  /** When we last heard from each tab we watch (the host watches guests; guests watch the host). */
+  private lastHeard = new Map<string, number>();
   private channel: ChannelLike;
   private joinTimer: ReturnType<typeof setTimeout> | null = null;
 
@@ -80,6 +105,7 @@ class LocalLink<M extends GameMessage> extends LinkCore<M> {
     role: Role,
     code: string,
     Channel: ChannelMaker,
+    private readonly version: number | null,
     /** For a joining tab: tells joinLocal() how it went (null = in). */
     private settle: ((failure: JoinFailure | null) => void) | null,
   ) {
@@ -87,16 +113,16 @@ class LocalLink<M extends GameMessage> extends LinkCore<M> {
     this.channel = new Channel(`spark-runners-${code}`);
     this.channel.onmessage = (event) => this.heard(event.data as Post);
     if (role === 'host') {
-      this.handleSys({ type: '_sys', event: 'welcome', role: 'host', partner: false });
+      this.handleSys({ type: '_sys', event: 'welcome', role: 'host', seat: HOST_SEAT, peers: [] });
     } else {
-      this.post({ kind: 'join', from: this.me });
+      this.post(version === null ? { kind: 'join', from: this.me } : { kind: 'join', from: this.me, v: version });
       this.joinTimer = setTimeout(() => this.failJoin('no-room'), JOIN_WAIT_MS);
     }
   }
 
   protected transmit(text: string): boolean {
-    if (!this.partner) return false;
-    this.post({ kind: 'msg', from: this.me, to: this.partner, text });
+    if (this.status === 'connecting') return false; // not in the room yet
+    this.post({ kind: 'msg', from: this.me, text });
     return true;
   }
 
@@ -105,61 +131,104 @@ class LocalLink<M extends GameMessage> extends LinkCore<M> {
     this.shutDown();
   }
 
-  /** Every 2 seconds: our heartbeat, and a check that the partner's is still going. */
+  /** Every 2 seconds: our heartbeat, and a check on the tabs we watch. */
   protected onTick(): void {
     this.post({ kind: 'beat', from: this.me });
-    if (this.partner && Date.now() - this.lastHeard > SILENCE_LIMIT_MS) this.partnerGone();
+    const now = Date.now();
+    const silent = (id: string) => now - (this.lastHeard.get(id) ?? 0) > SILENCE_LIMIT_MS;
+    for (const [seat, id] of [...this.guests]) if (silent(id)) this.guestGone(seat);
+    if (this.hostId && silent(this.hostId)) this.hostGone();
   }
 
   /** Something arrived on the channel from another tab. */
   private heard(post: Post): void {
     if (isFinished(this.status) || typeof post !== 'object' || post === null) return;
     if ('to' in post && post.to !== this.me) return; // meant for another tab
-    const fromPartner = 'from' in post && post.from === this.partner;
-    if (fromPartner) this.lastHeard = Date.now();
+    if ('from' in post && this.lastHeard.has(post.from)) this.lastHeard.set(post.from, Date.now());
+    const inRoom = this.status !== 'connecting';
 
     switch (post.kind) {
       case 'join':
-        if (this.role === 'host') this.someoneJoining(post.from);
+        if (this.role === 'host') this.someoneJoining(post.from, post.v);
         break;
       case 'welcome':
         if (!this.settle) break; // we're not waiting to join
-        this.partner = post.from;
-        this.lastHeard = Date.now();
+        this.hostId = post.from;
+        this.lastHeard.set(post.from, Date.now());
         this.clearJoinTimer();
         this.settle(null);
         this.settle = null;
-        this.handleSys({ type: '_sys', event: 'welcome', role: 'guest', partner: true });
+        this.handleSys({ type: '_sys', event: 'welcome', role: 'guest', seat: post.seat, peers: post.peers });
         break;
-      case 'full':
-        if (this.settle) this.failJoin('full');
+      case 'refuse':
+        if (this.settle) this.failJoin(post.reason);
+        break;
+      case 'joined':
+        if (this.role === 'guest' && inRoom) this.handleSys({ type: '_sys', event: 'player-joined', seat: post.seat });
+        break;
+      case 'left':
+        if (this.role !== 'guest' || !inRoom) break;
+        if (post.seat === this.seat) this.lostSeat(); // the host thought we'd gone
+        else this.handleSys({ type: '_sys', event: 'player-left', seat: post.seat });
         break;
       case 'msg':
-        if (fromPartner) this.receive(post.text);
+        if (inRoom) this.receive(post.text);
         break;
       case 'bye':
-        if (fromPartner) this.partnerGone();
+        if (this.role === 'host') {
+          const seat = this.seatOf(post.from);
+          if (seat !== null) this.guestGone(seat);
+        } else if (post.from === this.hostId) {
+          this.hostGone();
+        }
         break;
       case 'beat':
         break; // already counted above
     }
   }
 
-  /** (Host only) A tab wants to join. Let them in if the seat is free. */
-  private someoneJoining(id: string): void {
-    if (this.partner && this.partner !== id) {
-      this.post({ kind: 'full', to: id });
-      return;
+  /** (Host only) A tab wants to join. Let them in if there's a free seat and their game matches ours. */
+  private someoneJoining(id: string, version: number | undefined): void {
+    const problem = joinVersionProblem(version, this.version);
+    if (problem) return this.post({ kind: 'refuse', to: id, reason: problem });
+    let seat = this.seatOf(id); // (asked twice? same seat)
+    if (seat === null) {
+      for (let n = 1; n < MAX_PLAYERS && seat === null; n++) if (!this.guests.has(n)) seat = n;
     }
-    this.partner = id;
-    this.lastHeard = Date.now();
-    this.post({ kind: 'welcome', from: this.me, to: id });
-    this.handleSys({ type: '_sys', event: 'partner-joined' });
+    if (seat === null) return this.post({ kind: 'refuse', to: id, reason: 'full' });
+    this.guests.set(seat, id);
+    this.lastHeard.set(id, Date.now());
+    const peers = [HOST_SEAT, ...[...this.guests.keys()].filter((n) => n !== seat)].sort((a, b) => a - b);
+    this.post({ kind: 'welcome', from: this.me, to: id, seat, peers });
+    this.post({ kind: 'joined', seat });
+    this.handleSys({ type: '_sys', event: 'player-joined', seat });
   }
 
-  private partnerGone(): void {
-    this.partner = null; // the host's guest seat is free again
-    this.handleSys({ type: '_sys', event: 'partner-left' });
+  /** (Host only) A guest left or went silent: free their seat and tell everyone. */
+  private guestGone(seat: number): void {
+    const id = this.guests.get(seat);
+    if (id !== undefined) this.lastHeard.delete(id);
+    this.guests.delete(seat);
+    this.post({ kind: 'left', seat });
+    this.handleSys({ type: '_sys', event: 'player-left', seat });
+  }
+
+  /** (Guest only) The host left or went silent. */
+  private hostGone(): void {
+    if (this.hostId) this.lastHeard.delete(this.hostId);
+    this.hostId = null;
+    this.handleSys({ type: '_sys', event: 'player-left', seat: HOST_SEAT });
+  }
+
+  /** (Guest only) The host gave our seat away: we can't get back in. */
+  private lostSeat(): void {
+    this.shutDown();
+    this.finish('lost');
+  }
+
+  private seatOf(id: string): number | null {
+    for (const [seat, guest] of this.guests) if (guest === id) return seat;
+    return null;
   }
 
   private failJoin(reason: JoinFailure): void {

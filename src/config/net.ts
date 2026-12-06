@@ -2,7 +2,7 @@
  * NET SETTINGS: where the co-op relay lives.
  *
  * The relay is the little Cloudflare server in relay/ that passes messages
- * between two players' iPads (see relay/README.md).
+ * between up to four players' iPads (see relay/README.md).
  *
  * - For the published game, the build sets VITE_RELAY_URL to the deployed relay,
  *   like https://spark-runners-relay.<your-subdomain>.workers.dev

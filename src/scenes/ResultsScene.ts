@@ -73,7 +73,8 @@ export class ResultsScene extends Phaser.Scene {
     coverScreen(this, 0x211a2b);
     panel(this, cx, 500, 640, 880);
     addText(this, cx, 128, 'Level clear!', 64, '#FFD277');
-    addText(this, cx, 190, report.partner ? `${level.name}, with ${report.partner}` : level.name, 30, '#E8DCCB');
+    const title = addText(this, cx, 190, report.partner ? `${level.name}, with ${report.partner}` : level.name, 30, '#E8DCCB');
+    if (title.width > 600) title.setScale(600 / title.width); // a long crew shrinks to fit the panel
 
     // The droid's line (with its portrait once the art exists)
     if (hasRealArt('portrait-droid-happy')) {

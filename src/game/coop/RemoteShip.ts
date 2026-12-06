@@ -1,9 +1,11 @@
 /**
- * YOUR CO-PILOT'S SHIP, as your iPad draws it.
+ * A CO-PILOT'S SHIP, as your iPad draws it.
  *
  * It flies to wherever the co-pilot's iPad says it is, and its guns fire for
  * show (those bullets make sparks but don't hurt robots here: the co-pilot's
- * iPad sends the real hits). Its name and armor bar float under it.
+ * iPad sends the real hits). Its name tag (in the pilot's seat color, the
+ * same color as their pip at the top of the screen) and armor bar float
+ * under it.
  */
 import Phaser from 'phaser';
 import { DIFFICULTY } from '../../data/difficulty';
@@ -21,20 +23,25 @@ const LABEL_BELOW = 62; // how far under the ship the name sits
 export class RemoteShip {
   readonly ship: Player;
   alive = true;
-  private armor: number;
+  /** The co-pilot's armor right now (from their last tick). */
+  armor: number;
+  /** Their level clock in their last tick (to tell if we're still in step). */
+  lastTime = 0;
   private label: Phaser.GameObjects.Text;
   private bar: Phaser.GameObjects.Graphics;
 
   constructor(
     scene: Phaser.Scene,
+    readonly seat: number,
     readonly pilot: PilotCard,
     guns: ShipGuns,
     start: Point,
+    readonly color: string,
   ) {
     const parts = shipPartsFor(pilot.loadout, pilot.look, DIFFICULTY[pilot.difficulty].bonusShield);
     this.ship = new Player(scene, start.x, start.y, parts, guns, { quiet: true, depth: 26 });
     this.armor = this.ship.hull.armor;
-    this.label = addText(scene, start.x, start.y + LABEL_BELOW, pilot.name, 20, '#9BE7FF').setDepth(32);
+    this.label = addText(scene, start.x, start.y + LABEL_BELOW, pilot.name, 20, color).setDepth(32);
     this.bar = scene.add.graphics().setDepth(32);
   }
 
@@ -43,6 +50,10 @@ export class RemoteShip {
   }
   get y(): number {
     return this.ship.y;
+  }
+  /** Their armor when full. */
+  get armorMax(): number {
+    return this.ship.hull.armor;
   }
 
   /** News from the co-pilot's iPad: where the ship is, its armor, its guns. */
@@ -53,6 +64,7 @@ export class RemoteShip {
     this.ship.tailMode = tick.tail === 1 ? 1 : 0;
     if (tick.armor < this.armor && this.alive) this.ship.showHit();
     this.armor = tick.armor;
+    this.lastTime = tick.time;
   }
 
   update(dt: number, targets: Point[]): void {

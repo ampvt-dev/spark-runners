@@ -12,6 +12,12 @@
       "runtimeExecutable": "sh",
       "runtimeArgs": ["-c", "VITE_RELAY_URL=https://spark-runners-relay.hunter-a20.workers.dev BASE_PATH=/ npx vite build && npx vite preview --port 4173 --strictPort"],
       "port": 4173
+    },
+    {
+      "name": "relay-local",
+      "runtimeExecutable": "sh",
+      "runtimeArgs": ["-c", "cd relay && npx wrangler dev --port 8787"],
+      "port": 8787
     }
   ]
 }

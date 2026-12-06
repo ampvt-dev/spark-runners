@@ -1,9 +1,10 @@
 /**
- * CO-OP MESSAGES: everything two iPads say to each other while playing together.
+ * CO-OP MESSAGES: everything the iPads in a co-op game say to each other.
  *
- * Each message is a small object with a `type`. The relay (relay/ folder)
- * passes them along without reading them. See src/systems/coop.ts for the
- * rules that use them.
+ * Each message is a small object with a `type`. Every message goes to
+ * everyone else in the game, and arrives with the seat it came from (0 is
+ * the host; 1 to 3 are guests). The relay (relay/ folder) passes them along
+ * without reading them. See src/systems/coop.ts for the rules that use them.
  */
 import type { DifficultyId } from '../../data/difficulty';
 import type { Formation, PathName } from '../../data/types';
@@ -11,10 +12,14 @@ import type { Loadout } from '../../systems/save';
 import type { ShipLook } from '../../systems/shipLook';
 import type { BoostKind } from '../../data/types';
 
-/** Bump this if the messages change, so old and new versions don't mix. (2: boss parts and signature moves) */
-export const PROTOCOL_VERSION = 2;
+/**
+ * Bump this if the messages change, so old and new versions don't mix.
+ * (2: boss parts and signature moves. 3: up to four pilots.)
+ * The relay turns away games older than its MIN_GAME_VERSION (relay/src/protocol.ts).
+ */
+export const PROTOCOL_VERSION = 3;
 
-/** What your co-pilot needs to draw your ship and show your name. */
+/** What your co-pilots need to draw your ship and show your name. */
 export interface PilotCard {
   name: string;
   avatar: string;
@@ -24,14 +29,18 @@ export interface PilotCard {
 }
 
 export type CoopMsg =
-  /** "Hi, here's my pilot." Sent when the two iPads connect. */
+  /** "Hi, here's my pilot." Sent when I join; everyone answers with theirs (reply: true). */
   | { type: 'hello'; v: number; pilot: PilotCard; reply: boolean }
-  /** The host is choosing a mission (shown in the guest's lobby). */
+  /** The host is choosing a mission (shown in the guests' lobby). */
   | { type: 'picking'; levelId: string | null }
-  /** The guest is in the lobby, ready to launch (or not: in the Hangar, on the results...). */
+  /** A guest is in the lobby, ready to launch (or not: in the Hangar, on the results...). */
   | { type: 'ready'; ready: boolean }
-  /** The host started a level: both iPads go. `startAt` is a checkpoint time (0 = the start). */
-  | { type: 'start'; levelId: string; startAt: number; world: DifficultyId }
+  /**
+   * The host started a level. `crew` is the seats flying it (the host, and
+   * the guests that were ready); everyone in it goes. `startAt` is a
+   * checkpoint time (0 = the start).
+   */
+  | { type: 'start'; levelId: string; startAt: number; world: DifficultyId; crew: number[] }
   /**
    * About 15 times a second, from each iPad: my ship, my clock, and the robots
    * my bullets hit since last time. The host also sends its boss's health.
@@ -62,11 +71,11 @@ export type CoopMsg =
   /** My ship went down / came back. */
   | { type: 'down' }
   | { type: 'up' }
-  /** I paused / resumed: the other iPad waits too. */
+  /** I paused / resumed: everyone waits while anyone is pausing. */
   | { type: 'pause' }
   | { type: 'resume' }
-  /** Host only: both ships are down, everyone back to the checkpoint. */
-  | { type: 'retry'; startAt: number }
+  /** Host only: every ship is down, everyone back to the checkpoint. `crew` is who's still flying. */
+  | { type: 'retry'; startAt: number; crew: number[] }
   /** Host only: the level is won. */
   | { type: 'clear' }
   /** I left the mission (back to the lobby). The other pilot can keep flying. */
@@ -78,15 +87,18 @@ export type CoopMsgType = CoopMsg['type'];
 
 /**
  * The connection the co-op code needs. src/net/ provides real ones (through the
- * relay, or between two tabs for testing).
+ * relay, or between tabs for testing). See NetLink in src/net/link.ts.
  */
 export interface CoopLink {
   readonly role: 'host' | 'guest';
+  readonly seat: number; // 0 = host, 1 to 3 = guests
+  readonly peers: readonly number[]; // the other players' seats
   readonly code: string;
   readonly status: string; // 'connecting' | 'waiting' | 'connected' | 'reconnecting' | 'partner-left' | 'lost' | 'closed'
   readonly rttMs: number;
   send(msg: CoopMsg): void;
-  onMessage(fn: (msg: CoopMsg) => void): () => void;
+  onMessage(fn: (msg: CoopMsg, from: number) => void): () => void;
   onStatus(fn: (status: string) => void): () => void;
+  onPeer(fn: (seat: number, here: boolean) => void): () => void;
   close(): void;
 }

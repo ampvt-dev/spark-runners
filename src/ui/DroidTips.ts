@@ -52,6 +52,8 @@ export const TIPS = {
   fullBlast: 'Full Blast! Every gun at full power. Go go go!',
   shimmerShell: 'Shimmer Shell! Nothing can hurt us. For five whole seconds!',
   zoomJuice: 'Zoom Juice! The ship zips wherever your finger goes!',
+  // Star levels (src/systems/stars.ts): said on the Missions map once a level is beaten
+  starLevels: 'Star levels! Pick a star on beaten levels: tougher, more scrap.',
 } as const;
 
 /** The droid's first-time tip for each rare power-up. */

@@ -8,6 +8,9 @@
  * Emperor Null there opens the Far Rift, and beating Static Prime is the true
  * ending: either way a gold Supernova scene comes next (src/scenes/SupernovaScene.ts).
  *
+ * A Star level (src/systems/stars.ts) pays a bigger clear bonus, plus a
+ * one-time bonus the first time you clear that star. A gold line says so.
+ *
  * The end of a level is a natural stop, so this is where play time speaks up
  * (src/game/playClock.ts), a moment after the scrap starts counting:
  *  - time used up for today: "That's all for today!" with a Hangar button
@@ -23,7 +26,9 @@ import { addArt, hasRealArt } from '../game/art';
 import { playSound } from '../game/audio';
 import { activeProfile, commit } from '../game/session';
 import { breakIsDue, startBreak, timeIsUpNow } from '../game/playClock';
-import { payout } from '../systems/economy';
+import { payout, starExtraScrap } from '../systems/economy';
+import { clearStars, starLine } from '../systems/stars';
+import { PALETTE } from '../data/palette';
 import { isLevelOpen, isWorldFinale, nextLevel, unlockedBy, updateCampaignBeaten, worldOf } from '../systems/unlocks';
 import { NEWS_SCENES, isPlaying, progressOf, supernovaClear, worldsFor } from '../systems/supernova';
 import { showAllDoneCard, showStretchCard } from '../ui/playTimeCards';
@@ -46,15 +51,17 @@ export class ResultsScene extends Phaser.Scene {
     setupCamera(this);
     this.cardUp = false;
     const level = getLevel(report.levelId);
-    const pay = payout({ collected: report.collected, cleared: true, armorLost: report.armorLost });
+    const profile = activeProfile();
+    const progress = progressOf(profile); // the campaign's, or Supernova's
+    const stars = report.partner ? 0 : (report.stars ?? 0); // (Star levels are for flying alone)
+    const newStar = clearStars(progress, level.id, stars); // the first time at this star? A one-time bonus
+    const pay = payout({ collected: report.collected, cleared: true, armorLost: report.armorLost, stars, newStar });
 
     // Save first, so closing the app now can't lose the scrap
-    const profile = activeProfile();
     const before = profile.scrap;
     profile.scrap += pay.total;
     profile.stats.robotsScrapped += report.scrapped;
     profile.stats.playSecs += Math.round(report.secs);
-    const progress = progressOf(profile); // the campaign's, or Supernova's
     const firstClear = !progress.levelsDone.includes(level.id);
     if (firstClear) progress.levelsDone.push(level.id);
     const beatCampaign = !isPlaying(profile) && updateCampaignBeaten(profile); // true only the very first time Emperor Null is beaten
@@ -89,11 +96,14 @@ export class ResultsScene extends Phaser.Scene {
       ['Level clear bonus', `+${pay.clearBonus}`, true],
       ['No-hit bonus', pay.noHitBonus ? `+${pay.noHitBonus}` : 'Got hit', pay.noHitBonus > 0],
     ];
+    const rowGap = stars > 0 ? 48 : 54; // a little closer, to make room for the star line
     rows.forEach(([label, value, good], i) => {
-      const y = 360 + i * 54;
+      const y = 360 + i * rowGap;
       addText(this, 140, y, label, 28).setOrigin(0, 0.5);
       addText(this, GAME_W - 140, y, value, 28, good ? '#FFFFFF' : '#9D90B0').setOrigin(1, 0.5);
     });
+
+    if (stars > 0) this.starLine(stars, starExtraScrap(pay, stars), newStar);
 
     // Your scrap counts up, clink by clink
     addText(this, 140, 600, 'Your scrap', 34, '#FFD277').setOrigin(0, 0.5);
@@ -127,9 +137,9 @@ export class ResultsScene extends Phaser.Scene {
     // The level's "after" story plays first, the first time only.
     const after = level.story?.after;
     const toHangar = () => playStories(this, [after], 'Hangar');
-    const toLevel = (id: string) => {
+    const toLevel = (id: string, stars = 0) => {
       if (timeIsUpNow()) this.allDone(toHangar); // no new level once today's time is up
-      else playStories(this, [after, getLevel(id).story?.before], 'Level', { levelId: id });
+      else playStories(this, [after, getLevel(id).story?.before], 'Level', { levelId: id, stars });
     };
     const worlds = worldsFor(profile, WORLDS);
     const onTrail = nextLevel(level.id, worlds);
@@ -158,7 +168,7 @@ export class ResultsScene extends Phaser.Scene {
       new Button(this, cx + 150, y, 'Next level', () => toLevel(next), { width: 270, height: 88, size: 32, style: newParts.length ? 'normal' : 'go' });
     } else {
       // The very end of the trail, or a secret level
-      new Button(this, cx - 150, y, 'Play again', () => toLevel(level.id), { width: 270, height: 88, size: 30 });
+      new Button(this, cx - 150, y, 'Play again', () => toLevel(level.id, stars), { width: 270, height: 88, size: 30 });
       new Button(this, cx + 150, y, 'Hangar', toHangar, { width: 270, height: 88, size: 32, style: 'go' });
     }
 
@@ -167,6 +177,16 @@ export class ResultsScene extends Phaser.Scene {
       if (timeIsUpNow()) this.allDone(toHangar);
       else if (breakIsDue()) this.stretch();
     });
+  }
+
+  /** "Star 2 cleared! +150 extra scrap", with that many gold stars in front. */
+  private starLine(stars: number, extra: number, firstTime: boolean): void {
+    const line = addText(this, GAME_W / 2 + stars * 14, 548, starLine(stars, extra, firstTime), 24, '#FFD277');
+    const left = line.x - line.width / 2;
+    for (let i = 0; i < stars; i++) {
+      this.add.star(left - 22 - i * 28, 548, 5, 6, 13, PALETTE.supernovaGold).setStrokeStyle(3, PALETTE.outline);
+    }
+    if (firstTime) this.tweens.add({ targets: line, scale: 1.06, duration: 500, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
   }
 
   /** "That's all for today!" (In co-op its Hangar button also leaves the co-op game.) */

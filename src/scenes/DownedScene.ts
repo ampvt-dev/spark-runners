@@ -15,6 +15,7 @@ export interface DownedData {
   checkpoint: number; // seconds; 0 = the start of the level
   carry: RunCarry; // scrap already reduced for Ace pilots
   lost: number; // scrap that was lost going down
+  stars?: number; // a Star level: trying again keeps its stars
 }
 
 const JOKES = ["Scrap happens. Let's rebuild!", 'Ouch. My circuits felt that.', 'New plan: dodge MORE.', 'That robot got lucky!'];
@@ -42,7 +43,7 @@ export class DownedScene extends Phaser.Scene {
     textButton(this, cx, cy + 30, where, () => {
       music.duck(false);
       this.scene.stop();
-      this.scene.start('Level', { levelId: data.levelId, startAt: data.checkpoint, carry: data.carry });
+      this.scene.start('Level', { levelId: data.levelId, startAt: data.checkpoint, carry: data.carry, stars: data.stars });
     }, 480);
     textButton(this, cx, cy + 160, 'Hangar', () => {
       // Bank what you kept, so you can spend it on a tougher ship.

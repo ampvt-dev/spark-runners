@@ -35,10 +35,11 @@ import { drawMenuBackground, menuBackgroundArt } from './menuBackground';
  * A pilot card's height, and where each line sits in it: taller on a phone, where the words are bigger.
  * codeY3 is where a long three-line code sits. On the iPad card there's no room for the
  * "Save code" label above three lines, so it's left out there (showLabel3).
+ * codeY4: the very longest codes take four lines, and never have the label.
  */
 const CARD_LOOKS = {
-  ipad: { h: 270, nameY: -100, statsY: -62, labelY: -36, codeY: 10, codeY3: 2, showLabel3: false, buttonsY: 85 },
-  phone: { h: 340, nameY: -128, statsY: -88, labelY: -56, codeY: -6, codeY3: 16, showLabel3: true, buttonsY: 112 },
+  ipad: { h: 270, nameY: -100, statsY: -62, labelY: -36, codeY: 10, codeY3: 2, codeY4: 2, showLabel3: false, buttonsY: 85 },
+  phone: { h: 340, nameY: -128, statsY: -88, labelY: -56, codeY: -6, codeY3: 16, codeY4: 8, showLabel3: true, buttonsY: 112 },
 };
 
 export interface ParentsData {
@@ -109,10 +110,12 @@ export class ParentsScene extends Phaser.Scene {
     const code = makeSaveCode(p);
     const lines = codeLines(code);
     const threeLines = lines.split('\n').length > 2; // a late-game code with a big garage: smaller letters, so it fits
-    if (!threeLines || look.showLabel3) addText(this, cx, y + look.labelY, 'Save code', 18, '#7D7290');
-    addText(this, cx, y + (threeLines ? look.codeY3 : look.codeY), lines, threeLines ? 22 : 26, '#FFFFFF')
+    const fourLines = lines.split('\n').length > 3; // the very longest (Star levels everywhere too): smaller still
+    if (!threeLines || (look.showLabel3 && !fourLines)) addText(this, cx, y + look.labelY, 'Save code', 18, '#7D7290');
+    const codeY = fourLines ? look.codeY4 : threeLines ? look.codeY3 : look.codeY;
+    addText(this, cx, y + codeY, lines, fourLines ? 18 : threeLines ? 22 : 26, '#FFFFFF')
       .setAlign('center')
-      .setLineSpacing(threeLines ? 2 : 4);
+      .setLineSpacing(fourLines ? 0 : threeLines ? 2 : 4);
 
     const by = y + look.buttonsY;
     new Button(this, cx - 255, by, this.copied === slot ? 'Copied!' : 'Copy code', () => this.copy(slot, code), { width: 160, height: 64, size: 20 });

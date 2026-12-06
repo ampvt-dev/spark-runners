@@ -12,12 +12,15 @@
  *    still loads.
  *  - Saves from before the garage (December 2026) only knew the parts on the
  *    ship. Those parts become owned when the save loads (see repairProfile).
+ *  - Saves from before Star levels have no stars: they're filled in empty,
+ *    and tidied every load (repairStars in src/systems/stars.ts).
  *
  * No Phaser in here: the storage is passed in, so tests can use a fake one.
  */
 import { DIFFICULTY, type DifficultyId } from '../data/difficulty';
 import { DEFAULT_BREAK_MINS, newPlayTime, type PlayTime } from './playTime';
 import { newEndlessRecord, type EndlessRecord } from './endless';
+import { repairStars } from './stars';
 
 export const SAVE_VERSION = 1;
 export const SAVE_KEY = 'spark-runners.save';
@@ -48,6 +51,7 @@ export interface Checkpoint {
   level: string;
   time: number; // seconds into the level
   armor: number;
+  stars?: number; // a Star level's stars (src/systems/stars.ts), so "Continue!" picks up at the same star
 }
 
 export interface Progress {
@@ -56,6 +60,9 @@ export interface Progress {
   secretsFound: string[];
   memoryChips: string[];
   checkpoint?: Checkpoint;
+  // Star levels (src/systems/stars.ts): the most stars cleared on each level, by level id (1–3; no entry = 0).
+  // Always there once a save loads; optional only so older code that builds a Progress still works.
+  stars?: Record<string, number>;
 }
 
 export interface Profile {
@@ -99,7 +106,7 @@ export type LoadStatus = 'loaded' | 'new' | 'recovered' | 'migrated';
 export const FIRST_LEVEL = 'rustfall-1';
 
 function newProgress(): Progress {
-  return { levelsDone: [], levelsOpen: [FIRST_LEVEL], secretsFound: [], memoryChips: [] };
+  return { levelsDone: [], levelsOpen: [FIRST_LEVEL], secretsFound: [], memoryChips: [], stars: {} };
 }
 
 export function newProfile(slot: 1 | 2, name: string, avatar: string, difficulty: DifficultyId): Profile {
@@ -199,6 +206,8 @@ function repairProfile(raw: unknown, slot: 1 | 2): Profile | null {
   profile.loadout.tailLevel = Math.min(11, Math.max(1, Math.floor(profile.loadout.tailLevel)));
   profile.loadout.tailMode = profile.loadout.tailMode === 1 ? 1 : 0;
   repairGarage(profile);
+  repairStars(profile.campaign);
+  repairStars(profile.supernova);
   return profile;
 }
 

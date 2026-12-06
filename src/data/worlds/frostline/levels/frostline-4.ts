@@ -27,6 +27,7 @@ export const FROSTLINE_4: Level = {
     g(64, 'ice-turret', 200),
     g(75, 'ice-heap', 590),
   ],
+  carriers: [{ at: 29, enemy: 'flurry', boost: 'zoom-juice' }, { at: 77, enemy: 'icebreaker', boost: 'full-blast' }],
   waves: [
     // --- The outer wall ---
     w(2, 'flurry', 6, 'v', 'sway', MID),

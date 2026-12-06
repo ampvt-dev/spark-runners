@@ -10,11 +10,17 @@
  *  - homing: steers toward the nearest robot (Rocket Pod rockets)
  *  - missile: creeps out slowly, then rockets off, and goes boom when it
  *    hits (Boom Tube). The level scene does the boom.
+ *
+ * DRAW ORDER: every bullet is drawn at its pool's depth. Player shots (15)
+ * fly over all the scenery, the ground targets and the robots, and they wear
+ * a soft glow and a thin dark outline so they show up on any ground
+ * (src/game/shotGlow.ts).
  */
 import Phaser from 'phaser';
 import { GAME_W, GAME_H } from '../../config/display';
 import type { MissileStats } from '../../data/types';
 import { artScale, tex } from '../art';
+import { glowShot, wantsGlow, type GlowShot } from '../shotGlow';
 import { missileSpeed } from '../../systems/missiles';
 import type { Point } from '../../systems/motion';
 
@@ -81,24 +87,36 @@ export class Bullet extends Phaser.GameObjects.Image {
 
 export class BulletPool {
   readonly group: Phaser.GameObjects.Group;
+  /** Each shot picture's texture and scale, worked out once (player shots get their glowing copy). */
+  private looks = new Map<string, GlowShot>();
 
   constructor(
     private scene: Phaser.Scene,
     private textureKey: string,
     private radius: number,
     maxSize: number,
-    depth: number,
+    private depth: number,
   ) {
     this.group = scene.add.group({ classType: Bullet, maxSize, runChildUpdate: false });
-    this.group.setDepth(depth);
+  }
+
+  /** The texture and scale a shot picture is drawn with. */
+  private lookOf(key: string): GlowShot {
+    let look = this.looks.get(key);
+    if (!look) {
+      look = wantsGlow(key) ? glowShot(this.scene, key) : { key: tex(this.scene, key), scale: artScale(this.scene, key) };
+      this.looks.set(key, look);
+    }
+    return look;
   }
 
   /** Fires one bullet. Returns null if every bullet is already in use. */
   fire(x: number, y: number, vx: number, vy: number, opts: ShotOptions = {}): Bullet | null {
-    const key = opts.texture ?? this.textureKey;
-    const b = this.group.get(x, y, tex(this.scene, key)) as Bullet | null;
+    const look = this.lookOf(opts.texture ?? this.textureKey);
+    const b = this.group.get(x, y, look.key) as Bullet | null;
     if (!b) return null;
-    b.setTexture(tex(this.scene, key)).setActive(true).setVisible(true).setScale(artScale(this.scene, key) * (opts.scale ?? 1));
+    b.setTexture(look.key).setActive(true).setVisible(true).setScale(look.scale * (opts.scale ?? 1));
+    b.setDepth(this.depth); // (a group's setDepth only reaches bullets that already exist, so each one is set here)
     b.setPosition(x, y);
     b.vx = vx;
     b.vy = vy;

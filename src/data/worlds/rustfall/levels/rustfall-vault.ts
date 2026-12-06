@@ -32,6 +32,7 @@ export const RUSTFALL_VAULT: Level = {
     g(50, 'junk-heap', 620),
     g(58, 'junk-heap', 150),
   ],
+  carriers: [{ at: 29, enemy: 'swooper', boost: 'zoom-juice' }, { at: 47, enemy: 'hauler', boost: 'full-blast' }],
   waves: [
     w(2, 'swooper', 5, 'v', 'swoop', MID),
     w(6, 'glint', 3, 'line', 'zigzag', MID, { spacing: 200 }),

@@ -39,6 +39,7 @@ export const NULL_CITADEL_1: Level = {
     g(138, 'stamp-turret', 580),
     g(158, 'cog-heap', 200),
   ],
+  carriers: [{ at: 32, enemy: 'tidy', boost: 'zoom-juice' }, { at: 134, enemy: 'alarm', boost: 'full-blast' }],
   waves: [
     // --- Arrival: Tidy-Bots dust the halls in neat formations ---
     w(2, 'tidy', 4, 'line', 'sway', MID, { spacing: 120 }),

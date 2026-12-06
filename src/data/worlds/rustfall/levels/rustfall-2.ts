@@ -47,6 +47,7 @@ export const RUSTFALL_2: Level = {
     g(131, 'gun-post', 200),
     g(150, 'junk-heap', 560),
   ],
+  carriers: [{ at: 24, enemy: 'drone', boost: 'shimmer-shell' }, { at: 92, enemy: 'hauler', boost: 'full-blast' }],
   waves: [
     // --- Into the canyon ---
     w(2, 'drone', 5, 'v', 'sway', MID),

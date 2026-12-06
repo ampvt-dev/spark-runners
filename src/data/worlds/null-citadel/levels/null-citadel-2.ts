@@ -36,6 +36,7 @@ export const NULL_CITADEL_2: Level = {
     g(130, 'stamp-turret', 580),
     g(156, 'cog-heap', 200),
   ],
+  carriers: [{ at: 35, enemy: 'tidy', boost: 'shimmer-shell' }, { at: 104, enemy: 'alarm', boost: 'full-blast' }],
   waves: [
     // --- Onto the sorting floor: crawlers ride in from both sides ---
     w(2, 'tidy', 5, 'v', 'sway', MID),

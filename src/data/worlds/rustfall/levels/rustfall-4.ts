@@ -46,6 +46,7 @@ export const RUSTFALL_4: Level = {
     g(58, 'scrap-fort', 590),
     g(70, 'gun-post', 190),
   ],
+  carriers: [{ at: 31, enemy: 'drone', boost: 'zoom-juice' }, { at: 75, enemy: 'hauler', boost: 'full-blast' }],
   waves: [
     // --- The guards ---
     w(2, 'drone', 5, 'v', 'sway', MID),

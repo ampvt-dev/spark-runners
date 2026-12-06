@@ -37,6 +37,7 @@ export const RUSTFALL_1: Level = {
   flyers: { enemies: ['rustfall-swooper', 'rustfall-drone'], every: [3.5, 6], quietNear: 2 },
   // Things on the ground: just a few Junk Heaps to blast for scrap (they never shoot)
   ground: [g(30, 'junk-heap', 170), g(72, 'junk-heap', 610), g(126, 'junk-heap', 190)],
+  carriers: [{ at: 40, enemy: 'drone', boost: 'zoom-juice' }, { at: 95, enemy: 'hauler', boost: 'full-blast' }],
   waves: [
     // --- Warm-up: drones learn to fly in formation ---
     w(2, 'drone', 3, 'line', 'sway', MID, { spacing: 120 }),

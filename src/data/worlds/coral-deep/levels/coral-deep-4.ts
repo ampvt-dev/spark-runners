@@ -28,6 +28,7 @@ export const CORAL_DEEP_4: Level = {
     g(58, 'reef-turret', 600),
     g(68, 'wreck-heap', 200),
   ],
+  carriers: [{ at: 35, enemy: 'rowbot', boost: 'zoom-juice' }, { at: 75, enemy: 'crab', boost: 'full-blast' }],
   waves: [
     // --- Down into the trench ---
     w(2, 'buffer', 7, 'v', 'sway', MID),

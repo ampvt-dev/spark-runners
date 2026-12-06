@@ -34,6 +34,7 @@ export const FAR_RIFT_4: Level = {
     g(64, 'glitch-tower', 190),
     g(78, 'pixel-heap', 580),
   ],
+  carriers: [{ at: 37, enemy: 'blip', boost: 'zoom-juice' }, { at: 84, enemy: 'echo', boost: 'full-blast' }],
   waves: [
     // --- Toward the signal (the Spark Plugs come early, so you know them) ---
     w(2, 'spark-plug', 3, 'line', 'sway', MID, { spacing: 200, tag: 'plugs' }),

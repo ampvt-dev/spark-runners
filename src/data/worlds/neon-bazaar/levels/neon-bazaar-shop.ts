@@ -37,6 +37,7 @@ export const NEON_BAZAAR_SHOP: Level = {
     g(50, 'sign-turret', 190),
     g(58, 'crate-stack', 600),
   ],
+  carriers: [{ at: 16, enemy: 'vendor', boost: 'full-blast' }, { at: 47, enemy: 'tag', boost: 'zoom-juice' }],
   waves: [
     w(2, 'tag', 6, 'v', 'sway', MID),
     w(6, 'rustfall-glint', 3, 'line', 'zigzag', MID, { spacing: 200 }),

@@ -10,16 +10,24 @@
  * Two Nose Cannons work differently (each has its own little function below):
  *  - the Wrench Saw has no bullets: its blade bites robots (blades(), trySawBite()),
  *  - the Boom Tube fires missiles that start slow (fireMissiles()).
+ *
+ * Power-ups grabbed in a level make the guns stronger for free: they still use
+ * energy like the power you bought in the Hangar (shotCost in src/systems/energy.ts).
+ * Rare power-ups (src/systems/boosts.ts) run on timers: Full Blast puts every
+ * gun at power 11, Shimmer Shell bounces every hit, Zoom Juice doubles the speed.
  */
 import Phaser from 'phaser';
-import type { Hull, NoseCannon, PowerCore, ShieldCore, TailGun, WeaponStats, Wingbot } from '../../data/types';
+import type { BoostKind, Hull, NoseCannon, PowerCore, ShieldCore, TailGun, WeaponStats, Wingbot } from '../../data/types';
 import { ShipModel } from '../ShipModel';
 import type { ShipLook } from '../../systems/shipLook';
 import { stepToward, shotVelocity, type Point } from '../../systems/motion';
-import { absorbHit, chargePool, newEnergyState, powerUpBoost, rechargeShield, trySpend, type EnergyState } from '../../systems/energy';
+import { absorbHit, chargePool, newEnergyState, rechargeShield, shotCost, trySpend, type EnergyState } from '../../systems/energy';
 import { BiteTimer, bladeCenter, type Blade } from '../../systems/saw';
+import { BoostTimers, MAX_POWER, powerLevelNow, topSpeed } from '../../systems/boosts';
+import { BOOST_END_SOUND } from '../../data/boosts';
 import type { BulletPool } from './Bullet';
 import { playSound } from '../audio';
+import { BoostAura } from '../BoostAura';
 import { WingbotHelper } from './WingbotHelper';
 
 export interface ShipParts {
@@ -66,7 +74,14 @@ export class Player {
   readonly energy: EnergyState;
   readonly shieldCapacity: number;
   armor: number;
+  /** The Nose Cannon's power level right now (power 11 during Full Blast). */
   noseLevel: number;
+  /** The power level you've got: what you bought, plus power-ups grabbed in this level. */
+  private earnedLevel: number;
+  /** Rare power-ups, and how long each one has left. */
+  readonly boosts = new BoostTimers();
+  private aura: BoostAura; // the Shimmer Shell bubble and power-up glows
+  private bounceWait = 0; // Shimmer Shell: a short wait between bounced hits, like the flash after a real hit
   destroyed = false;
   target: Point;
 
@@ -81,6 +96,7 @@ export class Player {
     this.hull = parts.hull;
     this.armor = parts.hull.armor;
     this.noseLevel = parts.noseLevel;
+    this.earnedLevel = parts.noseLevel;
     this.tailMode = parts.tailMode;
     this.shieldCapacity = Math.round(parts.shield.capacity * parts.shieldBonus);
     this.energy = newEnergyState(parts.power, this.shieldCapacity);
@@ -89,6 +105,7 @@ export class Player {
     const depth = opts.depth ?? 30;
     this.model = new ShipModel(scene, x, y, parts, { depth });
     this.bubble = scene.add.circle(x, y, 54).setStrokeStyle(4, 0x8fd8ff, 1).setDepth(depth + 1).setAlpha(0);
+    this.aura = new BoostAura(scene, depth);
     this.target = { x, y };
     parts.wings.forEach((wing, i) => {
       if (wing) this.wings.push(new WingbotHelper(scene, wing, i === 0 ? -1 : 1, { x, y }));
@@ -101,21 +118,33 @@ export class Player {
   get y(): number {
     return this.model.y;
   }
-  /** True for a moment after each hit, while the ship flashes and can't be hurt. */
+  /** True for a moment after each hit, while the ship flashes and can't be hurt (and after the Shimmer Shell bounces one). */
   get isFlashing(): boolean {
-    return this.hurtTimer > 0;
+    return this.hurtTimer > 0 || this.bounceWait > 0;
   }
   get weapon(): WeaponStats {
     return this.parts.nose.levels[this.noseLevel - 1];
   }
-  /** The Tail Gun at its power level, in the mode it's in now (null if there isn't one). */
+  /** The Tail Gun at its power level (power 11 during Full Blast), in the mode it's in now (null if there isn't one). */
   get tailWeapon(): WeaponStats | null {
     const tail = this.parts.tail;
-    return tail ? tail.modes[this.tailMode].levels[this.parts.tailLevel - 1] : null;
+    const level = powerLevelNow(this.parts.tailLevel, this.boosts.has('full-blast'));
+    return tail ? tail.modes[this.tailMode].levels[level - 1] : null;
+  }
+  /** Energy one Nose Cannon volley costs: like the level you bought, however powered up it is now. */
+  get noseCost(): number {
+    return shotCost(this.parts.nose.levels[this.parts.noseLevel - 1], this.weapon);
+  }
+  /** Energy one Tail Gun volley costs (0 without a Tail Gun): also like the level you bought. */
+  get tailCost(): number {
+    const tail = this.parts.tail;
+    const now = this.tailWeapon;
+    if (!tail || !now) return 0;
+    return shotCost(tail.modes[this.tailMode].levels[this.parts.tailLevel - 1], now);
   }
   /** Energy the guns need for their next shots. The shield leaves this much alone. */
   get gunReserve(): number {
-    return this.weapon.energyPerShot + (this.tailWeapon?.energyPerShot ?? 0);
+    return this.noseCost + this.tailCost;
   }
 
   /** Flips the Tail Gun between its two modes. */
@@ -128,8 +157,12 @@ export class Player {
   update(dt: number, targets: Point[] = []): void {
     if (this.destroyed) return;
 
-    // Fly toward the target, no faster than the hull's top speed
-    const next = stepToward(this.model, this.target, this.hull.speed, dt);
+    // Rare power-ups count down (when Full Blast ends, the guns go back)
+    this.tickBoosts(dt);
+
+    // Fly toward the target, no faster than the hull's top speed (twice that with Zoom Juice)
+    const speed = topSpeed(this.hull.speed, this.boosts.has('zoom-juice'));
+    const next = stepToward(this.model, this.target, speed, dt);
     this.model.setPosition(next.x, next.y);
     this.model.update(dt);
     this.bubble.setPosition(next.x, next.y);
@@ -141,17 +174,18 @@ export class Player {
       if (this.hurtTimer <= 0) this.model.setAlpha(1);
     }
     if (this.bubble.alpha > 0) this.bubble.setAlpha(Math.max(0, this.bubble.alpha - dt * 3));
+    this.bounceWait = Math.max(0, this.bounceWait - dt);
+    this.aura.update(dt, next.x, next.y, this.boosts, true);
 
-    // Energy: the core charges, the gun fires if it can, the shield gets the rest
+    // Energy: the core charges, the gun fires if it can, the shield gets the rest.
+    // Power-ups don't cost extra: each volley costs like the level you bought (noseCost).
     const { power, shield } = this.parts;
-    // A power-up pickup makes the cannon hungrier, so the core gets a boost to pay for it
-    const bought = this.parts.nose.levels[this.parts.noseLevel - 1];
-    chargePool(this.energy, power, dt, powerUpBoost(bought, this.weapon));
+    chargePool(this.energy, power, dt);
     this.fireCooldown -= dt;
     if (this.weapon.saw) {
       this.tickSaw(dt); // the Wrench Saw has no bullets: its blade bites instead
     } else if (this.fireCooldown <= 0) {
-      if (trySpend(this.energy, this.weapon.energyPerShot)) {
+      if (trySpend(this.energy, this.noseCost)) {
         this.fireCooldown += 1 / this.weapon.fireRate;
         this.fire(this.weapon, this.parts.nose.shotSprite, this.hull.muzzle.y, this.hull.muzzle.x);
         if (!this.opts.quiet) playSound(this.scene, 'sfx-shot');
@@ -165,7 +199,7 @@ export class Player {
     if (tail && this.parts.tail) {
       this.tailCooldown -= dt;
       if (this.tailCooldown <= 0) {
-        if (trySpend(this.energy, tail.energyPerShot)) {
+        if (trySpend(this.energy, this.tailCost)) {
           this.tailCooldown += 1 / tail.fireRate;
           this.fire(tail, this.parts.tail.shotSprite, TAIL_MUZZLE_Y, 0);
         } else {
@@ -226,7 +260,7 @@ export class Player {
    * The saw only uses energy when it actually bites something.
    */
   private trySawBite(): boolean {
-    if (!this.sawTimer.ready || !trySpend(this.energy, this.weapon.energyPerShot)) return false;
+    if (!this.sawTimer.ready || !trySpend(this.energy, this.noseCost)) return false;
     this.sawTimer.bite();
     return true;
   }
@@ -264,6 +298,7 @@ export class Player {
    */
   hurt(damage: number): number {
     if (this.hurtTimer > 0 || this.destroyed) return 0;
+    if (this.boosts.has('shimmer-shell')) return this.bounceHit();
     this.hurtTimer = SAFE_AFTER_HIT;
     const lost = Math.min(this.armor, absorbHit(this.energy, this.parts.shield, damage));
     this.armor -= lost;
@@ -278,13 +313,50 @@ export class Player {
     return lost;
   }
 
-  /** A power-up: one more Nose Cannon level for the rest of this level. Returns false if already maxed. */
+  /** A power-up: one more Nose Cannon level for the rest of this level (free: no extra energy). Returns false if already maxed. */
   powerUp(): boolean {
-    if (this.noseLevel >= this.parts.nose.levels.length) return false;
-    this.noseLevel++;
-    this.model.setNoseLevel(this.noseLevel); // a Wrench Saw's blade grows
+    if (this.earnedLevel >= this.parts.nose.levels.length) return false;
+    this.earnedLevel++;
+    if (!this.boosts.has('full-blast')) this.setLevelNow(this.earnedLevel); // (during Full Blast it's already at the top)
     this.model.flash();
     return true;
+  }
+
+  // --- Rare power-ups (src/systems/boosts.ts) -----------------------------------
+
+  /** Grabbed a rare power-up: its timer starts (or starts over). */
+  startBoost(kind: BoostKind): void {
+    this.boosts.start(kind);
+    if (kind === 'full-blast') this.setLevelNow(Math.min(MAX_POWER, this.parts.nose.levels.length));
+    this.model.flash();
+  }
+
+  /** Counts the power-ups down. When one runs out there's a little sound (and Full Blast puts the guns back). */
+  private tickBoosts(dt: number): void {
+    const hadBlast = this.boosts.has('full-blast');
+    const hadShell = this.boosts.has('shimmer-shell');
+    const hadZoom = this.boosts.has('zoom-juice');
+    this.boosts.tick(dt);
+    const blastOver = hadBlast && !this.boosts.has('full-blast');
+    const shellOver = hadShell && !this.boosts.has('shimmer-shell');
+    const zoomOver = hadZoom && !this.boosts.has('zoom-juice');
+    if (blastOver) this.setLevelNow(this.earnedLevel);
+    if ((blastOver || shellOver || zoomOver) && !this.opts.quiet) playSound(this.scene, BOOST_END_SOUND);
+  }
+
+  /** Changes the power level the Nose Cannon shoots at (a Wrench Saw's blade grows or shrinks to match). */
+  private setLevelNow(level: number): void {
+    this.noseLevel = level;
+    this.model.setNoseLevel(level);
+  }
+
+  /** The Shimmer Shell bounces a hit away: nothing is lost, just a flash and a "boing". */
+  private bounceHit(): number {
+    if (this.bounceWait > 0) return 0;
+    this.bounceWait = SAFE_AFTER_HIT;
+    this.aura.bounce();
+    if (!this.opts.quiet) playSound(this.scene, 'sfx-shield-hit');
+    return 0;
   }
 
   repair(points: number): void {
@@ -306,6 +378,9 @@ export class Player {
   hide(): void {
     this.model.setVisible(false);
     this.bubble.setVisible(false);
+    this.aura.hide();
+    this.boosts.clear(); // rare power-ups are lost when the ship bursts (they don't come back with a co-op reboot)
+    this.setLevelNow(this.earnedLevel);
     for (const wing of this.wings) wing.hide();
   }
 
@@ -330,6 +405,7 @@ export class Player {
   destroy(): void {
     this.model.destroy();
     this.bubble.destroy();
+    this.aura.destroy();
     for (const wing of this.wings) wing.sprite.destroy();
   }
 }

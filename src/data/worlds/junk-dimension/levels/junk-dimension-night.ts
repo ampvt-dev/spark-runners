@@ -34,6 +34,7 @@ export const JUNK_DIMENSION_NIGHT: Level = {
     g(58, 'toybox-turret', 200),
     g(66, 'toy-heap', 580),
   ],
+  carriers: [{ at: 26, enemy: 'boot', boost: 'shimmer-shell' }, { at: 46, enemy: 'sock', boost: 'zoom-juice' }],
   waves: [
     // Risers climb up both edges (LEFT_EDGE, and the mirror copy on the right)
     w(2, 'dust-bunny', 4, 'column', 'rise', LEFT_EDGE, { y: below(4, 90), mirror: true, spacing: 90 }),

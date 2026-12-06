@@ -32,6 +32,7 @@ export const JUNK_DIMENSION_DRAWER: Level = {
     g(44, 'toybox-turret', 180),
     g(56, 'toy-heap', 600),
   ],
+  carriers: [{ at: 21, enemy: 'dust-bunny', boost: 'full-blast' }, { at: 53, enemy: 'boot', boost: 'zoom-juice' }],
   waves: [
     w(2, 'dust-bunny', 6, 'v', 'sway', MID),
     w(5, 'dust-bunny', 5, 'line', 'cross', OFF_LEFT, { y: 150, mirror: true, spacing: 70 }),

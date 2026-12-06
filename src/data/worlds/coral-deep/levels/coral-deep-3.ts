@@ -30,6 +30,7 @@ export const CORAL_DEEP_3: Level = {
     g(128, 'reef-turret', 580),
     g(146, 'wreck-heap', 200),
   ],
+  carriers: [{ at: 46, enemy: 'buffer', boost: 'zoom-juice' }, { at: 124, enemy: 'crab', boost: 'shimmer-shell' }],
   waves: [
     // --- Over the first wrecks ---
     w(2, 'rowbot', 6, 'line', 'cross', OFF_LEFT, { y: 150, mirror: true, spacing: 75 }),

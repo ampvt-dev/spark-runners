@@ -45,6 +45,11 @@ const SYNTHS: Record<string, Synth> = {
   'sfx-boom': { wave: 'noise', from: 1800, to: 90, secs: 0.3, vol: 0.28, minGap: 0.05 },
   'sfx-boss-clink': { wave: 'square', from: 2400, to: 2100, secs: 0.05, vol: 0.04, minGap: 0.08 }, // a shot bounces off a guarded boss
   'sfx-boss-move': { wave: 'triangle', from: 520, to: 880, secs: 0.35, vol: 0.12, minGap: 0.3 }, // a boss winds up a signature move
+  // Rare power-ups (src/data/boosts.ts): one sound each when you grab it, and one when any runs out
+  'sfx-boost-full-blast': { wave: 'sawtooth', from: 300, to: 1800, secs: 0.45, vol: 0.1 },
+  'sfx-boost-shimmer-shell': { wave: 'sine', from: 1400, to: 2600, secs: 0.5, vol: 0.16 },
+  'sfx-boost-zoom-juice': { wave: 'square', from: 500, to: 2200, secs: 0.3, vol: 0.07 },
+  'sfx-boost-end': { wave: 'triangle', from: 700, to: 260, secs: 0.3, vol: 0.12, minGap: 0.2 },
 };
 
 const lastPlayed = new Map<string, number>();

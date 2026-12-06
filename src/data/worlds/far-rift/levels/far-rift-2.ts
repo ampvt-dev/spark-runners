@@ -30,6 +30,7 @@ export const FAR_RIFT_2: Level = {
     g(150, 'pixel-heap', 190),
     g(176, 'glitch-tower', 580),
   ],
+  carriers: [{ at: 29, enemy: 'blip', boost: 'shimmer-shell' }, { at: 114, enemy: 'hum', boost: 'full-blast' }],
   waves: [
     // --- Into the snowstorm ---
     w(2, 'blip', 6, 'v', 'glitch', MID),

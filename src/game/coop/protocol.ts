@@ -9,6 +9,7 @@ import type { DifficultyId } from '../../data/difficulty';
 import type { Formation, PathName } from '../../data/types';
 import type { Loadout } from '../../systems/save';
 import type { ShipLook } from '../../systems/shipLook';
+import type { BoostKind } from '../../data/types';
 
 /** Bump this if the messages change, so old and new versions don't mix. (2: boss parts and signature moves) */
 export const PROTOCOL_VERSION = 2;
@@ -69,7 +70,9 @@ export type CoopMsg =
   /** Host only: the level is won. */
   | { type: 'clear' }
   /** I left the mission (back to the lobby). The other pilot can keep flying. */
-  | { type: 'quit' };
+  | { type: 'quit' }
+  /** I grabbed a rare power-up. It only changes my ship: this is so your iPad draws my ship right (its shimmer, its speed). */
+  | { type: 'boost'; kind: BoostKind };
 
 export type CoopMsgType = CoopMsg['type'];
 

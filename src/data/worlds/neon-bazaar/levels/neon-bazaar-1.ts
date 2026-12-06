@@ -36,6 +36,7 @@ export const NEON_BAZAAR_1: Level = {
     g(138, 'sign-turret', 580),
     g(158, 'crate-stack', 200),
   ],
+  carriers: [{ at: 32, enemy: 'tag', boost: 'zoom-juice' }, { at: 134, enemy: 'vendor', boost: 'full-blast' }],
   waves: [
     // --- Touchdown: Price Tags learn to fly in formation ---
     w(2, 'tag', 4, 'line', 'sway', MID, { spacing: 120 }),

@@ -27,6 +27,7 @@ export const FROSTLINE_1: Level = {
     g(128, 'ice-turret', 190),
     g(150, 'ice-heap', 580),
   ],
+  carriers: [{ at: 39, enemy: 'flurry', boost: 'zoom-juice' }, { at: 135, enemy: 'icebreaker', boost: 'full-blast' }],
   waves: [
     // --- Touchdown: Flurries learn to fly in formation ---
     w(2, 'flurry', 3, 'line', 'sway', MID, { spacing: 120 }),

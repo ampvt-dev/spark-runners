@@ -10,9 +10,13 @@
  * GROUND TARGETS (scrap heaps, gun turrets, little bases) are robots too:
  * ones that sit still on the ground and scroll with it (the 'parked' path).
  * See src/systems/groundTargets.ts.
+ *
+ * CARRIERS: a robot that carries a rare power-up glows and wears a badge
+ * (src/game/CarrierBadge.ts), and always drops its power-up (src/systems/boosts.ts).
  */
 import Phaser from 'phaser';
-import type { Enemy, PathName } from '../../data/types';
+import type { BoostKind, Enemy, PathName } from '../../data/types';
+import { CarrierBadge } from '../CarrierBadge';
 import { GAME_W, GAME_H } from '../../config/display';
 import { artScale, tex } from '../art';
 import type { Point } from '../../systems/motion';
@@ -74,6 +78,8 @@ export class Robot extends Phaser.GameObjects.Image {
   turret?: Phaser.GameObjects.Image;
   elite = false; // a gold Supernova elite
   private aura?: Phaser.GameObjects.Image; // an elite's gold outline, behind it
+  carries: BoostKind | null = null; // a rare power-up it carries (it always drops it)
+  private badge?: CarrierBadge; // a carrier's glow and badge
   private path: PathName = 'straight';
   private side: 1 | -1 = 1;
   private origin: Point = { x: 0, y: 0 };
@@ -123,7 +129,16 @@ export class Robot extends Phaser.GameObjects.Image {
     } else {
       this.aura?.setVisible(false);
     }
+    this.carries = null; // (the level makes it a carrier afterwards, if it is one)
+    this.badge?.hide();
     return this;
+  }
+
+  /** Makes this robot a CARRIER of power-up `boost`: it glows, wears a badge, and drops it when scrapped. */
+  carry(boost: BoostKind): void {
+    this.carries = boost;
+    if (!this.badge) this.badge = new CarrierBadge(this.scene);
+    this.badge.show(boost, this);
   }
 
   /**
@@ -147,6 +162,7 @@ export class Robot extends Phaser.GameObjects.Image {
     this.shadow?.setPosition(this.x + 18, this.y + 24).setRotation(this.rotation);
     // The elite's gold outline follows it and gently pulses
     if (this.elite) this.aura?.setPosition(this.x, this.y).setRotation(this.rotation).setAlpha(0.45 + Math.sin(this.t * 6) * 0.2);
+    if (this.carries) this.badge?.follow(this, this.t);
     if (this.turret?.visible) {
       this.turret.setPosition(this.x, this.y);
       this.turret.setRotation(Math.atan2(player.y - this.y, player.x - this.x) - Math.PI / 2);
@@ -225,5 +241,6 @@ export class Robot extends Phaser.GameObjects.Image {
     this.shadow?.setVisible(false);
     this.turret?.setVisible(false);
     this.aura?.setVisible(false);
+    this.badge?.hide();
   }
 }

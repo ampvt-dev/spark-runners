@@ -32,6 +32,7 @@ export const CORAL_DEEP_GROTTO: Level = {
     g(48, 'reef-turret', 190),
     g(58, 'wreck-heap', 600),
   ],
+  carriers: [{ at: 33, enemy: 'crab', boost: 'full-blast' }, { at: 62, enemy: 'buffer', boost: 'zoom-juice' }],
   waves: [
     w(2, 'buffer', 5, 'v', 'sway', MID),
     w(6, 'rustfall-glint', 3, 'line', 'zigzag', MID, { spacing: 200 }),

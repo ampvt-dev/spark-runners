@@ -36,6 +36,7 @@ export const NULL_CITADEL_3: Level = {
     g(126, 'stamp-turret', 580),
     g(142, 'cog-heap', 200),
   ],
+  carriers: [{ at: 31, enemy: 'tidy', boost: 'zoom-juice' }, { at: 127, enemy: 'alarm', boost: 'shimmer-shell' }],
   waves: [
     // --- Up into the clockwork: steady ticking ---
     w(2, 'tidy', 5, 'v', 'sway', MID),

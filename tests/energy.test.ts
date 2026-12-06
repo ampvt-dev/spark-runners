@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { absorbHit, chargePool, energyDemand, newEnergyState, powerUpBoost, readMeter, rechargeShield, STALL_RESUME, trySpend } from '../src/systems/energy';
+import { absorbHit, chargePool, energyDemand, gunDrain, newEnergyState, readMeter, rechargeShield, shotCost, STALL_RESUME, trySpend } from '../src/systems/energy';
 import type { PowerCore, ShieldCore } from '../src/data/types';
+import { NOSE_CANNONS } from '../src/data/noseCannons';
 
 const core: PowerCore = {
   id: 'c', slot: 'power', name: 'C', blurb: '', icon: '', price: 0, unlock: { kind: 'start' },
@@ -67,20 +68,59 @@ describe('energy pool', () => {
   });
 });
 
-describe('power-up boost', () => {
-  it('pays for exactly the extra hunger of a powered-up cannon', () => {
-    const bought = { fireRate: 7, energyPerShot: 2, damage: 1, shots: [] }; // 14/sec
-    const now = { fireRate: 7, energyPerShot: 3, damage: 1, shots: [] }; // 21/sec
-    expect(powerUpBoost(bought, now)).toBe(7);
-    expect(powerUpBoost(bought, bought)).toBe(0);
-    expect(powerUpBoost(now, bought)).toBe(0); // never negative
+describe('power gained in a level is a free bonus (playtest note 9)', () => {
+  const bought = { fireRate: 7, energyPerShot: 2, damage: 1, shots: [] }; // 14 energy a second
+
+  it('a volley at the bought level costs what the Hangar says', () => {
+    expect(shotCost(bought, bought)).toBe(2);
   });
 
-  it('adds to what the core makes', () => {
-    const e = newEnergyState(core, 6);
-    e.pool = 0;
-    chargePool(e, core, 1, 7);
-    expect(e.pool).toBeCloseTo(27);
+  it('a hungrier powered-up level still drains only what the bought level did', () => {
+    const now = { fireRate: 7, energyPerShot: 3, damage: 2, shots: [] }; // would be 21 a second
+    expect(shotCost(bought, now)).toBe(2);
+    expect(gunDrain(now.fireRate, shotCost(bought, now))).toBe(14);
+  });
+
+  it('a faster-firing level pays less per volley, a slower one more: the energy a second never changes', () => {
+    const faster = { fireRate: 10, energyPerShot: 3, damage: 1, shots: [] };
+    const slower = { fireRate: 3.5, energyPerShot: 9, damage: 4, shots: [] };
+    expect(shotCost(bought, faster)).toBeCloseTo(1.4);
+    expect(shotCost(bought, slower)).toBeCloseTo(4);
+    expect(gunDrain(faster.fireRate, shotCost(bought, faster))).toBeCloseTo(14);
+    expect(gunDrain(slower.fireRate, shotCost(bought, slower))).toBeCloseTo(14);
+  });
+
+  it('every real cannon powered up from any bought level to any higher one drains the bought energy', () => {
+    for (const nose of NOSE_CANNONS) {
+      nose.levels.forEach((boughtLevel, b) => {
+        for (const now of nose.levels.slice(b)) {
+          expect(gunDrain(now.fireRate, shotCost(boughtLevel, now)), nose.id).toBeCloseTo(gunDrain(boughtLevel.fireRate, boughtLevel.energyPerShot));
+        }
+      });
+    }
+  });
+
+  it('so the energy bar acts the same after a power-up: a ship that never stalled still never stalls', () => {
+    // A Rivet Blaster bought at power 1 on a core that just keeps up, then powered up to 11 in the level
+    const rivet = NOSE_CANNONS.find((n) => n.id === 'nose.rivet-blaster')!;
+    const level1 = rivet.levels[0];
+    const level11 = rivet.levels[10];
+    const justEnough: PowerCore = { ...core, outputPerSec: gunDrain(level1.fireRate, level1.energyPerShot) * 1.05 };
+    const run = (now: typeof level1) => {
+      const e = newEnergyState(justEnough, 6);
+      let cooldown = 0;
+      let lowest = e.pool;
+      for (let i = 0; i < 1800; i++) { // 30 seconds at 60 fps
+        chargePool(e, justEnough, 1 / 60);
+        cooldown -= 1 / 60;
+        if (cooldown <= 0 && trySpend(e, shotCost(level1, now))) cooldown += 1 / now.fireRate;
+        lowest = Math.min(lowest, e.pool);
+      }
+      return { stalled: e.stalled, lowest };
+    };
+    expect(run(level1).stalled).toBe(false);
+    expect(run(level11).stalled).toBe(false);
+    expect(run(level11).lowest).toBeGreaterThan(justEnough.capacity * 0.5); // the bar stays well up, like before the power-up
   });
 });
 

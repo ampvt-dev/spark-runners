@@ -31,6 +31,7 @@ export const CORAL_DEEP_1: Level = {
     g(140, 'reef-turret', 580),
     g(160, 'wreck-heap', 200),
   ],
+  carriers: [{ at: 29, enemy: 'buffer', boost: 'zoom-juice' }, { at: 133, enemy: 'crab', boost: 'full-blast' }],
   waves: [
     // --- Splashdown: Buffer Fish learn to swim in formation ---
     w(2, 'buffer', 3, 'line', 'sway', MID, { spacing: 120 }),

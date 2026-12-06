@@ -27,6 +27,7 @@ export const FROSTLINE_3: Level = {
     g(118, 'ice-turret', 590),
     g(138, 'ice-heap', 200),
   ],
+  carriers: [{ at: 47, enemy: 'flurry', boost: 'zoom-juice' }, { at: 124, enemy: 'icebreaker', boost: 'shimmer-shell' }],
   waves: [
     // --- The storm rolls in ---
     w(2, 'skater', 5, 'v', 'swoop', 200, { mirror: true }),

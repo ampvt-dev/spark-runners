@@ -23,6 +23,11 @@
  * elites, bosses get an extra phase, some waves come twice (elites.ts), and
  * levels, secrets, chips and checkpoints go in the pilot's Supernova progress.
  * Static Prime's Spark shield and its helpers are in updateSparkShield().
+ *
+ * RARE POWER-UPS (src/systems/boosts.ts): each level's carrier robots glow and
+ * wear a badge (makeCarrier), and drop Full Blast, Shimmer Shell or Zoom Juice
+ * (scrapRobot). Grabbing one only changes our own ship (grabBoost); in co-op
+ * the co-pilot's iPad is told, just so it can draw our ship right.
  */
 import Phaser from 'phaser';
 import { GAME_W, GAME_H, GRAPHICS, setupLevelCamera } from '../config/display';
@@ -78,6 +83,12 @@ import { MENTOR_NAME } from '../data/names';
 import { setGroundScroll } from '../game/objects/Robot';
 import { GroundPlan, canBeHit, type GroundArrival } from '../systems/groundTargets';
 import { toughnessFor } from '../systems/toughness';
+import type { BoostKind } from '../data/types';
+import { BOOSTS } from '../data/boosts';
+import { toHex } from '../data/palette';
+import { boostDrop, carrierBoost, isCarrierSlot } from '../systems/boosts';
+import { BoostBars } from '../ui/BoostBars';
+import { BOOST_TIPS } from '../ui/DroidTips';
 
 /** What carries over when you retry from a checkpoint. */
 export interface RunCarry {
@@ -140,6 +151,7 @@ export class LevelScene extends Phaser.Scene {
   private speaker!: Loudspeaker; // the market loudspeaker and shop-robots' sales pitches (Neon Bazaar)
   private spots!: SecretSpots; // spark keys and cracked walls (secrets that aren't robots)
   private clock: LevelClock | null = null; // the countdown, in a level with a time limit
+  private boostBars!: BoostBars; // timers for rare power-ups, top left
   private lagMeter = new LagMeter(GRAPHICS.fps);
   private lagClock = 0;
   private bounds!: Bounds;
@@ -232,6 +244,7 @@ export class LevelScene extends Phaser.Scene {
     this.speaker = new Loudspeaker(this, this.level.announcements, startAt, 150);
     this.spots = new SecretSpots(this, this.level, startAt, this.run.tagged, this.fx, (tag) => this.clueHint(tag), (tag, x, y) => this.foundClue(tag, x, y));
     this.clock = this.level.timeLimit ? new LevelClock(this, this.layout.stripY + 72) : null;
+    this.boostBars = new BoostBars(this, this.layout);
     if (this.coopWorld) this.startCoop();
 
     // The droid's opening line, and first-time tips
@@ -410,6 +423,7 @@ export class LevelScene extends Phaser.Scene {
     if (!this.downed) this.checkHits();
     this.checkLevelEnd(dt);
     this.updateHud(dt);
+    this.boostBars.update(this.player.boosts, dt);
   }
 
   /** Robots shoot at the closest ship that's still flying. */
@@ -511,6 +525,7 @@ export class LevelScene extends Phaser.Scene {
     const slots = formationSlots(wave.formation, wave.count, wave.spacing ?? T.WAVE_SPACING);
     const copies: { x: number; side: 1 | -1 }[] = [{ x: wave.x, side: 1 }];
     if (wave.mirror) copies.push({ x: mirrorX(wave.x, GAME_W), side: -1 });
+    const carry = carrierBoost(this.level, wave); // one robot in this wave may carry a rare power-up
 
     copies.forEach((copy, c) => {
       const group = new WaveGroup(slots.length);
@@ -518,8 +533,20 @@ export class LevelScene extends Phaser.Scene {
         const y = (wave.y ?? T.WAVE_START_Y) + slot.y;
         const elite = elites && !wave.tag && isEliteSlot(i);
         this.spawnRobot(kind.id, copy.x + slot.x * copy.side, y, wave.path, copy.side, group, name(c, i), wave.tag, elite);
+        if (carry && isCarrierSlot(c, i, slots.length)) this.makeCarrier(name(c, i), carry, copy.x + slot.x * copy.side, y);
       });
     });
+  }
+
+  /**
+   * Robot `id` carries rare power-up `boost`: it glows and wears a badge
+   * (src/game/CarrierBadge.ts), and the droid points it out the first time.
+   */
+  private makeCarrier(id: string, boost: BoostKind, x: number, y: number): void {
+    const robot = this.robotById.get(id);
+    if (robot?.active) robot.carry(boost);
+    else this.pickups.spawn(boost, x, y); // the co-pilot scrapped it before it got here: it still drops
+    this.tips.once(this.profile, 'carrier');
   }
 
   /**
@@ -871,6 +898,8 @@ export class LevelScene extends Phaser.Scene {
     for (let i = 0; i < big; i++) this.pickups.spawn('scrap-big', r.x, r.y, SCRAP_BIG);
     for (let i = 0; i < small; i++) this.pickups.spawn('scrap', r.x, r.y, SCRAP_SMALL);
     for (const drop of kind.drops ?? []) if (Math.random() < drop.chance) this.pickups.spawn(drop.kind, r.x, r.y);
+    const boost = boostDrop(r.carries, kind.armor, Math.random(), Math.random()); // a carrier always drops its power-up; tough robots, rarely
+    if (boost) this.pickups.spawn(boost, r.x, r.y);
 
     this.run.scrapped++;
     this.addSpark(T.SPARK_PER_ROBOT);
@@ -1006,7 +1035,22 @@ export class LevelScene extends Phaser.Scene {
       case 'memory-chip':
         this.collectChip(MEMORY_CHIPS[item.value]);
         break;
+      case 'full-blast':
+      case 'shimmer-shell':
+      case 'zoom-juice':
+        this.grabBoost(item.kind);
+        break;
     }
+  }
+
+  /** A rare power-up! It only changes our own ship. In co-op, the co-pilot's iPad is told so it draws our ship right. */
+  private grabBoost(kind: BoostKind): void {
+    const boost = BOOSTS[kind];
+    this.player.startBoost(kind);
+    this.hud.banner(`${boost.name}!`, toHex(boost.color));
+    playSound(this, boost.sound);
+    this.tips.once(this.profile, BOOST_TIPS[kind]);
+    this.net?.send({ type: 'boost', kind });
   }
 
   /** A Memory Chip is yours for good, saved straight away (like a secret). */
@@ -1262,6 +1306,13 @@ export class LevelScene extends Phaser.Scene {
         break;
       case 'quit':
         this.partnerGone();
+        break;
+      case 'boost':
+        // Their rare power-up only changes their ship. Ours copies it, to draw it right (the shimmer, the speed).
+        if (this.remote) {
+          this.remote.ship.startBoost(msg.kind);
+          this.hud.floatText(this.remote.x, this.remote.y - 60, `${name}: ${BOOSTS[msg.kind].name}!`, toHex(BOOSTS[msg.kind].color));
+        }
         break;
     }
   }

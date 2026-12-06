@@ -234,6 +234,14 @@ export class Hud {
     this.boss = { name: addText(this.scene, GAME_W / 2, this.stripY + 40, name, 22, '#FF9FBD').setDepth(101), phases };
   }
 
+  /** Puts the progress bar back after a boss (Endless keeps flying), with a new level name if given. */
+  hideBoss(levelName?: string): void {
+    this.boss?.name.destroy();
+    this.boss = undefined;
+    if (levelName) this.levelText.setText(levelName);
+    this.levelText.setVisible(true);
+  }
+
   private drawBossBar(g: Phaser.GameObjects.Graphics, b: { phase: number; fraction: number }): void {
     const phases = this.boss!.phases;
     const w = 400;

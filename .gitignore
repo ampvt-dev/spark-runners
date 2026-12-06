@@ -12,3 +12,6 @@ art-inbox/*
 # The co-op relay (relay/) has its own packages and wrangler's local data
 relay/node_modules/
 relay/.wrangler/
+# The world leaderboard (leaderboard/) has its own packages and wrangler's local data
+leaderboard/node_modules
+leaderboard/.wrangler/

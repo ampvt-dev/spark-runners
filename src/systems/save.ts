@@ -15,6 +15,7 @@
  */
 import { DIFFICULTY, type DifficultyId } from '../data/difficulty';
 import { DEFAULT_BREAK_MINS, newPlayTime, type PlayTime } from './playTime';
+import { newEndlessRecord, type EndlessRecord } from './endless';
 
 export const SAVE_VERSION = 1;
 export const SAVE_KEY = 'spark-runners.save';
@@ -73,6 +74,7 @@ export interface Profile {
   storySeen: string[]; // story scenes this pilot has watched (each plays once; Missions can replay them)
   stats: { playSecs: number; robotsScrapped: number };
   playTime: PlayTime; // today's play and the daily limit (on this iPad only, never in save codes; see playTime.ts)
+  endless: EndlessRecord; // Endless mode: best score and leaderboard callsign (on this iPad only, never in save codes; see endless.ts)
 }
 
 export interface SaveFile {
@@ -82,6 +84,7 @@ export interface SaveFile {
     music: number;
     sfx: number;
     breakEveryMins: number; // a stretch reminder after this many minutes of play; 0 = off (see playTime.ts)
+    onlineScores: boolean; // a grown-up can switch the world leaderboard off for this iPad (see src/systems/leaderboard.ts)
   };
 }
 
@@ -127,11 +130,12 @@ export function newProfile(slot: 1 | 2, name: string, avatar: string, difficulty
     storySeen: [],
     stats: { playSecs: 0, robotsScrapped: 0 },
     playTime: newPlayTime(),
+    endless: newEndlessRecord(),
   };
 }
 
 export function newSaveFile(): SaveFile {
-  return { version: SAVE_VERSION, profiles: [null, null], settings: { music: 0.7, sfx: 0.8, breakEveryMins: DEFAULT_BREAK_MINS } };
+  return { version: SAVE_VERSION, profiles: [null, null], settings: { music: 0.7, sfx: 0.8, breakEveryMins: DEFAULT_BREAK_MINS, onlineScores: true } };
 }
 
 // --- Migrations -------------------------------------------------------------------

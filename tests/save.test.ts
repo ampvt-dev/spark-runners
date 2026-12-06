@@ -93,7 +93,7 @@ describe('save manager', () => {
     old.settings = { music: 0.4, sfx: 0.8 };
     const { save, status } = loadSave(fakeStore({ [SAVE_KEY]: JSON.stringify(old) }));
     expect(status).toBe('loaded');
-    expect(save.settings).toEqual({ music: 0.4, sfx: 0.8, breakEveryMins: 30 }); // reminders on, every 30 minutes
+    expect(save.settings).toEqual({ music: 0.4, sfx: 0.8, breakEveryMins: 30, onlineScores: true }); // reminders on, every 30 minutes (and online scores on, once approved: see leaderboard.ts)
     expect(save.profiles[0]!.playTime).toEqual({ day: '', secs: 0, extraMins: 0, limitMins: 0 }); // no limit
     expect(save.profiles[0]!.name).toBe('Mo');
   });

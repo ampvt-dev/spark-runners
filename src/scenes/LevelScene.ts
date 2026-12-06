@@ -23,6 +23,11 @@
  * elites, bosses get an extra phase, some waves come twice (elites.ts), and
  * levels, secrets, chips and checkpoints go in the pilot's Supernova progress.
  * Static Prime's Spark shield and its helpers are in updateSparkShield().
+ *
+ * ENDLESS (src/game/endless/EndlessRun.ts): with levelId 'endless', the waves
+ * are made up as you fly, robots toughen with heat, each world's guard warps
+ * you on to the next world, and being knocked out ends the run with a score.
+ * The lines for it each say "Endless".
  */
 import Phaser from 'phaser';
 import { GAME_W, GAME_H, GRAPHICS, setupLevelCamera } from '../config/display';
@@ -78,6 +83,8 @@ import { MENTOR_NAME } from '../data/names';
 import { setGroundScroll } from '../game/objects/Robot';
 import { GroundPlan, canBeHit, type GroundArrival } from '../systems/groundTargets';
 import { toughnessFor } from '../systems/toughness';
+import { EndlessRun } from '../game/endless/EndlessRun';
+import { ENDLESS_LEVEL_ID } from '../systems/endless';
 
 /** What carries over when you retry from a checkpoint. */
 export interface RunCarry {
@@ -124,8 +131,9 @@ export class LevelScene extends Phaser.Scene {
   private supernova = false; // playing in Supernova mode (see the top of this file)
   private shieldHelp: SparkShieldHelper | null = null; // while a boss's Spark shield is up
   private groundPlan!: GroundPlan; // scrap heaps, gun turrets and little bases on the ground
+  private endless: EndlessRun | null = null; // an Endless run (src/game/endless/EndlessRun.ts), or null in a normal level
 
-  private scenery!: SceneryLayers;
+  private scenery!: Pick<SceneryLayers, 'update'>; // (Endless swaps backgrounds: src/game/endless/EndlessScenery.ts)
   private player!: Player;
   private playerBullets!: BulletPool;
   private rockets!: BulletPool;
@@ -173,6 +181,7 @@ export class LevelScene extends Phaser.Scene {
   /** Loads this level's big ground pictures before the level starts. */
   preload(): void {
     const data = (this.sys.settings.data ?? {}) as LevelStart;
+    if (data.levelId === ENDLESS_LEVEL_ID) return EndlessRun.preload(this); // Endless picks its first world's pictures
     const scenery = getScenery(getLevel(data.levelId ?? FIRST_LEVEL).scenery);
     loadBigArt(this, scenery.mid ? [scenery.ground, scenery.mid] : [scenery.ground]);
   }
@@ -184,17 +193,18 @@ export class LevelScene extends Phaser.Scene {
     this.wasStalled = false;
     this.levelId = data.levelId ?? FIRST_LEVEL;
     this.profile = activeProfile();
-    this.supernova = isPlaying(this.profile);
-    this.level = levelFor(getLevel(this.levelId), this.supernova); // Supernova adds its extra waves
+    this.endless = this.levelId === ENDLESS_LEVEL_ID ? new EndlessRun(this, this.profile.difficulty) : null;
+    this.supernova = !this.endless && isPlaying(this.profile); // (Endless ignores Supernova)
+    this.level = this.endless?.level ?? levelFor(getLevel(this.levelId), this.supernova); // Supernova adds its extra waves
     this.diff = difficultyFor(this.profile.difficulty, this.supernova);
-    this.coopWorld = data.coop && coop.ready ? data.coop.world : null;
+    this.coopWorld = data.coop && coop.ready && !this.endless ? data.coop.world : null; // (Endless is solo only)
     this.worldDiff = difficultyFor(this.coopWorld ?? this.profile.difficulty, this.supernova);
     this.shieldHelp = null;
     const carry = data.carry ?? freshRun();
     this.run = { ...carry, tagged: [...carry.tagged], found: [...carry.found] };
     const startAt = data.startAt ?? 0;
     this.startedAt = startAt;
-    this.timeline = new LevelTimeline(this.level, startAt, this.worldDiff.waveDensity);
+    this.timeline = this.endless?.timeline ?? new LevelTimeline(this.level, startAt, this.worldDiff.waveDensity);
     const owned = progressOf(this.profile).memoryChips;
     this.chipsLeft = chipsInLevel(this.levelId).filter((c) => c.at >= startAt && !owned.includes(c.id));
 
@@ -213,10 +223,10 @@ export class LevelScene extends Phaser.Scene {
     this.rebootText = null;
 
     const scenery = getScenery(this.level.scenery);
-    this.scenery = new SceneryLayers(this, scenery);
+    this.scenery = this.endless?.makeScenery() ?? new SceneryLayers(this, scenery);
     setGroundTint(scenery.tint ?? 0xffffff);
     setGroundScroll(scenery.reverse ? -1 : 1);
-    this.groundPlan = new GroundPlan(this.level, startAt, scenery.reverse ? -1 : 1);
+    this.groundPlan = this.endless?.ground ?? new GroundPlan(this.level, startAt, scenery.reverse ? -1 : 1);
     this.playerBullets = new BulletPool(this, 'shot-player-dash', 6, 260, 15);
     this.rockets = new BulletPool(this, 'shot-rocket', 9, 40, 15); // homing rockets and Boom Tube missiles
     this.enemyBullets = new BulletPool(this, 'shot-enemy-disc', 8, 420, 50);
@@ -229,6 +239,7 @@ export class LevelScene extends Phaser.Scene {
     this.createPlayer();
     this.createInput();
     this.tips = new DroidTips(this, this.layout.tipsY); // on a phone: in the drag pad, not over the robots
+    this.endless?.start(this.hud, this.tips, this.layout); // Endless: the score at the top left
     this.speaker = new Loudspeaker(this, this.level.announcements, startAt, 150);
     this.spots = new SecretSpots(this, this.level, startAt, this.run.tagged, this.fx, (tag) => this.clueHint(tag), (tag, x, y) => this.foundClue(tag, x, y));
     this.clock = this.level.timeLimit ? new LevelClock(this, this.layout.stripY + 72) : null;
@@ -441,7 +452,7 @@ export class LevelScene extends Phaser.Scene {
         energy: e.pool,
         energyMax: p.parts.power.capacity,
         stalled: e.stalled,
-        scrap: this.run.collected,
+        scrap: this.endless?.shownScrap(this.run.collected) ?? this.run.collected, // (Endless: stops at the scrap bin's size)
         progress: this.timeline.progress,
         spark: this.spark,
         noseLevel: p.noseLevel,
@@ -492,6 +503,7 @@ export class LevelScene extends Phaser.Scene {
     if (events.boss) this.spawnBoss();
     this.dropChips();
     this.speaker.update(this.timeline.time);
+    if (this.endless) this.worldDiff = this.endless.tick(this.run); // Endless: warps, the score, and robots shooting harder with heat
   }
 
   /** A Memory Chip floats in when its time comes (only if you haven't got it yet). */
@@ -551,7 +563,7 @@ export class LevelScene extends Phaser.Scene {
       if (group) group.escaped++; // the pool was full: this one never came
       return;
     }
-    robot.spawn({ kind, x, y, path, side, armorMult: this.worldDiff.enemyArmor * toughnessFor(this.level.world, this.supernova), group, tag: tag ?? null, id, elite });
+    robot.spawn({ kind, x, y, path, side, armorMult: this.worldDiff.enemyArmor * this.toughness(), group, tag: tag ?? null, id, elite });
     this.robotById.set(id, robot);
     this.run.seen++;
     // A special robot: Cadets get a hint from the droid (Aces have to notice on their own)
@@ -583,7 +595,7 @@ export class LevelScene extends Phaser.Scene {
     this.tips.say(data.intro, { mood: 'panic' });
     this.hud.showBoss(data.name, data.phases.length);
     music.play(this, data.music ?? 'boss'); // some bosses have their own song
-    this.boss = new BossRobot(this, data, this.worldDiff.enemyArmor * toughnessFor(this.level.world, this.supernova), {
+    this.boss = new BossRobot(this, data, this.worldDiff.enemyArmor * this.toughness(true), {
       summon: (attack, x) => this.bossSummon(attack, x),
       phaseStart: (phase, index) => {
         if (index > 0) {
@@ -597,6 +609,12 @@ export class LevelScene extends Phaser.Scene {
       defeated: (x, y) => this.bossDefeated(x, y),
     });
     this.bossFight = new BossFight(this, this.boss, { fx: this.fx, tips: this.tips, hud: this.hud, net: () => this.net, floor: this.bounds.maxY });
+  }
+
+  /** How much tougher robots (or the boss) are here: their world's toughness, or Endless's heat. */
+  private toughness(boss = false): number {
+    if (this.endless) return boss ? this.endless.bossToughness : this.endless.toughness;
+    return toughnessFor(this.level.world, this.supernova);
   }
 
   private bossSummon(attack: Extract<BossAttack, { kind: 'summon' }>, x: number): void {
@@ -1070,6 +1088,7 @@ export class LevelScene extends Phaser.Scene {
 
   private checkLevelEnd(dt: number): void {
     if (this.downed) return;
+    if (this.endless) return this.endlessGuardGone(); // Endless never ends by winning
     if (!this.ending) {
       // In co-op the host decides when the level is won, and tells the guest
       if (this.net && !this.net.isHost) return;
@@ -1090,6 +1109,15 @@ export class LevelScene extends Phaser.Scene {
       if (this.coopWorld) report.partner = this.remote?.pilot.name ?? coop.partner?.name;
       this.scene.start('Results', report);
     }
+  }
+
+  /** Endless: once its guard is beaten and gone, clear it away and warp on to the next world. */
+  private endlessGuardGone(): void {
+    if (!this.boss?.gone) return;
+    this.boss.destroy();
+    this.boss = null;
+    this.bossFight = null;
+    this.endless?.bossBeaten();
   }
 
   private winLevel(): void {
@@ -1120,6 +1148,7 @@ export class LevelScene extends Phaser.Scene {
     const carry: RunCarry = { ...this.run, collected: kept };
     const checkpoint = this.timeline.checkpointBefore(this.timeline.time);
     this.time.delayedCall(1400, () => {
+      if (this.endless) return this.endless.finish(this.run); // Endless: knocked out, the run is over
       this.scene.pause();
       music.duck(true);
       this.scene.launch('Downed', { levelId: this.levelId, checkpoint, carry, lost });
@@ -1132,6 +1161,7 @@ export class LevelScene extends Phaser.Scene {
    */
   bankAndQuit(): void {
     if (this.downed) return; // the Downed screen handles it
+    if (this.endless) return this.endless.bank(this.run); // Endless: the run counts (capped scrap, best score)
     this.profile.scrap += scrapAfterFail(this.run.collected, this.diff.keepOnFail);
     this.profile.stats.robotsScrapped += this.run.scrapped;
     commit();

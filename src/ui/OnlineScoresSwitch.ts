@@ -9,13 +9,13 @@
  */
 import type Phaser from 'phaser';
 import { GAME_W } from '../config/display';
-import { pairsApproved } from '../config/leaderboard';
+import { leaderboardReady } from '../config/leaderboard';
 import { commit, getSave } from '../game/session';
 import { addText, Button } from './widgets';
 
 /** Draws the switch with its middle at height `y`. `redraw` is called after a flip, to show the new state. */
 export function drawOnlineScoresSwitch(scene: Phaser.Scene, y: number, redraw: () => void): void {
-  if (!pairsApproved()) return; // the leaderboard isn't switched on for anyone yet
+  if (!leaderboardReady()) return; // no approved words or no server yet, so there's nothing to switch
   const settings = getSave().settings;
   const on = settings.onlineScores;
   const cx = GAME_W / 2;

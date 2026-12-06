@@ -4,7 +4,9 @@
  * own word lists make are ever shown.
  */
 import { describe, expect, it } from 'vitest';
-import { CALLSIGN_PAIRS_APPROVED } from '../src/config/leaderboard';
+import { readFileSync } from 'node:fs';
+import { APPROVED_PAIRS_FINGERPRINT, CALLSIGN_PAIRS_APPROVED } from '../src/config/leaderboard';
+import { listFingerprint } from '../src/systems/callsigns';
 import { MAX_SCORE } from '../src/systems/endless';
 import {
   TOP_COUNT,
@@ -21,8 +23,10 @@ import {
 const row = (adj: number, noun: number, score: number, name: string, day = '2026-12-06') => ({ adj, noun, score, name, day });
 
 describe('switching the leaderboard on', () => {
-  it('stays OFF until a grown-up approves the word pairs (flip this test with the flag)', () => {
-    expect(CALLSIGN_PAIRS_APPROVED).toBe(false);
+  it('is approved only for the exact word lists a grown-up read (changing a word switches it off)', () => {
+    expect(APPROVED_PAIRS_FINGERPRINT).toBe(listFingerprint());
+    expect(CALLSIGN_PAIRS_APPROVED).toBe(true);
+    expect(readFileSync('design/callsign-pairs.md', 'utf8')).toContain(`List fingerprint: \`${APPROVED_PAIRS_FINGERPRINT}\``);
   });
 
   it('needs the pairs approved AND online scores on for this iPad', () => {

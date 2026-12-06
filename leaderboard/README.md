@@ -6,7 +6,7 @@ the co-op relay (`relay/`).
 
 **It is not deployed yet, and the game keeps it switched off** until a grown-up
 has read every callsign pair in [`design/callsign-pairs.md`](../design/callsign-pairs.md)
-and set `CALLSIGN_PAIRS_APPROVED = true` in `src/config/leaderboard.ts`.
+and their OK is saved as the word lists' fingerprint (`APPROVED_PAIRS_FINGERPRINT` in `src/config/leaderboard.ts`).
 
 ## Kid safety: what it keeps
 
@@ -106,9 +106,9 @@ Do this only after a grown-up has approved `design/callsign-pairs.md`.
 7. Tell the game where it is: in `.github/workflows/deploy.yml`, next to
    `VITE_RELAY_URL`, add
    `VITE_LEADERBOARD_URL: https://spark-runners-leaderboard.<subdomain>.workers.dev`
-8. Turn it on: set `CALLSIGN_PAIRS_APPROVED = true` in `src/config/leaderboard.ts`,
-   commit and push. Each iPad can still switch it off in the grown-ups area
-   (**Online scores**).
+8. Commit and push. The word pairs are already approved (Dec 6, 2026), so
+   the leaderboard shows up as soon as the game knows the server's address.
+   Each iPad can still switch it off in the grown-ups area (**Online scores**).
 
 The rate-limit `namespace_id`s in `wrangler.toml` (2701, 2702) can be any
 numbers not already used for rate limits in the Cloudflare account.

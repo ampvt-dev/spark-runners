@@ -6,7 +6,7 @@ How to approve:
 
 1. Read every pair below.
 2. If a word should go, tell the developer: words can only be added to the end of a list, so a bad word gets swapped before launch, not after.
-3. When every pair is fine, set `CALLSIGN_PAIRS_APPROVED = true` in `src/config/leaderboard.ts`. Until then the leaderboard stays switched off in the game.
+3. When every pair is fine, copy the list fingerprint below into `APPROVED_PAIRS_FINGERPRINT` in `src/config/leaderboard.ts`. Until then (or if any word changes later) the leaderboard stays switched off in the game.
 
 List fingerprint: `4534bca4` (it changes whenever a word changes; this file is made by `npx tsx scripts/gen-callsign-pairs.ts`).
 

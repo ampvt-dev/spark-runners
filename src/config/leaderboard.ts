@@ -9,23 +9,33 @@
  * - When nothing is set, the game uses one running on this computer
  *   (`npx wrangler dev` in leaderboard/), which listens on port 8788.
  *
- * SWITCHED OFF UNTIL A GROWN-UP SAYS YES:
- * Leaderboard names are made from fixed word lists (src/data/callsigns.ts).
- * A grown-up reads every adjective + noun pair once, in
- * design/callsign-pairs.md. Only then set CALLSIGN_PAIRS_APPROVED to true.
- * While it's false, the game shows no callsigns, no leaderboard and never
- * sends a score.
+ * TWO THINGS MUST BE TRUE BEFORE ANY KID SEES IT:
+ * 1. A grown-up has read every adjective + noun pair (design/callsign-pairs.md).
+ *    Their OK is saved below as the word lists' fingerprint, so changing any
+ *    word switches the leaderboard off again until the new pairs are read.
+ * 2. The server is live. A published game with no VITE_LEADERBOARD_URL keeps
+ *    the leaderboard hidden, so nobody sees a board that can't answer.
  */
+import { listFingerprint } from '../systems/callsigns';
 
-/** Set to true ONLY after a grown-up has read every pair in design/callsign-pairs.md. */
-export const CALLSIGN_PAIRS_APPROVED = false;
+/**
+ * The fingerprint of the word lists a grown-up read and approved
+ * (approved on 2026-12-06). Only change it after reading every pair again.
+ */
+export const APPROVED_PAIRS_FINGERPRINT = '4534bca4';
+
+/** True while the word lists are exactly the ones that were approved. */
+export const CALLSIGN_PAIRS_APPROVED = listFingerprint() === APPROVED_PAIRS_FINGERPRINT;
 
 export const LEADERBOARD_URL: string = import.meta.env.VITE_LEADERBOARD_URL ?? 'http://localhost:8788';
+
+/** True when there's a server to talk to: a deployed one, or (while developing) the one on this computer. */
+export const SERVER_READY = Boolean(import.meta.env.VITE_LEADERBOARD_URL) || import.meta.env.DEV;
 
 /**
  * For testing on a developer's computer only: with the dev server running
  * (npm run dev), typing this in the browser console turns the leaderboard on
- * before the pairs are approved:
+ * even when the pairs aren't approved:
  *   localStorage.setItem('spark-runners.leaderboard-dev', 'on')
  * Published builds ignore it completely.
  */
@@ -40,4 +50,9 @@ export function pairsApproved(): boolean {
   } catch {
     return false;
   }
+}
+
+/** True when the leaderboard can be offered at all: approved words and a server to send to. */
+export function leaderboardReady(): boolean {
+  return SERVER_READY && pairsApproved();
 }

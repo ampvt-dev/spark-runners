@@ -8,7 +8,7 @@
  * If the server is slow or the iPad is offline, it gives up after a few
  * seconds and says 'offline', so the game never hangs waiting.
  */
-import { LEADERBOARD_URL, pairsApproved } from '../config/leaderboard';
+import { LEADERBOARD_URL, leaderboardReady } from '../config/leaderboard';
 import type { Callsign } from '../systems/callsigns';
 import { leaderboardOn, readRank, readTopScores, scoreSubmission, TOP_COUNT, type LeaderRow } from '../systems/leaderboard';
 import { getSave } from './session';
@@ -18,7 +18,7 @@ const TIMEOUT_MS = 6000;
 
 /** True when the leaderboard may be used on this iPad right now. */
 export function leaderboardEnabled(): boolean {
-  return leaderboardOn(pairsApproved(), getSave().settings.onlineScores);
+  return leaderboardOn(leaderboardReady(), getSave().settings.onlineScores);
 }
 
 /** A fetch that gives up after TIMEOUT_MS. Returns the parsed JSON, or 'offline' for any trouble. */

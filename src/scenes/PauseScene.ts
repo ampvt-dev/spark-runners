@@ -2,8 +2,9 @@
  * PAUSE: shown on top of the level when you tap pause, or automatically
  * when the iPad switches to another app.
  *
- * In co-op, pausing pauses your co-pilot too: they see "<name> paused" and
- * wait. "Start over" isn't offered in co-op (both iPads would have to agree).
+ * In co-op, pausing pauses every co-pilot too: they see "<name> paused" and
+ * wait. The game goes on once nobody is pausing. "Start over" isn't offered
+ * in co-op (every iPad would have to agree).
  *
  * If it's time for a stretch break (src/game/playClock.ts), the droid's
  * stretch card shows on top of the pause menu first.
@@ -20,6 +21,7 @@ import type { LevelScene } from './LevelScene';
 
 export interface PauseData {
   coop?: boolean; // we paused a co-op mission
+  others?: number; // how many co-pilots are flying with us
   partner?: string; // our co-pilot paused (their name): we just wait
 }
 
@@ -41,10 +43,10 @@ export class PauseScene extends Phaser.Scene {
     if (data.partner || data.coop) {
       const waiting = !!data.partner;
       addText(this, cx, cy - 260, waiting ? `${data.partner} paused` : 'Paused', waiting ? 44 : 60);
-      addText(this, cx, cy - 190, waiting ? 'Waiting for your co-pilot...' : 'Your co-pilot is waiting too.', 26, '#E8DCCB');
+      addText(this, cx, cy - 190, waiting ? 'Waiting for your co-pilot...' : (data.others ?? 1) > 1 ? 'Your co-pilots are waiting too.' : 'Your co-pilot is waiting too.', 26, '#E8DCCB');
       if (!waiting) textButton(this, cx, cy - 80, 'Resume', () => this.resumeLevel());
       textButton(this, cx, cy + 60, 'Leave mission', () => {
-        level.leaveCoopMission(); // keeps your scrap; your co-pilot flies on alone
+        level.leaveCoopMission(); // keeps your scrap; your co-pilots fly on
         this.scene.stop('Level');
         this.scene.start(coopHome());
       });
@@ -85,7 +87,8 @@ export class PauseScene extends Phaser.Scene {
   }
 
   private resumeLevel(): void {
-    (this.scene.get('Level') as LevelScene).resumeFromPause();
+    // Close first: if a co-pilot is still pausing, the level opens this screen again as "<name> paused"
     this.scene.stop();
+    (this.scene.get('Level') as LevelScene).resumeFromPause();
   }
 }

@@ -1,5 +1,5 @@
 /**
- * SMOKE TEST: checks a running relay from start to finish, like two real players.
+ * SMOKE TEST: checks a running relay from start to finish, like four real players.
  *
  *   1. Start the relay:            npx wrangler dev
  *   2. In another terminal, run:   node scripts/smoke.mjs
@@ -7,8 +7,9 @@
  * To check a deployed relay instead, pass its address:
  *   node scripts/smoke.mjs https://spark-runners-relay.<your-subdomain>.workers.dev
  *
- * It makes a room, connects a host and a guest, sends messages both ways, and
- * checks the relay's rules: full rooms, unknown codes, big and spammy messages,
+ * It makes a room, connects a host and three guests, sends messages from one
+ * to all the others, and checks the relay's rules: a fifth player is turned
+ * away, old games are told to update, unknown codes, big and spammy messages,
  * and coming back after a dropped connection. Prints ✔ or ✘ for each check.
  */
 import WebSocket from 'ws';
@@ -18,6 +19,8 @@ const WS_BASE = BASE.replace(/^http/, 'ws');
 const WAIT_MS = 5000;
 const KEEPALIVE_PING = '{"type":"_sys","event":"ping"}';
 const KEEPALIVE_PONG = '{"type":"_sys","event":"pong"}';
+/** The game version these pretend players say they are (PROTOCOL_VERSION in the game). */
+const VERSION = 3;
 
 let failures = 0;
 function check(ok, what) {
@@ -26,9 +29,13 @@ function check(ok, what) {
 }
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-/** Connects to a room and keeps every message it receives in `inbox`. */
-function connect(code, ticket) {
-  const url = `${WS_BASE}/rooms/${code}${ticket ? `?ticket=${encodeURIComponent(ticket)}` : ''}`;
+/** Connects to a room and keeps every message it receives in `inbox`. `version` null = an old game that sends none. */
+function connect(code, ticket = null, version = VERSION) {
+  const params = new URLSearchParams();
+  if (version !== null) params.set('v', String(version));
+  if (ticket) params.set('ticket', ticket);
+  const query = params.toString();
+  const url = `${WS_BASE}/rooms/${code}${query ? `?${query}` : ''}`;
   const ws = new WebSocket(url);
   const player = { ws, inbox: [], waiters: [] };
   player.closed = new Promise((resolve) => {
@@ -44,8 +51,8 @@ function connect(code, ticket) {
 }
 
 /** Waits for (and removes) the first message that passes the test. */
-async function next(player, test = () => true) {
-  const deadline = Date.now() + WAIT_MS;
+async function next(player, test = () => true, waitMs = WAIT_MS) {
+  const deadline = Date.now() + waitMs;
   for (;;) {
     const i = player.inbox.findIndex(test);
     if (i >= 0) return player.inbox.splice(i, 1)[0];
@@ -56,9 +63,10 @@ async function next(player, test = () => true) {
 }
 const sysEvent = (event) => (text) => text.startsWith('{"type":"_sys"') && JSON.parse(text).event === event;
 const parse = (text) => (text ? JSON.parse(text) : null);
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 /**
- * The relay closes a socket on purpose with a close code (4001, 4004, 4000),
+ * The relay closes a socket on purpose with a close code (4001, 4002, 4004...),
  * sending a "bye" message with the same code first. The bye arrives at once;
  * the close itself can take ~10 seconds to finish locally. So we check the bye
  * now and collect the close codes to check together at the end.
@@ -102,22 +110,37 @@ async function main() {
   check(preflight.status === 204, 'the browser’s "may I?" check is answered');
   const code = body.code;
 
-  // --- Host and guest ---
+  // --- An old game can't even be the host ---
+  await saidBye(connect(code, null, null), 4002, 'a game that sends no version is told to update');
+  await saidBye(connect(code, null, 2), 4002, 'a version-2 game is told to update');
+
+  // --- The host and three guests ---
   const host = connect(code);
   const hostHi = parse(await next(host, sysEvent('welcome')));
-  check(hostHi?.role === 'host' && hostHi.partner === false && typeof hostHi.ticket === 'string', 'first player is welcomed as host, alone');
-  const guest = connect(code);
-  const guestHi = parse(await next(guest, sysEvent('welcome')));
-  check(guestHi?.role === 'guest' && guestHi.partner === true, 'second player is welcomed as guest, with a partner');
-  check((await next(host, sysEvent('partner-joined'))) !== null, 'host hears that the guest joined');
+  check(hostHi?.role === 'host' && hostHi.seat === 0 && same(hostHi.peers, []) && typeof hostHi.ticket === 'string', 'first player is welcomed as host, in seat 0, alone');
+  const guests = [];
+  for (let seat = 1; seat <= 3; seat++) {
+    const guest = connect(code);
+    const hi = parse(await next(guest, sysEvent('welcome')));
+    const before = Array.from({ length: seat }, (_, i) => i);
+    check(hi?.role === 'guest' && hi.seat === seat && same(hi.peers, before), `guest ${seat} is welcomed in seat ${seat}, seeing seats ${before.join(', ')}`);
+    const heard = await Promise.all([host, ...guests].map((p) => next(p, sysEvent('player-joined'))));
+    check(heard.every((t) => parse(t)?.seat === seat), `everyone already here hears that seat ${seat} joined`);
+    guest.hi = hi;
+    guests.push(guest);
+  }
+  const [g1, g2, g3] = guests;
 
-  // --- Messages both ways, unchanged ---
-  const fromHost = '{"type":"hello","from":"host","n":1}';
+  // --- A message from anyone goes to everyone else, unchanged ---
+  const fromHost = '{"type":"hello","_from":0,"n":1}';
   send(host, fromHost);
-  check((await next(guest)) === fromHost, 'host → guest message arrives unchanged');
-  const fromGuest = '{"type":"hello","from":"guest","list":[1,2,3]}';
-  send(guest, fromGuest);
-  check((await next(host)) === fromGuest, 'guest → host message arrives unchanged');
+  const atGuests = await Promise.all(guests.map((g) => next(g)));
+  check(atGuests.every((t) => t === fromHost), 'host → all three guests, unchanged');
+  const fromG2 = '{"type":"hello","_from":2,"list":[1,2,3]}';
+  send(g2, fromG2);
+  const atOthers = await Promise.all([host, g1, g3].map((p) => next(p)));
+  check(atOthers.every((t) => t === fromG2), 'guest 2 → host and the other two guests, unchanged');
+  check((await next(g2, () => true, 300)) === null, 'a player never gets their own message back');
 
   // --- Keep-alive is answered by the relay, not passed on ---
   send(host, KEEPALIVE_PING);
@@ -125,46 +148,58 @@ async function main() {
 
   // --- Rules about what gets passed on ---
   send(host, JSON.stringify({ type: 'big', pad: 'x'.repeat(9000) }));
-  send(host, '{"type":"_sys","event":"partner-left"}');
+  send(host, '{"type":"_sys","event":"player-left","seat":1}');
   send(host, '{"type":"marker","n":1}');
-  check((await next(guest)) === '{"type":"marker","n":1}', 'too-big messages, fake relay messages and pings are not passed on');
+  check((await next(g1)) === '{"type":"marker","n":1}', 'too-big messages, fake relay messages and pings are not passed on');
+  for (const g of [g2, g3]) await next(g, (t) => t.includes('"marker"'));
 
   await sleep(1100); // let the rate limiter refill
   for (let i = 0; i < 200; i++) send(host, `{"type":"spam","i":${i}}`);
   await sleep(700);
-  const spam = guest.inbox.splice(0).filter((t) => t.includes('"spam"')).length;
+  const spam = g1.inbox.splice(0).filter((t) => t.includes('"spam"')).length;
   check(spam >= 50 && spam <= 120, `a flood of 200 messages is cut to about 60 a second (${spam} got through)`);
+  for (const g of [g2, g3]) g.inbox.length = 0;
   await sleep(1100);
 
-  // --- Full rooms and unknown codes ---
-  await saidBye(connect(code), 4001, 'a third player is refused: room full');
+  // --- Full rooms, versions and unknown codes ---
+  await saidBye(connect(code), 4001, 'a fifth player is refused: room full');
+  await saidBye(connect(code, null, 4), 4003, 'a newer game than the host’s is told the host should update');
+  await saidBye(connect(code, null, 2), 4002, 'an older game than the host’s is told to update');
   await saidBye(connect(randomCode()), 4004, 'an unknown code is refused: no such room');
   check((await connect('OOPS').closed).code === 'HTTP 404', 'a code with impossible letters is refused before connecting (HTTP 404)');
 
   // --- Dropping out and coming back ---
-  guest.ws.terminate(); // like Wi-Fi dropping: no goodbye
-  check((await next(host, sysEvent('partner-left'))) !== null, 'host hears that the guest dropped');
+  g2.ws.terminate(); // like Wi-Fi dropping: no goodbye
+  const dropped = await Promise.all([host, g1, g3].map((p) => next(p, sysEvent('player-left'))));
+  check(dropped.every((t) => parse(t)?.seat === 2), 'everyone hears that seat 2 dropped');
   await saidBye(connect(code), 4001, 'a stranger can’t take the dropped guest’s seat');
-  const guest2 = connect(code, guestHi.ticket);
-  const back = parse(await next(guest2, sysEvent('welcome')));
-  check(back?.role === 'guest' && back.ticket === guestHi.ticket && back.partner === true, 'the guest comes back to the same seat with their ticket');
-  check((await next(host, sysEvent('partner-joined'))) !== null, 'host hears that the guest is back');
-  send(guest2, '{"type":"hello","again":true}');
+  const back = connect(code, g2.hi.ticket);
+  const backHi = parse(await next(back, sysEvent('welcome')));
+  check(backHi?.seat === 2 && backHi.ticket === g2.hi.ticket && same(backHi.peers, [0, 1, 3]), 'guest 2 comes back to seat 2 with their ticket');
+  const rejoined = await Promise.all([host, g1, g3].map((p) => next(p, sysEvent('player-joined'))));
+  check(rejoined.every((t) => parse(t)?.seat === 2), 'everyone hears that seat 2 is back');
+  send(back, '{"type":"hello","again":true}');
   check((await next(host)) === '{"type":"hello","again":true}', 'messages flow again after coming back');
+  for (const g of [g1, g3]) await next(g, (t) => t.includes('"again"'));
 
   // Coming back while the old connection still looks open replaces it
-  const guest3 = connect(code, guestHi.ticket);
-  check(parse(await next(guest3, sysEvent('welcome')))?.role === 'guest', 'reconnecting over a stale connection works');
-  await saidBye(guest2, 4000, 'the stale connection is closed: replaced');
+  const back2 = connect(code, g2.hi.ticket);
+  check(parse(await next(back2, sysEvent('welcome')))?.seat === 2, 'reconnecting over a stale connection works');
+  await saidBye(back, 4000, 'the stale connection is closed: replaced');
 
-  // A normal goodbye frees the seat at once
-  guest3.ws.close(1000, 'bye');
-  check((await next(host, sysEvent('partner-left'))) !== null, 'host hears that the guest left');
+  // A normal goodbye frees the seat at once, and a newcomer takes the lowest free seat
+  g1.ws.close(1000, 'bye');
+  const left = await Promise.all([host, back2, g3].map((p) => next(p, sysEvent('player-left'))));
+  check(left.every((t) => parse(t)?.seat === 1), 'everyone hears that seat 1 left');
   const newcomer = connect(code);
-  check(parse(await next(newcomer, sysEvent('welcome')))?.role === 'guest', 'after a goodbye, someone new can take the seat');
+  check(parse(await next(newcomer, sysEvent('welcome')))?.seat === 1, 'after a goodbye, someone new takes seat 1');
 
-  host.ws.close(1000);
-  newcomer.ws.close(1000);
+  // The host leaving: everyone hears seat 0 left
+  host.ws.close(1000, 'bye');
+  const hostLeft = await Promise.all([back2, g3, newcomer].map((p) => next(p, sysEvent('player-left'))));
+  check(hostLeft.every((t) => parse(t)?.seat === 0), 'everyone hears that the host (seat 0) left');
+
+  for (const p of [back2, g3, newcomer]) p.ws.close(1000);
 
   console.log('\nWaiting for the refused sockets to finish closing...');
   await checkCloseCodes();

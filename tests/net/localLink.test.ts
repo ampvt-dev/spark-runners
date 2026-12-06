@@ -48,7 +48,7 @@ beforeEach(() => {
 });
 afterEach(() => vi.useRealTimers());
 
-describe('local (two-tab) link', () => {
+describe('local (tab-to-tab) link', () => {
   it('lets a second tab join the first, and messages flow both ways', async () => {
     const host = await hostLocal<Msg>('k7qd', options);
     expect(host.code).toBe('K7QD');
@@ -80,10 +80,67 @@ describe('local (two-tab) link', () => {
     expect(await result).toBe('no-room');
   });
 
-  it('says full to a third tab', async () => {
-    await hostLocal<Msg>('BCD9', options);
-    await joinLocal<Msg>('BCD9', options);
+  it('seats up to four tabs, and says full to a fifth', async () => {
+    const host = await hostLocal<Msg>('BCD9', options);
+    const a = await joinLocal<Msg>('BCD9', options);
+    const b = await joinLocal<Msg>('BCD9', options);
+    const c = await joinLocal<Msg>('BCD9', options);
+    expect([host.seat, a.seat, b.seat, c.seat]).toEqual([0, 1, 2, 3]);
     expect(await reasonOf(joinLocal<Msg>('BCD9', options))).toBe('full');
+    await vi.advanceTimersByTimeAsync(0);
+    expect(host.peers).toEqual([1, 2, 3]);
+    expect(a.peers).toEqual([0, 2, 3]); // a heard about b and c arriving after it
+    expect(c.peers).toEqual([0, 1, 2]); // c was told who was already here
+  });
+
+  it('sends every message to everyone else, with the seat it came from', async () => {
+    const host = await hostLocal<Msg>('BCD9', options);
+    const a = await joinLocal<Msg>('BCD9', options);
+    const b = await joinLocal<Msg>('BCD9', options);
+    const got: Record<string, [Msg, number][]> = { host: [], a: [], b: [] };
+    host.onMessage((m, from) => got.host!.push([m, from]));
+    a.onMessage((m, from) => got.a!.push([m, from]));
+    b.onMessage((m, from) => got.b!.push([m, from]));
+    b.send({ type: 'hello', n: 2 });
+    await vi.advanceTimersByTimeAsync(0);
+    expect(got.host).toEqual([[{ type: 'hello', n: 2 }, 2]]);
+    expect(got.a).toEqual([[{ type: 'hello', n: 2 }, 2]]);
+    expect(got.b).toEqual([]); // not back to yourself
+  });
+
+  it('tells everyone when a guest leaves, and gives the seat to the next tab', async () => {
+    const host = await hostLocal<Msg>('BCD9', options);
+    const a = await joinLocal<Msg>('BCD9', options);
+    const b = await joinLocal<Msg>('BCD9', options);
+    const heard: [number, boolean][] = [];
+    b.onPeer((seat, here) => heard.push([seat, here]));
+    a.close();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(host.peers).toEqual([2]);
+    expect(b.peers).toEqual([0]);
+    expect(heard).toEqual([[1, false]]);
+    expect(b.status).toBe('connected'); // the host is still here
+    const d = await joinLocal<Msg>('BCD9', options);
+    expect(d.seat).toBe(1);
+  });
+
+  it('tells the guests when the host leaves', async () => {
+    const host = await hostLocal<Msg>('BCD9', options);
+    const a = await joinLocal<Msg>('BCD9', options);
+    const heard: [number, boolean][] = [];
+    a.onPeer((seat, here) => heard.push([seat, here]));
+    host.close();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(heard).toEqual([[0, false]]);
+    expect(a.status).toBe('partner-left');
+  });
+
+  it('turns away a tab whose game is a different version', async () => {
+    await hostLocal<Msg>('BCD9', { ...options, version: 3 });
+    expect(await reasonOf(joinLocal<Msg>('BCD9', { ...options, version: 2 }))).toBe('old-game');
+    expect(await reasonOf(joinLocal<Msg>('BCD9', options))).toBe('old-game'); // too old to say
+    expect(await reasonOf(joinLocal<Msg>('BCD9', { ...options, version: 4 }))).toBe('old-host');
+    expect(await reasonOf(joinLocal<Msg>('BCD9', { ...options, version: 3 }))).toBe('resolved');
   });
 
   it('tells the host straight away when the guest hangs up, and frees the seat', async () => {
@@ -105,6 +162,16 @@ describe('local (two-tab) link', () => {
     expect(host.status).toBe('connected'); // a little silence is fine
     await vi.advanceTimersByTimeAsync(4000);
     expect(host.status).toBe('partner-left');
+  });
+
+  it('tells the other guests about a guest that went silent', async () => {
+    await hostLocal<Msg>('BCD9', options);
+    await joinLocal<Msg>('BCD9', options);
+    const b = await joinLocal<Msg>('BCD9', options);
+    FakeChannel.made[1]!.muted = true; // the first guest's tab freezes
+    await vi.advanceTimersByTimeAsync(8000);
+    expect(b.peers).toEqual([0]);
+    expect(b.status).toBe('connected');
   });
 
   it('keeps rooms with different codes apart', async () => {

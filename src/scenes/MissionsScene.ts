@@ -33,7 +33,7 @@ import { music } from '../game/music';
 import { coop } from '../game/coop/coopSession';
 import { activeProfile } from '../game/session';
 import { timeIsUpNow } from '../game/playClock';
-import { worldDifficulty } from '../systems/coop';
+import { crewLine, worldDifficulty } from '../systems/coop';
 import { currentWorld, isWorldOpen, secretSpot, trailSpots, type Spot } from '../systems/galaxy';
 import { isSecretLevel, secretSource } from '../systems/secrets';
 import { isLevelOpen } from '../systems/unlocks';
@@ -109,7 +109,8 @@ export class MissionsScene extends Phaser.Scene {
     const titleRoom = GAME_W - 400;
     if (title.width > titleRoom) title.setScale(titleRoom / title.width);
     const together = coop.active;
-    const partnerLine = coop.partner ? `Playing with ${coop.partner.name}!` : 'Waiting for your co-pilot...';
+    const names = coop.others.flatMap((p) => (p.card ? [p.card.name] : []));
+    const partnerLine = names.length > 0 ? `Playing with ${crewLine(names)}!` : 'Waiting for your co-pilot...';
     const supernova = isPlaying(this.profile);
     if (supernova && !together) addText(this, GAME_W / 2, pinTop(m, 112), 'SUPERNOVA: gold robots, extra waves, lots more scrap!', 22, '#FFE9A8');
     else addText(this, GAME_W / 2, pinTop(m, 112), together ? partnerLine : world.blurb, 22, together ? '#9BE7FF' : '#E8DCCB');
@@ -118,7 +119,7 @@ export class MissionsScene extends Phaser.Scene {
       new Button(this, GAME_W - 100, pinTop(m, 60), together ? 'Co-op' : 'Together', () => this.scene.start('Coop'), { width: 170, height: 60, size: 22, style: together ? 'go' : 'normal' });
     }
 
-    // Co-op host: redraw the launch button when the co-pilot is (or stops being) ready
+    // Co-op host: redraw the launch button when a co-pilot is (or stops being) ready
     if (together) {
       coop.refreshHello();
       const stops = [coop.on((msg) => msg.type === 'ready' && this.select(this.selected)), coop.onStatus(() => this.select(this.selected))];
@@ -263,9 +264,14 @@ export class MissionsScene extends Phaser.Scene {
     }
 
     if (coop.active) {
-      const ready = coop.ready && coop.partnerReady;
-      const label = ready ? 'Launch together!' : coop.partner ? `Waiting for ${coop.partner.name}...` : 'Waiting for co-pilot...';
-      keep(new Button(this, cx, dy + 950, label, () => this.launchTogether(), { width: 460, height: 80, size: ready ? 34 : 26, style: 'go' }).setEnabled(ready).container);
+      // Everyone who's ready flies (anyone in the Hangar stays in the lobby)
+      const ready = coop.canLaunch;
+      const flying = coop.launchCrew.length;
+      const everyone = 1 + coop.others.length;
+      const waiting = coop.others.flatMap((p) => (p.card && !p.ready ? [p.card.name] : []));
+      let label = waiting.length === 1 ? `Waiting for ${waiting[0]}...` : 'Waiting for co-pilots...';
+      if (ready) label = flying === everyone ? 'Launch together!' : `Launch ${flying} of ${everyone} pilots!`;
+      keep(new Button(this, cx, dy + 950, label, () => this.launchTogether(), { width: 460, height: 80, size: ready ? 32 : 26, style: 'go' }).setEnabled(ready).container);
       return;
     }
 
@@ -279,14 +285,19 @@ export class MissionsScene extends Phaser.Scene {
     }
   }
 
-  /** Co-op: both iPads launch the selected mission (no story scenes, so nobody waits). */
+  /**
+   * Co-op: every ready pilot's iPad launches the selected mission (no story
+   * scenes, so nobody waits). If anyone is a cadet, the whole world is cadet.
+   */
   private launchTogether(): void {
-    if (!coop.ready || !coop.partnerReady || !coop.partner) return;
+    if (!coop.canLaunch) return;
     if (this.playTimeIsUp()) return;
     playSound(this, 'sfx-ui-buy');
-    const world = worldDifficulty(this.profile.difficulty, coop.partner.difficulty);
-    coop.send({ type: 'start', levelId: this.selected, startAt: 0, world });
-    this.scene.start('Level', { levelId: this.selected, startAt: 0, coop: { world } });
+    const crew = coop.launchCrew;
+    const guests = crew.flatMap((seat) => coop.card(seat)?.difficulty ?? []);
+    const world = worldDifficulty(this.profile.difficulty, ...guests);
+    coop.send({ type: 'start', levelId: this.selected, startAt: 0, world, crew });
+    this.scene.start('Level', { levelId: this.selected, startAt: 0, coop: { world, crew } });
   }
 
   private launch(startAt: number): void {

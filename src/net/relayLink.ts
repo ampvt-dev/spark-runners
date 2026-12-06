@@ -5,10 +5,14 @@
  *   const link = await joinGame(RELAY_URL, 'K7QD');  // joins a friend's room
  *
  * If it doesn't work, the promise rejects with a JoinError whose `reason` is
- * 'no-room', 'full' or 'offline' (see link.ts).
+ * 'no-room', 'full', 'old-game', 'old-host' or 'offline' (see link.ts).
  *
- * When the promise resolves, the link is 'waiting' (host, friend not here yet)
- * or 'connected'. Listen with onStatus for what happens next.
+ * Pass `version` (the game's co-op version) and the link tells the relay
+ * (`?v=3`). The relay turns away games that are too old, or a different
+ * version from the host's, so mismatched games never meet.
+ *
+ * When the promise resolves, the link is 'waiting' (host, friends not here yet)
+ * or 'connected'. Listen with onStatus and onPeer for what happens next.
  *
  * Dropping out mid-game: iPads lose Wi-Fi for a moment, or the app goes to the
  * background. Then the link says 'reconnecting' and quietly tries to get back
@@ -45,6 +49,8 @@ export type FetchLike = (
 export interface RelayOptions {
   WebSocket?: SocketMaker;
   fetch?: FetchLike;
+  /** The game's co-op version, sent to the relay as `?v=`. */
+  version?: number;
 }
 
 /** How long to wait for the relay when making or joining a room. */
@@ -99,7 +105,7 @@ async function createRoom(relayUrl: string, doFetch: FetchLike): Promise<string>
 function connect<M extends GameMessage>(relayUrl: string, code: string, options: RelayOptions): Promise<NetLink<M>> {
   const Socket = options.WebSocket ?? (globalThis.WebSocket as unknown as SocketMaker);
   return new Promise((resolve, reject) => {
-    const link: RelayLink<M> = new RelayLink<M>(socketUrl(relayUrl, code), code, Socket, (failure) => {
+    const link: RelayLink<M> = new RelayLink<M>(socketUrl(relayUrl, code), code, Socket, options.version ?? null, (failure) => {
       if (failure) reject(new JoinError(failure));
       else resolve(link);
     });
@@ -124,6 +130,8 @@ class RelayLink<M extends GameMessage> extends LinkCore<M> {
     private readonly url: string,
     code: string,
     private readonly Socket: SocketMaker,
+    /** The game's co-op version, for the relay (null: don't send one). */
+    private readonly version: number | null,
     /** Tells connect() how joining went: null = welcomed, otherwise why not. */
     private settle: ((failure: JoinFailure | null) => void) | null,
   ) {
@@ -181,7 +189,11 @@ class RelayLink<M extends GameMessage> extends LinkCore<M> {
   // --- Connecting and reconnecting ------------------------------------------------------
 
   private openSocket(): void {
-    const url = this.ticket ? `${this.url}?ticket=${encodeURIComponent(this.ticket)}` : this.url;
+    // Our version (so the relay can turn away mismatched games), and our ticket when coming back
+    const params: string[] = [];
+    if (this.version !== null) params.push(`v=${this.version}`);
+    if (this.ticket) params.push(`ticket=${encodeURIComponent(this.ticket)}`);
+    const url = params.length > 0 ? `${this.url}?${params.join('&')}` : this.url;
     let ws: SocketLike;
     try {
       ws = new this.Socket(url);
@@ -208,7 +220,8 @@ class RelayLink<M extends GameMessage> extends LinkCore<M> {
     if (isFinished(this.status)) return;
     if (!this.welcomed) return this.failJoin(failureFor(code));
     // Our seat is gone (room expired, someone else took it): no point retrying
-    if (code === CLOSE.FULL || code === CLOSE.NO_ROOM || code === CLOSE.REPLACED) return this.lose();
+    const seatGone = [CLOSE.FULL, CLOSE.NO_ROOM, CLOSE.REPLACED, CLOSE.OLD_GAME, CLOSE.OLD_HOST] as number[];
+    if (seatGone.includes(code)) return this.lose();
     if (this.status === 'reconnecting') return this.scheduleRetry();
     this.setStatus('reconnecting');
     this.retries = 0;
@@ -294,6 +307,8 @@ class RelayLink<M extends GameMessage> extends LinkCore<M> {
 function failureFor(code: number): JoinFailure {
   if (code === CLOSE.NO_ROOM) return 'no-room';
   if (code === CLOSE.FULL) return 'full';
+  if (code === CLOSE.OLD_GAME) return 'old-game';
+  if (code === CLOSE.OLD_HOST) return 'old-host';
   return 'offline';
 }
 

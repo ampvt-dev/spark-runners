@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { makeLinkPair } from '../../src/net/fakeLink';
+import { makeLinkGroup, makeLinkPair } from '../../src/net/fakeLink';
 import type { LinkStatus } from '../../src/net/link';
 
 type Msg = { type: 'hello'; n: number } | { type: 'ship'; x: number };
@@ -134,5 +134,38 @@ describe('fake link pair', () => {
     vi.advanceTimersByTime(1);
     expect(got).toHaveLength(1);
     quiet.mockRestore();
+  });
+});
+
+describe('fake link group (up to four players)', () => {
+  it('seats the host at 0 and the guests after, each knowing the others', () => {
+    const links = makeLinkGroup<Msg>(4);
+    expect(links.map((l) => l.seat)).toEqual([0, 1, 2, 3]);
+    expect(links.map((l) => l.role)).toEqual(['host', 'guest', 'guest', 'guest']);
+    expect(links[2]!.peers).toEqual([0, 1, 3]);
+    expect(links.every((l) => l.status === 'connected')).toBe(true);
+  });
+
+  it('sends every message to everyone else, with the seat it came from', () => {
+    const links = makeLinkGroup<Msg>(4, { latencyMs: 10 });
+    const got: string[] = [];
+    links.forEach((link) => link.onMessage((msg, from) => got.push(`${link.seat}<-${from}:${msg.type}`)));
+    links[2]!.send({ type: 'ship', x: 1 });
+    vi.advanceTimersByTime(10);
+    expect(got.sort()).toEqual(['0<-2:ship', '1<-2:ship', '3<-2:ship']);
+  });
+
+  it('tells everyone which seat left, and stays connected while others remain', () => {
+    const links = makeLinkGroup<Msg>(3, { latencyMs: 10 });
+    const left: string[] = [];
+    links.forEach((link) => link.onPeer((seat, here) => !here && left.push(`${link.seat} heard ${seat} left`)));
+    links[1]!.close();
+    vi.advanceTimersByTime(10);
+    expect(left.sort()).toEqual(['0 heard 1 left', '2 heard 1 left']);
+    expect(links[0]!.status).toBe('connected');
+    expect(links[0]!.peers).toEqual([2]);
+    links[2]!.close();
+    vi.advanceTimersByTime(10);
+    expect(links[0]!.status).toBe('partner-left'); // everyone else is gone
   });
 });

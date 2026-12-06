@@ -9,6 +9,9 @@
  *  - switch between Cadet and Ace,
  *  - delete the pilot (tap twice, to be sure).
  *
+ * Under the pilots: Online scores on/off, for the Endless world leaderboard
+ * (src/ui/OnlineScoresSwitch.ts; it only shows once the leaderboard is approved).
+ *
  * At the bottom: Graphics (src/scenes/SettingsScene.ts), Play time (break
  * reminders and daily limits: src/scenes/PlayTimeScene.ts) and Done.
  *
@@ -24,6 +27,7 @@ import type { Profile } from '../systems/save';
 import { codeLines, makeSaveCode } from '../systems/saveCode';
 import { loadBigArt } from '../game/art';
 import { pinBottom, pinTop, spread } from '../systems/screenLayout';
+import { drawOnlineScoresSwitch } from '../ui/OnlineScoresSwitch';
 import { addText, box, Button, coverScreen } from '../ui/widgets';
 import { drawMenuBackground, menuBackgroundArt } from './menuBackground';
 
@@ -76,6 +80,7 @@ export class ParentsScene extends Phaser.Scene {
 
     const save = getSave();
     ([0, 1] as const).forEach((slot) => this.pilotCard(slot, save.profiles[slot], spread(m, 300 + slot * 300)));
+    drawOnlineScoresSwitch(this, spread(m, 805), () => this.draw()); // the world leaderboard on/off (once it's approved)
 
     const by = pinBottom(m, 940);
     new Button(this, cx - 245, by, 'Graphics', () => this.scene.start('Settings'), { width: 225, height: 76, size: 26, style: 'quiet' });

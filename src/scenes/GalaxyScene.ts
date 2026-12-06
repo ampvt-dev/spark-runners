@@ -20,6 +20,9 @@
  * that compares your Ship Power with what that world suggests: green "Ready",
  * yellow "Tough", or red "Upgrade!". The robots never change to match your
  * ship; the badge just tells you how your ship measures up.
+ *
+ * ENDLESS (src/ui/EndlessGate.ts): after the true ending, a swirly warp ring
+ * in an empty patch of sky opens Endless mode.
  */
 import Phaser from 'phaser';
 import { GAME_W, setupCamera } from '../config/display';
@@ -37,6 +40,7 @@ import { readiness, shipPowerOf, suggestedPower, type Readiness } from '../syste
 import { galaxySpots, isWorldOpen, worldStats, type Spot } from '../systems/galaxy';
 import { secretsToGo } from '../systems/unlocks';
 import { pinBottom, pinTop, spread, type MenuLayout } from '../systems/screenLayout';
+import { drawEndlessGate } from '../ui/EndlessGate';
 import { fullScreenPicture } from '../ui/screenFill';
 import { addText, Button } from '../ui/widgets';
 import { drawMenuBackground, menuBackgroundArt } from './menuBackground';
@@ -97,6 +101,7 @@ export class GalaxyScene extends Phaser.Scene {
       const before = worlds.slice(0, i).filter((w) => !w.hidden).pop(); // the world before it on the path
       this.planet(world, spots[i].x, spots[i].y, before);
     });
+    drawEndlessGate(this, m, this.labels, spots); // Endless mode's warp ring, after the true ending (it finds an empty patch of sky)
     this.readyBadges(worlds, spots);
     const onPath: number[] = []; // the places (in `worlds`) of the worlds on the path
     worlds.forEach((world, i) => {

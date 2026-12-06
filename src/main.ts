@@ -27,6 +27,9 @@ import { MemoryChipsScene } from './scenes/MemoryChipsScene';
 import { GalaxyScene } from './scenes/GalaxyScene';
 import { CreditsScene } from './scenes/CreditsScene';
 import { SupernovaScene } from './scenes/SupernovaScene';
+import { EndlessScene } from './scenes/EndlessScene';
+import { EndlessResultsScene } from './scenes/EndlessResultsScene';
+import { LeaderboardScene } from './scenes/LeaderboardScene';
 import { getSave, initSession } from './game/session';
 import { startPlayClock } from './game/playClock';
 import { music } from './game/music';
@@ -72,6 +75,9 @@ const game = new Phaser.Game({
     ResultsScene,
     CreditsScene,
     SupernovaScene,
+    EndlessScene, // Endless mode and the world leaderboard
+    EndlessResultsScene,
+    LeaderboardScene,
   ],
 });
 

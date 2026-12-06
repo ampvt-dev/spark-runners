@@ -52,6 +52,7 @@ export const CORAL_DEEP_2: Level = {
     g(124, 'reef-turret', 580),
     g(140, 'wreck-heap', 580),
   ],
+  carriers: [{ at: 19, enemy: 'buffer', boost: 'shimmer-shell' }, { at: 100, enemy: 'crab', boost: 'full-blast' }],
   waves: [
     // --- Into the kelp ---
     w(2, 'buffer', 5, 'v', 'sway', MID),

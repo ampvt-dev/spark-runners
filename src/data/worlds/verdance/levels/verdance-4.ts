@@ -28,6 +28,7 @@ export const VERDANCE_4: Level = {
     g(62, 'stump-cannon', 580),
     g(74, 'clippings-heap', 200),
   ],
+  carriers: [{ at: 29, enemy: 'snipper', boost: 'zoom-juice' }, { at: 77, enemy: 'trimmer', boost: 'full-blast' }],
   waves: [
     // --- The loading yard ---
     w(2, 'snipper', 6, 'v', 'sway', MID),

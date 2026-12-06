@@ -37,6 +37,7 @@ export const NEON_BAZAAR_3: Level = {
     g(128, 'sign-turret', 580),
     g(144, 'crate-stack', 200),
   ],
+  carriers: [{ at: 34, enemy: 'tag', boost: 'zoom-juice' }, { at: 124, enemy: 'vendor', boost: 'shimmer-shell' }],
   waves: [
     // --- The doors open: the shoppers rush in ---
     w(2, 'courier', 5, 'v', 'swoop', 200, { mirror: true }),

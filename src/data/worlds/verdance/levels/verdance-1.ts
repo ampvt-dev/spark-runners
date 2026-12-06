@@ -30,6 +30,7 @@ export const VERDANCE_1: Level = {
     g(126, 'stump-cannon', 580),
     g(152, 'clippings-heap', 200),
   ],
+  carriers: [{ at: 36, enemy: 'snipper', boost: 'zoom-juice' }, { at: 134, enemy: 'trimmer', boost: 'full-blast' }],
   waves: [
     // --- Over the canopy: Snippers learn to fly in formation ---
     w(2, 'snipper', 3, 'line', 'sway', MID, { spacing: 120 }),

@@ -199,7 +199,7 @@ export type EnemyAttack =
   /** A ring of shots in every direction. */
   | { kind: 'ring'; every: [number, number]; bulletSpeed: number; count: number };
 
-export type PickupKind = 'scrap' | 'scrap-big' | 'power' | 'shield' | 'repair' | 'spark-shard' | 'memory-chip';
+export type PickupKind = 'scrap' | 'scrap-big' | 'power' | 'shield' | 'repair' | 'spark-shard' | 'memory-chip' | BoostKind;
 
 export interface Enemy {
   id: string;
@@ -418,7 +418,26 @@ export interface Level {
    * src/systems/groundTargets.ts for how they work.
    */
   ground?: GroundSpot[];
+  /**
+   * CARRIERS: robots that carry a rare power-up (Full Blast, Shimmer Shell or
+   * Zoom Juice). A carrier glows and wears a little badge, and it always drops
+   * its power-up. One or two per level. See src/systems/boosts.ts.
+   */
+  carriers?: Carrier[];
 }
+
+// --- Rare power-ups (src/data/boosts.ts) ------------------------------------------
+
+/** The three rare, timed power-ups. Each one only changes your own ship. */
+export type BoostKind = 'full-blast' | 'shimmer-shell' | 'zoom-juice';
+
+/**
+ * A robot that carries a power-up. Name it by its wave (the wave's time and
+ * robot, like { at: 51, enemy: 'hauler' }) or by its wave's tag. The LAST
+ * robot of that wave's formation carries it (in a mirrored wave, the one on
+ * the wave's own side).
+ */
+export type Carrier = { at: number; enemy: string; boost: BoostKind } | { tag: string; boost: BoostKind };
 
 // --- Ground targets -------------------------------------------------------------
 

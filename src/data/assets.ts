@@ -489,6 +489,17 @@ const priority3 = [
     icon('icon-memory-chip', 'Memory Chip: a little data chip with a glowing label. Shown on the Chips screen (56 units), faded until found.'),
     pickup('memory-chip', 44, 'Memory Chip pickup, as it floats in a level.', PALETTE.nullRingEye),
   ]),
+  ...section(4, 'Rare power-ups (code draws these; art optional)', [
+    img('pickup-full-blast', 'pickups', 128, [52, 52], 'top-down',
+      'Full Blast pickup (every gun at full power for 10 seconds): a round orange #FF9A3C badge with three white up-arrows stacked inside, on a soft orange glow. Also shown smaller as the badge on a robot that carries it.',
+      { shape: 'circle', color: 0xff9a3c }, { maker: 'code' }),
+    img('pickup-shimmer-shell', 'pickups', 128, [52, 52], 'top-down',
+      'Shimmer Shell pickup (nothing can hurt you for 5 seconds): a see-through pink #FF8FD8 bubble with pink, cyan and gold stripes and a white star inside, on a soft pink glow.',
+      { shape: 'circle', color: 0xff8fd8 }, { maker: 'code' }),
+    img('pickup-zoom-juice', 'pickups', 128, [52, 52], 'top-down',
+      'Zoom Juice pickup (your ship zips twice as fast for 20 seconds): a lime-green #9FE04A juice bottle with a red cap and a white up-arrow, with white speed lines behind it, on a soft green glow.',
+      { shape: 'circle', color: 0x9fe04a }, { maker: 'code' }),
+  ]),
 ];
 
 // ---------------------------------------------------------------------------
@@ -534,6 +545,12 @@ const sounds = [
   ...section(3, 'Sounds: boss parts and signature moves', [
     sfx('boss-clink', '0.1', 'A shot bounces off a boss whose weak points are still on: a tiny bright metal "clink!" (plays a lot, so keep it quiet).'),
     sfx('boss-move', '0.4', 'A boss winds up its signature move: a rising "here it comes!" whoop. Exciting, not scary.'),
+  ]),
+  ...section(4, 'Sounds: rare power-ups', [
+    sfx('boost-full-blast', '0.5', 'Grabbed Full Blast: a bright power-up chord that climbs fast, "vwee-OW!"'),
+    sfx('boost-shimmer-shell', '0.5', 'Grabbed Shimmer Shell: a sparkly, twinkling chime, like a magic bubble.'),
+    sfx('boost-zoom-juice', '0.5', 'Grabbed Zoom Juice: a quick rising "zwoop!" with a little slurp at the start.'),
+    sfx('boost-end', '0.3', 'A rare power-up ran out: a short, soft falling "bwoop".'),
   ]),
 ];
 

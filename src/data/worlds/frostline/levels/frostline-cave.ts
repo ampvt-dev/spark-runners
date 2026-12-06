@@ -32,6 +32,7 @@ export const FROSTLINE_CAVE: Level = {
     g(48, 'ice-turret', 190),
     g(58, 'ice-heap', 600),
   ],
+  carriers: [{ at: 16, enemy: 'icebreaker', boost: 'full-blast' }, { at: 29, enemy: 'skater', boost: 'zoom-juice' }],
   waves: [
     w(2, 'skater', 5, 'v', 'swoop', MID),
     w(6, 'rustfall-glint', 3, 'line', 'zigzag', MID, { spacing: 200 }),

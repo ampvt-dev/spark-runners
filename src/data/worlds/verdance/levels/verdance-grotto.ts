@@ -32,6 +32,7 @@ export const VERDANCE_GROTTO: Level = {
     g(56, 'stump-cannon', 190),
     g(62, 'clippings-heap', 600),
   ],
+  carriers: [{ at: 16, enemy: 'trimmer', boost: 'full-blast' }, { at: 29, enemy: 'blower', boost: 'zoom-juice' }],
   waves: [
     w(2, 'blower', 5, 'v', 'swoop', MID),
     w(6, 'rustfall-glint', 3, 'line', 'zigzag', MID, { spacing: 200 }),

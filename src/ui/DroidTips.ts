@@ -15,6 +15,7 @@ import { addArt } from '../game/art';
 import { playSound } from '../game/audio';
 import { commit } from '../game/session';
 import type { Profile } from '../systems/save';
+import type { BoostKind } from '../data/types';
 import { addText } from './widgets';
 
 export type Mood = 'neutral' | 'happy' | 'worried' | 'panic';
@@ -29,7 +30,7 @@ export interface TipOptions {
 export const TIPS = {
   fly: 'Drag anywhere to fly. Your guns shoot by themselves!',
   spark: 'Spark meter full! Tap the glowing button. Kaboom!',
-  powerUp: 'Power-up! Your cannon is stronger until this level ends.',
+  powerUp: 'Power-up! A stronger cannon, no extra energy, all level long.',
   tailGun: 'Tap the arrow button to point your Tail Gun!',
   hangar: 'Welcome to the Hangar! Tap a part to go shopping.',
   energyRed: 'Too hungry! Get a bigger Power Core, or guns stall.',
@@ -45,7 +46,19 @@ export const TIPS = {
   sawBot: 'Saw Bot bites robots it touches. Brush past them!',
   miniBoom: 'Mini Boom missiles start slow too. Lead your target!',
   wishboneJr: 'Wishbone Jr fires a tiny V. Tiny, but very pointy!',
+  // Rare power-ups (src/data/boosts.ts): a glowing robot with a badge carries one
+  carrier: 'See that glowing robot with a badge? Scrap it for a prize!',
+  fullBlast: 'Full Blast! Every gun at full power. Go go go!',
+  shimmerShell: 'Shimmer Shell! Nothing can hurt us. For five whole seconds!',
+  zoomJuice: 'Zoom Juice! The ship zips wherever your finger goes!',
 } as const;
+
+/** The droid's first-time tip for each rare power-up. */
+export const BOOST_TIPS: Record<BoostKind, keyof typeof TIPS> = {
+  'full-blast': 'fullBlast',
+  'shimmer-shell': 'shimmerShell',
+  'zoom-juice': 'zoomJuice',
+};
 
 /** Parts that get a first-time tip when you fly with them, by part id. */
 export const PART_TIPS: Record<string, keyof typeof TIPS> = {

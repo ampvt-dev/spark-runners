@@ -52,6 +52,7 @@ export const VERDANCE_2: Level = {
     g(120, 'clippings-heap', 590),
     g(150, 'stump-cannon', 580),
   ],
+  carriers: [{ at: 23, enemy: 'snipper', boost: 'shimmer-shell' }, { at: 92, enemy: 'trimmer', boost: 'full-blast' }],
   waves: [
     // --- Into the gorge ---
     w(2, 'blower', 5, 'v', 'swoop', 200, { mirror: true }),

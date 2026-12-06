@@ -34,6 +34,7 @@ export const NULL_CITADEL_4: Level = {
     g(60, 'stamp-turret', 200),
     g(72, 'cog-heap', 580),
   ],
+  carriers: [{ at: 41, enemy: 'alarm', boost: 'zoom-juice' }, { at: 76, enemy: 'tidy', boost: 'full-blast' }],
   waves: [
     // --- Down the long carpet to the throne ---
     w(2, 'tidy', 7, 'v', 'sway', MID),

@@ -11,6 +11,9 @@
  * STALLS. Guns and shield both stop, and the core refills at half speed until
  * it's a third full again. So a ship with too many hungry guns gets quiet
  * gaps (and no shield) instead of just shooting a bit slower.
+ *
+ * POWER-UPS IN A LEVEL ARE FREE: a gun powered up during a level hits
+ * harder but still drains the energy of the level you bought (shotCost).
  */
 import type { PowerCore, ShieldCore, WeaponStats } from '../data/types';
 
@@ -35,10 +38,10 @@ export function newEnergyState(core: PowerCore, shieldCapacity: number): EnergyS
 
 /**
  * Step 1: the Power Core makes energy (slowly while it's stalled).
- * `boost` is extra energy per second from in-level power-ups (see powerUpBoost).
+ * Power-ups in a level never change this: they don't cost extra energy either (see shotCost).
  */
-export function chargePool(state: EnergyState, core: PowerCore, dt: number, boost = 0): void {
-  const output = core.outputPerSec + boost;
+export function chargePool(state: EnergyState, core: PowerCore, dt: number): void {
+  const output = core.outputPerSec;
   const rate = state.stalled ? output * STALL_CHARGE : output;
   state.pool = Math.min(core.capacity, state.pool + rate * dt);
   if (state.stalled && state.pool >= core.capacity * STALL_RESUME) state.stalled = false;
@@ -98,12 +101,18 @@ export function absorbHit(state: EnergyState, shield: ShieldCore, damage: number
 export const gunDrain = (fireRate: number, energyPerShot: number) => fireRate * energyPerShot;
 
 /**
- * A power-up pickup makes the cannon stronger AND hungrier. So it never makes
- * the core stall, the core gets a boost that pays for the extra hunger.
- * `bought` is the cannon at the level you bought; `now` is its powered-up level.
+ * POWER YOU GET IN A LEVEL IS A FREE BONUS (playtest note 9).
+ * A power-up pickup (or Full Blast) gives a gun a higher level's damage and
+ * shots, but the gun keeps using energy like the level you BOUGHT in the
+ * Hangar. So one volley costs just enough that, firing nonstop, the gun
+ * drains exactly what it did before: the energy bar acts the same.
+ * `bought` is the gun at the level you bought; `now` is the level it shoots at.
+ * (A gun that shoots more often pays less per volley, and one that shoots
+ * less often pays more, so the energy a second never changes.)
  */
-export function powerUpBoost(bought: WeaponStats, now: WeaponStats): number {
-  return Math.max(0, gunDrain(now.fireRate, now.energyPerShot) - gunDrain(bought.fireRate, bought.energyPerShot));
+export function shotCost(bought: WeaponStats, now: WeaponStats): number {
+  if (now.fireRate <= 0) return bought.energyPerShot;
+  return gunDrain(bought.fireRate, bought.energyPerShot) / now.fireRate;
 }
 
 // --- The Hangar's energy meter ------------------------------------------------------

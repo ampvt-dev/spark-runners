@@ -43,6 +43,7 @@ export const JUNK_DIMENSION_LOST_FOUND: Level = {
     g(36, 'cushion-fort', 580),
     g(44, 'toy-heap', 190),
   ],
+  carriers: [{ at: 16, enemy: 'sock', boost: 'zoom-juice' }, { at: 40, enemy: 'boot', boost: 'full-blast' }],
   waves: [
     w(2, 'sock', 5, 'v', 'sway', MID),
     w(5, 'dust-bunny', 6, 'line', 'cross', OFF_LEFT, { y: 170, mirror: true, spacing: 70 }),

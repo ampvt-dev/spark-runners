@@ -14,6 +14,7 @@ import { RENDER_SCALE, GAME_W, GAME_H } from '../config/display';
 import { type Drawer, type G, INK, darken, hazard, lighten, seeded, v } from './drawKit';
 import { WORLD_LOOKS } from '../data/worlds/looks';
 import { drawDecal } from './placeholderDecals';
+import { BOOST_LOOKS } from './boostLooks';
 
 /** Picks a texture size: 2× the on-screen size for sprites, 1× for big backgrounds. */
 function textureSize(a: ImageAsset): [number, number] {
@@ -315,6 +316,7 @@ const SPECIAL: Record<string, Drawer> = {
     drawArrow(g, w * 0.55, h, ink, 0);
     g.translateCanvas(-w * 0.45, 0);
   },
+  ...BOOST_LOOKS, // the rare power-up pickups (src/game/boostLooks.ts)
 };
 
 /** Drawings shared by every key that starts with a prefix. */

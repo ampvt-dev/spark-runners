@@ -31,6 +31,7 @@ export const FAR_RIFT_1: Level = {
     g(138, 'glitch-tower', 580),
     g(160, 'pixel-heap', 190),
   ],
+  carriers: [{ at: 35, enemy: 'blip', boost: 'zoom-juice' }, { at: 134, enemy: 'hum', boost: 'full-blast' }],
   waves: [
     // --- Through the tear: Blips learn to skip ---
     w(2, 'blip', 4, 'line', 'glitch', MID, { spacing: 130 }),

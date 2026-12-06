@@ -528,6 +528,14 @@ Make the later images as edits of the first one.
 | ✅ | `ships/hull-brass-beetle-4.png` | 512×512 | 96×96 | 11 px | top-down, faces UP | yes | Brass Beetle (Null Citadel shop, the toughest shop hull), LOOK 4 "Hero": polished white-and-amber armor, glowing power cores, longer wings with tip lights, three engines. The coolest ship on the planet. |
 | ✅ | `icons/icon-power-mighty-mainspring.png` | 256×256 | 96×96 | 5 px | 3/4 view | yes | Power Core "Mighty Mainspring": a big coiled brass clock spring with a wind-up key, gold sparks of energy around it. Shown about 104 units wide on shop cards and 64 on the results screen; while locked, the game tints it dark grey. |
 
+### Rare power-ups (code draws these; art optional)
+
+| Done | File | Size | On screen | Ink | View | Alpha | Description |
+|---|---|---|---|---|---|---|---|
+| ⬜ | `pickups/pickup-full-blast.png` | 128×128 | 52×52 | — | top-down | yes | *Code draws it; art optional:* Full Blast pickup (every gun at full power for 10 seconds): a round orange #FF9A3C badge with three white up-arrows stacked inside, on a soft orange glow. Also shown smaller as the badge on a robot that carries it. |
+| ⬜ | `pickups/pickup-shimmer-shell.png` | 128×128 | 52×52 | — | top-down | yes | *Code draws it; art optional:* Shimmer Shell pickup (nothing can hurt you for 5 seconds): a see-through pink #FF8FD8 bubble with pink, cyan and gold stripes and a white star inside, on a soft pink glow. |
+| ⬜ | `pickups/pickup-zoom-juice.png` | 128×128 | 52×52 | — | top-down | yes | *Code draws it; art optional:* Zoom Juice pickup (your ship zips twice as fast for 20 seconds): a lime-green #9FE04A juice bottle with a red cap and a white up-arrow, with white speed lines behind it, on a soft green glow. |
+
 ### Frostline robots
 
 | Done | File | Size | On screen | Ink | View | Alpha | Description |
@@ -1130,6 +1138,15 @@ Make the later images as edits of the first one.
 |---|---|---|---|---|
 | ⬜ | `audio/sfx-boss-clink.mp3` | 0.1 | no | A shot bounces off a boss whose weak points are still on: a tiny bright metal "clink!" (plays a lot, so keep it quiet). |
 | ⬜ | `audio/sfx-boss-move.mp3` | 0.4 | no | A boss winds up its signature move: a rising "here it comes!" whoop. Exciting, not scary. |
+
+### Sounds: rare power-ups
+
+| Done | File | Seconds | Loops | Description |
+|---|---|---|---|---|
+| ⬜ | `audio/sfx-boost-full-blast.mp3` | 0.5 | no | Grabbed Full Blast: a bright power-up chord that climbs fast, "vwee-OW!" |
+| ⬜ | `audio/sfx-boost-shimmer-shell.mp3` | 0.5 | no | Grabbed Shimmer Shell: a sparkly, twinkling chime, like a magic bubble. |
+| ⬜ | `audio/sfx-boost-zoom-juice.mp3` | 0.5 | no | Grabbed Zoom Juice: a quick rising "zwoop!" with a little slurp at the start. |
+| ⬜ | `audio/sfx-boost-end.mp3` | 0.3 | no | A rare power-up ran out: a short, soft falling "bwoop". |
 
 ### Sounds: Frostline
 

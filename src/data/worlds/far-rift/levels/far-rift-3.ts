@@ -30,6 +30,7 @@ export const FAR_RIFT_3: Level = {
     g(120, 'glitch-tower', 580),
     g(136, 'pixel-heap', 190),
   ],
+  carriers: [{ at: 30, enemy: 'blip', boost: 'zoom-juice' }, { at: 133, enemy: 'hum', boost: 'shimmer-shell' }],
   waves: [
     // --- Into the zone that never finished loading ---
     w(2, 'blip', 7, 'v', 'glitch', MID),

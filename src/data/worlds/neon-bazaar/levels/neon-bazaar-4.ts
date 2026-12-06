@@ -33,6 +33,7 @@ export const NEON_BAZAAR_4: Level = {
     g(62, 'crate-stack', 200),
     g(72, 'sign-turret', 590),
   ],
+  carriers: [{ at: 29, enemy: 'tag', boost: 'zoom-juice' }, { at: 77, enemy: 'auctioneer', boost: 'full-blast' }],
   waves: [
     // --- Up past the rooftops (no Cart Tanks up here: we're too high) ---
     w(2, 'tag', 7, 'v', 'sway', MID),

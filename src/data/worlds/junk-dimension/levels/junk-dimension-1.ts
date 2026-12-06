@@ -30,6 +30,7 @@ export const JUNK_DIMENSION_1: Level = {
     g(62, 'toybox-turret', 580),
     g(80, 'toy-heap', 200),
   ],
+  carriers: [{ at: 20, enemy: 'sock', boost: 'zoom-juice' }, { at: 78, enemy: 'boot', boost: 'full-blast' }],
   waves: [
     // --- Drifting in: socks on the currents ---
     w(2, 'sock', 5, 'v', 'sway', MID),

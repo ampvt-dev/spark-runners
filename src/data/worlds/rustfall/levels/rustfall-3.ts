@@ -53,6 +53,7 @@ export const RUSTFALL_3: Level = {
     g(118, 'gun-post', 600),
     g(140, 'junk-heap', 590),
   ],
+  carriers: [{ at: 47, enemy: 'drone', boost: 'zoom-juice' }, { at: 124, enemy: 'hauler', boost: 'full-blast' }],
   waves: [
     // --- The storm rolls in ---
     w(2, 'swooper', 5, 'v', 'swoop', 200, { mirror: true }),

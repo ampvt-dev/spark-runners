@@ -60,6 +60,7 @@ export const NEON_BAZAAR_2: Level = {
     g(136, 'sign-turret', 200),
     g(158, 'crate-stack', 580),
   ],
+  carriers: [{ at: 23, enemy: 'tag', boost: 'shimmer-shell' }, { at: 91, enemy: 'vendor', boost: 'full-blast' }],
   waves: [
     // --- Into the lanes ---
     w(2, 'courier', 5, 'v', 'swoop', 200, { mirror: true }),

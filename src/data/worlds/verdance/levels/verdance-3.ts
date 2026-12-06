@@ -29,6 +29,7 @@ export const VERDANCE_3: Level = {
     g(118, 'clippings-heap', 200),
     g(138, 'stump-cannon', 590),
   ],
+  carriers: [{ at: 47, enemy: 'snipper', boost: 'zoom-juice' }, { at: 124, enemy: 'trimmer', boost: 'shimmer-shell' }],
   waves: [
     // --- Rows and rows of cubes ---
     w(2, 'blower', 5, 'v', 'swoop', 200, { mirror: true }),

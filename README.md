@@ -2,6 +2,8 @@
 
 An original, kid-friendly vertical space shooter for iPad. A junkyard kid and a nervous droid build a starfighter from scrap and take on Emperor Null's robot armada.
 
+**Version 1.0**: the first shipped release (December 2026). The title screen shows the version and build time at the bottom; the number lives in `package.json` (see `src/systems/version.ts`).
+
 The plan, schemas and milestones are in [PLAN.md](PLAN.md). The art list for the designer is in [ASSETS.md](ASSETS.md).
 
 ## Run it

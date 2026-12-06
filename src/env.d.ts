@@ -4,5 +4,6 @@ declare module 'virtual:asset-files' {
   export default files;
 }
 
-/** Version and build time, shown on the title screen. Set in vite.config.ts. */
+/** The version (package.json) and build time, shown on the title screen. Set in vite.config.ts. */
 declare const __APP_VERSION__: string;
+declare const __BUILT_AT__: string;

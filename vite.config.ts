@@ -22,7 +22,8 @@ const builtAt = new Date().toLocaleString('en-US', { month: 'short', day: 'numer
 export default defineConfig(({ command }) => ({
   base: process.env.BASE_PATH ?? '/',
   define: {
-    __APP_VERSION__: JSON.stringify(`${pkg.version} (${builtAt})`),
+    __APP_VERSION__: JSON.stringify(pkg.version), // from package.json: 1.0.0 is the first shipped release
+    __BUILT_AT__: JSON.stringify(builtAt),
   },
   server: { port: 5173 },
   publicDir: command === 'build' ? '.lean-public' : 'public',

@@ -8,7 +8,7 @@
  */
 import { existsSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { ASSETS, PLANNED, type ImageAsset, type SoundAsset, type Priority } from '../src/data/assets';
+import { ASSETS, type ImageAsset, type SoundAsset, type Priority } from '../src/data/assets';
 import { PALETTE, WORLD_ACCENT, toHex } from '../src/data/palette';
 
 const ROOT = join(import.meta.dirname, '..');
@@ -100,7 +100,6 @@ for (const p of [1, 2, 3, 4, 5] as Priority[]) {
   if (p > 3 && list.length === 0) continue; // later worlds only get rows once their art is listed
   line(`| ${p} | ${list.length} | ${list.filter((a) => delivered(a.file)).length} |`);
 }
-line(`| 4–5 | more planned (see the end) | — |`);
 line();
 
 // ---- Rules ----
@@ -130,7 +129,7 @@ line('- The code never flips or rotates the other sprites.');
 line();
 line('**Light and shadow.**');
 line('- Light always comes from the **top-left**.');
-line('- No cast shadows on sprites (the code adds drop shadows).');
+line('- No cast shadows on sprites (the code adds drop shadows). Ground targets may have a soft contact shadow right under them: the code adds none.');
 line('- Keep glows tight.');
 line();
 line('**Ink.**');
@@ -139,7 +138,7 @@ line('- The **Ink** column gives that width in pixels on the delivered picture.'
 line('- If you work at 1024 px instead, multiply by 1024 ÷ the delivered width.');
 line();
 line('**Sets that must line up.** These must share the same canvas, center and footprint:');
-line('- Hull stages 1–3.');
+line('- Hull looks 1–4.');
 line('- Boss poses (base / attack / damaged).');
 line();
 line('Make the later images as edits of the first one.');
@@ -162,7 +161,8 @@ line();
 line('**Backgrounds.**');
 line('- The far layer is 1024×1536 and **must tile top-to-bottom**.');
 line('- Keep the center lane dark and low-detail; bright color only near the edges.');
-line('- The mid layer is separate transparent **props** that the game scatters along the edges.');
+line('- Some levels add a mid layer: 1024×1536, see-through, tiling top-to-bottom, covering only the outer edges (its middle is fully transparent).');
+line('- Props are separate transparent pictures that the game scatters along the edges.');
 line();
 line('**Animation.** None needed. The code does bobbing, tilting, flashing, flame flicker and explosions (from the debris pieces).');
 line();
@@ -190,22 +190,6 @@ for (const p of [1, 2, 3, 4, 5] as Priority[]) {
     list.forEach((a) => line(imageRow(a)));
     line();
   }
-}
-
-// ---- Planned ----
-line('## Priorities 4–5: planned');
-line();
-line('Exact filenames get added here when we reach these milestones. The patterns show the naming.');
-line();
-for (const p of [4, 5] as Priority[]) {
-  line(`### ${PRIORITY_TITLE[p]}`);
-  line();
-  line('| Group | Filename pattern | How many | Size | Notes |');
-  line('|---|---|---|---|---|');
-  for (const g of PLANNED.filter((g) => g.priority === p)) {
-    line(`| ${g.group} | \`${g.pattern}\` | ${g.count} | ${g.size} | ${g.desc} |`);
-  }
-  line();
 }
 
 // ---- Sounds ----

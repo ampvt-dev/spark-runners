@@ -35,8 +35,8 @@ const CLAW_SCOOPS: BossPart[] = [
   {
     id: 'claw-left',
     sprite: 'bosspart-coral-deep-claw',
-    x: -130,
-    y: 110,
+    x: -132, // on the claw drawn on its left arm
+    y: 106,
     hitRadius: 40,
     share: 0.15,
     weakPoint: true,
@@ -46,8 +46,8 @@ const CLAW_SCOOPS: BossPart[] = [
   {
     id: 'claw-right',
     sprite: 'bosspart-coral-deep-claw',
-    x: 130,
-    y: 110,
+    x: 132,
+    y: 106,
     hitRadius: 40,
     share: 0.15,
     weakPoint: true,
@@ -141,7 +141,7 @@ export const CORAL_DEEP_BOSSES: Boss[] = [
         line: "It's clogged and spraying everywhere! Finish it!",
         attacks: [
           { kind: 'spiral', every: [0.18, 0.18], bulletSpeed: 200, arms: 4, turn: 13 },
-          { kind: 'spread', every: [2.4, 3.0], bulletSpeed: 270, count: 5, angle: 12, at: [{ x: -130, y: 110 }, { x: 130, y: 110 }] },
+          { kind: 'spread', every: [2.4, 3.0], bulletSpeed: 270, count: 5, angle: 12, at: [{ x: -132, y: 106 }, { x: 132, y: 106 }] },
           { kind: 'summon', every: [11, 13], enemy: 'coral-deep-jelly', count: 2, formation: 'line', path: 'pulse' },
           // Clogged up, it lurches down at you, then back
           { kind: 'charge', every: [7, 9], say: "It's charging! Swim out of its lane!" },

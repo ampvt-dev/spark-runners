@@ -10,7 +10,7 @@
  * (src/data/worlds/junk-dimension/looks/), so nothing is blocked.
  * Rules for every picture (canvas, ink, light, facing) are in ASSETS.md.
  */
-import { bossPart, edgeLayer, farLayer, img, music, prop, robot, section } from '../../assetKit';
+import { bossPart, bossStub, edgeLayer, farLayer, img, music, prop, robot, section } from '../../assetKit';
 import { groundArt } from '../groundArt';
 import { PALETTE, WORLD_ACCENT } from '../../palette';
 
@@ -74,8 +74,10 @@ export const JUNK_DIMENSION_ASSETS = [
     music('lintsalot', "Sir Lintsalot's boss fight: big, fast and heroic, with a bit of a wink."),
   ]),
   ...section(4, 'Junk Dimension boss parts', [
-    bossPart('bosspart-junk-dimension-brush', 60,
-      "One of Sir Lintsalot's spinning side brushes (a WEAK POINT): a little steel hub with six tufts of dusty cream bristles sticking out all round, like a robot vacuum's. The game spins and mirrors it."),
+    bossPart('bosspart-junk-dimension-brush', 56,
+      "Sir Lintsalot's LEFT side brush (a WEAK POINT), redrawn to sit exactly on the brush already painted on him: a dark violet hub with a slotted bolt and four grey bristle tufts in an X, like a robot vacuum's. The game mirrors it for the right side."),
+    bossStub('bosspart-junk-dimension-brush', 56,
+      "What's left of the LEFT brush once it's shot off: the bare dark hub with a snapped bolt, four short broken bristle stumps and a puff of dust. The game mirrors it."),
     bossPart('bosspart-junk-dimension-lint', 64,
       "A lint ball that falls out of Sir Lintsalot's burst dust bag and pops into shots: a fluffy grey-lilac ball with fluff bumps all round and a caution-yellow light on top. NOT pink."),
   ]),

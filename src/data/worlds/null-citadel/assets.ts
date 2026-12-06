@@ -11,7 +11,7 @@
  * villain. The middle lane is always a long DARK violet carpet, so the pink
  * robot shots stand out. No round pink lamps or dots anywhere.
  */
-import { bossPart, edgeLayer, farLayer, img, music, prop, robot, section } from '../../assetKit';
+import { bossPart, bossStub, edgeLayer, farLayer, img, music, prop, robot, section, STORY_FRAME } from '../../assetKit';
 import { groundArt } from '../groundArt';
 import { PALETTE } from '../../palette';
 import { BRASS, CARPET, FLOOR, STEEL, VIOLET } from './colors';
@@ -31,7 +31,7 @@ const roundShot = (id: string, display: [number, number], desc: string) =>
 
 /** NUL-1's portraits: Emperor Null after his reboot, in the ending. */
 const nul1 = (mood: string, desc: string) =>
-  img(`portrait-nul1-${mood}`, 'portraits', 1024, [320, 320], 'three-quarter', desc, { shape: 'circle', color: PALETTE.canopy });
+  img(`portrait-nul1-${mood}`, 'portraits', 1024, [320, 320], 'three-quarter', `${desc} ${STORY_FRAME}`, { shape: 'circle', color: PALETTE.canopy });
 
 /** One of Emperor Null's five phase pictures. All five share the same canvas, so they line up exactly. */
 const emperor = (key: string, desc: string) =>
@@ -134,10 +134,18 @@ export const NULL_CITADEL_ASSETS = [
     music('emperor-null', 'Emperor Null, the final fight: fast, heroic and huge.'),
   ]),
   ...section(4, 'Null Citadel boss parts', [
-    bossPart('bosspart-null-citadel-mop', 84,
-      "Emperor Null's LEFT mop arm end (a WEAK POINT that shoots out on a chain): a steel ring at the TOP, a short handle, a royal violet cuff and floppy pale strands hanging DOWN. The game mirrors it for the right arm."),
-    bossPart('bosspart-null-citadel-megaphone', 100,
-      "Emperor Null's megaphone (phase 4's WEAK POINT: his rings of sound come out of it): a brass horn with two violet stripes pointing DOWN at you, widening to a big round opening, with a violet handle on top."),
+    bossPart('bosspart-null-citadel-mop', 96,
+      "Emperor Null's LEFT arm mop (a WEAK POINT that shoots out on a chain), redrawn to sit exactly on the mop already painted on his left arm: a brown wooden handle, a gold band, and a fan of cream strands, at the same slant as on the boss. Left arm only (the right arm holds the feather duster)."),
+    bossStub('bosspart-null-citadel-mop', 96,
+      "What's left on his LEFT arm once the mop is gone: a snapped-off stub of the wooden handle in a bent gold band, splinters, a few loose cream strands and scorch marks."),
+    bossPart('bosspart-null-citadel-duster', 96,
+      "Emperor Null's RIGHT arm feather duster (a WEAK POINT that shoots out on a chain), redrawn to sit exactly on the duster already painted on his right arm: a violet handle, a gold band and three fluffy cream feather plumes, at the same slant as on the boss. Not mirrored."),
+    bossStub('bosspart-null-citadel-duster', 96,
+      "What's left on his RIGHT arm once the duster is gone: a snapped-off stub of the violet handle in a bent gold band, a few loose cream feathers and scorch marks."),
+    bossPart('bosspart-null-citadel-megaphone', 120,
+      "Emperor Null's megaphone (phase 4's WEAK POINT: his rings of sound come out of it), redrawn to sit exactly on the megaphone already painted on his chest: a brass horn pointing DOWN at you, a small brown neck at the top, widening to a round opening with a bright cyan rim and a dark inside."),
+    bossStub('bosspart-null-citadel-megaphone', 120,
+      "What's left of the megaphone once it's shot off: a crumpled, torn brass neck with the horn gone, a dark empty hole, a bent bracket and scorch marks. No cyan rim."),
     bossPart('bosspart-null-citadel-cuckoo', 96,
       "The Cuckoo Clock's bird (it springs out at you): a carved-wood robot bird on a yellow coiled spring (the spring at the TOP), wings out, bolt eyes and an open brass beak pointing DOWN. Silly, not scary."),
   ]),

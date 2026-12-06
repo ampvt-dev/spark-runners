@@ -7,7 +7,7 @@
  * Rules for every picture (canvas, ink, light, facing) are in ASSETS.md.
  * The big ideas are in design/notes/far-rift.md and design/notes/supernova.md.
  */
-import { bossPart, edgeLayer, farLayer, img, music, prop, robot, section } from '../../assetKit';
+import { bossPart, bossStub, edgeLayer, farLayer, img, music, prop, robot, section, STORY_FRAME } from '../../assetKit';
 import { groundArt } from '../groundArt';
 import { PALETTE, WORLD_ACCENT } from '../../palette';
 
@@ -25,7 +25,7 @@ const hull = (look: 1 | 2 | 3 | 4, desc: string) =>
 
 /** A Static Prime portrait for the story scenes. */
 const portrait = (mood: string, desc: string) =>
-  img(`portrait-static-prime-${mood}`, 'portraits', 1024, [320, 320], 'three-quarter', desc, { shape: 'circle', color: PALETTE.canopy });
+  img(`portrait-static-prime-${mood}`, 'portraits', 1024, [320, 320], 'three-quarter', `${desc} ${STORY_FRAME}`, { shape: 'circle', color: PALETTE.canopy });
 
 export const FAR_RIFT_ASSETS = [
   ...section(5, 'Far Rift robots (glitchy, spooky-silly, never scary)', [
@@ -124,7 +124,9 @@ export const FAR_RIFT_ASSETS = [
   ]),
   ...section(5, 'Far Rift boss parts', [
     bossPart('bosspart-far-rift-knob', 72,
-      "One of Static Prime's volume knobs (a WEAK POINT: turn it down!): a dark old-TV knob with grippy ridges round the rim, tick marks round the outside and a yellow pointer turned all the way UP. The game mirrors it for the other knob."),
+      "Static Prime's big LEFT volume knob (a WEAK POINT: turn it down!), bolted onto the lower left corner of his TV cabinet: a big version of the little knobs painted on his front, with a thick dark rim, grippy ridges, a pale blue-grey face and a yellow pointer turned all the way UP, on a small bracket. The game mirrors it for the right corner."),
+    bossStub('bosspart-far-rift-knob', 72,
+      "What's left once the big knob is shot off: the bare bracket with a snapped-off shaft sticking out of a dark hole, a cracked rim of tick marks and scorch marks. The game mirrors it."),
     bossPart('bosspart-far-rift-static', 64,
       'A blob of static Static Prime drops (it pops into shots): a grey blob with white static dashes and a caution-yellow light on top. Spooky-silly, NOT pink.'),
   ]),

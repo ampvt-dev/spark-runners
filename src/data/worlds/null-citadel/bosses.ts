@@ -39,13 +39,16 @@ const NOISE_WALL = 0xffb347;
 /** Emperor Null's glitchy scan line: crackly lilac (the Far Rift's signal). */
 const GLITCH_LINE = 0xc9b8ff;
 
-/** Emperor Null's mop arms. Weak points: they guard his middle. Each can shoot out on a chain. */
+/**
+ * Emperor Null's cleaning arms: a mop on his left, a feather duster on his right
+ * (both drawn on him too). Weak points: they guard his middle. Each can shoot out on a chain.
+ */
 const MOP_ARMS: BossPart[] = [
   {
     id: 'mop-left',
     sprite: 'bosspart-null-citadel-mop',
-    x: -128,
-    y: 92,
+    x: -123, // on the mop drawn on his left arm
+    y: 78,
     hitRadius: 38,
     share: 0.15,
     weakPoint: true,
@@ -54,14 +57,13 @@ const MOP_ARMS: BossPart[] = [
   },
   {
     id: 'mop-right',
-    sprite: 'bosspart-null-citadel-mop',
-    x: 128,
-    y: 92,
+    sprite: 'bosspart-null-citadel-duster',
+    x: 136, // on the feather duster drawn on his right arm
+    y: 96,
     hitRadius: 38,
     share: 0.15,
     weakPoint: true,
     stub: true, // its picture is on the boss too: leave a broken stub
-    flip: true,
     attack: { kind: 'lunge', every: [6, 8], reach: 540 },
   },
 ];
@@ -74,9 +76,9 @@ const MEGAPHONE: BossPart[] = [
   {
     id: 'megaphone',
     sprite: 'bosspart-null-citadel-megaphone',
-    x: 0,
-    y: 165,
-    hitRadius: 44,
+    x: 0, // on the megaphone drawn on his chest
+    y: 105,
+    hitRadius: 56,
     share: 0.2,
     weakPoint: true,
     stub: true, // its picture is on the boss too: leave a broken stub
@@ -140,7 +142,7 @@ export const NULL_CITADEL_BOSSES: Boss[] = [
         shout: 'TIME TO TIDY UP!',
         parts: MOP_ARMS, // weak points: they guard his middle, and they lunge on chains
         attacks: [
-          { kind: 'spread', every: [1.6, 2.1], bulletSpeed: 270, count: 4, angle: 12, at: [{ x: -130, y: 80 }, { x: 130, y: 80 }] },
+          { kind: 'spread', every: [1.6, 2.1], bulletSpeed: 270, count: 4, angle: 12, at: [{ x: -123, y: 78 }, { x: 136, y: 96 }] },
           { kind: 'aimed', every: [1.1, 1.5], bulletSpeed: 340, at: [{ x: 0, y: 120 }] },
           { kind: 'summon', every: [9, 11], enemy: 'rustfall-drone', count: 5, formation: 'v', path: 'sway' },
         ],

@@ -34,8 +34,8 @@ const BRUSH_PARTS: BossPart[] = [
   {
     id: 'brush-left',
     sprite: 'bosspart-junk-dimension-brush',
-    x: -72,
-    y: 72,
+    x: -69, // on the brush drawn on its left side
+    y: 67,
     hitRadius: 26,
     share: 0.13,
     weakPoint: true,
@@ -45,8 +45,8 @@ const BRUSH_PARTS: BossPart[] = [
   {
     id: 'brush-right',
     sprite: 'bosspart-junk-dimension-brush',
-    x: 72,
-    y: 72,
+    x: 69,
+    y: 67,
     hitRadius: 26,
     share: 0.13,
     weakPoint: true,

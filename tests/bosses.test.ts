@@ -183,6 +183,12 @@ describe('weak points', () => {
     }
   });
 
+  it('has a stub picture on the list for every part that leaves a stub', () => {
+    for (const part of BOSSES.flatMap(partsOf)) {
+      if (part.stub) expect(assetKeys.has(`${part.sprite}-stub`), `${part.sprite}-stub`).toBe(true);
+    }
+  });
+
   it('never puts parts on the Spark shield phase (that one is about the Spark Burst)', () => {
     for (const b of BOSSES.filter((x) => x.needsSparkBurst)) {
       const last = b.phases[b.phases.length - 1];

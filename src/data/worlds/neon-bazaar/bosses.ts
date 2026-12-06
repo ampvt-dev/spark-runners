@@ -35,8 +35,8 @@ const SIDE_SCREENS: BossPart[] = [
   {
     id: 'screen-left',
     sprite: 'bosspart-neon-bazaar-screen',
-    x: -148,
-    y: 76,
+    x: -130, // on the screen drawn on its left side
+    y: 90,
     hitRadius: 40,
     share: 0.15,
     weakPoint: true,
@@ -46,8 +46,8 @@ const SIDE_SCREENS: BossPart[] = [
   {
     id: 'screen-right',
     sprite: 'bosspart-neon-bazaar-screen',
-    x: 148,
-    y: 76,
+    x: 130,
+    y: 90,
     hitRadius: 40,
     share: 0.15,
     weakPoint: true,

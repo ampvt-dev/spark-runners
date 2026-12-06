@@ -6,7 +6,7 @@
  * (src/data/worlds/frostline/looks.ts), so nothing is blocked.
  * Rules for every picture (canvas, ink, light, facing) are in ASSETS.md.
  */
-import { bossPart, farLayer, edgeLayer, music, prop, robot, section } from '../../assetKit';
+import { bossPart, bossStub, farLayer, edgeLayer, music, prop, robot, section } from '../../assetKit';
 import { groundArt } from '../groundArt';
 import { PALETTE, WORLD_ACCENT } from '../../palette';
 
@@ -97,7 +97,9 @@ export const FROSTLINE_ASSETS = [
     music('cryo', 'Cryo Sentinel boss fight: big, icy and heroic.'),
   ]),
   ...section(4, 'Frostline boss parts', [
-    bossPart('bosspart-frostline-cryo-cannon', 84,
-      "The Cryo Sentinel's LEFT shoulder cannon (a WEAK POINT): a round icy mount with frost crystals behind it, a steel barrel pointing DOWN at you, and a cold cyan glow in the muzzle. The game mirrors it for the right shoulder. Shoot both off before its middle can be hurt."),
+    bossPart('bosspart-frostline-cryo-cannon', 126,
+      "The Cryo Sentinel's LEFT shoulder cannon (a WEAK POINT), redrawn to sit exactly on the cannon already painted on the boss: a long violet-grey steel barrel hanging straight DOWN, a pale ice-blue ring near the end, and a glowing cyan mouth at the bottom. The game mirrors it for the right shoulder. Shoot both off before its middle can be hurt."),
+    bossStub('bosspart-frostline-cryo-cannon', 126,
+      "What's left of the LEFT shoulder cannon once it's shot off: a short, scorched, snapped-off stump of the barrel with a dark empty hole, bent bolts and a cracked frosty edge. The game mirrors it."),
   ]),
 ];

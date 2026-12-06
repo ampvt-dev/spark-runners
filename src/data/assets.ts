@@ -23,7 +23,6 @@ import {
   type Asset,
   type ImageAsset,
   type Maker,
-  type PlannedGroup,
   type View,
   bossPart,
   farLayer,
@@ -33,10 +32,11 @@ import {
   robot,
   section,
   sfx,
+  STORY_FRAME,
 } from './assetKit';
 import { WORLD_ASSETS } from './worlds';
 
-export type { Asset, ImageAsset, Maker, PlaceholderShape, PlannedGroup, Priority, SoundAsset, View } from './assetKit';
+export type { Asset, ImageAsset, Maker, PlaceholderShape, Priority, SoundAsset, View } from './assetKit';
 
 // ---------------------------------------------------------------------------
 // Helpers: small functions so each asset fits on one or two lines.
@@ -54,18 +54,12 @@ const LOOKS = {
 } as const;
 
 /** All 4 looks of one hull. Every look is an edit on the same canvas and center as look 1. */
-/** `redo` lists the looks the last art review sent back: they work in the game, but need another pass. */
-const hullLooks = (id: string, name: string, look1: string, color: number = PALETTE.heroEnamel, redo: number[] = []) => {
-  const tag = (look: number) => (redo.includes(look) ? ` (${REDO_08})` : '');
-  return [
-    hull(id, 1, `${name}${tag(1)}, LOOK 1 "Junk": ${look1}`, color),
-    hull(id, 2, `${name}${tag(2)}, ${LOOKS[2]}`, color),
-    hull(id, 3, `${name}${tag(3)}, ${LOOKS[3]}`, color),
-    hull(id, 4, `${name}${tag(4)}, ${LOOKS[4]}`, color),
-  ];
-};
-/** The note on a hull look that review 08 sent back. */
-const REDO_08 = 'REDO: see design/feedback-08.md';
+const hullLooks = (id: string, name: string, look1: string, color: number = PALETTE.heroEnamel) => [
+  hull(id, 1, `${name}, LOOK 1 "Junk": ${look1}`, color),
+  hull(id, 2, `${name}, ${LOOKS[2]}`, color),
+  hull(id, 3, `${name}, ${LOOKS[3]}`, color),
+  hull(id, 4, `${name}, ${LOOKS[4]}`, color),
+];
 
 /** Where shop icons show up, so the designer knows the sizes that matter. */
 const ICON_USE = 'Shown about 104 units wide on shop cards and 64 on the results screen; while locked, the game tints it dark grey.';
@@ -110,8 +104,9 @@ const illustration = (key: string, desc: string, color: number) =>
     transparent: false,
   });
 
+/** The story scene really shows portraits at 300, in a round frame (see STORY_FRAME). */
 const portrait = (who: string, mood: string, desc: string) =>
-  img(`portrait-${who}-${mood}`, 'portraits', 1024, [320, 320], 'three-quarter', desc, {
+  img(`portrait-${who}-${mood}`, 'portraits', 1024, [320, 320], 'three-quarter', `${desc} ${STORY_FRAME}`, {
     shape: 'circle',
     color: PALETTE.canopy,
   });
@@ -241,11 +236,11 @@ const priority1 = [
 
 const priority2 = [
   ...section(2, 'Player hulls', [
-    hull('scrapper', 2, `Starter hull (${REDO_08}). ${LOOKS[2]}`),
-    hull('scrapper', 3, `Starter hull (${REDO_08}). ${LOOKS[3]}`),
-    hull('scrapper', 4, `Starter hull (${REDO_08}). ${LOOKS[4]}`),
-    ...hullLooks('dune-hopper', 'Dune Hopper (Rustfall shop, light and fast)', 'a slim, long sand-skimmer with thin swept wings and one engine, a bit scuffed.', 0xf2d36b, [1, 2, 3, 4]),
-    ...hullLooks('tin-turtle', 'Tin Turtle (Rustfall shop, slow and very tough)', 'a wide, armored shell-shaped fighter with a stubby nose and two engines, dented.', 0x5fb08a, [2, 3, 4]),
+    hull('scrapper', 2, `Starter hull. ${LOOKS[2]}`),
+    hull('scrapper', 3, `Starter hull. ${LOOKS[3]}`),
+    hull('scrapper', 4, `Starter hull. ${LOOKS[4]}`),
+    ...hullLooks('dune-hopper', 'Dune Hopper (Rustfall shop, light and fast)', 'a slim, long sand-skimmer with thin swept wings and one engine, a bit scuffed.', 0xf2d36b),
+    ...hullLooks('tin-turtle', 'Tin Turtle (Rustfall shop, slow and very tough)', 'a wide, armored shell-shaped fighter with a stubby nose and two engines, dented.', 0x5fb08a),
   ]),
   ...section(2, 'Wingbots', [
     wingbot('buzz-drone', 'Buzz Drone: a tiny escort fighter that always fires straight ahead. Same style as the hero ship, not a ball. Fits either side.'),
@@ -367,7 +362,7 @@ const priority2 = [
     prop('rustfall', 'cracked-wall', 'Cracked scrap wall with a dark gap you could just fly through.', RF),
     fx('spark-glow', 256, 96, 'Faint Spark glow hinting at a secret: a very soft gold shimmer.'),
     pickup('spark-key', 44, 'Spark Key: one of 3 hidden keys. A gold key with a spark in its handle.', PALETTE.supernovaGold),
-    { ...robot('enemy-secret-vacuum', 'mini', 'Sir Lintsalot: a GIANT round robot vacuum, the boss of the Junk Dimension. Dial on top, a dust hole at the front (bottom) and spinning side brushes at the lower left and right (his guns). Delivered at 256: a crisper 512 redraw is welcome.', 'top-down-round'), file: 'assets/enemies/enemy-secret-vacuum.png' },
+    { ...robot('enemy-secret-vacuum', 'mini', 'Sir Lintsalot: a GIANT round robot vacuum, the boss of the Junk Dimension. Dial on top, a dust hole at the front (bottom) and spinning side brushes at the lower left and right (his guns, and weak points the game bolts on: see the Junk Dimension boss parts). Redrawn at 512 in brief 11.', 'top-down-round'), file: 'assets/enemies/enemy-secret-vacuum.png' },
     farLayer('bg-rustfall-night-far', 'Rustfall at night for the secret level (your Desert Signal look): indigo dunes, dark calm lane. Same tiling rules.', 0x221d33),
   ]),
   ...section(2, 'Droid sidekick (name to be decided)', [
@@ -402,7 +397,7 @@ const newWeapons = [
   ]),
   ...section(4, 'New weapons and the Thunder Toaster: Frostline shop (Boom Tube, Nail Gun, Saw Bot, Mini Boom, Wishbone Jr)', [
     icon('icon-nose-boom-tube', 'Nose Cannon "Boom Tube": a chunky launch tube with a fat missile peeking out of the front and a red-and-white striped tip.'),
-    icon('icon-power-thunder-toaster', 'Power Core "Thunder Toaster": a chunky chrome toaster with a lightning bolt on the side and purple sparks crackling out of the bread slots. The most energy of all.'),
+    icon('icon-power-thunder-toaster', 'Power Core "Thunder Toaster": a chunky chrome toaster with a lightning bolt on the side and purple sparks crackling out of the bread slots. Lots of energy (the later shop cores make even more).'),
     icon('icon-nose-nail-gun', 'Nose Cannon "Nail Gun": a stubby, fast nail gun with a long strip of nails feeding into its side.'),
     mount('nose-boom-tube', 40, 'Boom Tube, bolted onto the nose: one wide round launch tube pointing UP, with a dark opening and a red-and-white hazard stripe around the rim. Sits over the nose tip.'),
     mount('nose-nail-gun', 40, 'Nail Gun, bolted onto the nose: a short square barrel pointing UP, a nail strip along one side, a tiny glowing cyan muzzle. Sits over the nose tip.'),
@@ -420,29 +415,29 @@ const newWeapons = [
   // --- The depth pass: every world's shop gets a hull, a Shield Core and a Power Core,
   // and Verdance and Coral Deep get a Nose Cannon (src/data/hulls.ts, cores.ts, noseCannons.ts)
   ...section(4, 'Depth pass: Frostline shop (Snow Owl hull, Snow Globe shield)', [
-    ...hullLooks('snow-owl', 'Snow Owl (Frostline shop, tough and steady)', 'a round, fluffy-looking fighter with broad rounded wings like a snowy owl, two big round "eye" lights on the nose, icy white-blue plates, one engine.', 0xdfe9f5),
-    icon('icon-shield-snow-globe', 'Shield Core "Snow Globe": a glass snow globe on a little wooden base, with a tiny ship and swirling snow inside.'),
+    ...hullLooks('snow-owl', 'Snow Owl (Frostline shop, tough and steady)', 'a round, fluffy-looking fighter with broad rounded wings like a snowy owl, two big round cyan "eye" lights on the nose, one engine. Amber enamel body (the game paints it); icy white-blue feather plates on the wing edges and tail.', 0xdfe9f5),
+    icon('icon-shield-snow-globe', 'Shield Core "Snow Globe": a glass snow globe sitting on the riveted shield base (like the other Shield Core icons), with a tiny ship and swirling snow inside.'),
   ]),
   ...section(4, 'Depth pass: Verdance shop (Tree Frog hull, Thistle Blaster, Firefly Jar)', [
-    ...hullLooks('tree-frog', 'Tree Frog (Verdance shop, springy and tough)', 'a stubby, bright green fighter shaped a bit like a frog seen from above: wide head-shaped nose, round sticky toe-pads on its wingtips, two engines.', 0x6fcf5a),
+    ...hullLooks('tree-frog', 'Tree Frog (Verdance shop, springy and tough)', 'a stubby fighter shaped a bit like a frog seen from above: wide head-shaped nose, two bulging canopy "eyes", round sticky toe-pads on its wingtips, two engines. Amber enamel body (the game paints it); leaf-green toe-pads, canopy rims and stripes.', 0x6fcf5a),
     icon('icon-nose-thistle-blaster', 'Nose Cannon "Thistle Blaster": a green gun with a spiky purple thistle flower at the front and two thorny barrels leaning toward each other.'),
     mount('nose-thistle-blaster', 40, 'Thistle Blaster, bolted onto the nose: a leafy green base with two thorny barrels that lean IN toward each other (their shots cross in front of the ship), cyan tips. Sits over the nose tip.'),
     pointedShot('player-thorn', [10, 24], 'Thistle Blaster thorn, point UP: a slim green thorn with a pale tip and a thin cyan glow around it.'),
     icon('icon-power-firefly-jar', 'Power Core "Firefly Jar": a glass jar with a cork lid, full of happy glowing green fireflies.'),
   ]),
   ...section(4, 'Depth pass: Coral Deep shop (Reef Ray hull, Bubble Popper, Tide Turbine)', [
-    ...hullLooks('reef-ray', 'Reef Ray (Coral Deep shop, smooth and swift)', 'a flat fighter with very wide, smooth wings like a stingray gliding, a long thin tail fin at the back, sea-teal plates, one engine.', 0x3fb6c8),
+    ...hullLooks('reef-ray', 'Reef Ray (Coral Deep shop, smooth and swift)', 'a flat fighter with very wide, smooth wings like a stingray gliding, a long thin tail fin at the back, one engine. Amber enamel body (the game paints it); sea-teal wing edges and tail fin.', 0x3fb6c8),
     icon('icon-nose-bubble-popper', 'Nose Cannon "Bubble Popper": a round brass bubble-blower gun with a cyan band, a cluster of shiny bubbles floating out of its mouth.'),
     mount('nose-bubble-popper', 40, 'Bubble Popper, bolted onto the nose: a short round blower pointing UP with a cyan band, a see-through bubble just coming out of the top. Sits over the nose tip.'),
     shot('player-bubble', [20, 20], 'Bubble Popper bubble: a see-through cyan bubble with a white shiny spot. It bobs out, zooms off and pops on a robot.', 0x7fe8ff),
     icon('icon-power-tide-turbine', 'Power Core "Tide Turbine": a little underwater turbine with sea-green blades spinning in a swirl of water and bubbles.'),
   ]),
   ...section(4, 'Depth pass: Neon Bazaar shop (Neon Moth hull, Arcade Reactor)', [
-    ...hullLooks('neon-moth', 'Neon Moth (Neon Bazaar shop, dazzling)', 'a slim fighter with big swept moth wings edged in glowing pink and cyan neon tubes, two feathery antennae on the nose, two engines.', 0xd06bff),
-    icon('icon-power-arcade-reactor', 'Power Core "Arcade Reactor": the glowing heart of an arcade machine: a chunky box with a joystick, two round buttons and a bright pink energy screen.'),
+    ...hullLooks('neon-moth', 'Neon Moth (Neon Bazaar shop, dazzling)', 'a slim fighter with big swept moth wings edged in glowing cyan and violet neon tubes (never pink), two feathery antennae on the nose, two engines. Amber enamel body and wings (the game paints them).', 0xd06bff),
+    icon('icon-power-arcade-reactor', 'Power Core "Arcade Reactor": the glowing heart of an arcade machine: a chunky box with a joystick, two round buttons and a bright cyan energy screen (never pink).'),
   ]),
   ...section(4, 'Depth pass: Null Citadel shop (Brass Beetle hull, Mighty Mainspring)', [
-    ...hullLooks('brass-beetle', 'Brass Beetle (Null Citadel shop, the toughest shop hull)', 'a round clockwork beetle fighter with a polished brass shell split down the middle, a wind-up key on its back, little rivets, two engines.', 0xd9a441),
+    ...hullLooks('brass-beetle', 'Brass Beetle (Null Citadel shop, the toughest shop hull)', 'a round clockwork beetle fighter with a shell split down the middle, a wind-up key on its back, little rivets, two engines. Amber enamel shell (the game paints it); pale gold clockwork trim and key, never brass-orange.', 0xd9a441),
     icon('icon-power-mighty-mainspring', 'Power Core "Mighty Mainspring": a big coiled brass clock spring with a wind-up key, gold sparks of energy around it.'),
   ]),
 ];
@@ -540,83 +535,6 @@ const sounds = [
     sfx('boss-clink', '0.1', 'A shot bounces off a boss whose weak points are still on: a tiny bright metal "clink!" (plays a lot, so keep it quiet).'),
     sfx('boss-move', '0.4', 'A boss winds up its signature move: a rising "here it comes!" whoop. Exciting, not scary.'),
   ]),
-];
-
-// ---------------------------------------------------------------------------
-// PRIORITY 4 + 5: planned (exact names decided when we get there)
-// ---------------------------------------------------------------------------
-
-export const PLANNED: PlannedGroup[] = [
-  {
-    priority: 4, group: 'Worlds 3–6: robots',
-    pattern: 'enemy-{world}-{role}.png',
-    count: '5 per world × 4 worlds',
-    size: '256–512, as Rustfall',
-    desc: 'You name them and give each a one-line gimmick (your deliverable 4). Cover the same roles as Rustfall: swarmer, swooper, ground turret, spinner, heavy. One new trick per world.',
-  },
-  {
-    priority: 4, group: 'Worlds 3–6: mini-bosses and bosses',
-    pattern: 'miniboss-{world}-{name}.png, boss-{world}-{name}[-attack|-damaged].png',
-    count: '1 mini-boss + 3 boss poses per world',
-    size: '512 / 1024',
-    desc: 'Bosses: Logger Walker (Verdance), Tide Dredger (Coral Deep), Ad-Bot Blimp (Neon Bazaar). Emperor Null gets one sprite per phase instead of poses.',
-  },
-  {
-    priority: 4, group: 'Worlds 3–6: backgrounds and props',
-    pattern: 'bg-{world}-far.png, prop-{world}-{name}.png, bg-{world}-secret-far.png',
-    count: '1 far + 6 props + 1–2 secret backgrounds per world',
-    size: '1024×1536 / 512',
-    desc: 'Dark, calm center lane in every world; bright color at the edges. Include one secret clue prop per world.',
-  },
-  {
-    priority: 4, group: 'Worlds 2–6: hulls and shop icons',
-    pattern: 'hull-{name}-{1|2|3}.png, icon-{slot}-{name}.png, wing-{name}.png',
-    count: '4 hulls × 3 stages, ~15 item icons, ~4 Wingbots',
-    size: '512 / 256',
-    desc: 'One new hull each for Frostline, Verdance, Coral Deep and Neon Bazaar. Names come from your deliverable 8.',
-  },
-  {
-    priority: 4, group: 'Junk Dimension and endings',
-    pattern: 'bg-junk-dimension-far.png, prop-junk-dimension-{name}.png, enemy-junk-dimension-{role}.png, scene-ending-{1-3}.png',
-    count: '1 far + 6 props + 3 robots + 3 story pictures',
-    size: 'as above',
-    desc: 'Where Null dumps "deleted" things. Ending: the hero reboots Null; every robot wakes up free.',
-  },
-  {
-    priority: 4, group: 'Hero avatar expressions',
-    pattern: 'portrait-hero-{1-6}-{happy|worried}.png',
-    count: '12',
-    size: '1024',
-    desc: 'Nice to have. Edits of each neutral avatar.',
-  },
-  {
-    priority: 5, group: 'Supernova: elite robots',
-    pattern: '{enemy key}-elite.png',
-    count: 'one per robot (~35)',
-    size: 'same as the original',
-    desc: 'Same silhouette, star-gold-and-violet scheme, extra armor pieces.',
-  },
-  {
-    priority: 5, group: 'Supernova: gear and UI',
-    pattern: 'hull-nova-{name}-{1|2|3}.png, icon-{slot}-nova-{name}.png, ui-*-gold.png',
-    count: '3 hulls × 3 stages, ~12 icons, gold UI set',
-    size: '512 / 256 / as UI',
-    desc: 'Clearly more powerful than normal gear.',
-  },
-  {
-    priority: 5, group: 'World 7: The Far Rift',
-    pattern: 'bg-far-rift-far.png, prop-far-rift-{name}.png, enemy-far-rift-{role}.png, boss-far-rift-static-prime-{1-4}.png',
-    count: '1 far + 6 props + 5 robots + 4 boss phases',
-    size: 'as above',
-    desc: 'Static Prime: the most imposing design in the game, still not scary for a 7-year-old. One form per phase.',
-  },
-  {
-    priority: 5, group: 'True ending',
-    pattern: 'hull-legend-{1|2|3}.png, scene-true-ending-{1-3}.png',
-    count: '3 + 3',
-    size: '512 / 1024×1536',
-    desc: 'The one-of-a-kind legendary hull (with gold paint) and the true-ending pictures.',
-  },
 ];
 
 // ---------------------------------------------------------------------------

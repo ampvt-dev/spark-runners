@@ -28,8 +28,8 @@ const SAW_ARMS: BossPart[] = [
   {
     id: 'saw-left',
     sprite: 'bosspart-verdance-saw-arm',
-    x: -130,
-    y: 90,
+    x: -130, // on the saw drawn on its left arm
+    y: 91,
     hitRadius: 44,
     share: 0.15,
     weakPoint: true,
@@ -40,7 +40,7 @@ const SAW_ARMS: BossPart[] = [
     id: 'saw-right',
     sprite: 'bosspart-verdance-saw-arm',
     x: 130,
-    y: 90,
+    y: 91,
     hitRadius: 44,
     share: 0.15,
     weakPoint: true,

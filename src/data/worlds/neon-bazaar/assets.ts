@@ -11,7 +11,7 @@
  * little amber), never round pink lamps or dots. The middle lane is always
  * a dark street, so bullets stand out.
  */
-import { bossPart, farLayer, edgeLayer, img, music, prop, robot, section } from '../../assetKit';
+import { bossPart, bossStub, farLayer, edgeLayer, img, music, prop, robot, section } from '../../assetKit';
 import { groundArt } from '../groundArt';
 import { PALETTE } from '../../palette';
 import { NEON_CYAN, NEON_VIOLET, NIGHT, ROOF } from './colors';
@@ -136,7 +136,9 @@ export const NEON_BAZAAR_ASSETS = [
       "The Mega Register's cash drawer (KA-CHING! it shoots out on a chain): a dark box with neon cyan trim, four trays of gold coins and a handle at the front (bottom), with a steel ring at the TOP for the chain."),
     bossPart('bosspart-neon-bazaar-coin-bag', 64,
       "A coin bag that falls and pops into shots (the Register's sale, the Blimp's bargain bags): a tied canvas money sack with a gold star on the front and a caution-yellow light on the knot. NOT pink."),
-    bossPart('bosspart-neon-bazaar-screen', 88,
-      "The Ad-Bot Blimp's LEFT side screen (a WEAK POINT): a dark frame holding a bright cyan ad with violet and amber bars of 'text' (no real words), a speaker grille under it and a bolt in each corner. The game mirrors it for the right side."),
+    bossPart('bosspart-neon-bazaar-screen', 126,
+      "The Ad-Bot Blimp's LEFT side screen (a WEAK POINT), redrawn to sit exactly on the screen already painted on the boss: a dark navy screen in a lilac frame showing a gold crown over a violet hexagon badge with a lilac ring in it (Emperor Null's ad). No real words. The game mirrors it for the right side."),
+    bossStub('bosspart-neon-bazaar-screen', 126,
+      "What's left of the LEFT screen once it's shot off: the bent lilac frame with the screen smashed out (dark, with a few glass corners left), dangling wires and scorch marks. No crown. The game mirrors it."),
   ]),
 ];

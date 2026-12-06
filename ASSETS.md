@@ -13,9 +13,8 @@ Every picture the game needs is listed here with its exact filename and size.
 | 1 | 40 | 40 |
 | 2 | 106 | 99 |
 | 3 | 25 | 25 |
-| 4 | 280 | 214 |
-| 5 | 41 | 35 |
-| 4–5 | more planned (see the end) | — |
+| 4 | 289 | 214 |
+| 5 | 42 | 35 |
 
 ## Rules for every picture
 
@@ -43,7 +42,7 @@ Every picture the game needs is listed here with its exact filename and size.
 
 **Light and shadow.**
 - Light always comes from the **top-left**.
-- No cast shadows on sprites (the code adds drop shadows).
+- No cast shadows on sprites (the code adds drop shadows). Ground targets may have a soft contact shadow right under them: the code adds none.
 - Keep glows tight.
 
 **Ink.**
@@ -52,7 +51,7 @@ Every picture the game needs is listed here with its exact filename and size.
 - If you work at 1024 px instead, multiply by 1024 ÷ the delivered width.
 
 **Sets that must line up.** These must share the same canvas, center and footprint:
-- Hull stages 1–3.
+- Hull looks 1–4.
 - Boss poses (base / attack / damaged).
 
 Make the later images as edits of the first one.
@@ -75,7 +74,8 @@ Make the later images as edits of the first one.
 **Backgrounds.**
 - The far layer is 1024×1536 and **must tile top-to-bottom**.
 - Keep the center lane dark and low-detail; bright color only near the edges.
-- The mid layer is separate transparent **props** that the game scatters along the edges.
+- Some levels add a mid layer: 1024×1536, see-through, tiling top-to-bottom, covering only the outer edges (its middle is fully transparent).
+- Props are separate transparent pictures that the game scatters along the edges.
 
 **Animation.** None needed. The code does bobbing, tilting, flashing, flame flicker and explosions (from the debris pieces).
 
@@ -201,17 +201,17 @@ Make the later images as edits of the first one.
 
 | Done | File | Size | On screen | Ink | View | Alpha | Description |
 |---|---|---|---|---|---|---|---|
-| ✅ | `ships/hull-scrapper-2.png` | 512×512 | 96×96 | 11 px | top-down, faces UP | yes | Starter hull (REDO: see design/feedback-08.md). LOOK 2 "Fixed up": clean armor plates over the patches, small wingtip cannons, a second engine. The outline gets a little wider. |
-| ✅ | `ships/hull-scrapper-3.png` | 512×512 | 96×96 | 11 px | top-down, faces UP | yes | Starter hull (REDO: see design/feedback-08.md). LOOK 3 "High-tech": sleek new panels, glowing cyan energy lines, swept fins, bigger twin engines. The outline gets longer and sharper. |
-| ✅ | `ships/hull-scrapper-4.png` | 512×512 | 96×96 | 11 px | top-down, faces UP | yes | Starter hull (REDO: see design/feedback-08.md). LOOK 4 "Hero": polished white-and-amber armor, glowing power cores, longer wings with tip lights, three engines. The coolest ship on the planet. |
-| ✅ | `ships/hull-dune-hopper-1.png` | 512×512 | 96×96 | 11 px | top-down, faces UP | yes | Dune Hopper (Rustfall shop, light and fast) (REDO: see design/feedback-08.md), LOOK 1 "Junk": a slim, long sand-skimmer with thin swept wings and one engine, a bit scuffed. |
-| ✅ | `ships/hull-dune-hopper-2.png` | 512×512 | 96×96 | 11 px | top-down, faces UP | yes | Dune Hopper (Rustfall shop, light and fast) (REDO: see design/feedback-08.md), LOOK 2 "Fixed up": clean armor plates over the patches, small wingtip cannons, a second engine. The outline gets a little wider. |
-| ✅ | `ships/hull-dune-hopper-3.png` | 512×512 | 96×96 | 11 px | top-down, faces UP | yes | Dune Hopper (Rustfall shop, light and fast) (REDO: see design/feedback-08.md), LOOK 3 "High-tech": sleek new panels, glowing cyan energy lines, swept fins, bigger twin engines. The outline gets longer and sharper. |
-| ✅ | `ships/hull-dune-hopper-4.png` | 512×512 | 96×96 | 11 px | top-down, faces UP | yes | Dune Hopper (Rustfall shop, light and fast) (REDO: see design/feedback-08.md), LOOK 4 "Hero": polished white-and-amber armor, glowing power cores, longer wings with tip lights, three engines. The coolest ship on the planet. |
+| ✅ | `ships/hull-scrapper-2.png` | 512×512 | 96×96 | 11 px | top-down, faces UP | yes | Starter hull. LOOK 2 "Fixed up": clean armor plates over the patches, small wingtip cannons, a second engine. The outline gets a little wider. |
+| ✅ | `ships/hull-scrapper-3.png` | 512×512 | 96×96 | 11 px | top-down, faces UP | yes | Starter hull. LOOK 3 "High-tech": sleek new panels, glowing cyan energy lines, swept fins, bigger twin engines. The outline gets longer and sharper. |
+| ✅ | `ships/hull-scrapper-4.png` | 512×512 | 96×96 | 11 px | top-down, faces UP | yes | Starter hull. LOOK 4 "Hero": polished white-and-amber armor, glowing power cores, longer wings with tip lights, three engines. The coolest ship on the planet. |
+| ✅ | `ships/hull-dune-hopper-1.png` | 512×512 | 96×96 | 11 px | top-down, faces UP | yes | Dune Hopper (Rustfall shop, light and fast), LOOK 1 "Junk": a slim, long sand-skimmer with thin swept wings and one engine, a bit scuffed. |
+| ✅ | `ships/hull-dune-hopper-2.png` | 512×512 | 96×96 | 11 px | top-down, faces UP | yes | Dune Hopper (Rustfall shop, light and fast), LOOK 2 "Fixed up": clean armor plates over the patches, small wingtip cannons, a second engine. The outline gets a little wider. |
+| ✅ | `ships/hull-dune-hopper-3.png` | 512×512 | 96×96 | 11 px | top-down, faces UP | yes | Dune Hopper (Rustfall shop, light and fast), LOOK 3 "High-tech": sleek new panels, glowing cyan energy lines, swept fins, bigger twin engines. The outline gets longer and sharper. |
+| ✅ | `ships/hull-dune-hopper-4.png` | 512×512 | 96×96 | 11 px | top-down, faces UP | yes | Dune Hopper (Rustfall shop, light and fast), LOOK 4 "Hero": polished white-and-amber armor, glowing power cores, longer wings with tip lights, three engines. The coolest ship on the planet. |
 | ✅ | `ships/hull-tin-turtle-1.png` | 512×512 | 96×96 | 11 px | top-down, faces UP | yes | Tin Turtle (Rustfall shop, slow and very tough), LOOK 1 "Junk": a wide, armored shell-shaped fighter with a stubby nose and two engines, dented. |
-| ✅ | `ships/hull-tin-turtle-2.png` | 512×512 | 96×96 | 11 px | top-down, faces UP | yes | Tin Turtle (Rustfall shop, slow and very tough) (REDO: see design/feedback-08.md), LOOK 2 "Fixed up": clean armor plates over the patches, small wingtip cannons, a second engine. The outline gets a little wider. |
-| ✅ | `ships/hull-tin-turtle-3.png` | 512×512 | 96×96 | 11 px | top-down, faces UP | yes | Tin Turtle (Rustfall shop, slow and very tough) (REDO: see design/feedback-08.md), LOOK 3 "High-tech": sleek new panels, glowing cyan energy lines, swept fins, bigger twin engines. The outline gets longer and sharper. |
-| ✅ | `ships/hull-tin-turtle-4.png` | 512×512 | 96×96 | 11 px | top-down, faces UP | yes | Tin Turtle (Rustfall shop, slow and very tough) (REDO: see design/feedback-08.md), LOOK 4 "Hero": polished white-and-amber armor, glowing power cores, longer wings with tip lights, three engines. The coolest ship on the planet. |
+| ✅ | `ships/hull-tin-turtle-2.png` | 512×512 | 96×96 | 11 px | top-down, faces UP | yes | Tin Turtle (Rustfall shop, slow and very tough), LOOK 2 "Fixed up": clean armor plates over the patches, small wingtip cannons, a second engine. The outline gets a little wider. |
+| ✅ | `ships/hull-tin-turtle-3.png` | 512×512 | 96×96 | 11 px | top-down, faces UP | yes | Tin Turtle (Rustfall shop, slow and very tough), LOOK 3 "High-tech": sleek new panels, glowing cyan energy lines, swept fins, bigger twin engines. The outline gets longer and sharper. |
+| ✅ | `ships/hull-tin-turtle-4.png` | 512×512 | 96×96 | 11 px | top-down, faces UP | yes | Tin Turtle (Rustfall shop, slow and very tough), LOOK 4 "Hero": polished white-and-amber armor, glowing power cores, longer wings with tip lights, three engines. The coolest ship on the planet. |
 
 ### Wingbots
 
@@ -291,13 +291,13 @@ Make the later images as edits of the first one.
 
 | Done | File | Size | On screen | Ink | View | Alpha | Description |
 |---|---|---|---|---|---|---|---|
-| ✅ | `portraits/portrait-kestrel-neutral.png` | 1024×1024 | 320×320 | 6 px | 3/4 view | yes | Old Kestrel (name may change): gruff old junkyard owner and retired ace pilot. Goggles on the forehead, big gloves. |
-| ✅ | `portraits/portrait-kestrel-happy.png` | 1024×1024 | 320×320 | 6 px | 3/4 view | yes | Kestrel, secretly proud (trying not to smile). |
-| ✅ | `portraits/portrait-kestrel-worried.png` | 1024×1024 | 320×320 | 6 px | 3/4 view | yes | Kestrel, worried. |
-| ✅ | `portraits/portrait-null-neutral.png` | 1024×1024 | 320×320 | 6 px | 3/4 view | yes | Emperor Null, neutral: cold, sleek robot brain with a huge ring eye. Dramatic, not scary. |
-| ✅ | `portraits/portrait-null-happy.png` | 1024×1024 | 320×320 | 6 px | 3/4 view | yes | Emperor Null, smug. |
-| ✅ | `portraits/portrait-null-worried.png` | 1024×1024 | 320×320 | 6 px | 3/4 view | yes | Emperor Null, glitching and annoyed. |
-| ✅ | `portraits/portrait-scrapjaw-neutral.png` | 1024×1024 | 320×320 | 6 px | 3/4 view | yes | Scrapjaw, Null's boss on Rustfall: a huge junk robot that is mostly jaw. Silly-menacing, matches the boss sprite. |
+| ✅ | `portraits/portrait-kestrel-neutral.png` | 1024×1024 | 320×320 | 6 px | 3/4 view | yes | Old Kestrel (name may change): gruff old junkyard owner and retired ace pilot. Goggles on the forehead, big gloves. Shown 300 wide in the story's round frame: keep the character inside the circle. |
+| ✅ | `portraits/portrait-kestrel-happy.png` | 1024×1024 | 320×320 | 6 px | 3/4 view | yes | Kestrel, secretly proud (trying not to smile). Shown 300 wide in the story's round frame: keep the character inside the circle. |
+| ✅ | `portraits/portrait-kestrel-worried.png` | 1024×1024 | 320×320 | 6 px | 3/4 view | yes | Kestrel, worried. Shown 300 wide in the story's round frame: keep the character inside the circle. |
+| ✅ | `portraits/portrait-null-neutral.png` | 1024×1024 | 320×320 | 6 px | 3/4 view | yes | Emperor Null, neutral: cold, sleek robot brain with a huge ring eye. Dramatic, not scary. Shown 300 wide in the story's round frame: keep the character inside the circle. |
+| ✅ | `portraits/portrait-null-happy.png` | 1024×1024 | 320×320 | 6 px | 3/4 view | yes | Emperor Null, smug. Shown 300 wide in the story's round frame: keep the character inside the circle. |
+| ✅ | `portraits/portrait-null-worried.png` | 1024×1024 | 320×320 | 6 px | 3/4 view | yes | Emperor Null, glitching and annoyed. Shown 300 wide in the story's round frame: keep the character inside the circle. |
+| ✅ | `portraits/portrait-scrapjaw-neutral.png` | 1024×1024 | 320×320 | 6 px | 3/4 view | yes | Scrapjaw, Null's boss on Rustfall: a huge junk robot that is mostly jaw. Silly-menacing, matches the boss sprite. Shown 300 wide in the story's round frame: keep the character inside the circle. |
 
 ### Hangar slot icons (each sets the shape family for its category)
 
@@ -348,28 +348,28 @@ Make the later images as edits of the first one.
 | ✅ | `props/prop-rustfall-cracked-wall.png` | 512×512 | 192×192 | 5 px | top-down | yes | Cracked scrap wall with a dark gap you could just fly through. |
 | ✅ | `fx/fx-spark-glow.png` | 256×256 | 96×96 | 5 px | top-down | yes | Faint Spark glow hinting at a secret: a very soft gold shimmer. |
 | ✅ | `pickups/pickup-spark-key.png` | 128×128 | 44×44 | 6 px | top-down | yes | Spark Key: one of 3 hidden keys. A gold key with a spark in its handle. |
-| ✅ | `enemies/enemy-secret-vacuum.png` | 512×512 | 224×224 | 7 px | top-down, any angle | yes | Sir Lintsalot: a GIANT round robot vacuum, the boss of the Junk Dimension. Dial on top, a dust hole at the front (bottom) and spinning side brushes at the lower left and right (his guns). Delivered at 256: a crisper 512 redraw is welcome. |
+| ✅ | `enemies/enemy-secret-vacuum.png` | 512×512 | 224×224 | 7 px | top-down, any angle | yes | Sir Lintsalot: a GIANT round robot vacuum, the boss of the Junk Dimension. Dial on top, a dust hole at the front (bottom) and spinning side brushes at the lower left and right (his guns, and weak points the game bolts on: see the Junk Dimension boss parts). Redrawn at 512 in brief 11. |
 | ✅ | `backgrounds/bg-rustfall-night-far.png` | 1024×1536 | 768×1152 | — | top-down | **solid** | Rustfall at night for the secret level (your Desert Signal look): indigo dunes, dark calm lane. Same tiling rules. |
 
 ### Droid sidekick (name to be decided)
 
 | Done | File | Size | On screen | Ink | View | Alpha | Description |
 |---|---|---|---|---|---|---|---|
-| ✅ | `portraits/portrait-droid-neutral.png` | 1024×1024 | 320×320 | 6 px | 3/4 view | yes | Droid sidekick, neutral. Nervous-but-brave co-pilot. Must not look like any famous movie droid. |
-| ✅ | `portraits/portrait-droid-happy.png` | 1024×1024 | 320×320 | 6 px | 3/4 view | yes | Droid, happy. |
-| ✅ | `portraits/portrait-droid-worried.png` | 1024×1024 | 320×320 | 6 px | 3/4 view | yes | Droid, worried. |
-| ✅ | `portraits/portrait-droid-panic.png` | 1024×1024 | 320×320 | 6 px | 3/4 view | yes | Droid, full panic (for "WARP DETECTED!"). |
+| ✅ | `portraits/portrait-droid-neutral.png` | 1024×1024 | 320×320 | 6 px | 3/4 view | yes | Droid sidekick, neutral. Nervous-but-brave co-pilot. Must not look like any famous movie droid. Shown 300 wide in the story's round frame: keep the character inside the circle. |
+| ✅ | `portraits/portrait-droid-happy.png` | 1024×1024 | 320×320 | 6 px | 3/4 view | yes | Droid, happy. Shown 300 wide in the story's round frame: keep the character inside the circle. |
+| ✅ | `portraits/portrait-droid-worried.png` | 1024×1024 | 320×320 | 6 px | 3/4 view | yes | Droid, worried. Shown 300 wide in the story's round frame: keep the character inside the circle. |
+| ✅ | `portraits/portrait-droid-panic.png` | 1024×1024 | 320×320 | 6 px | 3/4 view | yes | Droid, full panic (for "WARP DETECTED!"). Shown 300 wide in the story's round frame: keep the character inside the circle. |
 
 ### Hero avatars (6 choices; range of skin tones, hair, gender-neutral flight suits)
 
 | Done | File | Size | On screen | Ink | View | Alpha | Description |
 |---|---|---|---|---|---|---|---|
-| ✅ | `portraits/portrait-hero-1-neutral.png` | 1024×1024 | 320×320 | 6 px | 3/4 view | yes | Hero avatar 1 of 6: junkyard kid in a patched flight suit, neutral face. |
-| ✅ | `portraits/portrait-hero-2-neutral.png` | 1024×1024 | 320×320 | 6 px | 3/4 view | yes | Hero avatar 2 of 6: junkyard kid in a patched flight suit, neutral face. |
-| ✅ | `portraits/portrait-hero-3-neutral.png` | 1024×1024 | 320×320 | 6 px | 3/4 view | yes | Hero avatar 3 of 6: junkyard kid in a patched flight suit, neutral face. |
-| ✅ | `portraits/portrait-hero-4-neutral.png` | 1024×1024 | 320×320 | 6 px | 3/4 view | yes | Hero avatar 4 of 6: junkyard kid in a patched flight suit, neutral face. |
-| ✅ | `portraits/portrait-hero-5-neutral.png` | 1024×1024 | 320×320 | 6 px | 3/4 view | yes | Hero avatar 5 of 6: junkyard kid in a patched flight suit, neutral face. |
-| ✅ | `portraits/portrait-hero-6-neutral.png` | 1024×1024 | 320×320 | 6 px | 3/4 view | yes | Hero avatar 6 of 6: junkyard kid in a patched flight suit, neutral face. |
+| ✅ | `portraits/portrait-hero-1-neutral.png` | 1024×1024 | 320×320 | 6 px | 3/4 view | yes | Hero avatar 1 of 6: junkyard kid in a patched flight suit, neutral face. Shown 300 wide in the story's round frame: keep the character inside the circle. |
+| ✅ | `portraits/portrait-hero-2-neutral.png` | 1024×1024 | 320×320 | 6 px | 3/4 view | yes | Hero avatar 2 of 6: junkyard kid in a patched flight suit, neutral face. Shown 300 wide in the story's round frame: keep the character inside the circle. |
+| ✅ | `portraits/portrait-hero-3-neutral.png` | 1024×1024 | 320×320 | 6 px | 3/4 view | yes | Hero avatar 3 of 6: junkyard kid in a patched flight suit, neutral face. Shown 300 wide in the story's round frame: keep the character inside the circle. |
+| ✅ | `portraits/portrait-hero-4-neutral.png` | 1024×1024 | 320×320 | 6 px | 3/4 view | yes | Hero avatar 4 of 6: junkyard kid in a patched flight suit, neutral face. Shown 300 wide in the story's round frame: keep the character inside the circle. |
+| ✅ | `portraits/portrait-hero-5-neutral.png` | 1024×1024 | 320×320 | 6 px | 3/4 view | yes | Hero avatar 5 of 6: junkyard kid in a patched flight suit, neutral face. Shown 300 wide in the story's round frame: keep the character inside the circle. |
+| ✅ | `portraits/portrait-hero-6-neutral.png` | 1024×1024 | 320×320 | 6 px | 3/4 view | yes | Hero avatar 6 of 6: junkyard kid in a patched flight suit, neutral face. Shown 300 wide in the story's round frame: keep the character inside the circle. |
 
 ### New weapons: Rustfall shop (Wishbone, Wrench Saw)
 
@@ -462,7 +462,7 @@ Make the later images as edits of the first one.
 | Done | File | Size | On screen | Ink | View | Alpha | Description |
 |---|---|---|---|---|---|---|---|
 | ✅ | `icons/icon-nose-boom-tube.png` | 256×256 | 96×96 | 5 px | 3/4 view | yes | Nose Cannon "Boom Tube": a chunky launch tube with a fat missile peeking out of the front and a red-and-white striped tip. Shown about 104 units wide on shop cards and 64 on the results screen; while locked, the game tints it dark grey. |
-| ✅ | `icons/icon-power-thunder-toaster.png` | 256×256 | 96×96 | 5 px | 3/4 view | yes | Power Core "Thunder Toaster": a chunky chrome toaster with a lightning bolt on the side and purple sparks crackling out of the bread slots. The most energy of all. Shown about 104 units wide on shop cards and 64 on the results screen; while locked, the game tints it dark grey. |
+| ✅ | `icons/icon-power-thunder-toaster.png` | 256×256 | 96×96 | 5 px | 3/4 view | yes | Power Core "Thunder Toaster": a chunky chrome toaster with a lightning bolt on the side and purple sparks crackling out of the bread slots. Lots of energy (the later shop cores make even more). Shown about 104 units wide on shop cards and 64 on the results screen; while locked, the game tints it dark grey. |
 | ✅ | `icons/icon-nose-nail-gun.png` | 256×256 | 96×96 | 5 px | 3/4 view | yes | Nose Cannon "Nail Gun": a stubby, fast nail gun with a long strip of nails feeding into its side. Shown about 104 units wide on shop cards and 64 on the results screen; while locked, the game tints it dark grey. |
 | ✅ | `ships/mount-nose-boom-tube.png` | 256×256 | 40×40 | 13 px | top-down, faces UP | yes | Boom Tube, bolted onto the nose: one wide round launch tube pointing UP, with a dark opening and a red-and-white hazard stripe around the rim. Sits over the nose tip. |
 | ✅ | `ships/mount-nose-nail-gun.png` | 256×256 | 40×40 | 13 px | top-down, faces UP | yes | Nail Gun, bolted onto the nose: a short square barrel pointing UP, a nail strip along one side, a tiny glowing cyan muzzle. Sits over the nose tip. |
@@ -476,17 +476,17 @@ Make the later images as edits of the first one.
 
 | Done | File | Size | On screen | Ink | View | Alpha | Description |
 |---|---|---|---|---|---|---|---|
-| ⬜ | `ships/hull-snow-owl-1.png` | 512×512 | 96×96 | 11 px | top-down, faces UP | yes | Snow Owl (Frostline shop, tough and steady), LOOK 1 "Junk": a round, fluffy-looking fighter with broad rounded wings like a snowy owl, two big round "eye" lights on the nose, icy white-blue plates, one engine. |
+| ⬜ | `ships/hull-snow-owl-1.png` | 512×512 | 96×96 | 11 px | top-down, faces UP | yes | Snow Owl (Frostline shop, tough and steady), LOOK 1 "Junk": a round, fluffy-looking fighter with broad rounded wings like a snowy owl, two big round cyan "eye" lights on the nose, one engine. Amber enamel body (the game paints it); icy white-blue feather plates on the wing edges and tail. |
 | ⬜ | `ships/hull-snow-owl-2.png` | 512×512 | 96×96 | 11 px | top-down, faces UP | yes | Snow Owl (Frostline shop, tough and steady), LOOK 2 "Fixed up": clean armor plates over the patches, small wingtip cannons, a second engine. The outline gets a little wider. |
 | ⬜ | `ships/hull-snow-owl-3.png` | 512×512 | 96×96 | 11 px | top-down, faces UP | yes | Snow Owl (Frostline shop, tough and steady), LOOK 3 "High-tech": sleek new panels, glowing cyan energy lines, swept fins, bigger twin engines. The outline gets longer and sharper. |
 | ⬜ | `ships/hull-snow-owl-4.png` | 512×512 | 96×96 | 11 px | top-down, faces UP | yes | Snow Owl (Frostline shop, tough and steady), LOOK 4 "Hero": polished white-and-amber armor, glowing power cores, longer wings with tip lights, three engines. The coolest ship on the planet. |
-| ⬜ | `icons/icon-shield-snow-globe.png` | 256×256 | 96×96 | 5 px | 3/4 view | yes | Shield Core "Snow Globe": a glass snow globe on a little wooden base, with a tiny ship and swirling snow inside. Shown about 104 units wide on shop cards and 64 on the results screen; while locked, the game tints it dark grey. |
+| ⬜ | `icons/icon-shield-snow-globe.png` | 256×256 | 96×96 | 5 px | 3/4 view | yes | Shield Core "Snow Globe": a glass snow globe sitting on the riveted shield base (like the other Shield Core icons), with a tiny ship and swirling snow inside. Shown about 104 units wide on shop cards and 64 on the results screen; while locked, the game tints it dark grey. |
 
 ### Depth pass: Verdance shop (Tree Frog hull, Thistle Blaster, Firefly Jar)
 
 | Done | File | Size | On screen | Ink | View | Alpha | Description |
 |---|---|---|---|---|---|---|---|
-| ⬜ | `ships/hull-tree-frog-1.png` | 512×512 | 96×96 | 11 px | top-down, faces UP | yes | Tree Frog (Verdance shop, springy and tough), LOOK 1 "Junk": a stubby, bright green fighter shaped a bit like a frog seen from above: wide head-shaped nose, round sticky toe-pads on its wingtips, two engines. |
+| ⬜ | `ships/hull-tree-frog-1.png` | 512×512 | 96×96 | 11 px | top-down, faces UP | yes | Tree Frog (Verdance shop, springy and tough), LOOK 1 "Junk": a stubby fighter shaped a bit like a frog seen from above: wide head-shaped nose, two bulging canopy "eyes", round sticky toe-pads on its wingtips, two engines. Amber enamel body (the game paints it); leaf-green toe-pads, canopy rims and stripes. |
 | ⬜ | `ships/hull-tree-frog-2.png` | 512×512 | 96×96 | 11 px | top-down, faces UP | yes | Tree Frog (Verdance shop, springy and tough), LOOK 2 "Fixed up": clean armor plates over the patches, small wingtip cannons, a second engine. The outline gets a little wider. |
 | ⬜ | `ships/hull-tree-frog-3.png` | 512×512 | 96×96 | 11 px | top-down, faces UP | yes | Tree Frog (Verdance shop, springy and tough), LOOK 3 "High-tech": sleek new panels, glowing cyan energy lines, swept fins, bigger twin engines. The outline gets longer and sharper. |
 | ⬜ | `ships/hull-tree-frog-4.png` | 512×512 | 96×96 | 11 px | top-down, faces UP | yes | Tree Frog (Verdance shop, springy and tough), LOOK 4 "Hero": polished white-and-amber armor, glowing power cores, longer wings with tip lights, three engines. The coolest ship on the planet. |
@@ -499,7 +499,7 @@ Make the later images as edits of the first one.
 
 | Done | File | Size | On screen | Ink | View | Alpha | Description |
 |---|---|---|---|---|---|---|---|
-| ⬜ | `ships/hull-reef-ray-1.png` | 512×512 | 96×96 | 11 px | top-down, faces UP | yes | Reef Ray (Coral Deep shop, smooth and swift), LOOK 1 "Junk": a flat fighter with very wide, smooth wings like a stingray gliding, a long thin tail fin at the back, sea-teal plates, one engine. |
+| ⬜ | `ships/hull-reef-ray-1.png` | 512×512 | 96×96 | 11 px | top-down, faces UP | yes | Reef Ray (Coral Deep shop, smooth and swift), LOOK 1 "Junk": a flat fighter with very wide, smooth wings like a stingray gliding, a long thin tail fin at the back, one engine. Amber enamel body (the game paints it); sea-teal wing edges and tail fin. |
 | ⬜ | `ships/hull-reef-ray-2.png` | 512×512 | 96×96 | 11 px | top-down, faces UP | yes | Reef Ray (Coral Deep shop, smooth and swift), LOOK 2 "Fixed up": clean armor plates over the patches, small wingtip cannons, a second engine. The outline gets a little wider. |
 | ⬜ | `ships/hull-reef-ray-3.png` | 512×512 | 96×96 | 11 px | top-down, faces UP | yes | Reef Ray (Coral Deep shop, smooth and swift), LOOK 3 "High-tech": sleek new panels, glowing cyan energy lines, swept fins, bigger twin engines. The outline gets longer and sharper. |
 | ⬜ | `ships/hull-reef-ray-4.png` | 512×512 | 96×96 | 11 px | top-down, faces UP | yes | Reef Ray (Coral Deep shop, smooth and swift), LOOK 4 "Hero": polished white-and-amber armor, glowing power cores, longer wings with tip lights, three engines. The coolest ship on the planet. |
@@ -512,17 +512,17 @@ Make the later images as edits of the first one.
 
 | Done | File | Size | On screen | Ink | View | Alpha | Description |
 |---|---|---|---|---|---|---|---|
-| ⬜ | `ships/hull-neon-moth-1.png` | 512×512 | 96×96 | 11 px | top-down, faces UP | yes | Neon Moth (Neon Bazaar shop, dazzling), LOOK 1 "Junk": a slim fighter with big swept moth wings edged in glowing pink and cyan neon tubes, two feathery antennae on the nose, two engines. |
+| ⬜ | `ships/hull-neon-moth-1.png` | 512×512 | 96×96 | 11 px | top-down, faces UP | yes | Neon Moth (Neon Bazaar shop, dazzling), LOOK 1 "Junk": a slim fighter with big swept moth wings edged in glowing cyan and violet neon tubes (never pink), two feathery antennae on the nose, two engines. Amber enamel body and wings (the game paints them). |
 | ⬜ | `ships/hull-neon-moth-2.png` | 512×512 | 96×96 | 11 px | top-down, faces UP | yes | Neon Moth (Neon Bazaar shop, dazzling), LOOK 2 "Fixed up": clean armor plates over the patches, small wingtip cannons, a second engine. The outline gets a little wider. |
 | ⬜ | `ships/hull-neon-moth-3.png` | 512×512 | 96×96 | 11 px | top-down, faces UP | yes | Neon Moth (Neon Bazaar shop, dazzling), LOOK 3 "High-tech": sleek new panels, glowing cyan energy lines, swept fins, bigger twin engines. The outline gets longer and sharper. |
 | ⬜ | `ships/hull-neon-moth-4.png` | 512×512 | 96×96 | 11 px | top-down, faces UP | yes | Neon Moth (Neon Bazaar shop, dazzling), LOOK 4 "Hero": polished white-and-amber armor, glowing power cores, longer wings with tip lights, three engines. The coolest ship on the planet. |
-| ⬜ | `icons/icon-power-arcade-reactor.png` | 256×256 | 96×96 | 5 px | 3/4 view | yes | Power Core "Arcade Reactor": the glowing heart of an arcade machine: a chunky box with a joystick, two round buttons and a bright pink energy screen. Shown about 104 units wide on shop cards and 64 on the results screen; while locked, the game tints it dark grey. |
+| ⬜ | `icons/icon-power-arcade-reactor.png` | 256×256 | 96×96 | 5 px | 3/4 view | yes | Power Core "Arcade Reactor": the glowing heart of an arcade machine: a chunky box with a joystick, two round buttons and a bright cyan energy screen (never pink). Shown about 104 units wide on shop cards and 64 on the results screen; while locked, the game tints it dark grey. |
 
 ### Depth pass: Null Citadel shop (Brass Beetle hull, Mighty Mainspring)
 
 | Done | File | Size | On screen | Ink | View | Alpha | Description |
 |---|---|---|---|---|---|---|---|
-| ⬜ | `ships/hull-brass-beetle-1.png` | 512×512 | 96×96 | 11 px | top-down, faces UP | yes | Brass Beetle (Null Citadel shop, the toughest shop hull), LOOK 1 "Junk": a round clockwork beetle fighter with a polished brass shell split down the middle, a wind-up key on its back, little rivets, two engines. |
+| ⬜ | `ships/hull-brass-beetle-1.png` | 512×512 | 96×96 | 11 px | top-down, faces UP | yes | Brass Beetle (Null Citadel shop, the toughest shop hull), LOOK 1 "Junk": a round clockwork beetle fighter with a shell split down the middle, a wind-up key on its back, little rivets, two engines. Amber enamel shell (the game paints it); pale gold clockwork trim and key, never brass-orange. |
 | ⬜ | `ships/hull-brass-beetle-2.png` | 512×512 | 96×96 | 11 px | top-down, faces UP | yes | Brass Beetle (Null Citadel shop, the toughest shop hull), LOOK 2 "Fixed up": clean armor plates over the patches, small wingtip cannons, a second engine. The outline gets a little wider. |
 | ⬜ | `ships/hull-brass-beetle-3.png` | 512×512 | 96×96 | 11 px | top-down, faces UP | yes | Brass Beetle (Null Citadel shop, the toughest shop hull), LOOK 3 "High-tech": sleek new panels, glowing cyan energy lines, swept fins, bigger twin engines. The outline gets longer and sharper. |
 | ⬜ | `ships/hull-brass-beetle-4.png` | 512×512 | 96×96 | 11 px | top-down, faces UP | yes | Brass Beetle (Null Citadel shop, the toughest shop hull), LOOK 4 "Hero": polished white-and-amber armor, glowing power cores, longer wings with tip lights, three engines. The coolest ship on the planet. |
@@ -592,7 +592,8 @@ Make the later images as edits of the first one.
 
 | Done | File | Size | On screen | Ink | View | Alpha | Description |
 |---|---|---|---|---|---|---|---|
-| ⬜ | `bosses/bosspart-frostline-cryo-cannon.png` | 512×512 | 84×84 | 18 px | top-down, faces DOWN | yes | The Cryo Sentinel's LEFT shoulder cannon (a WEAK POINT): a round icy mount with frost crystals behind it, a steel barrel pointing DOWN at you, and a cold cyan glow in the muzzle. The game mirrors it for the right shoulder. Shoot both off before its middle can be hurt. |
+| ⬜ | `bosses/bosspart-frostline-cryo-cannon.png` | 512×512 | 126×126 | 12 px | top-down, faces DOWN | yes | The Cryo Sentinel's LEFT shoulder cannon (a WEAK POINT), redrawn to sit exactly on the cannon already painted on the boss: a long violet-grey steel barrel hanging straight DOWN, a pale ice-blue ring near the end, and a glowing cyan mouth at the bottom. The game mirrors it for the right shoulder. Shoot both off before its middle can be hurt. |
+| ⬜ | `bosses/bosspart-frostline-cryo-cannon-stub.png` | 512×512 | 126×126 | 12 px | top-down, faces DOWN | yes | What's left of the LEFT shoulder cannon once it's shot off: a short, scorched, snapped-off stump of the barrel with a dark empty hole, bent bolts and a cracked frosty edge. The game mirrors it. Same canvas, center and on-screen size as the part, and it covers every bit of the part drawn on the boss. Reads as EMPTY and broken (it also shows while the part is out on its chain). The game adds the sparks. |
 
 ### Verdance robots
 
@@ -671,7 +672,8 @@ Make the later images as edits of the first one.
 
 | Done | File | Size | On screen | Ink | View | Alpha | Description |
 |---|---|---|---|---|---|---|---|
-| ⬜ | `bosses/bosspart-verdance-saw-arm.png` | 512×512 | 96×96 | 16 px | top-down, faces DOWN | yes | The Logger Walker's LEFT saw arm (a WEAK POINT that shoots out on a chain): a green arm bracket at the TOP holding a round steel tree-trimming saw with chunky blunt teeth and a yellow hub. The game mirrors it for the right arm. Friendly tool, not scary. |
+| ⬜ | `bosses/bosspart-verdance-saw-arm.png` | 512×512 | 118×118 | 13 px | top-down, faces DOWN | yes | The Logger Walker's LEFT saw (a WEAK POINT that shoots out on a chain), redrawn to sit exactly on the saw already painted on the boss: a round pale-steel tree-trimming blade seen flat from above, chunky blunt teeth, and a violet hexagon hub with a slotted bolt. No arm and no chain (the game draws the chain). The game mirrors it for the right arm. Friendly tool, not scary. |
+| ⬜ | `bosses/bosspart-verdance-saw-arm-stub.png` | 512×512 | 118×118 | 13 px | top-down, faces DOWN | yes | What's left on the LEFT arm once the saw is gone: the bare, bent axle mount where the blade was, a dark empty round socket, a snapped bolt and scorch marks. The game mirrors it. Same canvas, center and on-screen size as the part, and it covers every bit of the part drawn on the boss. Reads as EMPTY and broken (it also shows while the part is out on its chain). The game adds the sparks. |
 
 ### Coral Deep robots
 
@@ -749,8 +751,9 @@ Make the later images as edits of the first one.
 
 | Done | File | Size | On screen | Ink | View | Alpha | Description |
 |---|---|---|---|---|---|---|---|
-| ⬜ | `bosses/bosspart-coral-deep-mop.png` | 512×512 | 96×96 | 16 px | top-down, faces DOWN | yes | Octo-Mop's mop head (it flings it out on a chain): a steel ring at the TOP for the chain, a short handle, a sea-teal cuff and a floppy bunch of soapy pale blue-grey strands hanging DOWN. |
-| ⬜ | `bosses/bosspart-coral-deep-claw.png` | 512×512 | 88×88 | 17 px | top-down, faces DOWN | yes | The Tide Dredger's LEFT claw scoop (a WEAK POINT): a yellow digging bucket facing DOWN with a teal hinge on top and blunt steel teeth along the bottom. The game mirrors it for the right claw. Shoot both off before its middle can be hurt. |
+| ⬜ | `bosses/bosspart-coral-deep-mop.png` | 512×512 | 96×96 | 16 px | top-down, faces DOWN | yes | Octo-Mop's mop head (it flings it out on a chain): a steel ring at the TOP for the chain, a short violet-grey handle, a sea-teal cuff and a big fluffy cream-white mop head with pale teal shading hanging DOWN (like the mop heads on its arms, only bigger). |
+| ⬜ | `bosses/bosspart-coral-deep-claw.png` | 512×512 | 82×82 | 19 px | top-down, faces DOWN | yes | The Tide Dredger's LEFT claw scoop (a WEAK POINT), redrawn to sit exactly on the claw already painted on the boss: a dark violet hooded scoop opening DOWN, a teal-blue glass window inside, and three pale blunt steel teeth along the bottom. The game mirrors it for the right claw. Shoot both off before its middle can be hurt. |
+| ⬜ | `bosses/bosspart-coral-deep-claw-stub.png` | 512×512 | 82×82 | 19 px | top-down, faces DOWN | yes | What's left of the LEFT claw once it's shot off: a torn, dented violet hood with the window gone (just a dark hole), no teeth, bent hinge bolts, scorch marks and a few bubbles. The game mirrors it. Same canvas, center and on-screen size as the part, and it covers every bit of the part drawn on the boss. Reads as EMPTY and broken (it also shows while the part is out on its chain). The game adds the sparks. |
 | ⬜ | `bosses/bosspart-coral-deep-barnacle.png` | 256×256 | 64×64 | 12 px | top-down, faces DOWN | yes | A barnacle mine (the Tide Dredger dumps them, and Emperor Null borrows them): a teal ball covered in little cream barnacle shells, with a caution-yellow light on top (the game blinks it before it pops into shots). Round, evenly lit; NOT pink. |
 
 ### Neon Bazaar robots (shop-robots: they shout sales as they fly in)
@@ -835,7 +838,8 @@ Make the later images as edits of the first one.
 |---|---|---|---|---|---|---|---|
 | ⬜ | `bosses/bosspart-neon-bazaar-drawer.png` | 512×512 | 96×96 | 16 px | top-down, faces DOWN | yes | The Mega Register's cash drawer (KA-CHING! it shoots out on a chain): a dark box with neon cyan trim, four trays of gold coins and a handle at the front (bottom), with a steel ring at the TOP for the chain. |
 | ⬜ | `bosses/bosspart-neon-bazaar-coin-bag.png` | 256×256 | 64×64 | 12 px | top-down, faces DOWN | yes | A coin bag that falls and pops into shots (the Register's sale, the Blimp's bargain bags): a tied canvas money sack with a gold star on the front and a caution-yellow light on the knot. NOT pink. |
-| ⬜ | `bosses/bosspart-neon-bazaar-screen.png` | 512×512 | 88×88 | 17 px | top-down, faces DOWN | yes | The Ad-Bot Blimp's LEFT side screen (a WEAK POINT): a dark frame holding a bright cyan ad with violet and amber bars of 'text' (no real words), a speaker grille under it and a bolt in each corner. The game mirrors it for the right side. |
+| ⬜ | `bosses/bosspart-neon-bazaar-screen.png` | 512×512 | 126×126 | 12 px | top-down, faces DOWN | yes | The Ad-Bot Blimp's LEFT side screen (a WEAK POINT), redrawn to sit exactly on the screen already painted on the boss: a dark navy screen in a lilac frame showing a gold crown over a violet hexagon badge with a lilac ring in it (Emperor Null's ad). No real words. The game mirrors it for the right side. |
+| ⬜ | `bosses/bosspart-neon-bazaar-screen-stub.png` | 512×512 | 126×126 | 12 px | top-down, faces DOWN | yes | What's left of the LEFT screen once it's shot off: the bent lilac frame with the screen smashed out (dark, with a few glass corners left), dangling wires and scorch marks. No crown. The game mirrors it. Same canvas, center and on-screen size as the part, and it covers every bit of the part drawn on the boss. Reads as EMPTY and broken (it also shows while the part is out on its chain). The game adds the sparks. |
 
 ### Null Citadel robots (office robots: they keep everything tidy)
 
@@ -874,8 +878,8 @@ Make the later images as edits of the first one.
 
 | Done | File | Size | On screen | Ink | View | Alpha | Description |
 |---|---|---|---|---|---|---|---|
-| ✅ | `portraits/portrait-nul1-happy.png` | 1024×1024 | 320×320 | 6 px | 3/4 view | yes | NUL-1, happy: a small, round, friendly tidy-up robot with a big curious eye that is a soft violet ring (not a scary one), a tiny feather duster, and Emperor Null's crown far too big for him, slipping over his eye. |
-| ✅ | `portraits/portrait-nul1-worried.png` | 1024×1024 | 320×320 | 6 px | 3/4 view | yes | NUL-1, worried and sorry: the same little robot, eye looking down, holding his duster shyly. Same canvas as the happy one. |
+| ✅ | `portraits/portrait-nul1-happy.png` | 1024×1024 | 320×320 | 6 px | 3/4 view | yes | NUL-1, happy: a small, round, friendly tidy-up robot with a big curious eye that is a soft violet ring (not a scary one), a tiny feather duster, and Emperor Null's crown far too big for him, slipping over his eye. Shown 300 wide in the story's round frame: keep the character inside the circle. |
+| ✅ | `portraits/portrait-nul1-worried.png` | 1024×1024 | 320×320 | 6 px | 3/4 view | yes | NUL-1, worried and sorry: the same little robot, eye looking down, holding his duster shyly. Same canvas as the happy one. Shown 300 wide in the story's round frame: keep the character inside the circle. |
 
 ### Null Citadel backgrounds: a clockwork space station, everything lined up
 
@@ -916,8 +920,12 @@ Make the later images as edits of the first one.
 
 | Done | File | Size | On screen | Ink | View | Alpha | Description |
 |---|---|---|---|---|---|---|---|
-| ⬜ | `bosses/bosspart-null-citadel-mop.png` | 512×512 | 84×84 | 18 px | top-down, faces DOWN | yes | Emperor Null's LEFT mop arm end (a WEAK POINT that shoots out on a chain): a steel ring at the TOP, a short handle, a royal violet cuff and floppy pale strands hanging DOWN. The game mirrors it for the right arm. |
-| ⬜ | `bosses/bosspart-null-citadel-megaphone.png` | 512×512 | 100×100 | 15 px | top-down, faces DOWN | yes | Emperor Null's megaphone (phase 4's WEAK POINT: his rings of sound come out of it): a brass horn with two violet stripes pointing DOWN at you, widening to a big round opening, with a violet handle on top. |
+| ⬜ | `bosses/bosspart-null-citadel-mop.png` | 512×512 | 96×96 | 16 px | top-down, faces DOWN | yes | Emperor Null's LEFT arm mop (a WEAK POINT that shoots out on a chain), redrawn to sit exactly on the mop already painted on his left arm: a brown wooden handle, a gold band, and a fan of cream strands, at the same slant as on the boss. Left arm only (the right arm holds the feather duster). |
+| ⬜ | `bosses/bosspart-null-citadel-mop-stub.png` | 512×512 | 96×96 | 16 px | top-down, faces DOWN | yes | What's left on his LEFT arm once the mop is gone: a snapped-off stub of the wooden handle in a bent gold band, splinters, a few loose cream strands and scorch marks. Same canvas, center and on-screen size as the part, and it covers every bit of the part drawn on the boss. Reads as EMPTY and broken (it also shows while the part is out on its chain). The game adds the sparks. |
+| ⬜ | `bosses/bosspart-null-citadel-duster.png` | 512×512 | 96×96 | 16 px | top-down, faces DOWN | yes | Emperor Null's RIGHT arm feather duster (a WEAK POINT that shoots out on a chain), redrawn to sit exactly on the duster already painted on his right arm: a violet handle, a gold band and three fluffy cream feather plumes, at the same slant as on the boss. Not mirrored. |
+| ⬜ | `bosses/bosspart-null-citadel-duster-stub.png` | 512×512 | 96×96 | 16 px | top-down, faces DOWN | yes | What's left on his RIGHT arm once the duster is gone: a snapped-off stub of the violet handle in a bent gold band, a few loose cream feathers and scorch marks. Same canvas, center and on-screen size as the part, and it covers every bit of the part drawn on the boss. Reads as EMPTY and broken (it also shows while the part is out on its chain). The game adds the sparks. |
+| ⬜ | `bosses/bosspart-null-citadel-megaphone.png` | 512×512 | 120×120 | 13 px | top-down, faces DOWN | yes | Emperor Null's megaphone (phase 4's WEAK POINT: his rings of sound come out of it), redrawn to sit exactly on the megaphone already painted on his chest: a brass horn pointing DOWN at you, a small brown neck at the top, widening to a round opening with a bright cyan rim and a dark inside. |
+| ⬜ | `bosses/bosspart-null-citadel-megaphone-stub.png` | 512×512 | 120×120 | 13 px | top-down, faces DOWN | yes | What's left of the megaphone once it's shot off: a crumpled, torn brass neck with the horn gone, a dark empty hole, a bent bracket and scorch marks. No cyan rim. Same canvas, center and on-screen size as the part, and it covers every bit of the part drawn on the boss. Reads as EMPTY and broken (it also shows while the part is out on its chain). The game adds the sparks. |
 | ⬜ | `bosses/bosspart-null-citadel-cuckoo.png` | 512×512 | 96×96 | 16 px | top-down, faces DOWN | yes | The Cuckoo Clock's bird (it springs out at you): a carved-wood robot bird on a yellow coiled spring (the spring at the TOP), wings out, bolt eyes and an open brass beak pointing DOWN. Silly, not scary. |
 
 ### Junk Dimension robots (the secret world)
@@ -964,7 +972,8 @@ Make the later images as edits of the first one.
 
 | Done | File | Size | On screen | Ink | View | Alpha | Description |
 |---|---|---|---|---|---|---|---|
-| ⬜ | `bosses/bosspart-junk-dimension-brush.png` | 256×256 | 60×60 | 13 px | top-down, faces DOWN | yes | One of Sir Lintsalot's spinning side brushes (a WEAK POINT): a little steel hub with six tufts of dusty cream bristles sticking out all round, like a robot vacuum's. The game spins and mirrors it. |
+| ⬜ | `bosses/bosspart-junk-dimension-brush.png` | 256×256 | 56×56 | 14 px | top-down, faces DOWN | yes | Sir Lintsalot's LEFT side brush (a WEAK POINT), redrawn to sit exactly on the brush already painted on him: a dark violet hub with a slotted bolt and four grey bristle tufts in an X, like a robot vacuum's. The game mirrors it for the right side. |
+| ⬜ | `bosses/bosspart-junk-dimension-brush-stub.png` | 256×256 | 56×56 | 14 px | top-down, faces DOWN | yes | What's left of the LEFT brush once it's shot off: the bare dark hub with a snapped bolt, four short broken bristle stumps and a puff of dust. The game mirrors it. Same canvas, center and on-screen size as the part, and it covers every bit of the part drawn on the boss. Reads as EMPTY and broken (it also shows while the part is out on its chain). The game adds the sparks. |
 | ⬜ | `bosses/bosspart-junk-dimension-lint.png` | 256×256 | 64×64 | 12 px | top-down, faces DOWN | yes | A lint ball that falls out of Sir Lintsalot's burst dust bag and pops into shots: a fluffy grey-lilac ball with fluff bumps all round and a caution-yellow light on top. NOT pink. |
 
 ## Priority 5: Supernova Mode (M7)
@@ -1021,9 +1030,9 @@ Make the later images as edits of the first one.
 
 | Done | File | Size | On screen | Ink | View | Alpha | Description |
 |---|---|---|---|---|---|---|---|
-| ✅ | `portraits/portrait-static-prime-neutral.png` | 1024×1024 | 320×320 | 6 px | 3/4 view | yes | Static Prime, neutral: the giant old TV-set robot face, screen of soft static with a big ring eye through it, rabbit-ear antennas. Loud and lonely, not scary. |
-| ✅ | `portraits/portrait-static-prime-happy.png` | 1024×1024 | 320×320 | 6 px | 3/4 view | yes | Static Prime, happy (after the true ending): the static clears to a bright smiling screen, antennas perked up. |
-| ✅ | `portraits/portrait-static-prime-worried.png` | 1024×1024 | 320×320 | 6 px | 3/4 view | yes | Static Prime, worried: wobbly static lines, antennas drooping. |
+| ✅ | `portraits/portrait-static-prime-neutral.png` | 1024×1024 | 320×320 | 6 px | 3/4 view | yes | Static Prime, neutral: the giant old TV-set robot face, screen of soft static with a big ring eye through it, rabbit-ear antennas. Loud and lonely, not scary. Shown 300 wide in the story's round frame: keep the character inside the circle. |
+| ✅ | `portraits/portrait-static-prime-happy.png` | 1024×1024 | 320×320 | 6 px | 3/4 view | yes | Static Prime, happy (after the true ending): the static clears to a bright smiling screen, antennas perked up. Shown 300 wide in the story's round frame: keep the character inside the circle. |
+| ✅ | `portraits/portrait-static-prime-worried.png` | 1024×1024 | 320×320 | 6 px | 3/4 view | yes | Static Prime, worried: wobbly static lines, antennas drooping. Shown 300 wide in the story's round frame: keep the character inside the circle. |
 
 ### Supernova Hangar tier (Star Shower, Star Halo, Twinkle)
 
@@ -1048,32 +1057,9 @@ Make the later images as edits of the first one.
 
 | Done | File | Size | On screen | Ink | View | Alpha | Description |
 |---|---|---|---|---|---|---|---|
-| ⬜ | `bosses/bosspart-far-rift-knob.png` | 512×512 | 72×72 | 21 px | top-down, faces DOWN | yes | One of Static Prime's volume knobs (a WEAK POINT: turn it down!): a dark old-TV knob with grippy ridges round the rim, tick marks round the outside and a yellow pointer turned all the way UP. The game mirrors it for the other knob. |
+| ⬜ | `bosses/bosspart-far-rift-knob.png` | 512×512 | 72×72 | 21 px | top-down, faces DOWN | yes | Static Prime's big LEFT volume knob (a WEAK POINT: turn it down!), bolted onto the lower left corner of his TV cabinet: a big version of the little knobs painted on his front, with a thick dark rim, grippy ridges, a pale blue-grey face and a yellow pointer turned all the way UP, on a small bracket. The game mirrors it for the right corner. |
+| ⬜ | `bosses/bosspart-far-rift-knob-stub.png` | 512×512 | 72×72 | 21 px | top-down, faces DOWN | yes | What's left once the big knob is shot off: the bare bracket with a snapped-off shaft sticking out of a dark hole, a cracked rim of tick marks and scorch marks. The game mirrors it. Same canvas, center and on-screen size as the part, and it covers every bit of the part drawn on the boss. Reads as EMPTY and broken (it also shows while the part is out on its chain). The game adds the sparks. |
 | ⬜ | `bosses/bosspart-far-rift-static.png` | 256×256 | 64×64 | 12 px | top-down, faces DOWN | yes | A blob of static Static Prime drops (it pops into shots): a grey blob with white static dashes and a caution-yellow light on top. Spooky-silly, NOT pink. |
-
-## Priorities 4–5: planned
-
-Exact filenames get added here when we reach these milestones. The patterns show the naming.
-
-### Priority 4: worlds 2–6 (M6)
-
-| Group | Filename pattern | How many | Size | Notes |
-|---|---|---|---|---|
-| Worlds 3–6: robots | `enemy-{world}-{role}.png` | 5 per world × 4 worlds | 256–512, as Rustfall | You name them and give each a one-line gimmick (your deliverable 4). Cover the same roles as Rustfall: swarmer, swooper, ground turret, spinner, heavy. One new trick per world. |
-| Worlds 3–6: mini-bosses and bosses | `miniboss-{world}-{name}.png, boss-{world}-{name}[-attack|-damaged].png` | 1 mini-boss + 3 boss poses per world | 512 / 1024 | Bosses: Logger Walker (Verdance), Tide Dredger (Coral Deep), Ad-Bot Blimp (Neon Bazaar). Emperor Null gets one sprite per phase instead of poses. |
-| Worlds 3–6: backgrounds and props | `bg-{world}-far.png, prop-{world}-{name}.png, bg-{world}-secret-far.png` | 1 far + 6 props + 1–2 secret backgrounds per world | 1024×1536 / 512 | Dark, calm center lane in every world; bright color at the edges. Include one secret clue prop per world. |
-| Worlds 2–6: hulls and shop icons | `hull-{name}-{1|2|3}.png, icon-{slot}-{name}.png, wing-{name}.png` | 4 hulls × 3 stages, ~15 item icons, ~4 Wingbots | 512 / 256 | One new hull each for Frostline, Verdance, Coral Deep and Neon Bazaar. Names come from your deliverable 8. |
-| Junk Dimension and endings | `bg-junk-dimension-far.png, prop-junk-dimension-{name}.png, enemy-junk-dimension-{role}.png, scene-ending-{1-3}.png` | 1 far + 6 props + 3 robots + 3 story pictures | as above | Where Null dumps "deleted" things. Ending: the hero reboots Null; every robot wakes up free. |
-| Hero avatar expressions | `portrait-hero-{1-6}-{happy|worried}.png` | 12 | 1024 | Nice to have. Edits of each neutral avatar. |
-
-### Priority 5: Supernova Mode (M7)
-
-| Group | Filename pattern | How many | Size | Notes |
-|---|---|---|---|---|
-| Supernova: elite robots | `{enemy key}-elite.png` | one per robot (~35) | same as the original | Same silhouette, star-gold-and-violet scheme, extra armor pieces. |
-| Supernova: gear and UI | `hull-nova-{name}-{1|2|3}.png, icon-{slot}-nova-{name}.png, ui-*-gold.png` | 3 hulls × 3 stages, ~12 icons, gold UI set | 512 / 256 / as UI | Clearly more powerful than normal gear. |
-| World 7: The Far Rift | `bg-far-rift-far.png, prop-far-rift-{name}.png, enemy-far-rift-{role}.png, boss-far-rift-static-prime-{1-4}.png` | 1 far + 6 props + 5 robots + 4 boss phases | as above | Static Prime: the most imposing design in the game, still not scary for a 7-year-old. One form per phase. |
-| True ending | `hull-legend-{1|2|3}.png, scene-true-ending-{1-3}.png` | 3 + 3 | 512 / 1024×1536 | The one-of-a-kind legendary hull (with gold paint) and the true-ending pictures. |
 
 ## Sounds (not for the ChatGPT designer)
 

@@ -10,7 +10,7 @@ compatibility_date = "2026-04-20"
 [[d1_databases]]
 binding = "DB"
 database_name = "spark-runners-leaderboard"
-database_id = "PASTE-THE-DATABASE-ID-HERE"
+database_id = "1b8b1941-3561-4111-b5f3-6ebda2239724"
 migrations_dir = "migrations"
 
 # Rate limits, counted by Cloudflare per internet address. We never store the

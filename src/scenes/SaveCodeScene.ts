@@ -21,7 +21,7 @@ import { drawMenuBackground, menuBackgroundArt } from './menuBackground';
 import type { ParentsData } from './ParentsScene';
 
 const ROWS = ['01234567', '89ABCDEF', 'GHJKMNPQ', 'RSTVWXYZ'];
-const MAX_LETTERS = 96; // codes grow a little with every world; a finished game with a full garage is about 80
+const MAX_LETTERS = 128; // codes grow a little with every world; the longest (a full garage and Star levels everywhere) is about 110
 
 export class SaveCodeScene extends Phaser.Scene {
   private slot: 0 | 1 = 0;
@@ -97,10 +97,10 @@ export class SaveCodeScene extends Phaser.Scene {
 
   private refresh(): void {
     const shown = this.code.match(/.{1,4}/g)?.join('-') ?? '';
-    // A long code is split onto two or three lines, the same way the Grown-ups screen shows it
+    // A long code is split onto two, three or four lines, the same way the Grown-ups screen shows it
     this.codeText.setText(shown ? codeLines(shown) : '....-....-....').setColor(shown ? '#FFFFFF' : '#5A4E72');
-    // Smaller letters so a long code fits the box (three lines for a late-game code)
-    this.codeText.setFontSize(this.code.length > 64 ? 22 : this.code.length > 36 ? 26 : 34);
+    // Smaller letters so a long code fits the box (three lines for a late-game code, four for the very longest)
+    this.codeText.setFontSize(this.code.length > 96 ? 18 : this.code.length > 64 ? 22 : this.code.length > 36 ? 26 : 34);
   }
 
   /** Pastes a code copied from somewhere else (a message, a note). */

@@ -63,7 +63,7 @@ export class PauseScene extends Phaser.Scene {
     textButton(this, cx, cy - 80, 'Resume', () => this.resumeLevel());
     textButton(this, cx, cy + 40, 'Start over', () => {
       music.duck(false);
-      this.scene.start('Level', { levelId: level.levelId });
+      this.scene.start('Level', { levelId: level.levelId, stars: level.stars }); // (a Star level starts over at the same star)
     });
     textButton(this, cx, cy + 160, 'Hangar', () => {
       level.bankAndQuit(); // keep the scrap you've collected

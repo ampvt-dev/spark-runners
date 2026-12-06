@@ -9,9 +9,11 @@
  * (with power levels), cleared levels, secrets found, paint and stickers
  * (worn and owned), Memory Chips found, Supernova progress (version 3:
  * beaten the campaign?, Supernova levels, secrets and chips, the Far Rift and
- * the true ending), and the garage (version 4: every part you own, and the
- * power level of each gun resting there). Everything else is worked out
- * again when the code is read (which story scenes you've seen...).
+ * the true ending), the garage (version 4: every part you own, and the
+ * power level of each gun resting there) and Star levels (also version 4: the
+ * most stars cleared on each level, in the campaign and in Supernova).
+ * Everything else is worked out again when the code is read (which story
+ * scenes you've seen...).
  * Play time and checkpoints aren't kept.
  *
  * How it works:
@@ -36,7 +38,8 @@ import { TAIL_GUNS } from '../data/tailGuns';
 import { WINGBOTS } from '../data/wingbots';
 import { WORLDS } from '../data/worlds';
 import { secretSaveOrder } from './secrets';
-import { FIRST_LEVEL, newProfile, type Loadout, type Profile } from './save';
+import { FIRST_LEVEL, newProfile, type Loadout, type Profile, type Progress } from './save';
+import { MAX_STARS, starsCleared } from './stars';
 import { updateCampaignBeaten } from './unlocks';
 import { supernovaOpenExtras } from './supernova';
 
@@ -55,6 +58,9 @@ import { supernovaOpenExtras } from './supernova';
  *     like version 3): every part you own, and the power level of each gun
  *     resting there. See writeGarage below for the layout. A pilot with
  *     nothing in the garage besides the starter ship only adds 1 bit.
+ *     Then Star levels, at the very end (see writeStars below). Version 4
+ *     hadn't shipped yet when stars were added, so they're part of it.
+ *     A pilot with no Star levels cleared only adds 1 bit.
  */
 export const CODE_VERSION = 4;
 const ALPHABET = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
@@ -127,6 +133,7 @@ export function makeSaveCode(p: Profile, version: CodeVersion = CODE_VERSION): s
   }
   if (version >= 3) writeSupernova(out, p, COUNT_BITS[3]);
   if (version >= 4) writeGarage(out, p);
+  if (version >= 4) writeStars(out, p, COUNT_BITS[4].levels);
 
   // In front: the code version and a checksum of everything after it.
   // The total is padded to a whole number of letters (5 bits each).
@@ -187,6 +194,7 @@ export function readSaveCode(code: string, slot: 1 | 2): CodeResult {
     }
     if (version >= 3) readSupernova(r, profile, COUNT_BITS[3]);
     if (version >= 4) readGarage(r, profile);
+    if (version >= 4) readStars(r, profile, COUNT_BITS[4].levels);
     fillInTheRest(profile);
     return { ok: true, profile };
   } catch {
@@ -374,6 +382,55 @@ function readLevel(r: BitReader): number {
   return range(r.read(4) + 1, 1, 11);
 }
 
+// --- Version 4 (still): Star levels ------------------------------------------------------
+
+/** The progress lists that keep stars, in the order a code writes them (Supernova's only once it's unlocked). */
+const starLists = (p: Profile): Progress[] => (p.supernova.unlocked ? [p.campaign, p.supernova] : [p.campaign]);
+
+/**
+ * Writes the Star levels (src/systems/stars.ts):
+ *   1 bit    any Star levels cleared at all?   ...and only if there are,
+ *   for the campaign, then Supernova (only if it's unlocked):
+ *     7 bits   how far down the levels list to go (past there: no stars)
+ *     ...and only if that's more than 0:
+ *     1 bit    is every level that far down at Star 3? (then nothing more)
+ *     2 bits   for each level that far down: its stars, 0 to 3
+ * The "no"s at the end are left off, like the yes/no lists, so a pilot
+ * with no Star levels adds just 1 bit, and one with Star 3 everywhere
+ * adds only a few.
+ */
+function writeStars(out: BitWriter, p: Profile, countBits: number): void {
+  const lists = starLists(p).map((progress) => CATALOG.levels.map((id) => starsCleared(progress, id)));
+  const anything = lists.some((stars) => stars.some((n) => n > 0));
+  out.write(anything ? 1 : 0, 1);
+  if (!anything) return;
+  for (const stars of lists) {
+    let count = stars.length;
+    while (count > 0 && stars[count - 1] === 0) count--;
+    out.write(count, countBits);
+    if (count === 0) continue;
+    const allTop = stars.slice(0, count).every((n) => n === MAX_STARS);
+    out.write(allTop ? 1 : 0, 1);
+    if (!allTop) for (const n of stars.slice(0, count)) out.write(n, 2);
+  }
+}
+
+/** Reads the Star levels back (see writeStars). Stars for levels from a newer game are skipped. */
+function readStars(r: BitReader, p: Profile, countBits: number): void {
+  if (r.read(1) === 0) return; // no Star levels
+  for (const progress of starLists(p)) {
+    const stars: Record<string, number> = {};
+    const count = r.read(countBits);
+    const allTop = count > 0 && r.read(1) === 1;
+    for (let i = 0; i < count; i++) {
+      const n = allTop ? MAX_STARS : r.read(2);
+      const id = CATALOG.levels[i]; // undefined for a level this game doesn't know yet
+      if (id && n > 0) stars[id] = n;
+    }
+    progress.stars = stars;
+  }
+}
+
 // --- Little helpers ------------------------------------------------------------------
 
 const indexOf = (list: string[], id: string) => Math.max(0, list.indexOf(id));
@@ -437,7 +494,8 @@ const GROUPS_PER_LINE = 8;
 /**
  * "ABCD-EFGH-JKMN-PQRS-TVWX-YZ01" → shorter lines of about the same length,
  * so a long code fits on screen: one line for a short code, two for most,
- * three for a long late-game code with a big garage.
+ * three for a long late-game code with a big garage, and four for the very
+ * longest (a full garage and Star levels on every level).
  */
 export function codeLines(code: string): string {
   const groups = code.split('-');

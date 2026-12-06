@@ -28,6 +28,11 @@
  * wear a badge (makeCarrier), and drop Full Blast, Shimmer Shell or Zoom Juice
  * (scrapRobot). Grabbing one only changes our own ship (grabBoost); in co-op
  * the co-pilot's iPad is told, just so it can draw our ship right.
+ *
+ * STAR LEVELS (src/systems/stars.ts): a beaten level replayed at Star 1–3 has
+ * tougher robots that shoot more often, more flyers, and more scrap. withStars
+ * folds that into this.diff and this.worldDiff, so everything below just works.
+ * Flying alone only: in co-op it's always 0 stars.
  */
 import Phaser from 'phaser';
 import { GAME_W, GAME_H, GRAPHICS, setupLevelCamera } from '../config/display';
@@ -89,6 +94,7 @@ import { toHex } from '../data/palette';
 import { boostDrop, carrierBoost, isCarrierSlot } from '../systems/boosts';
 import { BoostBars } from '../ui/BoostBars';
 import { BOOST_TIPS } from '../ui/DroidTips';
+import { starsToPlay, withStars } from '../systems/stars';
 
 /** What carries over when you retry from a checkpoint. */
 export interface RunCarry {
@@ -107,6 +113,7 @@ export interface LevelStart {
   startAt?: number;
   carry?: RunCarry;
   coop?: { world: DifficultyId }; // playing with a co-pilot; `world` is how tough the robots are
+  stars?: number; // a Star level (1–3) picked in Missions; ignored in co-op (src/systems/stars.ts)
 }
 
 /** Handed to the results screen. */
@@ -114,6 +121,7 @@ export interface RunReport extends RunCarry {
   levelId: string;
   secs: number;
   partner?: string; // the co-pilot's name, in co-op
+  stars?: number; // the Star level just cleared (0 = a normal go)
 }
 
 const freshRun = (): RunCarry => ({ collected: 0, scrapped: 0, seen: 0, armorLost: false, wiped: 0, tagged: [], found: [] });
@@ -123,6 +131,7 @@ let lagTipShown = false;
 
 export class LevelScene extends Phaser.Scene {
   levelId = FIRST_LEVEL;
+  stars = 0; // a Star level (src/systems/stars.ts); "Start over" and "Try again" keep it
   private level!: Level;
   private profile!: Profile;
   private diff!: Difficulty; // your own: scrap, shield, magnet...
@@ -201,6 +210,9 @@ export class LevelScene extends Phaser.Scene {
     this.diff = difficultyFor(this.profile.difficulty, this.supernova);
     this.coopWorld = data.coop && coop.ready ? data.coop.world : null;
     this.worldDiff = difficultyFor(this.coopWorld ?? this.profile.difficulty, this.supernova);
+    this.stars = this.coopWorld ? 0 : starsToPlay(progressOf(this.profile), this.levelId, data.stars); // (solo only, for now)
+    this.diff = withStars(this.diff, this.stars);
+    this.worldDiff = withStars(this.worldDiff, this.stars);
     this.shieldHelp = null;
     const carry = data.carry ?? freshRun();
     this.run = { ...carry, tagged: [...carry.tagged], found: [...carry.found] };
@@ -253,6 +265,7 @@ export class LevelScene extends Phaser.Scene {
     } else {
       this.tips.say(this.level.intro);
       this.tips.once(this.profile, 'fly');
+      if (this.stars > 0) this.hud.banner(`Star ${this.stars}!`, '#FFD277');
     }
     if (this.player.parts.tail) this.tips.once(this.profile, 'tailGun', { pointAt: this.hud.tailPos });
     this.partTips();
@@ -1108,7 +1121,7 @@ export class LevelScene extends Phaser.Scene {
     playSound(this, 'sfx-pickup-power');
     this.tips.once(this.profile, 'checkpoint');
     if (this.net) return; // co-op checkpoints are only for this go (Missions' "Continue!" is for flying alone)
-    progressOf(this.profile).checkpoint = { level: this.levelId, time, armor: this.player.armor };
+    progressOf(this.profile).checkpoint = { level: this.levelId, time, armor: this.player.armor, stars: this.stars };
     commit();
   }
 
@@ -1130,7 +1143,7 @@ export class LevelScene extends Phaser.Scene {
     }
     this.endIn -= dt;
     if (this.endIn <= 0 && this.pickups.live().length === 0) {
-      const report: RunReport = { ...this.run, levelId: this.levelId, secs: this.timeline.time - this.startedAt };
+      const report: RunReport = { ...this.run, levelId: this.levelId, secs: this.timeline.time - this.startedAt, stars: this.stars };
       if (this.coopWorld) report.partner = this.remote?.pilot.name ?? coop.partner?.name;
       this.scene.start('Results', report);
     }
@@ -1166,7 +1179,7 @@ export class LevelScene extends Phaser.Scene {
     this.time.delayedCall(1400, () => {
       this.scene.pause();
       music.duck(true);
-      this.scene.launch('Downed', { levelId: this.levelId, checkpoint, carry, lost });
+      this.scene.launch('Downed', { levelId: this.levelId, checkpoint, carry, lost, stars: this.stars });
     });
   }
 

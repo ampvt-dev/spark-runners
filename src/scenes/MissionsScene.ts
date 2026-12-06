@@ -19,6 +19,11 @@
  * SUPERNOVA: with the galaxy map's gold switch on, this map shows the pilot's
  * Supernova progress (src/systems/supernova.ts), the title line says so in
  * gold, and "Play together" is hidden (Supernova is for flying alone).
+ *
+ * STAR LEVELS (src/systems/stars.ts): a beaten level's panel has a star
+ * picker (src/ui/starPicker.ts): Normal, or Star 1–3, tougher and paying
+ * more. Its node shows a gold star for each star cleared. Flying alone only:
+ * in co-op the picker is hidden.
  */
 import Phaser from 'phaser';
 import { GAME_W, setupCamera } from '../config/display';
@@ -43,6 +48,9 @@ import { pinBottom, pinTop, spread, type MenuLayout } from '../systems/screenLay
 import { showAllDoneCard } from '../ui/playTimeCards';
 import { addText, box, Button } from '../ui/widgets';
 import { drawMenuBackground, menuBackgroundArt } from './menuBackground';
+import { starsCleared, starsToPlay, topStarOpen } from '../systems/stars';
+import { PICKER_W, pickStars, pickedStars, starMarks, starPicker } from '../ui/starPicker';
+import { DroidTips } from '../ui/DroidTips';
 import { playStories, replayStory } from './StoryScene';
 
 /** Where a secret level sits, if not beside its level (see secretSpot in src/systems/galaxy.ts). */
@@ -67,6 +75,7 @@ export class MissionsScene extends Phaser.Scene {
   private world!: World;
   private spots: Spot[] = []; // where each trail level sits (a winding trail up the screen)
   private m!: MenuLayout; // where things go on this screen (see setupCamera)
+  private tips!: DroidTips;
 
   constructor() {
     super('Missions');
@@ -144,6 +153,11 @@ export class MissionsScene extends Phaser.Scene {
     const open = world.levels.filter((id) => isLevelOpen(progress, this.worlds, id));
     const resume = progress.checkpoint?.level;
     this.select(resume && open.includes(resume) ? resume : open.find((id) => !progress.levelsDone.includes(id)) ?? open[open.length - 1]);
+
+    // Beaten a level? The droid explains Star levels (once), just above the star picker.
+    // Not in co-op: they're for flying alone
+    this.tips = new DroidTips(this, pinBottom(m, 846), 250);
+    if (!together && progress.levelsDone.length > 0) this.tips.once(this.profile, 'starLevels');
   }
 
   private node(id: string, index: number): void {
@@ -164,6 +178,7 @@ export class MissionsScene extends Phaser.Scene {
     const mark = !open ? 'LOCK' : level.boss ? '!' : `${index + 1}`;
     addText(this, x, y - 2, mark, !open ? 22 : level.boss ? 64 : 48, open ? '#FFFFFF' : '#7D7290');
     if (done) this.add.star(x + r * 0.7, y - r * 0.7, 5, 10, 24, 0xfff3b0).setStrokeStyle(4, PALETTE.outline);
+    starMarks(this, x, y + r - 2, starsCleared(progress, id)); // a gold star for each Star level cleared
     addText(this, x, y + r + 26, level.name, 22, open ? '#FFFFFF' : '#7D7290');
 
     disc.setInteractive({ useHandCursor: true }).on('pointerup', () => {
@@ -219,6 +234,7 @@ export class MissionsScene extends Phaser.Scene {
     if (found && !done) this.tweens.add({ targets: disc, scale: disc.scale * 1.08, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
     addText(this, x, y - 2, found ? '?' : '???', found ? 44 : 24, found ? '#FFFFFF' : '#9D90B0');
     if (done) this.add.star(x + r * 0.7, y - r * 0.7, 5, 10, 24, 0xfff3b0).setStrokeStyle(4, PALETTE.outline);
+    starMarks(this, x, y + r - 2, starsCleared(progress, id));
     addText(this, x, y + r + 24, found ? getLevel(id).name : 'Secret?', 22, found ? '#D8C4FF' : '#7D7290');
     disc.setInteractive({ useHandCursor: true }).on('pointerup', () => {
       playSound(this, 'sfx-ui-tap');
@@ -272,11 +288,29 @@ export class MissionsScene extends Phaser.Scene {
     const checkpoint = progress.checkpoint;
     const canResume = checkpoint && checkpoint.level === id && checkpoint.time > 0;
     if (canResume) {
-      keep(new Button(this, cx - 170, dy + 950, 'From the start', () => this.launch(0), { width: 300, height: 76, size: 26 }).container);
-      keep(new Button(this, cx + 170, dy + 950, 'Continue!', () => this.launch(checkpoint.time), { width: 300, height: 76, size: 30, style: 'go' }).container);
+      const stars = starsToPlay(progress, id, checkpoint.stars); // a Star level carries on at the same star
+      keep(new Button(this, cx - 170, dy + 950, 'From the start', () => this.launch(0, stars), { width: 300, height: 76, size: 26 }).container);
+      keep(new Button(this, cx + 170, dy + 950, stars ? `Continue Star ${stars}!` : 'Continue!', () => this.launch(checkpoint.time, stars), { width: 300, height: 76, size: stars ? 26 : 30, style: 'go' }).container);
+    } else if (topStarOpen(progress, id) > 0) {
+      this.starButtons(id, dy + 950, keep);
     } else {
       keep(new Button(this, cx, dy + 950, done ? 'Play again' : 'Launch!', () => this.launch(0), { width: 380, height: 80, size: 36, style: 'go' }).container);
     }
+  }
+
+  /** A beaten level: the star picker on the left, and a button to fly it on the right. */
+  private starButtons(id: string, y: number, keep: <T extends Phaser.GameObjects.GameObject>(obj: T) => T): void {
+    const progress = progressOf(this.profile);
+    const stars = starsToPlay(progress, id, pickedStars(id));
+    const half = 336; // from the middle of the panel to each end of the row
+    const pick = (n: number) => {
+      pickStars(id, n);
+      this.select(id); // redraw the panel with the new pick
+    };
+    for (const button of starPicker(this, GAME_W / 2 - half, y, topStarOpen(progress, id), stars, pick)) keep(button);
+    const goW = 2 * half - PICKER_W - 12; // the rest of the row, after a little gap
+    const goX = GAME_W / 2 + half - goW / 2;
+    keep(new Button(this, goX, y, stars ? `Play Star ${stars}!` : 'Play again', () => this.launch(0, stars), { width: goW, height: 80, size: 30, style: 'go' }).container);
   }
 
   /** Co-op: both iPads launch the selected mission (no story scenes, so nobody waits). */
@@ -289,10 +323,10 @@ export class MissionsScene extends Phaser.Scene {
     this.scene.start('Level', { levelId: this.selected, startAt: 0, coop: { world } });
   }
 
-  private launch(startAt: number): void {
+  private launch(startAt: number, stars = 0): void {
     if (this.playTimeIsUp()) return;
     playSound(this, 'sfx-ui-buy');
-    const start = { levelId: this.selected, startAt };
+    const start = { levelId: this.selected, startAt, stars };
     // From the start: play the level's story first (the first time only)
     if (startAt === 0) playStories(this, [getLevel(this.selected).story?.before], 'Level', start);
     else this.scene.start('Level', start);

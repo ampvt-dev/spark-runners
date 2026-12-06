@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CLEAR_BONUS, NO_HIT_BONUS, payout, powerLevelCost, scrapAfterFail, scrapPickups, shopPrice } from '../src/systems/economy';
+import { CLEAR_BONUS, NO_HIT_BONUS, payout, powerLevelCost, scrapAfterFail, scrapPickups, shopPrice, starExtraScrap } from '../src/systems/economy';
 
 describe('scrap', () => {
   it('splits a robot\'s scrap into pickups', () => {
@@ -17,10 +17,35 @@ describe('scrap', () => {
 
   it('pays bonuses only for a cleared level', () => {
     expect(payout({ collected: 200, cleared: true, armorLost: false })).toEqual({
-      collected: 200, clearBonus: CLEAR_BONUS, noHitBonus: NO_HIT_BONUS, total: 200 + CLEAR_BONUS + NO_HIT_BONUS,
+      collected: 200, clearBonus: CLEAR_BONUS, noHitBonus: NO_HIT_BONUS, starBonus: 0, total: 200 + CLEAR_BONUS + NO_HIT_BONUS,
     });
     expect(payout({ collected: 200, cleared: true, armorLost: true }).total).toBe(200 + CLEAR_BONUS);
     expect(payout({ collected: 80, cleared: false, armorLost: false }).total).toBe(80);
+  });
+});
+
+describe('scrap from Star levels', () => {
+  it('grows the clear bonus about 25% a star (to a tidy 5), but not the no-hit bonus', () => {
+    const bonus = (stars: number) => payout({ collected: 0, cleared: true, armorLost: false, stars });
+    expect([0, 1, 2, 3].map((n) => bonus(n).clearBonus)).toEqual([50, 65, 75, 90]);
+    expect(bonus(3).noHitBonus).toBe(NO_HIT_BONUS);
+  });
+
+  it('pays the one-time star bonus only for a new star on a cleared level', () => {
+    const first = payout({ collected: 300, cleared: true, armorLost: true, stars: 2, newStar: true });
+    expect(first.starBonus).toBe(200);
+    expect(first.total).toBe(300 + 75 + 200);
+    expect(payout({ collected: 300, cleared: true, armorLost: true, stars: 2, newStar: false }).starBonus).toBe(0);
+    expect(payout({ collected: 300, cleared: false, armorLost: true, stars: 2, newStar: true }).total).toBe(300);
+    expect(payout({ collected: 300, cleared: true, armorLost: true, stars: 0, newStar: true }).starBonus).toBe(0);
+  });
+
+  it('works out about how much more a Star level paid than a normal go', () => {
+    // Star 1: robots dropped 500 instead of 400, the clear bonus is 65 instead of 50, and the first-time 100
+    const pay = payout({ collected: 500, cleared: true, armorLost: true, stars: 1, newStar: true });
+    expect(starExtraScrap(pay, 1)).toBe(100 + 15 + 100);
+    expect(starExtraScrap(payout({ collected: 600, cleared: true, armorLost: false, stars: 2 }), 2)).toBe(200 + 25);
+    expect(starExtraScrap(payout({ collected: 600, cleared: true, armorLost: false }), 0)).toBe(0);
   });
 });
 

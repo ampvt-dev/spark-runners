@@ -196,3 +196,55 @@ describe('the garage in saves', () => {
     expect(loaded.save).toEqual(save);
   });
 });
+
+describe('Star levels in saves', () => {
+  /** A save from before Star levels: no stars anywhere. */
+  function saveFromBeforeStars(): string {
+    const old = newSaveFile() as unknown as Record<string, unknown>;
+    const p = newProfile(1, 'Mo', 'hero-2', 'ace');
+    p.campaign.levelsDone = ['rustfall-1', 'rustfall-2'];
+    delete p.campaign.stars;
+    delete p.supernova.stars;
+    old.profiles = [p, null];
+    return JSON.stringify(old);
+  }
+
+  it('loads an old save without a version bump: no stars yet, in the campaign or Supernova', () => {
+    expect(SAVE_VERSION).toBe(1);
+    const { save, status } = loadSave(fakeStore({ [SAVE_KEY]: saveFromBeforeStars() }));
+    const p = save.profiles[0]!;
+    expect(status).toBe('loaded');
+    expect(p.campaign.stars).toEqual({});
+    expect(p.supernova.stars).toEqual({});
+    expect(p.campaign.levelsDone).toEqual(['rustfall-1', 'rustfall-2']);
+  });
+
+  it('tidies broken stars: 0 to 3 only, known levels only, beaten levels only', () => {
+    const save = newSaveFile();
+    const p = newProfile(1, 'Ada', 'hero-1', 'cadet');
+    p.campaign.levelsDone = ['rustfall-1', 'rustfall-2', 'rustfall-3'];
+    p.campaign.stars = { 'rustfall-1': 3, 'rustfall-2': 12, 'rustfall-3': -1, 'rustfall-4': 2, 'old-level': 1 };
+    p.supernova.levelsDone = ['rustfall-1'];
+    (p.supernova as unknown as Record<string, unknown>).stars = ['not', 'a', 'record'];
+    save.profiles[0] = p;
+    const loaded = loadSave(fakeStore({ [SAVE_KEY]: JSON.stringify(save) })).save.profiles[0]!;
+    expect(loaded.campaign.stars).toEqual({ 'rustfall-1': 3, 'rustfall-2': 3 });
+    expect(loaded.supernova.stars).toEqual({});
+  });
+
+  it('keeps stars (and a Star level checkpoint) when saved and loaded', () => {
+    const store = fakeStore();
+    const save = newSaveFile();
+    const p = newProfile(2, 'Ada', 'hero-1', 'ace');
+    p.campaign.levelsDone = ['rustfall-1', 'rustfall-2'];
+    p.campaign.stars = { 'rustfall-1': 2, 'rustfall-2': 1 };
+    p.campaign.checkpoint = { level: 'rustfall-2', time: 40, armor: 5, stars: 1 };
+    p.supernova.levelsDone = ['rustfall-1'];
+    p.supernova.stars = { 'rustfall-1': 3 };
+    save.profiles[1] = p;
+    writeSave(store, save);
+    const loaded = loadSave(store);
+    expect(loaded.status).toBe('loaded');
+    expect(loaded.save).toEqual(save);
+  });
+});

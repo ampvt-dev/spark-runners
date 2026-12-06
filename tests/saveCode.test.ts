@@ -340,3 +340,108 @@ describe('save codes, version 4: the garage', () => {
     }
   });
 });
+
+// --- Version 4 (still): Star levels --------------------------------------------------------
+
+/** Every level this progress has beaten, at `stars` stars. */
+function starEverything(progress: Profile['campaign'], stars: number): void {
+  progress.stars = Object.fromEntries(progress.levelsDone.map((id) => [id, stars]));
+}
+
+describe('save codes, version 4: Star levels', () => {
+  it('bring back the stars cleared in the campaign and in Supernova', () => {
+    const p = latePilot();
+    p.campaign.stars = { 'rustfall-1': 3, 'rustfall-2': 1, 'frostline-cave': 2, 'junk-dimension-night': 1 };
+    p.supernova.stars = { 'rustfall-1': 2, [CATALOG.levels[19]]: 3 };
+    const back = roundTrip(p);
+    expect(back.campaign.stars).toEqual(p.campaign.stars);
+    expect(back.supernova.stars).toEqual(p.supernova.stars);
+  });
+
+  it('bring back a veteran with a few Star levels', () => {
+    const p = veteran();
+    p.campaign.stars = { 'rustfall-1': 2, 'rustfall-3': 1 };
+    expect(roundTrip(p).campaign.stars).toEqual(p.campaign.stars);
+  });
+
+  it('cost just 1 bit for a pilot without Star levels', () => {
+    const p = newProfile(1, 'Bolt', 'hero-3', 'cadet');
+    expect(cleanCode(makeSaveCode(p)).length).toBe(30); // the same 30 letters as before Star levels
+    expect(roundTrip(p).campaign.stars).toEqual({});
+  });
+
+  it('stay short for a late-game pilot with every level at Star 3 (measured Dec 6, 2026)', () => {
+    const p = latePilot();
+    ownEverything(p);
+    p.supernova.levelsDone = [...CATALOG.levels]; // every Supernova level too
+    const before = cleanCode(makeSaveCode(p)).length; // 79 letters
+    starEverything(p.campaign, 3);
+    starEverything(p.supernova, 3);
+    const after = cleanCode(makeSaveCode(p)).length; // 82 letters
+    expect(after - before).toBeLessThanOrEqual(4);
+    const back = roundTrip(p);
+    expect(back.campaign.stars).toEqual(p.campaign.stars);
+    expect(back.supernova.stars).toEqual(p.supernova.stars);
+  });
+
+  it('still fit the restore screen for the longest code there is: everything owned, every level, mixed stars', () => {
+    const p = latePilot();
+    ownEverything(p);
+    p.supernova.levelsDone = [...CATALOG.levels];
+    p.campaign.stars = Object.fromEntries(p.campaign.levelsDone.map((id, i) => [id, 1 + (i % 3)]));
+    p.supernova.stars = Object.fromEntries(p.supernova.levelsDone.map((id, i) => [id, 1 + (i % 3)]));
+    const code = makeSaveCode(p);
+    expect(cleanCode(code).length).toBeLessThanOrEqual(128); // 110 letters (src/scenes/SaveCodeScene.ts takes 128)
+    expect(codeLines(code).split('\n').length).toBeLessThanOrEqual(4);
+    expect(roundTrip(p).supernova.stars).toEqual(p.supernova.stars);
+  });
+
+  it("leave Supernova's stars out until Supernova is unlocked", () => {
+    const p = veteran();
+    p.campaign.stars = { 'rustfall-1': 1 };
+    p.supernova.levelsDone = ['rustfall-1'];
+    p.supernova.stars = { 'rustfall-1': 3 }; // can't really happen, and isn't written
+    const back = roundTrip(p);
+    expect(back.campaign.stars).toEqual({ 'rustfall-1': 1 });
+    expect(back.supernova.stars).toEqual({});
+  });
+
+  it('read version 1–3 codes with no stars', () => {
+    for (const code of [VETERAN_V3, LATE_V3, '8B8J-0Q5S-G000-0000-0010-00C0-4268-C3', '4E8J-0Q5S-G000-0000-0010-0200']) {
+      const result = readSaveCode(code, 1);
+      if (!result.ok) throw new Error(result.reason);
+      expect(result.profile.campaign.stars, code).toEqual({});
+      expect(result.profile.supernova.stars, code).toEqual({});
+    }
+  });
+
+  it('bring back any stars (300 random pilots, the garage and everything else too)', () => {
+    const random = seeded(7);
+    for (let n = 0; n < 300; n++) {
+      const p = newProfile(1, 'Rando', 'hero-1', random() < 0.5 ? 'ace' : 'cadet');
+      const beaten = (chance: number) => CATALOG.levels.filter(() => random() < chance);
+      const someStars = (done: string[]) => Object.fromEntries(done.filter(() => random() < 0.6).map((id) => [id, 1 + Math.floor(random() * 3)]));
+      p.campaign.levelsDone = beaten(random());
+      p.campaign.stars = random() < 0.15 ? Object.fromEntries(p.campaign.levelsDone.map((id) => [id, 3])) : someStars(p.campaign.levelsDone);
+      if (random() < 0.5) {
+        p.supernova.unlocked = true;
+        p.supernova.levelsDone = beaten(random());
+        p.supernova.stars = someStars(p.supernova.levelsDone);
+      }
+      for (const id of CATALOG.noses.filter(() => random() < 0.3)) if (!p.partsOwned.includes(id)) p.partsOwned.push(id);
+      p.scrap = Math.floor(random() * 100000);
+      const back = roundTrip(p);
+      expect(back.campaign.stars, `pilot ${n}`).toEqual(p.campaign.stars);
+      expect(back.supernova.stars, `pilot ${n}`).toEqual(p.supernova.stars);
+      expect(back.campaign.levelsDone, `pilot ${n}`).toEqual(p.campaign.levelsDone);
+      expect(ownedParts(back), `pilot ${n}`).toEqual(ownedParts(p));
+      expect(back.scrap, `pilot ${n}`).toBe(p.scrap);
+    }
+  });
+
+  it('split the very longest codes onto four lines', () => {
+    const longest = Array.from({ length: 28 }, () => 'ABCD').join('-'); // 112 letters
+    const lines = codeLines(longest).split('\n');
+    expect(lines.map((line) => line.split('-').length)).toEqual([7, 7, 7, 7]);
+  });
+});

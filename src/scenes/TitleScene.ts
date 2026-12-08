@@ -23,7 +23,7 @@ import { musicToggle } from '../ui/musicToggle';
 import { askGrownUp } from '../ui/grownUpGate';
 import { fullScreenPicture } from '../ui/screenFill';
 import { addText, Button, textButton } from '../ui/widgets';
-import { applyUpdate, isInstalled, updateReady } from '../pwa';
+import { applyUpdate, checkForUpdate, isInstalled, whenUpdateReady } from '../pwa';
 import { versionLine } from '../systems/version';
 
 export class TitleScene extends Phaser.Scene {
@@ -78,10 +78,15 @@ export class TitleScene extends Phaser.Scene {
     if (version.width > roomy) version.setScale(roomy / version.width); // a long line (installed, fast graphics...) shrinks to fit
     addText(this, GAME_W / 2, pinBottom(m, GAME_H - 70), 'Grown-ups: hold the logo for 3 seconds', 18, '#B9AECB');
 
-    // A newer version is waiting: offer it here, never mid-game
-    if (updateReady()) {
-      textButton(this, GAME_W / 2, spread(m, 900), 'Update game', () => applyUpdate(), 380, 90);
-    }
+    // A newer version is waiting: offer it here, never mid-game. If it finishes
+    // downloading while this screen is up, the button pops in right then.
+    const stopListening = whenUpdateReady(() => {
+      const update = textButton(this, GAME_W / 2, spread(m, 888), 'Update game', () => applyUpdate(), 380, 80);
+      update.setScale(0);
+      this.tweens.add({ targets: update, scale: 1, duration: 300, ease: 'Back.easeOut' });
+    });
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, stopListening);
+    checkForUpdate(); // coming back to the title is a good moment to ask (at most once a minute)
 
     this.input.on('pointerup', (_p: Phaser.Input.Pointer, over: Phaser.GameObjects.GameObject[]) => {
       if (over.length > 0) return; // tapped a button instead

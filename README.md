@@ -146,7 +146,7 @@ One-time setup:
 
 The game then appears at `https://<your-user>.github.io/<repo-name>/`.
 
-To install it, open that link in Safari on the iPad, tap **Share**, then **Add to Home Screen**. When a new version is out, the title screen shows an **Update game** button.
+To install it, open that link in Safari on the iPad, tap **Share**, then **Add to Home Screen**. When a new version is out, the title screen shows an **Update game** button. The game looks for one each time it comes back on screen (at most once a minute, and every 10 minutes while it's open), and the button pops up the moment the download finishes (`src/systems/updateCheck.ts`).
 
 ## Adding art from the designer
 

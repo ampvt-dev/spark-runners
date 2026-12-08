@@ -37,6 +37,7 @@ import { shipPartsFor } from '../game/shipParts';
 import { ROOM_CODE_ALPHABET, cleanRoomCode, isRoomCode } from '../net/roomCode';
 import { HOST_SEAT, MAX_PILOTS, seatColor } from '../systems/coop';
 import { pinBottom, pinTop, spread } from '../systems/screenLayout';
+import { checkForUpdate } from '../pwa';
 import { showAllDoneCard } from '../ui/playTimeCards';
 import { addText, box, Button, fitImage } from '../ui/widgets';
 import { loadBigArt } from '../game/art';
@@ -335,6 +336,7 @@ export class CoopScene extends Phaser.Scene {
       this.sayReady();
     } catch (err) {
       this.note = joinProblem(err);
+      if (this.note.includes('Your game needs an update')) checkForUpdate(true); // fetch it now, so the title has the button
     }
     this.busy = false;
     if (this.scene.isActive()) this.draw();

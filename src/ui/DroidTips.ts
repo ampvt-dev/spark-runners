@@ -53,7 +53,10 @@ export const TIPS = {
   shimmerShell: 'Shimmer Shell! Nothing can hurt us. For five whole seconds!',
   zoomJuice: 'Zoom Juice! The ship zips wherever your finger goes!',
   // Star levels (src/systems/stars.ts): said on the Missions map once a level is beaten
-  starLevels: 'Star levels! Pick a star on beaten levels: tougher, more scrap.',
+  starLevels: 'Star levels! Robots get 2, 3, even 5 times stronger. More scrap!',
+  // Dodging (src/systems/closeCalls.ts): the first bullet that comes near, then the first close call
+  heart: 'See the glowing dot? Only that spot can get hit!',
+  closeCall: 'Close call! Near misses fill Spark and pay scrap!',
 } as const;
 
 /** The droid's first-time tip for each rare power-up. */

@@ -4,14 +4,17 @@
  * Opens on top of the Hangar when you tap its Paint tile. It isn't a scene of
  * its own: the Hangar makes one, and it tidies itself away when you tap Done.
  *
- *  - Two tabs: Paint (colors) and Stickers.
+ *  - Three tabs: Paint (colors), Stickers, and Earned: paints and stickers
+ *    you can't buy, only EARN by playing (src/systems/milestones.ts). Each
+ *    locked one shows how close you are, like "312/500"; a fresh one says NEW.
  *  - Tap a color or a sticker to try it on the ship at the top.
  *  - If you own it, the ship wears it straight away. If not, buy it with
  *    scrap (two taps, so a slip of the finger can't spend scrap).
  *  - Just for looks: paint and stickers never change how the ship flies.
  *
  * Screen layout (768 × 1024): title 60, ship 200, info box 425,
- * tabs 550, two rows of tiles 670 and 810, Done 960. On a tall phone the
+ * tabs 550, two rows of tiles 670 and 810 (Earned: two rows of smaller
+ * tiles, 8 to a row), Done 960. On a tall phone the
  * title and Done move to the screen's edges and the rest spreads out
  * (see src/systems/screenLayout.ts).
  *
@@ -41,9 +44,10 @@ import {
 } from '../systems/cosmetics';
 import type { Profile } from '../systems/save';
 import { pinBottom, pinTop, spread } from '../systems/screenLayout';
+import { EARNABLE, goalText, isEarnable, progressToward } from '../systems/milestones';
 import { addText, box, Button, coverScreen, fitImage } from '../ui/widgets';
 
-type Tab = 'paint' | 'decal';
+type Tab = 'paint' | 'decal' | 'earned';
 /** What a tile is for: a paint, a sticker, or "no sticker". */
 type Choice = Cosmetic | 'no-decal';
 
@@ -66,6 +70,8 @@ const ROW_STEP = 140;
 const TILE_W = 124;
 const TILE_H = 128;
 const TILE_STEP = 136;
+/** The Earned tab has more to show: smaller tiles, 8 to a row (two rows fit 16). */
+const SMALL = { perRow: 8, rowStep: 128, w: 86, h: 112, step: 92 };
 
 export class PaintShop {
   private objects: Phaser.GameObjects.GameObject[] = [];
@@ -153,17 +159,22 @@ export class PaintShop {
 
     this.infoBox();
     this.tabs();
-    // A reward paint (the true ending's Supernova Gold) only shows once it's yours
-    const paints = PAINTS.filter((paint) => !paint.reward || this.profile.cosmeticsOwned.includes(paint.id));
-    const choices: Choice[] = this.tab === 'paint' ? paints : ['no-decal', ...DECALS];
+    // A reward paint (the true ending's Supernova Gold) only shows once it's yours.
+    // Earned paints and stickers have a tab of their own.
+    const paints = PAINTS.filter((paint) => !paint.earn && (!paint.reward || this.profile.cosmeticsOwned.includes(paint.id)));
+    const decals = DECALS.filter((decal) => !decal.earn);
+    const choices: Choice[] = this.tab === 'paint' ? paints : this.tab === 'decal' ? ['no-decal', ...decals] : EARNABLE;
+    const grid = this.tab === 'earned' ? SMALL : { perRow: PER_ROW, rowStep: ROW_STEP, w: TILE_W, h: TILE_H, step: TILE_STEP };
     choices.forEach((choice, i) => {
-      // Rows of 5, and a shorter last row sits in the middle
-      const row = Math.floor(i / PER_ROW);
-      const inRow = Math.min(PER_ROW, choices.length - row * PER_ROW);
-      const col = i % PER_ROW;
-      this.tile(choice, cx + (col - (inRow - 1) / 2) * TILE_STEP, spread(currentMenuLayout(), ROW_Y + row * ROW_STEP));
+      // Rows of 5 (or 8), and a shorter last row sits in the middle
+      const row = Math.floor(i / grid.perRow);
+      const inRow = Math.min(grid.perRow, choices.length - row * grid.perRow);
+      const col = i % grid.perRow;
+      this.tile(choice, cx + (col - (inRow - 1) / 2) * grid.step, spread(currentMenuLayout(), ROW_Y + row * grid.rowStep), grid);
     });
     this.keep(new Button(scene, cx, this.y.done, 'Done', () => this.onDone(), { width: 300, height: 84, size: 34, depth: UI }).container);
+    // Seen the Earned tab? Then its new ones aren't NEW any more (next time).
+    if (this.tab === 'earned') this.markEarnedSeen();
   }
 
   /** The box under the ship: the name of what you picked, and Buy (or "Wearing it!"). */
@@ -178,7 +189,9 @@ export class PaintShop {
     this.keep(box(scene, cx, INFO_Y, INFO_W, INFO_H, worn ? PALETTE.supernovaGold : PALETTE.heroEnamel).setDepth(UI));
     const left = cx - INFO_W / 2 + 26;
     this.keep(addText(scene, left, INFO_Y - 30, item ? item.name : 'No sticker', 28).setOrigin(0, 0.5).setDepth(UI));
-    const blurb = item ? item.blurb : 'Plain and clean. Peel it off!';
+    const locked = item !== null && isEarnable(item) && !ownsCosmetic(p, item);
+    const goal = locked && item.earn ? progressToward(p, item.earn) : null;
+    const blurb = !item ? 'Plain and clean. Peel it off!' : goal && item.earn ? `${goalText(item.earn)}. So far: ${goal.have.toLocaleString('en-US')}!` : item.blurb;
     this.keep(addText(scene, left, INFO_Y + 16, blurb, 19, '#E8DCCB').setOrigin(0, 0.5).setAlign('left').setWordWrapWidth(410).setDepth(UI));
 
     // The button on the right
@@ -186,6 +199,11 @@ export class PaintShop {
     const opts = { width: 190, height: 64, size: 22, depth: UI };
     if (worn) {
       this.keep(new Button(scene, bx, INFO_Y, 'Wearing it!', () => {}, { ...opts, style: 'quiet' }).container);
+      return;
+    }
+    if (locked) {
+      // Can't buy it: earn it by playing
+      this.keep(new Button(scene, bx, INFO_Y, 'Earn it!', () => {}, { ...opts, style: 'quiet' }).container);
       return;
     }
     if (!item || ownsCosmetic(p, item)) {
@@ -205,41 +223,63 @@ export class PaintShop {
   private tabs(): void {
     const cx = GAME_W / 2;
     const tabs: [Tab, string, number][] = [
-      ['paint', 'Paint', cx - 160],
-      ['decal', 'Stickers', cx + 160],
+      ['paint', 'Paint', cx - 240],
+      ['decal', 'Stickers', cx],
+      ['earned', 'Earned', cx + 240],
     ];
     for (const [tab, label, x] of tabs) {
       const style = this.tab === tab ? 'normal' : 'quiet';
-      this.keep(new Button(this.scene, x, this.y.tabs, label, () => this.showTab(tab), { width: 300, height: 64, size: 28, style, depth: UI }).container);
+      this.keep(new Button(this.scene, x, this.y.tabs, label, () => this.showTab(tab), { width: 224, height: 64, size: 28, style, depth: UI }).container);
     }
+    // Something newly earned? A NEW badge on the Earned tab
+    if (this.tab !== 'earned' && this.freshEarned().length > 0) this.newBadge(cx + 240 + 92, this.y.tabs - 30);
   }
 
   /** One square to tap: a paint blob or a sticker, with its price (or "Yours", or "Wearing") underneath. */
-  private tile(choice: Choice, x: number, y: number): void {
+  private tile(choice: Choice, x: number, y: number, grid: { w: number; h: number } = { w: TILE_W, h: TILE_H }): void {
     const { scene, profile: p } = this;
     const item = choice === 'no-decal' ? null : choice;
     const worn = item ? isWorn(p.loadout, item) : wornDecal(p.loadout) === null;
+    const small = grid.w < TILE_W; // the Earned tab's smaller tiles
+    const k = grid.w / TILE_W; // how much smaller
+    const locked = item !== null && isEarnable(item) && !ownsCosmetic(p, item);
     // Gold edge = wearing it, white edge = trying it on
     const edge = worn ? PALETTE.supernovaGold : choice === this.picked ? 0xffffff : 0x5a4e72;
-    const tile = this.keep(scene.add.container(x, y, [box(scene, 0, 0, TILE_W, TILE_H, edge)]).setDepth(UI));
+    const tile = this.keep(scene.add.container(x, y, [box(scene, 0, 0, grid.w, grid.h, edge)]).setDepth(UI));
+    const TILE_W_NOW = grid.w;
+    const TILE_H_NOW = grid.h;
 
-    // The picture
-    if (!item) tile.add(noStickerIcon(scene, 0, -14));
-    else if (item.kind === 'paint') tile.add(paintBlob(scene, 0, -14, item.color, 34));
-    else tile.add(fitImage(addArt(scene, 0, -14, item.art), 88)); // 88 with padding: the sticker itself is about 73
+    // The picture (an earned one you haven't earned yet is faded)
+    const picY = small ? -12 : -14;
+    let picture: Phaser.GameObjects.Graphics | Phaser.GameObjects.Image;
+    if (!item) picture = noStickerIcon(scene, 0, picY);
+    else if (item.kind === 'paint') picture = paintBlob(scene, 0, picY, item.color, 34 * k);
+    else picture = fitImage(addArt(scene, 0, picY, item.art), 88 * k); // 88 with padding: the sticker itself is about 73
+    if (locked) picture.setAlpha(0.35);
+    tile.add(picture);
 
-    // Underneath it
-    const labelY = 42;
-    if (!item) tile.add(addText(scene, 0, labelY, 'None', 20, '#B9AECB'));
-    else if (worn) tile.add(addText(scene, 0, labelY, 'Wearing', 20, '#FFD277'));
-    else if (ownsCosmetic(p, item)) tile.add(addText(scene, 0, labelY, 'Yours', 20, '#9BE27A'));
+    // Underneath it (shrunk to fit a small tile: a phone's text is bigger)
+    const labelY = small ? 38 : 42;
+    const size = small ? 16 : 20;
+    const label = (words: string, color: string) => {
+      const text = addText(scene, 0, labelY, words, size, color);
+      if (text.width > TILE_W_NOW - 10) text.setScale((TILE_W_NOW - 10) / text.width);
+      tile.add(text);
+    };
+    if (!item) label('None', '#B9AECB');
+    else if (locked && item.earn) {
+      const goal = progressToward(p, item.earn);
+      label(`${shortNumber(goal.have)}/${shortNumber(goal.need)}`, '#B9AECB');
+    } else if (worn) label('Wearing', '#FFD277');
+    else if (ownsCosmetic(p, item)) label('Yours', '#9BE27A');
     else {
       const color = canAffordCosmetic(p, item, this.priceMult) ? '#FFFFFF' : '#FF9F8F';
       tile.add(fitImage(addArt(scene, -24, labelY, 'hud-scrap'), 24));
       tile.add(addText(scene, -8, labelY, String(cosmeticPrice(item, this.priceMult)), 20, color).setOrigin(0, 0.5));
     }
 
-    tile.setSize(TILE_W, TILE_H).setInteractive(new Phaser.Geom.Rectangle(0, 0, TILE_W, TILE_H), Phaser.Geom.Rectangle.Contains);
+    if (item && this.freshEarned().includes(item)) this.newBadge(x + TILE_W_NOW / 2 - 14, y - TILE_H_NOW / 2 + 4);
+    tile.setSize(TILE_W_NOW, TILE_H_NOW).setInteractive(new Phaser.Geom.Rectangle(0, 0, TILE_W_NOW, TILE_H_NOW), Phaser.Geom.Rectangle.Contains);
     tile.on('pointerdown', () => tile.setScale(0.95));
     tile.on('pointerout', () => tile.setScale(1));
     tile.on('pointerup', () => {
@@ -254,7 +294,7 @@ export class PaintShop {
   private showTab(tab: Tab): void {
     if (tab === this.tab) return;
     this.tab = tab;
-    this.picked = tab === 'paint' ? this.tryPaint : (this.tryDecal ?? 'no-decal');
+    this.picked = tab === 'paint' ? this.tryPaint : tab === 'decal' ? (this.tryDecal ?? 'no-decal') : (EARNABLE.find((e) => isWorn(this.profile.loadout, e)) ?? EARNABLE[0]);
     this.resetConfirm();
     this.draw();
   }
@@ -276,6 +316,28 @@ export class PaintShop {
       }
     }
     this.draw();
+  }
+
+  /** Earned paints and stickers this pilot hasn't seen in the Earned tab yet. */
+  private freshEarned(): Cosmetic[] {
+    return EARNABLE.filter((e) => this.profile.cosmeticsOwned.includes(e.id) && !this.profile.shopSeen.includes(e.id));
+  }
+
+  /** Remembers that the pilot has seen every earned paint and sticker they own. */
+  private markEarnedSeen(): void {
+    const fresh = this.freshEarned();
+    if (fresh.length === 0) return;
+    for (const e of fresh) this.profile.shopSeen.push(e.id);
+    commit();
+  }
+
+  /** A little red NEW badge at (x, y). */
+  private newBadge(x: number, y: number): void {
+    const g = this.scene.add.graphics({ x, y }).setDepth(UI + 1);
+    g.fillStyle(PALETTE.outline, 1).fillRoundedRect(-31, -15, 62, 30, 11);
+    g.fillStyle(0xe8443a, 1).fillRoundedRect(-28, -12, 56, 24, 9);
+    this.keep(g);
+    this.keep(addText(this.scene, x, y, 'NEW', 16, '#FFFFFF').setDepth(UI + 2));
   }
 
   private buy(item: Cosmetic): void {
@@ -334,4 +396,11 @@ function noStickerIcon(scene: Phaser.Scene, x: number, y: number): Phaser.GameOb
   g.lineStyle(5, 0x7d7290, 1).strokeCircle(0, 0, r);
   g.lineBetween(-r * 0.7, r * 0.7, r * 0.7, -r * 0.7);
   return g;
+}
+
+/** A short number for a small tile: 312, 1.5k, 25k. */
+export function shortNumber(n: number): string {
+  if (n < 1000) return String(n);
+  if (n < 10000) return `${Math.floor(n / 100) / 10}k`;
+  return `${Math.floor(n / 1000)}k`;
 }

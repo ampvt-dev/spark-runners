@@ -482,6 +482,16 @@ const priority3 = [
     decal('robo-pal', 'Robo Pal: a friendly robot face with round eyes, a smile and an antenna.'),
     decal('spark', 'Super Spark: the Spark Runners badge, a four-pointed gold spark with a white-hot middle.'),
   ]),
+  ...section(4, 'Earned stickers (never sold: won by playing, see src/systems/milestones.ts)', [
+    decal('bolt-jar', 'Bolt Jar: a glass jar with a red lid, stuffed with silver bolts.'),
+    decal('wrench', 'Wrench Master: one big chunky silver wrench, slanted.'),
+    decal('treasure-map', 'Treasure Map: a little paper map, a dotted path to a red X.'),
+    decal('chip-reader', 'Chip Reader: a dark Memory Chip with little legs and a glowing cyan label.'),
+    decal('close-call', 'Close Call: a pink robot bullet zooming past, three white whoosh lines behind it.'),
+    decal('not-a-scratch', 'Not a Scratch: a shiny blue shield with a big green check mark.'),
+    decal('boss-buster', "Boss Buster: a boss's gold crown, knocked crooked, with a crack."),
+    decal('star-collector', 'Star Collector: three gold stars in a row, the middle one bigger.'),
+  ]),
   ...section(3, 'Paint guides (optional: paint colors are made by code, which finds the amber enamel by itself)', [
     ...['scrapper', 'dune-hopper', 'tin-turtle'].flatMap((id) => ([1, 2, 3, 4] as const).map((look) => paintGuide(id, look))),
   ]),
@@ -551,6 +561,10 @@ const sounds = [
     sfx('boost-shimmer-shell', '0.5', 'Grabbed Shimmer Shell: a sparkly, twinkling chime, like a magic bubble.'),
     sfx('boost-zoom-juice', '0.5', 'Grabbed Zoom Juice: a quick rising "zwoop!" with a little slurp at the start.'),
     sfx('boost-end', '0.3', 'A rare power-up ran out: a short, soft falling "bwoop".'),
+  ]),
+  ...section(4, 'Sounds: close calls and rewards', [
+    sfx('close-call', '0.1', 'A robot bullet just missed: a tiny, bright "tink" whoosh. Plays a lot when weaving, so keep it very soft.'),
+    sfx('unlock', '0.8', 'A new paint or sticker is earned: a happy little fanfare, three rising notes and a sparkle.'),
   ]),
 ];
 

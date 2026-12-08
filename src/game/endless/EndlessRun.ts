@@ -35,6 +35,7 @@ import { EndlessScenery, bigArtOf } from './EndlessScenery';
 export interface RunSoFar {
   scrapped: number; // robots scrapped (bosses too)
   collected: number; // scrap picked up
+  closeCalls?: number; // robot bullets dodged by a whisker
 }
 
 /** The seed for the next run: picked in preload (to load the right pictures), used when the run starts. */
@@ -118,7 +119,12 @@ export class EndlessRun {
       this.tips?.say(`Scrap bin full! You keep ${ENDLESS_SCRAP_CAP.toLocaleString('en-US')} from this run.`);
     }
     const heat = this.timeline.heat;
-    return { ...this.base, bulletSpeed: this.base.bulletSpeed * heat.bulletSpeed, enemyFireRate: this.base.enemyFireRate * heat.fireRate };
+    return {
+      ...this.base,
+      bulletSpeed: this.base.bulletSpeed * heat.bulletSpeed,
+      enemyFireRate: this.base.enemyFireRate * heat.fireRate,
+      punch: this.base.punch * heat.punch,
+    };
   }
 
   /** The level beat this world's guard (and cleared it away): warp on to the next world. */
@@ -146,6 +152,7 @@ export class EndlessRun {
       bosses: this.bosses,
       secs,
       collected: run.collected,
+      closeCalls: run.closeCalls ?? 0,
     };
   }
 

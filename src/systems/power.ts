@@ -161,13 +161,15 @@ export function shipPowerOf(l: Loadout): ShipPower {
  *    it gets there. 42 in Rustfall, and 10 more for each tier after that.
  *  - THE DAMAGE PART: the damage a second it takes to scrap that world's robots
  *    in good time. 35 for Rustfall's robots as written, times how much tougher
- *    the robots are (the world's toughness, Cadet or Ace, Supernova), and 16%
+ *    the robots are (the world's toughness, Cadet or Ace, Supernova), and 4%
  *    more for each tier, because later worlds send more robots a minute.
+ *    (Before the Dec 2026 threat pass toughness grew slower, so this was 16%.
+ *    Now toughness itself grows about as fast as the gear.)
  */
 export const SHIP_PART_BASE = 42;
 export const SHIP_PART_STEP = 10;
 export const DAMAGE_PART_BASE = 35;
-export const MORE_ROBOTS = 1.16;
+export const MORE_ROBOTS = 1.04;
 /** Green ("ready") from 90% of the suggestion, yellow ("tough") from 60%, red below. */
 export const READY_AT = 0.9;
 export const TOUGH_AT = 0.6;

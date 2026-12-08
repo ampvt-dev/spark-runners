@@ -144,11 +144,14 @@ export class Robot extends Phaser.GameObjects.Image {
   /**
    * Moves the robot and maybe fires. Returns false once it has left the screen for good.
    * `fireRate` comes from the difficulty: 1.3 means it shoots 30% more often.
+   * `moveScale` makes flying robots faster (later worlds). Ground robots always drive with the
+   * ground, and secret robots (with a tag) keep their written speed, so their puzzles stay fair.
    */
-  step(dt: number, player: Point, bullets: BulletPool, bulletSpeedScale: number, fireRate = 1): boolean {
+  step(dt: number, player: Point, bullets: BulletPool, bulletSpeedScale: number, fireRate = 1, moveScale = 1): boolean {
     this.t += dt;
     const before = { x: this.x, y: this.y };
-    const off = pathOffset(this.path, this.t, { speed: this.kind.speed, wobble: this.kind.wobble, side: this.side, scroll: groundScroll });
+    const speed = this.kind.ground || this.tag ? this.kind.speed : this.kind.speed * moveScale;
+    const off = pathOffset(this.path, this.t, { speed, wobble: this.kind.wobble, side: this.side, scroll: groundScroll });
     this.setPosition(this.origin.x + off.x, this.origin.y + off.y);
 
     if (this.kind.spin) this.angle += this.kind.spin * dt;

@@ -193,7 +193,8 @@ describe('the story and the true ending', () => {
       expect(hull.speed).toBeGreaterThanOrEqual(h.speed);
     }
     const gold = PAINTS.find((p) => p.id === GOLD_PAINT)!;
-    expect(PAINTS.at(-1)).toBe(gold);
+    expect(PAINTS.filter((p) => !p.earn).at(-1)).toBe(gold); // (only earned paints came after it)
+    for (const p of PAINTS.slice(PAINTS.indexOf(gold) + 1)) expect(p.earn, p.id).toBeDefined();
     expect(gold.reward).toBe('trueEnding');
   });
 });

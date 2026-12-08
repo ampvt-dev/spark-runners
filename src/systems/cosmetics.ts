@@ -4,6 +4,8 @@
  * The rules:
  *  - Prices get the difficulty discount, like parts (shopPrice in economy.ts).
  *  - Free ones (the starter paint) are owned by everybody.
+ *  - EARNED ones (with `earn`) can't be bought: you get them by playing
+ *    (src/systems/milestones.ts hands them out).
  *  - Once you buy one, it's yours for good: you can swap between your paints
  *    and stickers as often as you like, for free. They can't be sold back.
  *  - You can only wear what you own. A ship always has a paint; a sticker
@@ -20,16 +22,16 @@ import type { Cosmetic, Decal, Paint } from '../data/types';
 import { shopPrice } from './economy';
 import type { Loadout, Profile } from './save';
 
-export type CosmeticResult = { ok: true; spent: number } | { ok: false; reason: 'scrap' | 'owned' | 'not-owned' };
+export type CosmeticResult = { ok: true; spent: number } | { ok: false; reason: 'scrap' | 'owned' | 'not-owned' | 'earn-it' };
 
 /** What it costs this pilot, after the difficulty discount. */
 export function cosmeticPrice(item: Cosmetic, priceMult: number): number {
   return shopPrice(item.price, priceMult);
 }
 
-/** True if the pilot owns it: they bought it, or it's free. */
+/** True if the pilot owns it: they bought it or earned it, or it's free. */
 export function ownsCosmetic(profile: Profile, item: Cosmetic): boolean {
-  return item.price === 0 || profile.cosmeticsOwned.includes(item.id);
+  return (item.price === 0 && !item.earn) || profile.cosmeticsOwned.includes(item.id);
 }
 
 /** True if the pilot has enough scrap to buy it. */
@@ -40,6 +42,7 @@ export function canAffordCosmetic(profile: Profile, item: Cosmetic, priceMult: n
 /** Buys a paint or sticker: spends the scrap and adds it to what the pilot owns. Doesn't put it on. */
 export function buyCosmetic(profile: Profile, item: Cosmetic, priceMult: number): CosmeticResult {
   if (ownsCosmetic(profile, item)) return { ok: false, reason: 'owned' };
+  if (item.earn) return { ok: false, reason: 'earn-it' }; // never sold
   const cost = cosmeticPrice(item, priceMult);
   if (profile.scrap < cost) return { ok: false, reason: 'scrap' };
   profile.scrap -= cost;

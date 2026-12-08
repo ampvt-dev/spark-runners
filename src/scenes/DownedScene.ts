@@ -8,6 +8,7 @@ import { GAME_W, GAME_H, setupCamera } from '../config/display';
 import { music } from '../game/music';
 import { activeProfile, commit } from '../game/session';
 import { addText, coverScreen, panel, textButton } from '../ui/widgets';
+import { countRun } from '../systems/milestones';
 import type { RunCarry } from './LevelScene';
 
 export interface DownedData {
@@ -50,7 +51,7 @@ export class DownedScene extends Phaser.Scene {
       // The checkpoint stays saved: Missions offers "Continue!" from it.
       const profile = activeProfile();
       profile.scrap += data.carry.collected;
-      profile.stats.robotsScrapped += data.carry.scrapped;
+      countRun(profile, { robots: data.carry.scrapped, scrap: data.carry.collected, closeCalls: data.carry.closeCalls ?? 0 }); // (new paints show in the Paint Shop)
       commit();
       this.scene.stop('Level');
       this.scene.start('Hangar');

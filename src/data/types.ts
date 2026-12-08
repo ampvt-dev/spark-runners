@@ -171,6 +171,17 @@ export interface Paint {
   shimmer?: boolean; // the paint sparkles: it fades toward white and back
   /** A reward, never sold: it stays hidden in the Paint Shop until it's given to you (the true ending's gold paint). */
   reward?: 'trueEnding';
+  /** Never sold: EARNED by playing (scrap 500 robots, find every secret...). See src/systems/milestones.ts. */
+  earn?: Milestone;
+}
+
+/** Something a pilot counts up over all their play (src/systems/milestones.ts). */
+export type MilestoneStat = 'robots' | 'scrap' | 'secrets' | 'chips' | 'closeCalls' | 'flawless' | 'bosses' | 'stars';
+
+/** An earned paint or sticker's goal: reach `count` of `stat`. */
+export interface Milestone {
+  stat: MilestoneStat;
+  count: number;
 }
 
 /** A sticker (also called a decal): a little picture stuck on each wing. */
@@ -181,6 +192,8 @@ export interface Decal {
   blurb: string;
   price: number;
   art: string; // the sticker's picture (a key in src/data/assets.ts)
+  /** Never sold: EARNED by playing. See src/systems/milestones.ts. */
+  earn?: Milestone;
 }
 
 export type Cosmetic = Paint | Decal;

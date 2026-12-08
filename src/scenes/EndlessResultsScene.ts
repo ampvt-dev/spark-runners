@@ -19,6 +19,7 @@ import { music } from '../game/music';
 import { breakIsDue, startBreak, timeIsUpNow } from '../game/playClock';
 import { activeProfile, commit } from '../game/session';
 import { callsignName } from '../systems/callsigns';
+import { earnedNews } from '../ui/earnedNews';
 import { ENDLESS_LEVEL_ID, ENDLESS_SCRAP_CAP, bankEndlessRun, callsignOf, distanceText, type EndlessReport } from '../systems/endless';
 import { OFFLINE_TEXT, isSendableScore, rankText } from '../systems/leaderboard';
 import { showAllDoneCard, showStretchCard } from '../ui/playTimeCards';
@@ -80,6 +81,7 @@ export class EndlessResultsScene extends Phaser.Scene {
     if (banked.capped) addText(this, cx, 616, `(You keep up to ${ENDLESS_SCRAP_CAP.toLocaleString('en-US')} scrap from one run.)`, 18, '#9D90B0');
 
     if (leaderboardEnabled() && isSendableScore(report.score)) this.askToSend(report.score);
+    if (banked.earned.length > 0) earnedNews(this, cx, 812, banked.earned);
 
     // Where next?
     const y = 880;

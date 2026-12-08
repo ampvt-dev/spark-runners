@@ -20,8 +20,10 @@ function letter(ch: 'o' | 'p' | 'e' | 'n'): Enemy {
     name: `Neon Letter ${ch.toUpperCase()}`,
     sprite: `enemy-neon-bazaar-letter-${ch}`,
     // Tough for a sign, so a stream of shots up the middle won't scrap it by
-    // luck as it zips past: you have to chase it. (Cadet 60, Ace about 94.)
-    armor: 75,
+    // luck as it zips past: you have to chase it. In the level, with the Neon
+    // Bazaar's toughness (4.2), that's about 168 on Cadet and 262 on Ace.
+    // (Secret robots keep their written speed, so the chase stays fair.)
+    armor: 50,
     scrap: 60,
     speed: 280, // zips across the top of the screen: be quick!
     hitRadius: 34,

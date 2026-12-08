@@ -22,6 +22,9 @@
  * Each pilot keeps their best score, and a made-up callsign for the world
  * leaderboard (src/systems/callsigns.ts), in profile.endless.
  */
+import type { Cosmetic } from '../data/types';
+import { countRun } from './milestones';
+import type { Profile } from './save';
 import type { DifficultyId } from '../data/difficulty';
 import { isCallsign, rollCallsign, type Callsign, type Rng } from './callsigns';
 
@@ -42,18 +45,19 @@ export interface HeatNumbers {
   toughness: number; // × robot armor (like a world's toughness, src/systems/toughness.ts)
   bulletSpeed: number; // × robot bullet speed (on top of Cadet or Ace)
   fireRate: number; // × how often robots shoot (on top of Cadet or Ace)
+  punch: number; // × how much robot bullets hurt (like a world's punch, src/systems/toughness.ts)
   gap: number; // seconds of quiet between one bunch of robots and the next
   extraRobots: number; // robots added to each formation
   flyerRate: number; // × how often loose flyers come
 }
 
 /** How it starts, for everyone: a warm-up. */
-export const HEAT_START: HeatNumbers = { toughness: 2, bulletSpeed: 1, fireRate: 1, gap: 5, extraRobots: 0, flyerRate: 1 };
+export const HEAT_START: HeatNumbers = { toughness: 2, bulletSpeed: 1, fireRate: 1, punch: 2, gap: 5, extraRobots: 0, flyerRate: 1 };
 
 /** The hardest it ever gets (heat 1). Cadets stop lower, so it stays fair. */
 export const HEAT_PEAK: Record<DifficultyId, HeatNumbers> = {
-  cadet: { toughness: 5, bulletSpeed: 1.15, fireRate: 1.2, gap: 2.8, extraRobots: 2, flyerRate: 1.5 },
-  ace: { toughness: 7.5, bulletSpeed: 1.3, fireRate: 1.4, gap: 2, extraRobots: 3, flyerRate: 2 },
+  cadet: { toughness: 5, bulletSpeed: 1.15, fireRate: 1.2, punch: 3, gap: 2.8, extraRobots: 2, flyerRate: 1.5 },
+  ace: { toughness: 7.5, bulletSpeed: 1.3, fireRate: 1.4, punch: 5, gap: 2, extraRobots: 3, flyerRate: 2 },
 };
 
 /** Seconds of flying until heat reaches 1 (the peak). Cadets warm up more slowly. */
@@ -75,6 +79,7 @@ export function heatAt(secs: number, difficulty: DifficultyId): HeatNumbers {
     toughness: slide(HEAT_START.toughness, peak.toughness, h),
     bulletSpeed: slide(HEAT_START.bulletSpeed, peak.bulletSpeed, h),
     fireRate: slide(HEAT_START.fireRate, peak.fireRate, h),
+    punch: slide(HEAT_START.punch, peak.punch, h),
     gap: slide(HEAT_START.gap, peak.gap, h),
     extraRobots: Math.round(slide(HEAT_START.extraRobots, peak.extraRobots, h)),
     flyerRate: slide(HEAT_START.flyerRate, peak.flyerRate, h),
@@ -179,6 +184,7 @@ export interface EndlessReport {
   bosses: number; // bosses beaten
   secs: number; // seconds flown
   collected: number; // scrap picked up (before the cap)
+  closeCalls?: number; // robot bullets dodged by a whisker (src/systems/closeCalls.ts)
 }
 
 /** What banking a run did. */
@@ -186,6 +192,7 @@ export interface Banked {
   scrap: number; // scrap added to the pilot (after the cap)
   capped: boolean; // true if the cap kept some back
   newBest: boolean;
+  earned: Cosmetic[]; // paints and stickers this run earned (src/systems/milestones.ts)
 }
 
 /**
@@ -193,16 +200,12 @@ export interface Banked {
  * and the record (best score). The results screen and quitting from pause
  * both use this, so a run is always counted the same way.
  */
-export function bankEndlessRun(
-  p: { scrap: number; stats: { playSecs: number; robotsScrapped: number }; endless: EndlessRecord },
-  r: EndlessReport,
-): Banked {
+export function bankEndlessRun(p: Profile, r: EndlessReport): Banked {
   const scrap = endlessScrap(r.collected);
   p.scrap += scrap;
-  p.stats.robotsScrapped += r.robots + r.bosses;
-  p.stats.playSecs += Math.round(r.secs);
+  const earned = countRun(p, { robots: r.robots + r.bosses, scrap, closeCalls: r.closeCalls ?? 0, bosses: r.bosses, secs: r.secs });
   const newBest = recordRun(p.endless, { score: r.score, metres: r.metres, robots: r.robots });
-  return { scrap, capped: r.collected > scrap, newBest };
+  return { scrap, capped: r.collected > scrap, newBest, earned };
 }
 
 /** The pilot's callsign, picking a random one the first time (or if the saved one is broken). */

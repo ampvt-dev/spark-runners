@@ -27,6 +27,7 @@
  * at the END of their lists, or old codes will read wrong. The tests check this.
  */
 import { DECALS, PAINTS, STARTER_PAINT } from '../data/cosmetics';
+import { repairMilestones } from './milestones';
 import { HULLS } from '../data/hulls';
 import { ITEMS } from '../data/items';
 import { LEVELS } from '../data/levels';
@@ -196,6 +197,7 @@ export function readSaveCode(code: string, slot: 1 | 2): CodeResult {
     if (version >= 4) readGarage(r, profile);
     if (version >= 4) readStars(r, profile, COUNT_BITS[4].levels);
     fillInTheRest(profile);
+    repairMilestones(profile); // counts start from what the earned paints and stickers prove
     return { ok: true, profile };
   } catch {
     return { ok: false, reason: 'typo' }; // a number pointed past the end of a list

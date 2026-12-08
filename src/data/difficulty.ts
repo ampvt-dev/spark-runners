@@ -11,6 +11,8 @@ export interface Difficulty {
   enemyArmor: number; // × robot armor
   bulletSpeed: number; // × robot bullet speed
   enemyFireRate: number; // × how often robots and bosses shoot (1.3 = 30% more often)
+  punch: number; // × how much robot bullets (and crashes) hurt; each world adds its own punch (src/systems/toughness.ts)
+  robotSpeed: number; // × how fast flying robots move
   waveDensity: number; // × how often random flyers show up
   priceMult: number; // × shop prices (used from M3)
   scrapMult: number; // × scrap dropped
@@ -25,6 +27,8 @@ export const DIFFICULTY: Record<DifficultyId, Difficulty> = {
     enemyArmor: 0.8,
     bulletSpeed: 0.7,
     enemyFireRate: 1.0,
+    punch: 1,
+    robotSpeed: 1,
     waveDensity: 0.85,
     priceMult: 0.75,
     scrapMult: 1.0,
@@ -38,6 +42,8 @@ export const DIFFICULTY: Record<DifficultyId, Difficulty> = {
     enemyArmor: 1.25,
     bulletSpeed: 1.15,
     enemyFireRate: 1.3,
+    punch: 1,
+    robotSpeed: 1,
     waveDensity: 1.2,
     priceMult: 1.0,
     scrapMult: 1.0,

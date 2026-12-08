@@ -11,6 +11,10 @@
  * A Star level (src/systems/stars.ts) pays a bigger clear bonus, plus a
  * one-time bonus the first time you clear that star. A gold line says so.
  *
+ * Dodging pays (src/systems/closeCalls.ts): scrap for each close call, and
+ * "Untouchable!" for a level where nothing hit you at all. A run that earns
+ * a paint or sticker (src/systems/milestones.ts) gets a gold line too.
+ *
  * The end of a level is a natural stop, so this is where play time speaks up
  * (src/game/playClock.ts), a moment after the scrap starts counting:
  *  - time used up for today: "That's all for today!" with a Hangar button
@@ -28,6 +32,8 @@ import { activeProfile, commit } from '../game/session';
 import { breakIsDue, startBreak, timeIsUpNow } from '../game/playClock';
 import { payout, starExtraScrap } from '../systems/economy';
 import { clearStars, starLine } from '../systems/stars';
+import { countRun } from '../systems/milestones';
+import { earnedNews } from '../ui/earnedNews';
 import { PALETTE } from '../data/palette';
 import { isLevelOpen, isWorldFinale, nextLevel, unlockedBy, updateCampaignBeaten, worldOf } from '../systems/unlocks';
 import { NEWS_SCENES, isPlaying, progressOf, supernovaClear, worldsFor } from '../systems/supernova';
@@ -55,18 +61,26 @@ export class ResultsScene extends Phaser.Scene {
     const progress = progressOf(profile); // the campaign's, or Supernova's
     const stars = report.partner ? 0 : (report.stars ?? 0); // (Star levels are for flying alone)
     const newStar = clearStars(progress, level.id, stars); // the first time at this star? A one-time bonus
-    const pay = payout({ collected: report.collected, cleared: true, armorLost: report.armorLost, stars, newStar });
+    const hits = report.hits ?? 1; // (an old checkpoint without a count can't be "Untouchable!")
+    const pay = payout({ collected: report.collected, cleared: true, armorLost: report.armorLost, hits, closeCalls: report.closeCalls ?? 0, stars, newStar });
 
     // Save first, so closing the app now can't lose the scrap
     const before = profile.scrap;
     profile.scrap += pay.total;
-    profile.stats.robotsScrapped += report.scrapped;
-    profile.stats.playSecs += Math.round(report.secs);
     const firstClear = !progress.levelsDone.includes(level.id);
     if (firstClear) progress.levelsDone.push(level.id);
     const beatCampaign = !isPlaying(profile) && updateCampaignBeaten(profile); // true only the very first time Emperor Null is beaten
     delete progress.checkpoint;
     const news = isPlaying(profile) ? supernovaClear(profile, level.id) : null; // the Far Rift, or the true ending!
+    // Lifetime counts, and any paint or sticker they've just earned (src/systems/milestones.ts)
+    const earned = countRun(profile, {
+      robots: report.scrapped,
+      scrap: pay.total,
+      closeCalls: report.closeCalls ?? 0,
+      flawless: !report.armorLost,
+      bosses: level.boss ? 1 : 0,
+      secs: report.secs,
+    });
     commit();
 
     const cx = GAME_W / 2;
@@ -91,16 +105,23 @@ export class ResultsScene extends Phaser.Scene {
       addText(this, cx, 268, `"${level.clearLine}"`, 26).setWordWrapWidth(520);
     }
 
+    // No-hit: not hit at all is "Untouchable!" (more scrap); no armor lost is the usual no-hit bonus
+    const noHit: [string, string, boolean] =
+      pay.untouchableBonus > 0
+        ? ['Untouchable!', `+${pay.noHitBonus + pay.untouchableBonus}`, true]
+        : ['No-hit bonus', pay.noHitBonus ? `+${pay.noHitBonus}` : 'Got hit', pay.noHitBonus > 0];
+    const closeCalls = report.closeCalls ?? 0;
     const rows: [string, string, boolean][] = [
       ['Robots scrapped', `${report.scrapped} / ${report.seen}`, true],
       ['Scrap collected', `${pay.collected}`, true],
       ['Level clear bonus', `+${pay.clearBonus}`, true],
-      ['No-hit bonus', pay.noHitBonus ? `+${pay.noHitBonus}` : 'Got hit', pay.noHitBonus > 0],
+      [`Close calls: ${closeCalls}`, `+${pay.closeCallBonus}`, closeCalls > 0],
+      noHit,
     ];
-    const rowGap = stars > 0 ? 48 : 54; // a little closer, to make room for the star line
+    const rowGap = stars > 0 ? 40 : 46; // a little closer, to make room for the star line
     rows.forEach(([label, value, good], i) => {
-      const y = 360 + i * rowGap;
-      addText(this, 140, y, label, 28).setOrigin(0, 0.5);
+      const y = 340 + i * rowGap;
+      addText(this, 140, y, label, 28, label === 'Untouchable!' ? '#FFD277' : '#FFFFFF').setOrigin(0, 0.5);
       addText(this, GAME_W - 140, y, value, 28, good ? '#FFFFFF' : '#9D90B0').setOrigin(1, 0.5);
     });
 
@@ -148,8 +169,15 @@ export class ResultsScene extends Phaser.Scene {
     const y = 868;
     // The end of a world's trail (secret levels aren't on the trail, so they don't count).
     // "Next level" then flies on to the next world.
-    if (isWorldFinale(level.id, WORLDS)) {
-      addText(this, cx, newParts.length ? 806 : 700, `You cleared all of ${worldOf(level.id, WORLDS)?.name}!`, 26, '#FFD277');
+    // Lines under the shop news: a world finished, a paint or sticker earned.
+    // With new parts showing there's room for one, and an earned paint wins.
+    const finale = isWorldFinale(level.id, WORLDS) ? `You cleared all of ${worldOf(level.id, WORLDS)?.name}!` : null;
+    if (newParts.length > 0) {
+      if (earned.length > 0) earnedNews(this, cx, 810, earned);
+      else if (finale) addText(this, cx, 806, finale, 26, '#FFD277');
+    } else {
+      if (finale) addText(this, cx, 700, finale, 26, '#FFD277');
+      if (earned.length > 0) earnedNews(this, cx, finale ? 756 : 700, earned);
     }
     if (beatCampaign) {
       // The campaign is beaten! The ending story plays, then the credits roll, then home.
@@ -182,10 +210,11 @@ export class ResultsScene extends Phaser.Scene {
 
   /** "Star 2 cleared! +150 extra scrap", with that many gold stars in front. */
   private starLine(stars: number, extra: number, firstTime: boolean): void {
-    const line = addText(this, GAME_W / 2 + stars * 14, 548, starLine(stars, extra, firstTime), 24, '#FFD277');
+    const y = 552;
+    const line = addText(this, GAME_W / 2 + stars * 14, y, starLine(stars, extra, firstTime), 24, '#FFD277');
     const left = line.x - line.width / 2;
     for (let i = 0; i < stars; i++) {
-      this.add.star(left - 22 - i * 28, 548, 5, 6, 13, PALETTE.supernovaGold).setStrokeStyle(3, PALETTE.outline);
+      this.add.star(left - 22 - i * 28, y, 5, 6, 13, PALETTE.supernovaGold).setStrokeStyle(3, PALETTE.outline);
     }
     if (firstTime) this.tweens.add({ targets: line, scale: 1.06, duration: 500, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
   }

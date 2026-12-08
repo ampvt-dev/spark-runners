@@ -36,9 +36,13 @@
  * The lines for it each say "Endless".
  *
  * STAR LEVELS (src/systems/stars.ts): a beaten level replayed at Star 1–3 has
- * tougher robots that shoot more often, more flyers, and more scrap. withStars
- * folds that into this.diff and this.worldDiff, so everything below just works.
+ * robots 2, 3 or 5 times as strong (armor and hit damage), shooting more
+ * often, more flyers, and more scrap. withStars folds that into this.diff and
+ * this.worldDiff, so everything below just works.
  * Flying alone only: in co-op it's always 0 stars.
+ *
+ * WORLD THREAT (src/systems/toughness.ts): each world's robots hit harder
+ * (worldDiff.punch), shoot more often, and fly faster than the last world's.
  */
 import Phaser from 'phaser';
 import { GAME_W, GAME_H, GRAPHICS, setupLevelCamera } from '../config/display';
@@ -94,7 +98,7 @@ import { SparkShieldHelper } from '../systems/sparkShield';
 import { MENTOR_NAME } from '../data/names';
 import { setGroundScroll } from '../game/objects/Robot';
 import { GroundPlan, canBeHit, type GroundArrival } from '../systems/groundTargets';
-import { toughnessFor } from '../systems/toughness';
+import { threatFor, toughnessFor, withThreat } from '../systems/toughness';
 import type { BoostKind } from '../data/types';
 import { BOOSTS } from '../data/boosts';
 import { toHex } from '../data/palette';
@@ -104,6 +108,11 @@ import { BOOST_TIPS } from '../ui/DroidTips';
 import { EndlessRun } from '../game/endless/EndlessRun';
 import { ENDLESS_LEVEL_ID } from '../systems/endless';
 import { starsToPlay, withStars } from '../systems/stars';
+import { SPARK_PER_CLOSE_CALL, cheerFor, closeCallStep } from '../systems/closeCalls';
+import { countRun } from '../systems/milestones';
+
+/** The droid explains the ship's heart the first time a robot bullet comes this close. */
+const HEART_TIP_DIST = 170;
 
 /** What carries over when you retry from a checkpoint. */
 export interface RunCarry {
@@ -111,6 +120,8 @@ export interface RunCarry {
   scrapped: number; // robots destroyed
   seen: number; // robots that showed up
   armorLost: boolean;
+  hits: number; // hits that landed (shield or armor): 0 at the end is "Untouchable!"
+  closeCalls: number; // robot bullets that whooshed past without touching (src/systems/closeCalls.ts)
   wiped: number; // formations wiped out
   tagged: string[]; // clues for secrets: tags of special robots scrapped, keys grabbed, walls flown through; checkpoint retries keep them
   found: string[]; // lines about secrets found on this go, for the results screen
@@ -133,7 +144,7 @@ export interface RunReport extends RunCarry {
   stars?: number; // the Star level just cleared (0 = a normal go)
 }
 
-const freshRun = (): RunCarry => ({ collected: 0, scrapped: 0, seen: 0, armorLost: false, wiped: 0, tagged: [], found: [] });
+const freshRun = (): RunCarry => ({ collected: 0, scrapped: 0, seen: 0, armorLost: false, hits: 0, closeCalls: 0, wiped: 0, tagged: [], found: [] });
 
 /** The lag tip is only shown once each time the game is opened. */
 let lagTipShown = false;
@@ -232,9 +243,11 @@ export class LevelScene extends Phaser.Scene {
     this.stars = this.coopWorld ? 0 : starsToPlay(progressOf(this.profile), this.levelId, data.stars); // (solo only, for now)
     this.diff = withStars(this.diff, this.stars);
     this.worldDiff = withStars(this.worldDiff, this.stars);
+    // Each world's robots hit harder, shoot more and fly faster than the last (Endless uses its heat instead)
+    if (!this.endless) this.worldDiff = withThreat(this.worldDiff, threatFor(this.level.world, this.coopWorld ?? this.profile.difficulty, this.supernova));
     this.shieldHelp = null;
     const carry = data.carry ?? freshRun();
-    this.run = { ...carry, tagged: [...carry.tagged], found: [...carry.found] };
+    this.run = { ...carry, hits: carry.hits ?? 0, closeCalls: carry.closeCalls ?? 0, tagged: [...carry.tagged], found: [...carry.found] };
     const startAt = data.startAt ?? 0;
     this.startedAt = startAt;
     this.timeline = this.endless?.timeline ?? new LevelTimeline(this.level, startAt, this.worldDiff.waveDensity);
@@ -451,7 +464,7 @@ export class LevelScene extends Phaser.Scene {
     this.remoteRockets.step(dt);
     this.enemyBullets.step(dt);
     for (const robot of this.liveRobots()) {
-      if (!robot.step(dt, this.aimFor(robot), this.enemyBullets, this.worldDiff.bulletSpeed, this.worldDiff.enemyFireRate)) {
+      if (!robot.step(dt, this.aimFor(robot), this.enemyBullets, this.worldDiff.bulletSpeed, this.worldDiff.enemyFireRate, this.worldDiff.robotSpeed)) {
         if (robot.group) robot.group.escaped++;
         this.removeRobot(robot);
       }
@@ -792,10 +805,21 @@ export class LevelScene extends Phaser.Scene {
     // Robot bullets vs us (and, just for show, vs the co-pilots' ships)
     const them = this.crew?.living() ?? [];
     for (const b of this.enemyBullets.live()) {
-      if (!p.destroyed && circlesOverlap(b.x, b.y, b.radius, p.x, p.y, p.hull.hitRadius)) {
-        b.kill();
-        this.damageShip(T.BULLET_DAMAGE);
-      } else if (them.some((s) => circlesOverlap(b.x, b.y, b.radius, s.x, s.y, s.ship.hull.hitRadius))) {
+      if (!p.destroyed) {
+        const touch = b.radius + p.hull.hitRadius;
+        const dist = Math.hypot(b.x - p.x, b.y - p.y);
+        if (dist <= touch) {
+          b.kill();
+          this.damageShip(T.BULLET_DAMAGE * this.worldDiff.punch);
+          continue;
+        }
+        // Not a hit. Close? Flown clear after being close? That's a close call.
+        const step = closeCallStep(b.close, dist, touch);
+        b.close = step.close;
+        if (step.closeCall) this.closeCall(b.x, b.y);
+        if (dist < HEART_TIP_DIST) this.tips.once(this.profile, 'heart', { secs: 4 });
+      }
+      if (them.some((s) => circlesOverlap(b.x, b.y, b.radius, s.x, s.y, s.ship.hull.hitRadius))) {
         b.kill(); // their iPad decides if it hurt
       }
     }
@@ -803,20 +827,20 @@ export class LevelScene extends Phaser.Scene {
     // Flying robots (and the boss) crashing into us. Ground robots drive underneath.
     if (p.isFlashing || p.destroyed) return;
     if (this.boss?.solid && circlesOverlap(this.boss.x, this.boss.y, this.boss.data.hitRadius * 0.85, p.x, p.y, p.hull.hitRadius)) {
-      this.damageShip(T.CRASH_DAMAGE);
+      this.damageShip(T.CRASH_DAMAGE * this.worldDiff.punch);
       return;
     }
     // A boss's signature move (a lunging jaw, a sweeping beam) bonks us
     const bonk = this.bossFight?.touchesShip(p.x, p.y, p.hull.hitRadius) ?? 0;
     if (bonk > 0) {
-      this.damageShip(bonk);
+      this.damageShip(bonk * this.worldDiff.punch);
       return;
     }
     for (const r of robots) {
       if (!r.active || r.kind.ground) continue;
       if (circlesOverlap(r.x, r.y, r.kind.hitRadius * 0.8, p.x, p.y, p.hull.hitRadius)) {
         this.hitRobot(r, T.CRASH_HURTS_ROBOT);
-        this.damageShip(T.CRASH_DAMAGE);
+        this.damageShip(T.CRASH_DAMAGE * this.worldDiff.punch);
         break;
       }
     }
@@ -924,10 +948,22 @@ export class LevelScene extends Phaser.Scene {
   }
 
   private damageShip(damage: number): void {
+    const before = this.player.hitsTaken;
     if (this.player.hurt(damage) > 0) this.run.armorLost = true;
+    if (this.player.hitsTaken > before) this.run.hits++;
     if (!this.player.destroyed || this.downed || this.rebootIn > 0) return;
     if (this.net) this.coopDown();
     else this.shipDown();
+  }
+
+  /** A robot bullet whooshed past our ship's heart without touching it (src/systems/closeCalls.ts). */
+  private closeCall(x: number, y: number): void {
+    this.run.closeCalls++;
+    this.addSpark(SPARK_PER_CLOSE_CALL);
+    this.fx.hitSpark(x, y);
+    playSound(this, 'sfx-close-call');
+    if (cheerFor(this.run.closeCalls)) this.hud.floatText(this.player.x, this.player.y - 70, `Close calls ×${this.run.closeCalls}!`, '#43EDFF');
+    this.tips.once(this.profile, 'closeCall');
   }
 
   /** A robot is destroyed: pop, bolts everywhere, and it drops its scrap. */
@@ -1233,8 +1269,9 @@ export class LevelScene extends Phaser.Scene {
   bankAndQuit(): void {
     if (this.downed) return; // the Downed screen handles it
     if (this.endless) return this.endless.bank(this.run); // Endless: the run counts (capped scrap, best score)
-    this.profile.scrap += scrapAfterFail(this.run.collected, this.diff.keepOnFail);
-    this.profile.stats.robotsScrapped += this.run.scrapped;
+    const kept = scrapAfterFail(this.run.collected, this.diff.keepOnFail);
+    this.profile.scrap += kept;
+    countRun(this.profile, { robots: this.run.scrapped, scrap: kept, closeCalls: this.run.closeCalls }); // (new paints show in the Paint Shop)
     commit();
   }
 

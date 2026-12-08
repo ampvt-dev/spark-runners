@@ -47,6 +47,8 @@ export class Bullet extends Phaser.GameObjects.Image {
   missile: MissileStats | null = null;
   topSpeed = 0; // a missile's full speed, once its rocket kicks in
   age = 0; // seconds since it was fired
+  /** Robot bullets: it's passing close to the ship's heart (a close call, once it flies clear; src/systems/closeCalls.ts). */
+  close = false;
 
   /** Moves the bullet. Switches it off once it leaves the screen. */
   step(dt: number): void {
@@ -125,6 +127,7 @@ export class BulletPool {
     b.homing = opts.homing ?? 0;
     b.hits.length = 0;
     b.age = 0;
+    b.close = false;
     b.missile = opts.missile ?? null;
     b.topSpeed = Math.hypot(vx, vy);
     if (b.missile) {

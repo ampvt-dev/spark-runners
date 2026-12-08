@@ -21,6 +21,7 @@ import { DIFFICULTY, type DifficultyId } from '../data/difficulty';
 import { DEFAULT_BREAK_MINS, newPlayTime, type PlayTime } from './playTime';
 import { newEndlessRecord, type EndlessRecord } from './endless';
 import { repairStars } from './stars';
+import { newPlayStats, repairMilestones, type PlayStats } from './milestones';
 
 export const SAVE_VERSION = 1;
 export const SAVE_KEY = 'spark-runners.save';
@@ -82,7 +83,7 @@ export interface Profile {
   tutorialsSeen: string[];
   shopSeen: string[]; // parts this pilot has already seen in the shop (the rest get a NEW badge)
   storySeen: string[]; // story scenes this pilot has watched (each plays once; Missions can replay them)
-  stats: { playSecs: number; robotsScrapped: number };
+  stats: PlayStats; // counts over all play: robots, scrap, close calls... (src/systems/milestones.ts)
   playTime: PlayTime; // today's play and the daily limit (on this iPad only, never in save codes; see playTime.ts)
   endless: EndlessRecord; // Endless mode: best score and leaderboard callsign (on this iPad only, never in save codes; see endless.ts)
 }
@@ -140,7 +141,7 @@ export function newProfile(slot: 1 | 2, name: string, avatar: string, difficulty
     tutorialsSeen: [],
     shopSeen: [],
     storySeen: [],
-    stats: { playSecs: 0, robotsScrapped: 0 },
+    stats: newPlayStats(),
     playTime: newPlayTime(),
     endless: newEndlessRecord(),
   };
@@ -208,6 +209,7 @@ function repairProfile(raw: unknown, slot: 1 | 2): Profile | null {
   repairGarage(profile);
   repairStars(profile.campaign);
   repairStars(profile.supernova);
+  repairMilestones(profile); // and hands out paints and stickers already earned
   return profile;
 }
 

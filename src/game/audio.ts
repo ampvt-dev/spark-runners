@@ -49,6 +49,8 @@ const SYNTHS: Record<string, Synth> = {
   'sfx-boost-full-blast': { wave: 'sawtooth', from: 300, to: 1800, secs: 0.45, vol: 0.1 },
   'sfx-boost-shimmer-shell': { wave: 'sine', from: 1400, to: 2600, secs: 0.5, vol: 0.16 },
   'sfx-boost-zoom-juice': { wave: 'square', from: 500, to: 2200, secs: 0.3, vol: 0.07 },
+  'sfx-close-call': { wave: 'sine', from: 1500, to: 2300, secs: 0.05, vol: 0.05, minGap: 0.08 },
+  'sfx-unlock': { wave: 'triangle', from: 520, to: 1560, secs: 0.5, vol: 0.14 },
   'sfx-boost-end': { wave: 'triangle', from: 700, to: 260, secs: 0.3, vol: 0.12, minGap: 0.2 },
 };
 

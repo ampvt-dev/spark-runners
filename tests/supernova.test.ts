@@ -268,8 +268,9 @@ describe('the Supernova Hangar tier', () => {
     expect(CATALOG.shields.indexOf('shield.halo')).toBe(CATALOG.shields.indexOf('shield.couch-cushion') + 1);
     expect(CATALOG.wings.indexOf('wing.twinkle')).toBe(CATALOG.wings.indexOf('wing.vac-pup') + 1);
     expect(CATALOG.hulls.indexOf(LEGEND_HULL)).toBe(CATALOG.hulls.indexOf('hull.tin-turtle') + 1);
-    expect(PAINTS.at(-1)?.id).toBe(GOLD_PAINT);
-    expect(CATALOG.paints.at(-1)).toBe(GOLD_PAINT);
+    // (The gold paint was last until the earned paints came, after it: src/systems/milestones.ts)
+    expect(PAINTS.filter((p) => !p.earn).at(-1)?.id).toBe(GOLD_PAINT);
+    expect(CATALOG.paints.indexOf(GOLD_PAINT)).toBe(CATALOG.paints.indexOf('paint.robot-chrome') + 1);
     // ...and only the depth pass's world parts came after it
     const DEPTH_PASS = ['nose.thistle-blaster', 'nose.bubble-popper', 'shield.snow-globe'];
     const after = (list: { id: string }[], id: string) => list.slice(list.findIndex((i) => i.id === id) + 1).map((i) => i.id);

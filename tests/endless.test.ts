@@ -125,13 +125,13 @@ describe('banking a run', () => {
     p.scrap = 100;
     const report = { score: 2000, metres: 3000, robots: 90, bosses: 2, secs: 150.4, collected: ENDLESS_SCRAP_CAP + 700 };
     const banked = bankEndlessRun(p, report);
-    expect(banked).toEqual({ scrap: ENDLESS_SCRAP_CAP, capped: true, newBest: true });
+    expect(banked).toEqual({ scrap: ENDLESS_SCRAP_CAP, capped: true, newBest: true, earned: [] });
     expect(p.scrap).toBe(100 + ENDLESS_SCRAP_CAP);
     expect(p.stats.robotsScrapped).toBe(92);
     expect(p.stats.playSecs).toBe(150);
     expect(p.endless.best).toBe(2000);
     // A worse run banks its scrap but isn't a new best
-    expect(bankEndlessRun(p, { ...report, score: 10, collected: 40 })).toEqual({ scrap: 40, capped: false, newBest: false });
+    expect(bankEndlessRun(p, { ...report, score: 10, collected: 40 })).toMatchObject({ scrap: 40, capped: false, newBest: false });
     expect(p.endless.runs).toBe(2);
   });
 });

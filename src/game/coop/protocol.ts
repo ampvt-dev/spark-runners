@@ -14,10 +14,12 @@ import type { BoostKind } from '../../data/types';
 
 /**
  * Bump this if the messages change, so old and new versions don't mix.
- * (2: boss parts and signature moves. 3: up to four pilots.)
- * The relay turns away games older than its MIN_GAME_VERSION (relay/src/protocol.ts).
+ * (2: boss parts and signature moves. 3: up to four pilots. 4: the threat
+ * pass: robots' armor changed, and both iPads must agree on it.)
+ * The relay turns away games older than its MIN_GAME_VERSION (relay/src/protocol.ts),
+ * and a guest whose version isn't the host's.
  */
-export const PROTOCOL_VERSION = 3;
+export const PROTOCOL_VERSION = 4;
 
 /** What your co-pilots need to draw your ship and show your name. */
 export interface PilotCard {

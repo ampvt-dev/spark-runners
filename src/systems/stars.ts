@@ -1,10 +1,20 @@
 /**
  * STAR LEVELS: beaten a level? Fly it again at Star 1, 2 or 3.
  *
- * Each star makes the level a little harder and pays a little more scrap.
+ * Each star makes the robots MUCH more dangerous, and pays more scrap.
+ * Playtest feedback (Dec 2026): the first stars (+20% armor a star) didn't
+ * feel any different. Now:
+ *
+ *   Star 1: robots and bosses are TWICE as strong   (2× armor, 2× hit damage)
+ *   Star 2: THREE times as strong                    (3× armor, 3× hit damage)
+ *   Star 3: FIVE times as strong                     (5× armor, 5× hit damage)
+ *
+ * They also shoot 10% more often, and bring 10% more loose flyers, for each
+ * star. Scrap pays 1.5×, 2× and 3×.
+ *
  * Why: Ace upgrades cost a lot on purpose (PLAN.md), so replaying levels is
- * how pilots save up. Stars make those replays a fresh challenge, and pay a
- * bit better for it.
+ * how pilots save up. Stars make those replays a real challenge for a
+ * powered-up ship, and pay better for it.
  *
  * The rules:
  *  - Star 1 opens once you've cleared a level the normal way. Star 2 opens
@@ -24,17 +34,21 @@ import type { Progress } from './save';
 export const MAX_STARS = 3;
 
 /**
- * What EACH star adds. Small steps on purpose: Star 3 should feel like a
- * real challenge, not a wall. (Star 2 adds twice these, Star 3 three times.)
+ * How strong the robots are at 0, 1, 2 and 3 stars: × their armor AND × how
+ * much their bullets (and crashes) hurt. The playtest asked for 2, 3 and 5.
  */
+export const STAR_STRENGTH = [1, 2, 3, 5];
+
+/** × scrap from robots, bosses and the level clear bonus, at 0, 1, 2 and 3 stars. */
+export const STAR_SCRAP = [1, 1.5, 2, 3];
+
+/** What EACH star adds on top of the strength: a little more shooting, a few more flyers. */
 export const PER_STAR = {
-  robotArmor: 0.2, // robots and bosses get 20% more armor
   fireRate: 0.1, // robots and bosses shoot 10% more often
   waveDensity: 0.1, // 10% more loose flyers
-  scrap: 0.25, // 25% more scrap from robots, bosses and the level clear bonus
 };
 
-/** The one-time bonus for each new star: 100 scrap for Star 1, 200 for Star 2, 300 for Star 3. */
+/** The one-time bonus for each new star: 100 × the robots' strength (200, 300 and 500 scrap). */
 export const NEW_STAR_BONUS = 100;
 
 /** Keeps a number of stars whole, from 0 to 3. Anything strange counts as 0. */
@@ -83,25 +97,38 @@ export function starMult(perStar: number, stars: number): number {
   return 1 + perStar * clampStars(stars);
 }
 
+/** How strong robots are at `stars` stars: 1, 2, 3 or 5 (× armor and × hit damage). */
+export function starStrength(stars: number): number {
+  return STAR_STRENGTH[clampStars(stars)];
+}
+
+/** × scrap at `stars` stars: 1, 1.5, 2 or 3. */
+export function starScrap(stars: number): number {
+  return STAR_SCRAP[clampStars(stars)];
+}
+
 /**
  * Cadet or Ace (with Supernova, if it's on) plus a Star level's extras:
- * tougher robots that shoot more often, more flyers, and more scrap.
+ * much stronger robots that shoot a bit more often, more flyers, and more scrap.
  * At 0 stars nothing changes.
  */
 export function withStars(diff: Difficulty, stars: number): Difficulty {
   if (clampStars(stars) === 0) return diff;
+  const strength = starStrength(stars);
   return {
     ...diff,
-    enemyArmor: diff.enemyArmor * starMult(PER_STAR.robotArmor, stars),
+    enemyArmor: diff.enemyArmor * strength,
+    punch: diff.punch * strength,
     enemyFireRate: diff.enemyFireRate * starMult(PER_STAR.fireRate, stars),
     waveDensity: diff.waveDensity * starMult(PER_STAR.waveDensity, stars),
-    scrapMult: diff.scrapMult * starMult(PER_STAR.scrap, stars),
+    scrapMult: diff.scrapMult * starScrap(stars),
   };
 }
 
-/** The one-time bonus for clearing a level at `stars` stars for the first time. */
+/** The one-time bonus for clearing a level at `stars` stars for the first time: 200, 300 or 500. */
 export function newStarBonus(stars: number): number {
-  return NEW_STAR_BONUS * clampStars(stars);
+  const n = clampStars(stars);
+  return n === 0 ? 0 : NEW_STAR_BONUS * starStrength(n);
 }
 
 // --- Words --------------------------------------------------------------------------------

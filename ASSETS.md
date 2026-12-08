@@ -13,7 +13,7 @@ Every picture the game needs is listed here with its exact filename and size.
 | 1 | 40 | 40 |
 | 2 | 106 | 106 |
 | 3 | 25 | 25 |
-| 4 | 289 | 289 |
+| 4 | 297 | 289 |
 | 5 | 42 | 42 |
 
 ## Rules for every picture
@@ -527,6 +527,19 @@ Make the later images as edits of the first one.
 | ✅ | `ships/hull-brass-beetle-3.png` | 512×512 | 96×96 | 11 px | top-down, faces UP | yes | Brass Beetle (Null Citadel shop, the toughest shop hull), LOOK 3 "High-tech": sleek new panels, glowing cyan energy lines, swept fins, bigger twin engines. The outline gets longer and sharper. |
 | ✅ | `ships/hull-brass-beetle-4.png` | 512×512 | 96×96 | 11 px | top-down, faces UP | yes | Brass Beetle (Null Citadel shop, the toughest shop hull), LOOK 4 "Hero": polished white-and-amber armor, glowing power cores, longer wings with tip lights, three engines. The coolest ship on the planet. |
 | ✅ | `icons/icon-power-mighty-mainspring.png` | 256×256 | 96×96 | 5 px | 3/4 view | yes | Power Core "Mighty Mainspring": a big coiled brass clock spring with a wind-up key, gold sparks of energy around it. Shown about 104 units wide on shop cards and 64 on the results screen; while locked, the game tints it dark grey. |
+
+### Earned stickers (never sold: won by playing, see src/systems/milestones.ts)
+
+| Done | File | Size | On screen | Ink | View | Alpha | Description |
+|---|---|---|---|---|---|---|---|
+| ⬜ | `decals/decal-bolt-jar.png` | 128×128 | 20×20 | 13 px | top-down | yes | Bolt Jar: a glass jar with a red lid, stuffed with silver bolts. Round die-cut sticker: white edge, then ink. Bold and simple: it's tiny on the ship. |
+| ⬜ | `decals/decal-wrench.png` | 128×128 | 20×20 | 13 px | top-down | yes | Wrench Master: one big chunky silver wrench, slanted. Round die-cut sticker: white edge, then ink. Bold and simple: it's tiny on the ship. |
+| ⬜ | `decals/decal-treasure-map.png` | 128×128 | 20×20 | 13 px | top-down | yes | Treasure Map: a little paper map, a dotted path to a red X. Round die-cut sticker: white edge, then ink. Bold and simple: it's tiny on the ship. |
+| ⬜ | `decals/decal-chip-reader.png` | 128×128 | 20×20 | 13 px | top-down | yes | Chip Reader: a dark Memory Chip with little legs and a glowing cyan label. Round die-cut sticker: white edge, then ink. Bold and simple: it's tiny on the ship. |
+| ⬜ | `decals/decal-close-call.png` | 128×128 | 20×20 | 13 px | top-down | yes | Close Call: a pink robot bullet zooming past, three white whoosh lines behind it. Round die-cut sticker: white edge, then ink. Bold and simple: it's tiny on the ship. |
+| ⬜ | `decals/decal-not-a-scratch.png` | 128×128 | 20×20 | 13 px | top-down | yes | Not a Scratch: a shiny blue shield with a big green check mark. Round die-cut sticker: white edge, then ink. Bold and simple: it's tiny on the ship. |
+| ⬜ | `decals/decal-boss-buster.png` | 128×128 | 20×20 | 13 px | top-down | yes | Boss Buster: a boss's gold crown, knocked crooked, with a crack. Round die-cut sticker: white edge, then ink. Bold and simple: it's tiny on the ship. |
+| ⬜ | `decals/decal-star-collector.png` | 128×128 | 20×20 | 13 px | top-down | yes | Star Collector: three gold stars in a row, the middle one bigger. Round die-cut sticker: white edge, then ink. Bold and simple: it's tiny on the ship. |
 
 ### Rare power-ups (code draws these; art optional)
 
@@ -1147,6 +1160,13 @@ Make the later images as edits of the first one.
 | ⬜ | `audio/sfx-boost-shimmer-shell.mp3` | 0.5 | no | Grabbed Shimmer Shell: a sparkly, twinkling chime, like a magic bubble. |
 | ⬜ | `audio/sfx-boost-zoom-juice.mp3` | 0.5 | no | Grabbed Zoom Juice: a quick rising "zwoop!" with a little slurp at the start. |
 | ⬜ | `audio/sfx-boost-end.mp3` | 0.3 | no | A rare power-up ran out: a short, soft falling "bwoop". |
+
+### Sounds: close calls and rewards
+
+| Done | File | Seconds | Loops | Description |
+|---|---|---|---|---|
+| ⬜ | `audio/sfx-close-call.mp3` | 0.1 | no | A robot bullet just missed: a tiny, bright "tink" whoosh. Plays a lot when weaving, so keep it very soft. |
+| ⬜ | `audio/sfx-unlock.mp3` | 0.8 | no | A new paint or sticker is earned: a happy little fanfare, three rising notes and a sparkle. |
 
 ### Sounds: Frostline
 

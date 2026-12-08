@@ -27,8 +27,8 @@ describe('the paint and sticker lists', () => {
     expect(ace().loadout.paint).toBe(STARTER_PAINT);
   });
 
-  it('charges scrap for everything else', () => {
-    for (const c of COSMETICS.filter((c) => c.id !== STARTER_PAINT)) expect(c.price, c.id).toBeGreaterThan(0);
+  it('charges scrap for everything else (except the ones you can only earn)', () => {
+    for (const c of COSMETICS.filter((c) => c.id !== STARTER_PAINT && !c.earn)) expect(c.price, c.id).toBeGreaterThan(0);
   });
 
   it('names ids by kind, with no repeats', () => {

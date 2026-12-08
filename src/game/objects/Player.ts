@@ -52,7 +52,14 @@ export interface ShipGuns {
 
 const TAIL_MUZZLE_Y = 26; // the Tail Gun sits near the back of the ship
 
-const SAFE_AFTER_HIT = 0.8; // seconds of safety after each hit
+/**
+ * Seconds of safety after a hit. A hit that dents the ARMOR gives a long
+ * flash, so you can get clear. A hit the SHIELD soaks up gives only a short
+ * one (playtest, Dec 2026): before, every bullet bought almost a second of
+ * safety, so flying through a stream of bullets barely hurt. Now dodging matters.
+ */
+export const SAFE_AFTER_HIT = 0.8;
+export const SAFE_AFTER_SHIELD_HIT = 0.3;
 
 /** Extra settings. A co-pilot's ship (in co-op) is quiet: its own iPad plays its sounds. */
 export interface PlayerOptions {
@@ -66,6 +73,9 @@ export class Player {
   private fireCooldown = 0;
   private tailCooldown = 0.2;
   private hurtTimer = 0;
+  private heart?: Phaser.GameObjects.Container; // the glowing spot bullets can hit
+  /** Hits that landed this level (shield or armor; not the ones a Shimmer Shell bounced). */
+  hitsTaken = 0;
   /** The Wrench Saw's bites (it only makes one if the Nose Cannon is a saw). */
   private sawTimer = new BiteTimer(1);
   readonly wings: WingbotHelper[] = [];
@@ -105,6 +115,9 @@ export class Player {
     const depth = opts.depth ?? 30;
     this.model = new ShipModel(scene, x, y, parts, { depth });
     this.bubble = scene.add.circle(x, y, 54).setStrokeStyle(4, 0x8fd8ff, 1).setDepth(depth + 1).setAlpha(0);
+    // The ship's HEART: the only spot robot bullets can hit (exactly the hull's hitRadius).
+    // Seeing it is how you learn to weave through bullets. (A co-pilot's ship doesn't show one.)
+    if (!opts.quiet) this.heart = heartMarker(scene, x, y, parts.hull.hitRadius, depth + 2);
     this.aura = new BoostAura(scene, depth);
     this.target = { x, y };
     parts.wings.forEach((wing, i) => {
@@ -166,6 +179,7 @@ export class Player {
     this.model.setPosition(next.x, next.y);
     this.model.update(dt);
     this.bubble.setPosition(next.x, next.y);
+    this.heart?.setPosition(next.x, next.y);
 
     // Flashing after a hit
     if (this.hurtTimer > 0) {
@@ -299,9 +313,10 @@ export class Player {
   hurt(damage: number): number {
     if (this.hurtTimer > 0 || this.destroyed) return 0;
     if (this.boosts.has('shimmer-shell')) return this.bounceHit();
-    this.hurtTimer = SAFE_AFTER_HIT;
+    this.hitsTaken++;
     const lost = Math.min(this.armor, absorbHit(this.energy, this.parts.shield, damage));
     this.armor -= lost;
+    this.hurtTimer = lost > 0 ? SAFE_AFTER_HIT : SAFE_AFTER_SHIELD_HIT;
     if (lost > 0) {
       this.scene.cameras.main.shake(140, 0.006);
       if (!this.opts.quiet) playSound(this.scene, 'sfx-armor-hit');
@@ -378,6 +393,7 @@ export class Player {
   hide(): void {
     this.model.setVisible(false);
     this.bubble.setVisible(false);
+    this.heart?.setVisible(false);
     this.aura.hide();
     this.boosts.clear(); // rare power-ups are lost when the ship bursts (they don't come back with a co-op reboot)
     this.setLevelNow(this.earnedLevel);
@@ -396,6 +412,7 @@ export class Player {
     this.model.setPosition(x, y);
     this.model.setVisible(true);
     this.bubble.setVisible(true).setPosition(x, y);
+    this.heart?.setVisible(true).setPosition(x, y);
     this.target = { x, y };
     this.hurtTimer = safeSecs;
     for (const wing of this.wings) wing.show(this);
@@ -405,7 +422,23 @@ export class Player {
   destroy(): void {
     this.model.destroy();
     this.bubble.destroy();
+    this.heart?.destroy();
     this.aura.destroy();
     for (const wing of this.wings) wing.sprite.destroy();
   }
+}
+
+/**
+ * The ship's heart: a thin ring exactly as big as the spot bullets can hit,
+ * and a bright dot in the middle that gently glows. Small on purpose: the
+ * bullets have to touch the RING, not the wings, so a ship can weave
+ * through gaps that look too small.
+ */
+function heartMarker(scene: Phaser.Scene, x: number, y: number, radius: number, depth: number): Phaser.GameObjects.Container {
+  const shade = scene.add.circle(0, 0, radius).setStrokeStyle(4, 0x1a1424, 0.55); // a dark edge, so the ring shows on any hull
+  const ring = scene.add.circle(0, 0, radius).setStrokeStyle(2, 0x43edff, 0.9);
+  const glow = scene.add.circle(0, 0, 8, 0x43edff, 0.5);
+  const dot = scene.add.circle(0, 0, 4.5, 0xffffff, 1).setStrokeStyle(1.5, 0x1a1424, 1);
+  scene.tweens.add({ targets: glow, scale: 1.6, alpha: 0.15, duration: 600, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+  return scene.add.container(x, y, [shade, ring, glow, dot]).setDepth(depth);
 }

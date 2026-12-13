@@ -1,6 +1,6 @@
 # Spark Runners 2: brainstorm and roadmap
 
-Started Dec 13, 2026, with Spark Runners 1.1 shipped and very playable. This is the first map: ideas to pick from, my recommendation for each, and the order to build them. Nothing here is decided until you say so (the decisions are at the end).
+Started Dec 13, 2026, with Spark Runners 1.1 shipped and very playable. This is the first map: the ideas, the order to build them, and the decisions the family picked on the whiteboard (section 9, decided Dec 13, 2026).
 
 House rules carry over: robots only, no blood, nothing scary, lines of 12 words or fewer with a joke in every scene, nothing copied from Tyrian or Star Wars, and code an 11-year-old can follow.
 
@@ -82,7 +82,7 @@ Each world loses its light in its own way, and each gets one new trick.
 | 6 | **Geode Mines** | The darkest world: crystal mines underground | A fast **mine-cart chase** level |
 | 7 | **The Lantern Ark** | Countess Candela's nest-ship (the finale) | Her final fight borrows a trick from each world |
 | ? | **The Dark Drawer** | Secret world: the corner of Away where Dot landed | Pitch dark, lit only by you and your friends |
-| ★ | **Eclipse** | The post-game mode (like Supernova): every world in eclipse, harder, with gold elites | The true ending, **Dawn** |
+| ★ | **Midnight** | The post-game mode (like Supernova): every world at midnight, harder, with gold elites | The true ending, **Dawn** |
 
 Robots keep Null's gunmetal-and-ring-eye family look, with something shiny stuck on (jars, bulbs, mirrors), so they still read as robots at a glance.
 
@@ -103,7 +103,7 @@ Spark Runners 1 has 9 hulls that differ mostly in numbers. In Spark Runners 2, *
 | **Lantern Moth** | story ship | **Flare**: lights up the whole screen, stuns Moth Drones, shows hidden secrets |
 | **Rumble Rhino** | heavy | **Bonk**: charges forward, bowling small robots over |
 
-- **Legendary ships**, earned not bought: the **Dawnbreaker** (true ending), the **Eclipse Raven** (beat Eclipse), and the **Rift Runner Classic** (a keepsake for Spark Runners 1 veterans; same stats as a starter, it just looks amazing).
+- **Legendary ships**, earned not bought: the **Dawnbreaker** (true ending), the **Midnight Raven** (beat Midnight), and the **Rift Runner Classic** (a keepsake for Spark Runners 1 veterans; same stats as a starter, it just looks amazing).
 - **The Workshop:** build your own ship. Pick a **body** (this gives the move), **wings** (tough or quick) and an **engine** (speed and trail), from the ships you own. Ship looks still level up with the scrap you spend (4 looks), plus a 5th **Mastery** look for each ship you fly a lot.
 - **More looks to earn:** engine **trails** (sparkles, bubbles, musical notes), paint and stickers (carried over), and a horn honk for co-op.
 
@@ -181,27 +181,32 @@ Each milestone ends playable and tested, and gets committed. Nothing is pushed w
 
 | Milestone | What's in it | Done when |
 |---|---|---|
-| **S0: Kickoff** *(now)* | Decide the story, names and 2.0 scope (section 9). Art director brief #1: night palette, the 8 ship families, Countess Candela, Dot, Vega | Decisions picked; brief sent |
+| **S0: Kickoff** *(decisions done Dec 13)* | Decide the story, names and 2.0 scope (section 9). Art director brief #1 ([art-brief-01.md](art-brief-01.md)): night palette, the 8 ship families, Countess Candela, Dot, Vega | Decisions picked; brief sent |
 | **S1: New home** *(small)* | New repo and address; strip Spark Runners 1's worlds; new title screen; new save names; keepsake reader; deploy | An empty-but-working Spark Runners 2 is live |
 | **S2: Feel test** | One night level of Rustfall with headlight and lanterns; Zipwing and Shellback with their moves; the Streak meter; Lightning Fork, Boomerang Blades and Popcorn Popper; Magpie Bots | The kids play it, and we keep or cut ideas from what they say |
 | **S3: The Workshop** | All 8 ship moves; the Workshop; Gizmo mods; Spark Burst types; Wingmates that level up; the new Hangar | You can build a silly custom ship and it feels different to fly |
 | **S4: Chapters 1 to 3** | Rustfall by Night, Glowshroom Bog, Ember Forge; Spark Station (grows); the branching map; Night-Light Logs 1 to 6 | The first act of the story plays start to finish |
 | **S5: Chapters 4 to 6** | Carnival Comet, Cloudtop Isles, Geode Mines; new kinds of level; weapon evolution; the Sticker Book | Everything up to the finale plays |
-| **S6: The finale and Eclipse** | The Lantern Ark, Countess Candela, the ending and credits; Eclipse mode, the Dark Drawer, the true ending "Dawn" | Campaign and post-game complete |
+| **S6: The finale and Midnight** | The Lantern Ark, Countess Candela, the ending and credits; Midnight mode, the Dark Drawer, the true ending "Dawn" | Campaign and post-game complete |
 | **S7: Together** | Co-op 2.0 (team Burst, fly-over revive, emote stickers); Spark Runs race mode with ghosts and leaderboards | Four pilots can race and fight together |
 | **S8: 2.0 ship** | Difficulty pass, older-iPad speed, save-code check, docs, version 2.0.0 | Spark Runners 2.0 is live |
 | **2.1 and later** | Level Lab with share codes; Mutators; Daily Spark; Jukebox | |
 
 ---
 
-## 9. Decisions for you (my pick first)
+## 9. Decisions (picked Dec 13, 2026)
 
-- **S1, the story:** ***Lights Out*** (Dot and Countess Candela) / The Copycat / Away Strikes Back. My pick: *Lights Out*, with Echo-X as a mid-game rival boss if the kids love the copycat idea.
-- **S2, names to vote on** (like Sprocket's name vote):
-  - Villain: *Countess Candela*, *Lady Lux* or *the Night-Light Queen*.
-  - The rival Runner: *Vega Vroom*, *Juno Jets* or *Pip Turbo*.
-  - The post-game mode: *Eclipse* or *Midnight*.
-- **S3, where it lives:** a **new repo** (my pick), or inside Spark Runners 1 as a "Part 2". A new repo keeps 1.x stable and lets 2 change anything.
-- **S4, what carries over:** **looks only** (my pick: fair for new players, still a treat for veterans), or gear and scrap too.
-- **S5, the ship move:** a **second cockpit button** next to Spark (my pick: it works like the Tail Gun button, and it's easy for small hands), or a double-tap anywhere.
-- **S6, the 2.0 scope:** race mode in 2.0 and Level Lab in 2.1 (my pick), or both in 2.0 (later release), or Level Lab first.
+The family filled these in on the whiteboard. Each line keeps the choices that were on the table.
+
+| # | Question | Picked |
+|---|---|---|
+| S1 | Story: *Lights Out*, The Copycat or Away Strikes Back | ***Lights Out*** |
+| S2 | Villain's name: Countess Candela, Lady Lux or the Night-Light Queen | **Countess Candela** |
+| S2 | Rival Runner: Vega Vroom, Juno Jets or Pip Turbo | **Vega Vroom** |
+| S2 | Post-game mode: Eclipse or Midnight | **Midnight** (so its legendary ship is the **Midnight Raven**, and Midnight gives way to the true ending, **Dawn**) |
+| S3 | A new repo, or Part 2 inside game 1 | **A new repo** |
+| S4 | From game 1: looks only, or gear and scrap too | **Looks only** |
+| S5 | Ship move: a second cockpit button, or double-tap | **A second cockpit button** |
+| S6 | 2.0 scope | **Race mode in 2.0, Level Lab in 2.1** |
+
+The Copycat idea isn't thrown away: Echo-X can still turn up as a mid-game rival boss if the kids want it.

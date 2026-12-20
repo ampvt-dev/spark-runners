@@ -10,7 +10,7 @@ import { SHIELD_CORES } from '../src/data/cores';
 import { WORLD_TIERS, worldTier } from '../src/data/tiers';
 import { tierOf } from '../src/systems/power';
 import { CADET_THREAT, THREAT, threatFor, toughnessOf, withThreat, type WorldThreat } from '../src/systems/toughness';
-import { HEAT_PEAK, HEAT_START, heatAt } from '../src/systems/endless';
+import { heatAt } from '../src/systems/endless';
 
 const CAMPAIGN = ['rustfall', 'frostline', 'verdance', 'coral-deep', 'neon-bazaar', 'null-citadel'];
 const ALL_WORLDS = [...CAMPAIGN, 'far-rift'];
@@ -92,10 +92,10 @@ describe('world threat', () => {
 
 describe('Endless punch', () => {
   it('starts harder-hitting than Rustfall and climbs with heat, more for Aces', () => {
-    expect(HEAT_START.punch).toBeGreaterThan(1);
-    expect(HEAT_PEAK.ace.punch).toBeGreaterThan(HEAT_PEAK.cadet.punch);
-    expect(HEAT_PEAK.cadet.punch).toBeGreaterThan(HEAT_START.punch);
-    expect(heatAt(0, 'ace').punch).toBe(HEAT_START.punch);
-    expect(heatAt(10_000, 'ace').punch).toBe(HEAT_PEAK.ace.punch);
+    for (const id of ['cadet', 'ace'] as const) {
+      expect(heatAt(0, id).punch).toBeGreaterThan(THREAT.rustfall.punch);
+      expect(heatAt(300, id).punch).toBeGreaterThan(heatAt(0, id).punch);
+    }
+    for (let s = 0; s < 900; s += 60) expect(heatAt(s, 'ace').punch).toBeGreaterThan(heatAt(s, 'cadet').punch);
   });
 });

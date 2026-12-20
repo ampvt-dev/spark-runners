@@ -21,7 +21,7 @@ import { music } from '../game/music';
 import { timeIsUpNow } from '../game/playClock';
 import { activeProfile, commit } from '../game/session';
 import { callsignName, rerollCallsign, stepWord, type Callsign } from '../systems/callsigns';
-import { ENDLESS_LEVEL_ID, ENDLESS_SCRAP_CAP, callsignOf, distanceText, setCallsign } from '../systems/endless';
+import { ENDLESS_LEVEL_ID, callsignOf, distanceText, setCallsign } from '../systems/endless';
 import { pinBottom, pinTop, spread } from '../systems/screenLayout';
 import { showAllDoneCard } from '../ui/playTimeCards';
 import { addText, box, Button, coverScreen } from '../ui/widgets';
@@ -74,9 +74,9 @@ export class EndlessScene extends Phaser.Scene {
     // How it works
     const howY = spread(m, online ? 735 : 560);
     const lines = [
-      'Robots get tougher the further you fly.',
+      'Robots get tougher and tougher. They never stop!',
       "Beat each world's guard to warp to the next.",
-      `You keep up to ${ENDLESS_SCRAP_CAP.toLocaleString('en-US')} scrap from each run.`,
+      'You keep all the scrap you collect.',
     ];
     if (!online) {
       box(this, cx, howY, 680, 230);

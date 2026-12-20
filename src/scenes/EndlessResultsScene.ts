@@ -1,7 +1,7 @@
 /**
  * ENDLESS RESULTS: shown when an Endless run ends (the ship was knocked out).
  *
- * Banks the run straight away (scrap up to the cap, the pilot's best score),
+ * Banks the run straight away (all its scrap, and the pilot's best score),
  * then shows the score, how far you flew, robots and bosses.
  *
  * WORLD LEADERBOARD: if it's switched on (src/config/leaderboard.ts), it asks
@@ -20,7 +20,7 @@ import { breakIsDue, startBreak, timeIsUpNow } from '../game/playClock';
 import { activeProfile, commit } from '../game/session';
 import { callsignName } from '../systems/callsigns';
 import { earnedNews } from '../ui/earnedNews';
-import { ENDLESS_LEVEL_ID, ENDLESS_SCRAP_CAP, bankEndlessRun, callsignOf, distanceText, type EndlessReport } from '../systems/endless';
+import { ENDLESS_LEVEL_ID, bankEndlessRun, callsignOf, distanceText, type EndlessReport } from '../systems/endless';
 import { OFFLINE_TEXT, isSendableScore, rankText } from '../systems/leaderboard';
 import { showAllDoneCard, showStretchCard } from '../ui/playTimeCards';
 import { addText, box, Button, coverScreen, panel } from '../ui/widgets';
@@ -65,20 +65,17 @@ export class EndlessResultsScene extends Phaser.Scene {
       addText(this, cx, 356, `Best: ${profile.endless.best.toLocaleString('en-US')}`, 26, '#B9AECB');
     }
 
-    const scrapText = `+${banked.scrap.toLocaleString('en-US')}`;
-    const scrapLine = banked.capped ? `${scrapText} (bin full)` : scrapText;
     const rows: [string, string][] = [
       ['Distance', distanceText(report.metres)],
       ['Robots scrapped', `${report.robots}`],
       ['Bosses beaten', `${report.bosses}`],
-      ['Scrap', scrapLine],
+      ['Scrap', `+${banked.scrap.toLocaleString('en-US')}`],
     ];
     rows.forEach(([label, value], i) => {
       const y = 424 + i * 50;
       addText(this, 130, y, label, 28).setOrigin(0, 0.5);
       addText(this, GAME_W - 130, y, value, 28, '#FFFFFF').setOrigin(1, 0.5);
     });
-    if (banked.capped) addText(this, cx, 616, `(You keep up to ${ENDLESS_SCRAP_CAP.toLocaleString('en-US')} scrap from one run.)`, 18, '#9D90B0');
 
     if (leaderboardEnabled() && isSendableScore(report.score)) this.askToSend(report.score);
     if (banked.earned.length > 0) earnedNews(this, cx, 812, banked.earned);

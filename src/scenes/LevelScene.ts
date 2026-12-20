@@ -506,7 +506,7 @@ export class LevelScene extends Phaser.Scene {
         energy: e.pool,
         energyMax: p.parts.power.capacity,
         stalled: e.stalled,
-        scrap: this.endless?.shownScrap(this.run.collected) ?? this.run.collected, // (Endless: stops at the scrap bin's size)
+        scrap: this.run.collected,
         progress: this.timeline.progress,
         spark: this.spark,
         noseLevel: p.noseLevel,
@@ -1268,7 +1268,7 @@ export class LevelScene extends Phaser.Scene {
    */
   bankAndQuit(): void {
     if (this.downed) return; // the Downed screen handles it
-    if (this.endless) return this.endless.bank(this.run); // Endless: the run counts (capped scrap, best score)
+    if (this.endless) return this.endless.bank(this.run); // Endless: the run counts (scrap, best score)
     const kept = scrapAfterFail(this.run.collected, this.diff.keepOnFail);
     this.profile.scrap += kept;
     countRun(this.profile, { robots: this.run.scrapped, scrap: kept, closeCalls: this.run.closeCalls }); // (new paints show in the Paint Shop)

@@ -32,7 +32,7 @@ Each world has one **threat** row (`THREAT` in `src/systems/toughness.ts`):
 - **Bosses** get all of it: about 60% more armor in the Null Citadel, harder-hitting shots and signature moves.
 - **Cadets** feel half the growth in punch, fire rate and speed (`CADET_THREAT`), and keep their bigger shield. A Cadet in the Null Citadel takes 2.5 a hit, not 4.
 - **Supernova:** every campaign world is at least as dangerous as the Null Citadel.
-- **Endless:** punch starts at 2 and climbs with heat to 3 (Cadet) or 5 (Ace).
+- **Endless:** punch starts at 2 and climbs with heat to 3 (Cadet) or 5 (Ace). (Version 1.2 changed this: it now keeps climbing, see `src/systems/endless.ts`.)
 - **Rustfall is unchanged:** it's where you learn.
 - Secret robots (the Neon letters and friends) keep their written speed, and the letters' armor was scaled so the chase stays exactly as hard as before.
 - The galaxy map's suggestions mean the same as before (`MORE_ROBOTS` 1.16 → 1.04, since toughness now does the growing).

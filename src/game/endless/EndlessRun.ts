@@ -19,7 +19,7 @@ import type Phaser from 'phaser';
 import { DIFFICULTY, type Difficulty, type DifficultyId } from '../../data/difficulty';
 import { getScenery } from '../../data/registry';
 import type { Level } from '../../data/types';
-import { BOSS_ARMOR_SHARE, ENDLESS_SCRAP_CAP, bankEndlessRun, endlessScore, endlessScrap, metresFlown, type EndlessReport } from '../../systems/endless';
+import { bankEndlessRun, bossHeat, endlessScore, metresFlown, type EndlessReport } from '../../systems/endless';
 import { evenOut, stretchAt, type Stretch } from '../../systems/endlessPlan';
 import { EndlessGround, EndlessTimeline } from '../../systems/endlessTimeline';
 import type { LevelLayout } from '../../systems/hudLayout';
@@ -62,11 +62,10 @@ export class EndlessRun {
   private nextReady = false; // the next world's pictures have loaded
   private waiting: Stretch | null = null; // a warp waiting for its pictures to load
   private bestBeaten = false;
-  private binFull = false;
 
   constructor(
     private scene: Phaser.Scene,
-    difficulty: DifficultyId,
+    private difficulty: DifficultyId,
   ) {
     this.base = DIFFICULTY[difficulty];
     this.timeline = new EndlessTimeline(nextSeed, difficulty, this.base.waveDensity);
@@ -95,9 +94,9 @@ export class EndlessRun {
     return this.timeline.heat.toughness * evenOut(this.level.world);
   }
 
-  /** The same for a boss (Endless bosses have a bit more than half their armor). */
+  /** The same for a boss (bosses get tougher more slowly). */
   get bossToughness(): number {
-    return this.toughness * BOSS_ARMOR_SHARE;
+    return bossHeat(this.timeline.time, this.difficulty) * evenOut(this.level.world);
   }
 
   /**
@@ -113,10 +112,6 @@ export class EndlessRun {
     if (!this.bestBeaten && this.best > 0 && score > this.best) {
       this.bestBeaten = true;
       this.hud?.banner('New best!', '#FFD277');
-    }
-    if (!this.binFull && run.collected >= ENDLESS_SCRAP_CAP) {
-      this.binFull = true;
-      this.tips?.say(`Scrap bin full! You keep ${ENDLESS_SCRAP_CAP.toLocaleString('en-US')} from this run.`);
     }
     const heat = this.timeline.heat;
     return {
@@ -134,11 +129,6 @@ export class EndlessRun {
     const next = this.timeline.next.world.name;
     this.hud?.hideBoss(next);
     this.tips?.say(`Guard down! Warping to ${next}...`, { mood: 'happy' });
-  }
-
-  /** The scrap counter in the top bar stops at the bin's size (that's all you keep). */
-  shownScrap(collected: number): number {
-    return endlessScrap(collected);
   }
 
   /** Everything about the run so far. */

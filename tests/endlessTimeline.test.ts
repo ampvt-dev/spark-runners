@@ -99,12 +99,12 @@ describe('an Endless run', () => {
   });
 
   it('gets busier as heat rises (more robots a minute near the peak)', () => {
-    // Robots in the first world's waves, against the busiest stretch after the peak (480 s for Aces)
+    // Robots in the first world's waves, against the busiest stretch after the peak (240 s for Aces)
     const run = fly(new EndlessTimeline(8, 'ace', 1.2), 12 * 60, 10);
     const sum = (from: number, to: number) => run.robotsBySecond.slice(from, to).reduce((a, b) => a + (b ?? 0), 0);
     const early = sum(0, STRETCH_SECS);
     let late = 0;
-    for (let start = 500; start + STRETCH_SECS < 12 * 60; start += 5) late = Math.max(late, sum(start, start + STRETCH_SECS));
+    for (let start = 260; start + STRETCH_SECS < 12 * 60; start += 5) late = Math.max(late, sum(start, start + STRETCH_SECS));
     expect(late).toBeGreaterThan(early * 1.5);
   });
 

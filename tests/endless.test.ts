@@ -1,15 +1,18 @@
 /**
- * ENDLESS MODE RULES: when it opens, how heat climbs (and stops at a fair
- * peak), the score, the scrap cap, the pilot's best and callsign, and that
- * old saves get the new Endless fields by themselves.
+ * ENDLESS MODE RULES: when it opens, how heat climbs (robots never stop getting
+ * stronger, but there's always a way to dodge), the score, the scrap, the
+ * pilot's best and callsign, and that old saves get the new Endless fields by
+ * themselves.
  */
 import { describe, expect, it } from 'vitest';
 import {
-  ENDLESS_SCRAP_CAP,
+  BUSY_PEAK,
+  BUSY_RAMP_SECS,
+  BUSY_START,
+  STRENGTH,
   bankEndlessRun,
-  HEAT_PEAK,
-  HEAT_RAMP_SECS,
-  HEAT_START,
+  bossHeat,
+  busyLevel,
   MAX_SCORE,
   METRES_PER_SEC,
   POINTS_PER_BOSS,
@@ -20,7 +23,6 @@ import {
   endlessScore,
   endlessScrap,
   heatAt,
-  heatLevel,
   metresFlown,
   newEndlessRecord,
   recordRun,
@@ -28,7 +30,10 @@ import {
 } from '../src/systems/endless';
 import { isCallsign } from '../src/systems/callsigns';
 import { newProfile, newSaveFile, repairSave } from '../src/systems/save';
-import { unlockSupernova, supernovaClear, FAR_RIFT_FINALE } from '../src/systems/supernova';
+import { difficultyFor, unlockSupernova, supernovaClear, FAR_RIFT_FINALE } from '../src/systems/supernova';
+import { DIFFICULTY } from '../src/data/difficulty';
+import { evenOut } from '../src/systems/endlessPlan';
+import { robotArmorMult, threatFor, withThreat } from '../src/systems/toughness';
 
 describe('opening Endless', () => {
   it('opens only with the true ending (Static Prime beaten)', () => {
@@ -44,51 +49,79 @@ describe('opening Endless', () => {
 });
 
 describe('heat', () => {
-  it('starts at 0, climbs steadily, and stops at 1', () => {
-    for (const id of ['cadet', 'ace'] as const) {
-      expect(heatLevel(0, id)).toBe(0);
-      expect(heatLevel(HEAT_RAMP_SECS[id] / 2, id)).toBeCloseTo(0.5);
-      expect(heatLevel(HEAT_RAMP_SECS[id], id)).toBe(1);
-      expect(heatLevel(HEAT_RAMP_SECS[id] * 10, id)).toBe(1);
-      let last = -1;
-      for (let s = 0; s <= HEAT_RAMP_SECS[id] + 60; s += 5) {
-        const h = heatLevel(s, id);
-        expect(h).toBeGreaterThanOrEqual(last); // never gets easier
-        last = h;
+  const BOTH = ['cadet', 'ace'] as const;
+
+  it('robots get twice the armor every so many seconds, and it never stops', () => {
+    for (const id of BOTH) {
+      const { toughness, toughnessDoubles } = STRENGTH[id];
+      expect(heatAt(0, id).toughness).toBe(toughness);
+      expect(heatAt(toughnessDoubles, id).toughness).toBeCloseTo(toughness * 2);
+      expect(heatAt(toughnessDoubles * 2, id).toughness).toBeCloseTo(toughness * 4);
+      expect(heatAt(toughnessDoubles * 10, id).toughness).toBeCloseTo(toughness * 1024);
+    }
+  });
+
+  it('bullets hurt more and more, and that never stops either', () => {
+    for (const id of BOTH) {
+      const { punch, punchDoubles } = STRENGTH[id];
+      expect(heatAt(0, id).punch).toBe(punch);
+      expect(heatAt(punchDoubles, id).punch).toBeCloseTo(punch * 2);
+      expect(heatAt(punchDoubles * 5, id).punch).toBeCloseTo(punch * 32);
+    }
+  });
+
+  it('gets busier for a few minutes, then stops, so there is always a way to dodge', () => {
+    for (const id of BOTH) {
+      expect(busyLevel(0, id)).toBe(0);
+      expect(busyLevel(BUSY_RAMP_SECS[id] / 2, id)).toBeCloseTo(0.5);
+      expect(busyLevel(BUSY_RAMP_SECS[id] * 10, id)).toBe(1);
+      expect(heatAt(0, id)).toMatchObject(BUSY_START);
+      expect(heatAt(5 * 60 * 60, id)).toMatchObject(BUSY_PEAK[id]);
+      // Never faster or more often than the Far Rift in Supernova, the hardest world there is
+      const farRift = withThreat(difficultyFor(id, true), threatFor('far-rift', id, true));
+      expect(DIFFICULTY[id].bulletSpeed * BUSY_PEAK[id].bulletSpeed).toBeLessThanOrEqual(farRift.bulletSpeed);
+      expect(DIFFICULTY[id].enemyFireRate * BUSY_PEAK[id].fireRate).toBeLessThanOrEqual(farRift.enemyFireRate);
+    }
+  });
+
+  it('never gets easier as you fly', () => {
+    for (const id of BOTH) {
+      for (let s = 0; s < 900; s += 10) {
+        const now = heatAt(s, id);
+        const soon = heatAt(s + 10, id);
+        for (const f of ['toughness', 'punch', 'bulletSpeed', 'fireRate', 'extraRobots', 'flyerRate'] as const) expect(soon[f], f).toBeGreaterThanOrEqual(now[f]);
+        expect(soon.gap).toBeLessThanOrEqual(now.gap); // (less quiet between bunches)
       }
     }
   });
 
-  it('makes robots tougher, faster-shooting and closer together as it climbs', () => {
-    const start = heatAt(0, 'ace');
-    const mid = heatAt(240, 'ace');
-    const peak = heatAt(10_000, 'ace');
-    expect(start).toEqual(HEAT_START);
-    expect(mid.toughness).toBeGreaterThan(start.toughness);
-    expect(peak.toughness).toBeGreaterThan(mid.toughness);
-    expect(peak.bulletSpeed).toBeGreaterThan(start.bulletSpeed);
-    expect(peak.fireRate).toBeGreaterThan(start.fireRate);
-    expect(peak.gap).toBeLessThan(start.gap);
-    expect(peak.extraRobots).toBeGreaterThan(start.extraRobots);
-    expect(peak.flyerRate).toBeGreaterThan(start.flyerRate);
+  it('is a real challenge for a Supernova ship: tougher than the hardest world within 5 minutes', () => {
+    for (const id of BOTH) {
+      // Robots from the Far Rift in Supernova, against the same robots in Endless
+      const supernova = robotArmorMult('far-rift', difficultyFor(id, false).enemyArmor, true);
+      const endless = (secs: number) => heatAt(secs, id).toughness * evenOut('far-rift') * DIFFICULTY[id].enemyArmor;
+      expect(endless(0)).toBeLessThan(supernova / 2); // there's a warm-up
+      expect(endless(5 * 60)).toBeGreaterThan(supernova);
+      expect(endless(10 * 60)).toBeGreaterThan(supernova * 4);
+    }
   });
 
-  it('has a cap: after hours of flying it is exactly the peak, never more', () => {
-    for (const id of ['cadet', 'ace'] as const) expect(heatAt(5 * 60 * 60, id)).toEqual(HEAT_PEAK[id]);
+  it('is gentler for Cadets than for Aces, all the way', () => {
+    for (let s = 0; s < 1200; s += 30) {
+      const c = heatAt(s, 'cadet');
+      const a = heatAt(s, 'ace');
+      for (const f of ['toughness', 'punch'] as const) expect(c[f], f).toBeLessThan(a[f]);
+      for (const f of ['bulletSpeed', 'fireRate', 'extraRobots', 'flyerRate'] as const) expect(c[f], f).toBeLessThanOrEqual(a[f]);
+      expect(c.gap).toBeGreaterThanOrEqual(a.gap);
+    }
   });
 
-  it("stays fair on Cadet: Cadet's peak is gentler than Ace's on every number", () => {
-    const c = HEAT_PEAK.cadet;
-    const a = HEAT_PEAK.ace;
-    expect(c.toughness).toBeLessThan(a.toughness);
-    expect(c.bulletSpeed).toBeLessThan(a.bulletSpeed);
-    expect(c.fireRate).toBeLessThan(a.fireRate);
-    expect(c.gap).toBeGreaterThan(a.gap);
-    expect(c.extraRobots).toBeLessThan(a.extraRobots);
-    expect(c.flyerRate).toBeLessThan(a.flyerRate);
-    expect(HEAT_RAMP_SECS.cadet).toBeGreaterThan(HEAT_RAMP_SECS.ace); // and Cadets warm up slower
-    // At any moment, a Cadet's run is no harder than an Ace's
-    for (let s = 0; s < 900; s += 30) expect(heatAt(s, 'cadet').toughness).toBeLessThanOrEqual(heatAt(s, 'ace').toughness);
+  it('bosses get tougher too, but more slowly than the robots', () => {
+    for (const id of BOTH) {
+      expect(bossHeat(240, id)).toBe(heatAt(120, id).toughness);
+      expect(bossHeat(600, id)).toBeGreaterThan(bossHeat(300, id));
+      expect(bossHeat(600, id)).toBeLessThan(heatAt(600, id).toughness / 2);
+    }
   });
 });
 
@@ -112,26 +145,26 @@ describe('the score', () => {
 });
 
 describe('scrap from Endless', () => {
-  it('keeps what you collected, up to the cap (so Endless is no scrap farm)', () => {
+  it('keeps everything you collected, however much that is', () => {
     expect(endlessScrap(450)).toBe(450);
-    expect(endlessScrap(ENDLESS_SCRAP_CAP + 5000)).toBe(ENDLESS_SCRAP_CAP);
+    expect(endlessScrap(12_345.6)).toBe(12_345);
     expect(endlessScrap(-3)).toBe(0);
   });
 });
 
 describe('banking a run', () => {
-  it('adds the capped scrap, the stats and the best score to the pilot', () => {
+  it('adds all the scrap, the stats and the best score to the pilot', () => {
     const p = newProfile(1, 'Bolt', 'hero-1', 'ace');
     p.scrap = 100;
-    const report = { score: 2000, metres: 3000, robots: 90, bosses: 2, secs: 150.4, collected: ENDLESS_SCRAP_CAP + 700 };
+    const report = { score: 2000, metres: 3000, robots: 90, bosses: 2, secs: 150.4, collected: 8700 };
     const banked = bankEndlessRun(p, report);
-    expect(banked).toEqual({ scrap: ENDLESS_SCRAP_CAP, capped: true, newBest: true, earned: [] });
-    expect(p.scrap).toBe(100 + ENDLESS_SCRAP_CAP);
+    expect(banked).toMatchObject({ scrap: 8700, newBest: true });
+    expect(p.scrap).toBe(8800);
     expect(p.stats.robotsScrapped).toBe(92);
     expect(p.stats.playSecs).toBe(150);
     expect(p.endless.best).toBe(2000);
     // A worse run banks its scrap but isn't a new best
-    expect(bankEndlessRun(p, { ...report, score: 10, collected: 40 })).toMatchObject({ scrap: 40, capped: false, newBest: false });
+    expect(bankEndlessRun(p, { ...report, score: 10, collected: 40 })).toMatchObject({ scrap: 40, newBest: false });
     expect(p.endless.runs).toBe(2);
   });
 });

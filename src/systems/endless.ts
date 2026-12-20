@@ -5,19 +5,21 @@
  * You fly through the worlds one after another, with your own ship, and it
  * keeps getting harder until you're knocked out. Then you get a score.
  *
- * HEAT: how hard it is right now, from 0 (just started) to 1 (as hard as it
- * gets). It climbs smoothly with time, then stays at 1, so a run is always
- * fair: Cadets top out lower than Aces. Heat makes robots:
- *   - tougher (more armor),
- *   - shoot faster bullets, and more often,
- *   - come closer together, in bigger groups.
+ * HEAT: how hard it is right now. It climbs all the time, in two ways:
+ *   - STRENGTH never stops climbing. Robots get twice as much armor every
+ *     couple of minutes, and their bullets hurt twice as much every three or
+ *     four. However good your ship is, the robots catch up with it in the end.
+ *   - BUSYNESS (how fast and how often robots shoot, and how many come) climbs
+ *     for the first few minutes, then stops. That keeps it fair: there's
+ *     always a way to dodge.
+ * Cadets get a gentler climb than Aces in every way.
  *
  * SCORE: 10 points for every robot you scrap, 250 for a boss, and 1 point
  * for every 10 metres you fly.
  *
- * SCRAP: you keep the scrap you collect, like in a normal level, but only
- * up to ENDLESS_SCRAP_CAP each run. Otherwise flying Endless for hours would
- * buy the whole shop.
+ * SCRAP: you keep all the scrap you collect. There's no limit. (There used to
+ * be one, 3,000 a run, because a strong ship could fly forever. Now every run
+ * gets too hard in the end, so nobody can sit here collecting scrap all day.)
  *
  * Each pilot keeps their best score, and a made-up callsign for the world
  * leaderboard (src/systems/callsigns.ts), in profile.endless.
@@ -51,46 +53,72 @@ export interface HeatNumbers {
   flyerRate: number; // × how often loose flyers come
 }
 
-/** How it starts, for everyone: a warm-up. */
-export const HEAT_START: HeatNumbers = { toughness: 2, bulletSpeed: 1, fireRate: 1, punch: 2, gap: 5, extraRobots: 0, flyerRate: 1 };
-
-/** The hardest it ever gets (heat 1). Cadets stop lower, so it stays fair. */
-export const HEAT_PEAK: Record<DifficultyId, HeatNumbers> = {
-  cadet: { toughness: 5, bulletSpeed: 1.15, fireRate: 1.2, punch: 3, gap: 2.8, extraRobots: 2, flyerRate: 1.5 },
-  ace: { toughness: 7.5, bulletSpeed: 1.3, fireRate: 1.4, punch: 5, gap: 2, extraRobots: 3, flyerRate: 2 },
-};
-
-/** Seconds of flying until heat reaches 1 (the peak). Cadets warm up more slowly. */
-export const HEAT_RAMP_SECS: Record<DifficultyId, number> = { cadet: 600, ace: 480 };
-
-/** Heat after `secs` seconds: 0 at the start, rising steadily, then 1 for good. */
-export function heatLevel(secs: number, difficulty: DifficultyId): number {
-  return Math.min(1, Math.max(0, secs / HEAT_RAMP_SECS[difficulty]));
+/** How strong the robots are. This part climbs forever. */
+export interface Strength {
+  toughness: number; // × robot armor when the run starts
+  toughnessDoubles: number; // ...and it's twice as much every this many seconds
+  punch: number; // × how much robot bullets hurt when the run starts
+  punchDoubles: number; // ...and it's twice as much every this many seconds
 }
 
-/** Slides from `a` (heat 0) to `b` (heat 1). */
-const slide = (a: number, b: number, heat: number) => a + (b - a) * heat;
+/**
+ * Endless opens after the true ending, so every pilot who flies it has
+ * Supernova gear. These numbers warm up for a minute or two, go past the Far
+ * Rift (the hardest world) in a few minutes, and keep going.
+ */
+export const STRENGTH: Record<DifficultyId, Strength> = {
+  cadet: { toughness: 5, toughnessDoubles: 120, punch: 1.5, punchDoubles: 240 },
+  ace: { toughness: 6, toughnessDoubles: 110, punch: 2, punchDoubles: 180 },
+};
+
+/** How busy it is: everything in HeatNumbers except the strength. */
+export type Busyness = Omit<HeatNumbers, 'toughness' | 'punch'>;
+
+/** How busy it is when a run starts, for everyone. */
+export const BUSY_START: Busyness = { bulletSpeed: 1, fireRate: 1, gap: 5, extraRobots: 0, flyerRate: 1 };
+
+/** The busiest it ever gets. Cadets stop lower, so it stays fair. */
+export const BUSY_PEAK: Record<DifficultyId, Busyness> = {
+  cadet: { bulletSpeed: 1.2, fireRate: 1.25, gap: 2.8, extraRobots: 2, flyerRate: 1.5 },
+  ace: { bulletSpeed: 1.4, fireRate: 1.5, gap: 2, extraRobots: 3, flyerRate: 2 },
+};
+
+/** Seconds of flying until it's as busy as it gets. Cadets warm up more slowly. */
+export const BUSY_RAMP_SECS: Record<DifficultyId, number> = { cadet: 360, ace: 240 };
+
+/** How far along the busy climb a run is after `secs` seconds: 0 at the start, rising steadily, then 1 for good. */
+export function busyLevel(secs: number, difficulty: DifficultyId): number {
+  return Math.min(1, Math.max(0, secs / BUSY_RAMP_SECS[difficulty]));
+}
+
+/** Slides from `a` (level 0) to `b` (level 1). */
+const slide = (a: number, b: number, level: number) => a + (b - a) * level;
 
 /** All the heat numbers after `secs` seconds. */
 export function heatAt(secs: number, difficulty: DifficultyId): HeatNumbers {
-  const h = heatLevel(secs, difficulty);
-  const peak = HEAT_PEAK[difficulty];
+  const flown = Math.max(0, secs);
+  const strong = STRENGTH[difficulty];
+  const busy = busyLevel(flown, difficulty);
+  const peak = BUSY_PEAK[difficulty];
   return {
-    toughness: slide(HEAT_START.toughness, peak.toughness, h),
-    bulletSpeed: slide(HEAT_START.bulletSpeed, peak.bulletSpeed, h),
-    fireRate: slide(HEAT_START.fireRate, peak.fireRate, h),
-    punch: slide(HEAT_START.punch, peak.punch, h),
-    gap: slide(HEAT_START.gap, peak.gap, h),
-    extraRobots: Math.round(slide(HEAT_START.extraRobots, peak.extraRobots, h)),
-    flyerRate: slide(HEAT_START.flyerRate, peak.flyerRate, h),
+    toughness: strong.toughness * 2 ** (flown / strong.toughnessDoubles), // ×2, ×4, ×8...
+    punch: strong.punch * 2 ** (flown / strong.punchDoubles),
+    bulletSpeed: slide(BUSY_START.bulletSpeed, peak.bulletSpeed, busy),
+    fireRate: slide(BUSY_START.fireRate, peak.fireRate, busy),
+    gap: slide(BUSY_START.gap, peak.gap, busy),
+    extraRobots: Math.round(slide(BUSY_START.extraRobots, peak.extraRobots, busy)),
+    flyerRate: slide(BUSY_START.flyerRate, peak.flyerRate, busy),
   };
 }
 
 /**
- * Bosses in Endless have a bit more than half their usual armor (after
- * toughness), so a boss is a fun break in the run, not a long stop.
+ * How tough a boss is (× its armor) when it arrives `secs` seconds in: as
+ * tough as the robots were HALFWAY through the run so far. Bosses have lots of
+ * armor already, so this keeps them a fun break in the run, not a long stop.
  */
-export const BOSS_ARMOR_SHARE = 0.6;
+export function bossHeat(secs: number, difficulty: DifficultyId): number {
+  return heatAt(secs / 2, difficulty).toughness;
+}
 
 // --- Score ------------------------------------------------------------------------------
 
@@ -131,16 +159,9 @@ export function endlessScore(t: RunTally): number {
 
 // --- Scrap ------------------------------------------------------------------------------
 
-/**
- * The most scrap one Endless run can bank. About what a Null Citadel level
- * pays, and far less than replaying the Far Rift in Supernova, so the
- * shop's prices still mean something.
- */
-export const ENDLESS_SCRAP_CAP = 3000;
-
-/** The scrap a run banks: all you collected, up to the cap. (Being knocked out is how every run ends, so nothing is lost.) */
+/** The scrap a run banks: all you collected. (Being knocked out is how every run ends, so nothing is lost.) */
 export function endlessScrap(collected: number): number {
-  return Math.min(ENDLESS_SCRAP_CAP, Math.max(0, Math.floor(collected)));
+  return Math.max(0, Math.floor(collected));
 }
 
 // --- The pilot's record ---------------------------------------------------------------------
@@ -183,21 +204,20 @@ export interface EndlessReport {
   robots: number; // robots scrapped, not counting bosses
   bosses: number; // bosses beaten
   secs: number; // seconds flown
-  collected: number; // scrap picked up (before the cap)
+  collected: number; // scrap picked up
   closeCalls?: number; // robot bullets dodged by a whisker (src/systems/closeCalls.ts)
 }
 
 /** What banking a run did. */
 export interface Banked {
-  scrap: number; // scrap added to the pilot (after the cap)
-  capped: boolean; // true if the cap kept some back
+  scrap: number; // scrap added to the pilot
   newBest: boolean;
   earned: Cosmetic[]; // paints and stickers this run earned (src/systems/milestones.ts)
 }
 
 /**
- * Banks a finished run into the pilot: the scrap (up to the cap), the stats,
- * and the record (best score). The results screen and quitting from pause
+ * Banks a finished run into the pilot: all its scrap, the stats, and the
+ * record (best score). The results screen and quitting from pause
  * both use this, so a run is always counted the same way.
  */
 export function bankEndlessRun(p: Profile, r: EndlessReport): Banked {
@@ -205,7 +225,7 @@ export function bankEndlessRun(p: Profile, r: EndlessReport): Banked {
   p.scrap += scrap;
   const earned = countRun(p, { robots: r.robots + r.bosses, scrap, closeCalls: r.closeCalls ?? 0, bosses: r.bosses, secs: r.secs });
   const newBest = recordRun(p.endless, { score: r.score, metres: r.metres, robots: r.robots });
-  return { scrap, capped: r.collected > scrap, newBest, earned };
+  return { scrap, newBest, earned };
 }
 
 /** The pilot's callsign, picking a random one the first time (or if the saved one is broken). */
